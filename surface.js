@@ -82,10 +82,13 @@
     const angle = ((options.angle ?? 32) * Math.PI) / 180;
     const cos = Math.cos(angle),
       sin = Math.sin(angle);
+    const pitch = ((options.pitch ?? 27) * Math.PI) / 180;
+    const tilt = Math.sin(pitch),
+      rise = Math.cos(pitch);
     const floorZ = -0.13;
     const project = (x, y, z) => ({
       x: x * cos - y * sin,
-      y: (x * sin + y * cos) * 0.45 - z * 0.94,
+      y: (x * sin + y * cos) * tilt - z * rise,
     });
     const points = mesh.points.map(({ x, y, z }) => project(x, y, z));
     const floor = [
@@ -101,10 +104,12 @@
       maxY = Math.max(...bounds.map((p) => p.y));
     const padX = Math.min(25, width * 0.06),
       padY = Math.min(17, height * 0.07);
-    const scale = Math.min(
-      (width - padX * 2) / (maxX - minX),
-      (height - padY * 2) / (maxY - minY),
-    );
+    const scale =
+      (options.zoom ?? 1) *
+      Math.min(
+        (width - padX * 2) / (maxX - minX),
+        (height - padY * 2) / (maxY - minY),
+      );
     const cx = width / 2 - (scale * (maxX + minX)) / 2;
     const cy = height / 2 - (scale * (maxY + minY)) / 2;
     const place = (point) => ({

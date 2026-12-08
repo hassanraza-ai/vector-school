@@ -140,10 +140,7 @@
     },
   };
   labs.descent = {
-    controls: [
-      range("rate", "Learning rate η", 0.02, 0.4, 0.02, 0.12),
-      range("angle", "View angle (degrees)", -140, 180, 1, 32),
-    ],
+    controls: [range("rate", "Learning rate η", 0.02, 0.4, 0.02, 0.12)],
     extra: { x: 1.3, y: -0.85, trail: [], steps: 0 },
     run: ({ x, y, steps }) => {
       const loss = window.lossAt(x, y);
@@ -383,16 +380,17 @@
     },
   };
   labs.threshold = {
+    cases: [
+      [0.12, 0],
+      [0.3, 0],
+      [0.46, 1],
+      [0.58, 0],
+      [0.72, 1],
+      [0.94, 1],
+    ],
     controls: [range("t", "Positive threshold", 0, 1, 0.05, 0.75)],
     run: ({ t }) => {
-      const cases = [
-        [0.12, 0],
-        [0.3, 0],
-        [0.46, 1],
-        [0.58, 0],
-        [0.72, 1],
-        [0.94, 1],
-      ];
+      const cases = labs.threshold.cases;
       const fn = cases.filter(([s, l]) => s < t && l === 1).length,
         fp = cases.filter(([s, l]) => s >= t && l === 0).length;
       return result(

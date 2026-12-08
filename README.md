@@ -2,11 +2,11 @@
 
 [Open the school](https://hassanraza-ai.github.io/vector-school/) · [Explore the curriculum](docs/CURRICULUM.md) · [Advanced roadmap and sources](docs/ADVANCED-ROADMAP.md)
 
-Vector School is an open-source, browser-based introduction to artificial intelligence. Its eight learning paths contain 48 interactive lessons across beginner, intermediate, and advanced stages. Each pairs a worked example with a visual experiment and a transfer question. The resource library has 27 study prompts linked to first-party courses, textbooks, and tools.
+Vector School is an open-source, browser-based introduction to artificial intelligence. Its eight learning paths contain 48 interactive lessons across beginner, intermediate, and advanced stages. Each pairs a prediction and worked example with a visual experiment, a retrieval checkpoint, and a connection to the capstone. The review queue brings completed lessons back with fresh examples. [Learning design and evidence](docs/LEARNING-DESIGN.md) The resource library has 27 study prompts linked to first-party courses, textbooks, and tools.
 
 ## Learn
 
-Start in **Learning studio → AI Foundations**, or launch the featured gradient descent lab and rotate the loss landscape. Open **Learning paths** for the recommended sequence and each path's prerequisites. All paths are open.
+Start with the quality-control project in **Learning studio**, or open **3D models** for eight interactive scenes. Rotate, tilt, and zoom to examine each model. Change the experiment controls to test a prediction, or switch to the 2D or data view. Open **Learning paths** for the recommended sequence and each path's prerequisites. All paths are open.
 
 - Foundations leads to machine learning and classical search.
 - Machine learning leads to neural networks and responsible AI.
@@ -19,7 +19,7 @@ A lesson counts as complete after you reach its experiment goal and answer its c
 
 ## Progress
 
-The app stores lesson state, experiment settings, completion, and project code, check progress, and notes in the current browser's local storage under `vector-school.progress.v1`. **My progress → Export progress** creates a JSON backup. Importing a backup restores missing lessons and projects, merges completions and checked criteria, and keeps existing nonempty project notes. It retains edited local code when incoming code differs and merges check progress for identical code. Export before clearing site data or switching browsers or devices.
+The app stores lesson state, experiment settings, completion, review timing, predictions, and project code, check progress, and notes in the current browser's local storage under `vector-school.progress.v1`. **My progress → Export progress** creates a JSON backup. Importing a backup restores missing lessons and projects, merges completions and checked criteria, and keeps existing nonempty project notes. It retains edited local code when incoming code differs and merges check progress for identical code. Export before clearing site data or switching browsers or devices.
 
 ## Run locally
 
@@ -29,7 +29,7 @@ From this directory, run:
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [localhost:8000](http://localhost:8000/). The app uses static HTML, CSS, JavaScript, SVG diagrams, and a Canvas 2D projection of a mathematical 3D surface. It has no install step, runtime package dependencies, analytics, API keys, or model downloads. For a fork, configure GitHub Pages to deploy from the root of the main branch.
+Open [localhost:8000](http://localhost:8000/). The app uses static HTML, CSS, JavaScript, SVG diagrams, and a Canvas 2D projection of interactive 3D geometry. It has no install step, runtime package dependencies, analytics, API keys, or model downloads. For a fork, configure GitHub Pages to deploy from the root of the main branch.
 
 ## Contribute a lesson
 

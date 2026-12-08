@@ -75,8 +75,9 @@
     return node;
   }
 
-  function mountWorkshop(root, project, restored, onChange) {
+  function mountWorkshop(root, project, restored, onChange, initialStep) {
     const work = restoreWorkshop(project, restored);
+    if (project.steps[initialStep]) work.step = initialStep;
     root.innerHTML = `
       <div class="workshop-heading"><h2>Project workspace</h2><span id="workshop-count" class="pill"></span></div>
       <div class="workshop-layout">

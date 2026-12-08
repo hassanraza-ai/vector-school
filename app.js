@@ -30,6 +30,8 @@
     `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${icons[n] || ""}</svg>`;
   const names = {
     studio: "Learning studio",
+    models: "3D models",
+    review: "Review",
     paths: "Learning paths",
     labs: "Interactive labs",
     library: "Resource library",
@@ -56,7 +58,10 @@
     restoreFocus = false,
     heroObserver = null,
     drawing = 0,
-    heroAngle = 32;
+    heroAngle = 32,
+    modelViewer = null;
+  const day = 24 * 60 * 60 * 1000;
+  const reviewIntervals = [3, 7, 14, 30];
   const empty = () => ({ version: 1, records: {}, projects: {}, last: null });
   function normalize(raw) {
     if (
@@ -85,6 +90,12 @@
           : "theory",
         answer,
         values: cleanValues(id, r.values),
+        prediction:
+          typeof r.prediction === "string" ? r.prediction.slice(0, 800) : "",
+        review:
+          r.explored === true && r.passed === true
+            ? cleanReview(r.review)
+            : null,
       };
     }
     for (const path of paths) {
@@ -111,6 +122,39 @@
     if (ids.includes(raw.last) && result.records[raw.last])
       result.last = raw.last;
     return result;
+  }
+  function cleanReview(review) {
+    const time = (value) => (Number.isFinite(value) && value >= 0 ? value : 0);
+    return {
+      due: time(review?.due),
+      updated: time(review?.updated),
+      streak: Number.isInteger(review?.streak)
+        ? Math.min(4, Math.max(0, review.streak))
+        : 0,
+    };
+  }
+  function ensureReview(id) {
+    if (done(id) && !state.records[id].review) {
+      const now = Date.now();
+      state.records[id].review = { due: now + day, updated: now, streak: 0 };
+    }
+  }
+  function mergeReview(record, other) {
+    if (
+      other.review &&
+      (!record.review || other.review.updated > record.review.updated)
+    )
+      record.review = other.review;
+  }
+  function dueReviews() {
+    const now = Date.now();
+    return ids
+      .filter((id) => done(id) && (state.records[id].review?.due ?? 0) <= now)
+      .sort(
+        (a, b) =>
+          (state.records[a].review?.due ?? 0) -
+          (state.records[b].review?.due ?? 0),
+      );
   }
   function defaults(id) {
     return {
@@ -179,6 +223,8 @@
         else {
           state.records[id].explored ||= old.explored;
           state.records[id].passed ||= old.passed;
+          mergeReview(state.records[id], old);
+          ensureReview(id);
         }
       }
       for (const [id, draft] of Object.entries(previous.projects)) {
@@ -204,6 +250,8 @@
         tab: "theory",
         answer: null,
         values: defaults(id),
+        prediction: "",
+        review: null,
       };
     state.last = id;
     persist();
@@ -217,10 +265,10 @@
   const started = (p) => p.lessons.some((id) => state.records[id]);
   const pct = (p) => Math.round((100 * count(p)) / p.lessons.length);
   function nav(n) {
-    return `<a href="#${n}" class="navlink" data-nav="${n}">${icon(n === "projects" ? "layers" : n)}${names[n]}</a>`;
+    return `<a href="#${n}" class="navlink" data-nav="${n}">${icon({ projects: "layers", models: "cube", review: "rotate" }[n] || n)}${names[n]}</a>`;
   }
   document.querySelector("#shell").innerHTML =
-    `<aside class="sidebar" id="sidebar"><a href="#studio" class="brand"><img src="./brand.svg" alt=""><span>Vector<span> School</span></span></a><nav aria-label="Main navigation"><div class="railgroup"><div class="railtitle">Workspace</div>${["studio", "paths", "labs", "projects", "library"].map(nav).join("")}</div><div class="railgroup"><div class="railtitle">Personal</div>${nav("progress")}</div></nav><div class="railfoot"><a class="learner" href="#progress"><span class="avatar">${icon("user")}</span><span><strong>Local learner</strong><small>Personal workspace</small></span></a></div></aside><button class="scrim" aria-label="Close navigation"></button><div class="app"><header class="top"><div class="crumb"><button class="mobile-toggle" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">${icon("menu")}</button><a class="homecrumb" href="#studio">Workspace</a><span class="sep first">/</span><b id="crumb"></b></div><div class="topright"><span class="saved">${icon("save")}${saved ? "Local progress" : "Session only"}</span><a class="github" href="${repo}" target="_blank" rel="noopener">${icon("github")} GitHub</a></div></header><main id="main" tabindex="-1"></main></div>`;
+    `<aside class="sidebar" id="sidebar"><a href="#studio" class="brand"><img src="./brand.svg" alt=""><span>Vector<span> School</span></span></a><nav aria-label="Main navigation"><div class="railgroup"><div class="railtitle">Workspace</div>${["studio", "paths", "models", "labs", "projects", "library"].map(nav).join("")}</div><div class="railgroup"><div class="railtitle">Personal</div>${nav("review")}${nav("progress")}</div></nav><div class="railfoot"><a class="learner" href="#progress"><span class="avatar">${icon("user")}</span><span><strong>Local learner</strong><small>Personal workspace</small></span></a></div></aside><button class="scrim" aria-label="Close navigation"></button><div class="app"><header class="top"><div class="crumb"><button class="mobile-toggle" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">${icon("menu")}</button><a class="homecrumb" href="#studio">Workspace</a><span class="sep first">/</span><b id="crumb"></b></div><div class="topright"><span class="saved">${icon("save")}${saved ? "Local progress" : "Session only"}</span><a class="github" href="${repo}" target="_blank" rel="noopener">${icon("github")} GitHub</a></div></header><main id="main" tabindex="-1"></main></div>`;
   const main = document.querySelector("main");
   const intro = (title, sub) =>
     `<div class="intro"><h1>${title}</h1><p>${sub}</p></div>`;
@@ -230,29 +278,34 @@
   function lessonRow(id, tab = "") {
     const l = lessons[id],
       p = pathOf(id);
-    return `<a class="row" href="#lesson/${id}${tab ? "/" + tab : ""}"><span class="ico-tile">${icon(done(id) ? "check" : tab === "experiment" ? "labs" : "book")}</span><span class="row-main"><b>${l.title}</b><span>${p.name} · ${l.level} · ${done(id) ? "Completed" : l.intro}</span></span>${icon("chevron")}</a>`;
+    return `<a class="row" href="#lesson/${id}${tab ? "/" + tab : ""}"><span class="ico-tile">${icon(done(id) ? "check" : tab === "experiment" ? "labs" : "book")}</span><span class="row-main"><b>${l.title}</b><span>${p.name} · ${l.level}${Object.hasOwn(modelInfo, id) ? " · 3D model" : ""} · ${done(id) ? "Completed" : l.intro}</span></span>${icon("chevron")}</a>`;
   }
   function studio() {
     return (
       intro(
         "Learning studio",
-        "Your workspace for learning AI through hands-on exploration.",
+        "Start with a project, learn the concepts, and apply them in your own code.",
       ) +
       `
-    <section class="feature" aria-labelledby="featured"><div class="feature-copy"><div class="eyebrow">${icon("labs")} Featured lab</div><h2 id="featured">Exploring gradient descent</h2><p>Navigate a loss landscape and discover how a model learns, one step at a time.</p><div class="hero-actions"><a class="hero-button" href="#lesson/descent/experiment">${icon("play")} Launch lab</a><span class="type-mark">${icon("cube")} 3D simulation</span></div></div><div class="surface-wrap"><canvas id="hero-surface" aria-label="A purple wireframe loss landscape with two hills and a valley"></canvas><button class="rotate" data-act="rotate" aria-label="Rotate loss landscape">${icon("rotate")} Rotate</button></div></section>
-    ${state.last ? `<section class="continue"><div class="section-head"><h2>Continue learning</h2></div><div class="row-list">${resumeRow()}</div></section>` : ""}
+    <section class="feature" aria-labelledby="featured"><div class="feature-copy"><div class="eyebrow">${icon("labs")} Featured lab</div><h2 id="featured">Exploring gradient descent</h2><p>Navigate a loss landscape and discover how a model learns, one step at a time.</p><div class="hero-actions"><a class="hero-button" href="#models">${icon("play")} Explore 3D models</a><span class="type-mark">${icon("cube")} 3D simulation</span></div></div><div class="surface-wrap"><canvas id="hero-surface" aria-label="A purple wireframe loss landscape with two hills and a valley"></canvas><button class="rotate" data-act="rotate" aria-label="Rotate loss landscape">${icon("rotate")} Rotate</button></div></section>
+    <section class="continue"><div class="section-head"><h2>${state.last ? "Continue learning" : "Start a course"}</h2><a class="text-btn" href="#review">${dueReviews().length ? `${dueReviews().length} due for review` : "Review lessons"}</a></div><div class="row-list">${state.last ? resumeRow() : `<a class="row" href="#path/foundations"><span class="ico-tile">${icon("layers")}</span><span class="row-main"><b>Design a quality-control rule</b><span>AI Foundations · Use data to decide when to inspect a part.</span></span>${icon("chevron")}</a>`}</div></section>
     <section class="block"><div class="section-head"><div><h2>Learning paths</h2><p>Eight paths with beginner, intermediate, and advanced lessons.</p></div><a class="text-btn" href="#paths">${icon("paths")} View roadmap</a></div><div class="cards">${paths.slice(0, 3).map(pathCard).join("")}</div></section>
     <section class="block"><div class="section-head"><div><h2>Explore the labs</h2><p>Experiment with a concept in a few minutes.</p></div><a class="text-btn" href="#labs">All labs ${icon("chevron")}</a></div><div class="row-list">${["edges", "attention", "reward"].map((id) => lessonRow(id, "experiment")).join("")}</div></section>`
     );
   }
   function resumeRow() {
     const p = pathOf(state.last);
-    const id = done(state.last)
-      ? p.lessons.find((i) => !done(i)) ||
-        ids.find((i) => !done(i)) ||
-        state.last
-      : state.last;
-    return lessonRow(id);
+    const id = done(state.last) ? p.lessons.find((i) => !done(i)) : state.last;
+    if (id) return lessonRow(id);
+    if (!projectDone(p.id)) return projectRow(p.id);
+    const next = paths.find(
+      (path) =>
+        path.lessons.some((i) => !done(i)) &&
+        path.prereq.every((prereq) => getPath(prereq).lessons.every(done)),
+    );
+    return next
+      ? lessonRow(next.lessons.find((i) => !done(i)))
+      : projectRow(p.id);
   }
   function roadmap() {
     const groups = [
@@ -275,10 +328,32 @@
     );
   }
   function pathPage(p) {
-    const next = p.lessons.find((id) => !done(id)) || p.lessons[0];
+    const next = p.lessons.find((id) => !done(id));
+    const project = schoolProjects[p.id];
     return (
       intro(p.name, p.desc) +
-      `<div class="grid2"><div class="path-panel"><div class="cover">${pathCover(p.id)}</div><div class="path-summary"><div class="metadata">${p.lessons.length} lessons · ${pct(p)}% complete</div><h2 class="subhead">Before you start</h2>${p.prereq.length ? `<p>Review these paths or bring equivalent experience.</p><div class="tags">${p.prereq.map((id) => `<a class="tag" href="#path/${id}">${getPath(id).name}</a>`).join("")}</div>` : "<p>Start here with basic arithmetic. The interactive lessons run in your browser.</p>"}<div class="action-row"><a class="primary" href="#lesson/${next}">${pct(p) === 100 ? "Revisit path" : started(p) ? "Continue path" : "Start path"}</a></div></div></div><section class="curriculum-stages" aria-label="Lessons in this path">${p.stages.map((stage) => `<section><h2 class="stage-title">${stage.name} <span class="metadata">${stage.lessons.filter(done).length}/${stage.lessons.length} complete</span></h2><div class="row-list">${stage.lessons.map((id) => lessonRow(id)).join("")}</div></section>`).join("")}</section></div><section class="block"><div class="section-head"><h2>Capstone project</h2></div><div class="row-list">${projectRow(p.id)}</div></section><section class="block"><div class="section-head"><h2>Further study</h2><a class="text-btn" href="#library/${p.id}">Path resources ${icon("chevron")}</a></div><div class="resources">${schoolResources
+      `
+      <section class="panel course-project">
+        <div class="cover">${pathCover(p.id)}</div>
+        <div class="course-brief"><span class="metadata">Course project · ${count(p)}/${p.lessons.length} lessons completed</span>
+          <h2>${project.title}</h2><p>${project.brief}</p>
+          ${p.prereq.length ? `<div class="tags"><span class="metadata">Builds on</span>${p.prereq.map((id) => `<a class="tag" href="#path/${id}">${getPath(id).name}</a>`).join("")}</div>` : ""}
+          <div class="action-row">${next ? `<a class="primary" href="#lesson/${next}">${started(p) ? "Resume next lesson" : "Start with the first lesson"}</a>` : ""}<a class="${next ? "outline" : "primary"}" href="#project/${p.id}">${projectDone(p.id) ? "Revisit project" : "Open project workspace"}</a></div>
+        </div>
+      </section>
+      <section class="block curriculum-stages" aria-label="Course sequence">
+        ${p.stages
+          .map(
+            (
+              stage,
+              i,
+            ) => `<section class="course-stage"><div class="course-stage-header"><div><h2>${stage.name}</h2><p>${studyProjects[p.id][i]}</p></div><span class="pill">${stage.lessons.filter(done).length}/${stage.lessons.length} lessons</span></div>
+          <div class="row-list">${stage.lessons.map((id) => lessonRow(id)).join("")}
+            <a class="row" href="#project/${p.id}/${i + 1}"><span class="ico-tile">${icon("layers")}</span><span class="row-main"><b>${project.steps[i].title}</b><span>Project step ${i + 1} of 3</span></span>${icon("chevron")}</a>
+          </div></section>`,
+          )
+          .join("")}
+      </section><section class="block"><div class="section-head"><h2>Further study</h2><a class="text-btn" href="#library/${p.id}">Path resources ${icon("chevron")}</a></div><div class="resources">${schoolResources
         .filter((r) => r.branch === p.id)
         .slice(0, 2)
         .map(resource)
@@ -310,7 +385,9 @@
   function projectPage(id) {
     const project = schoolProjects[id];
     const draft = state.projects[id] || newDraft(id);
+    const next = getPath(id).lessons.find((lesson) => !done(lesson));
     return `<div class="capstone-page"><div class="tags project-tags"><a class="tag" href="#path/${id}">${getPath(id).name}</a><span class="pill">Capstone</span></div>${intro(project.title, project.brief)}
+      ${next ? `<div class="action-row project-return"><a class="outline" href="#lesson/${next}/theory">Continue course · ${lessons[next].title}</a></div>` : ""}
       <details class="panel project-baseline">
         <summary>Baseline, data, and related labs</summary>
         <p>${project.baseline}</p>
@@ -354,7 +431,7 @@
           ? `${schoolResources.length} readings, courses, and tools selected for the roadmap. Each includes a study prompt.`
           : "Manipulate a model, test a prediction, and check your understanding.",
       ) +
-      `<div class="toolbar"><input id="search" type="search" aria-label="Search ${isLib ? "resources" : "labs"}" placeholder="Search ${isLib ? "resources" : "labs"}…"><select id="branch-filter" aria-label="Filter by learning path"><option value="">All learning paths</option>${paths.map((p) => `<option value="${p.id}" ${filter === p.id ? "selected" : ""}>${p.name}</option>`).join("")}</select></div><div id="results"></div>${isLib ? `<p class="foot-note"><a class="text-btn" target="_blank" rel="noopener" href="${repo}/blob/main/docs/CURRICULUM.md">Read the curriculum research guide ${icon("external")}</a></p><p class="foot-note"><a class="text-btn" target="_blank" rel="noopener" href="${repo}/blob/main/docs/ADVANCED-ROADMAP.md">Advanced roadmap and sources ${icon("external")}</a></p>` : ""}`
+      `<div class="toolbar"><input id="search" type="search" aria-label="Search ${isLib ? "resources" : "labs"}" placeholder="Search ${isLib ? "resources" : "labs"}…"><select id="branch-filter" aria-label="Filter by learning path"><option value="">All learning paths</option>${paths.map((p) => `<option value="${p.id}" ${filter === p.id ? "selected" : ""}>${p.name}</option>`).join("")}</select></div><div id="results"></div>${isLib ? `<p class="foot-note"><a class="text-btn" target="_blank" rel="noopener" href="${repo}/blob/main/docs/CURRICULUM.md">Read the curriculum research guide ${icon("external")}</a></p><p class="foot-note"><a class="text-btn" href="${repo}/blob/main/docs/LEARNING-DESIGN.md">How the lessons are designed ${icon("external")}</a></p><p class="foot-note"><a class="text-btn" target="_blank" rel="noopener" href="${repo}/blob/main/docs/ADVANCED-ROADMAP.md">Advanced roadmap and sources ${icon("external")}</a></p>` : ""}`
     );
   }
   function filterCatalog() {
@@ -428,7 +505,7 @@
     );
   }
   const stages = ["theory", "experiment", "checkpoint"];
-  const titleCase = (s) => s[0].toUpperCase() + s.slice(1);
+  const stageLabels = ["Predict & learn", "Experiment", "Retrieve & apply"];
   function lessonPage(id, tab) {
     const l = lessons[id],
       p = pathOf(id),
@@ -437,36 +514,143 @@
       r.tab = tab;
       persist();
     }
-    return `<div class="lesson-body"><div class="tags" style="margin-bottom:12px"><a class="tag" href="#path/${p.id}">${p.name}</a><span class="pill">${l.level}</span><span class="metadata">Lesson ${p.lessons.indexOf(id) + 1} of ${p.lessons.length}</span></div>${intro(l.title, l.intro)}<nav class="lesson-nav" aria-label="Lesson steps">${stages.map((s, i) => `<button data-stage="${s}" class="${r.tab === s ? "active" : ""}" aria-current="${r.tab === s ? "step" : "false"}">${i + 1}. ${titleCase(s)}</button>`).join("")}</nav><section class="panel" id="lesson-panel">${lessonPanel(id)}</section></div>`;
+    return `<div class="lesson-body"><div class="tags lesson-context"><a class="tag" href="#path/${p.id}">${p.name}</a><span class="pill">${l.level}</span><span class="metadata">Lesson ${p.lessons.indexOf(id) + 1} of ${p.lessons.length}</span></div>${intro(l.title, l.intro)}
+      <nav class="lesson-nav" aria-label="Lesson steps">${stages.map((stage, i) => `<button data-stage="${stage}" class="${r.tab === stage ? "active" : ""}" aria-current="${r.tab === stage ? "step" : "false"}">${i + 1}. ${stageLabels[i]}</button>`).join("")}</nav>
+      <section class="panel" id="lesson-panel">${lessonPanel(id)}</section></div>`;
+  }
+  function modelMarkup(id) {
+    const [name, legend, tip] = modelInfo[id];
+    return `<div class="model-tabs" role="group" aria-label="Model representation"><button type="button" class="outline" data-model-mode="scene" aria-pressed="true">3D model</button><button type="button" class="outline" data-model-mode="data" aria-pressed="false">${id === "descent" ? "Data view" : "2D diagram"}</button></div>
+      <div class="model-viewer"><canvas id="lesson-model" tabindex="0" role="img" aria-label="${name}" aria-describedby="scene-instructions scene-legend"></canvas>
+        <div class="camera-controls" role="group" aria-label="Camera controls">
+          <label>Rotate <input data-camera="angle" type="range" min="-180" max="180" value="32"></label>
+          <label>Tilt <input data-camera="pitch" type="range" min="12" max="82" value="34"></label>
+          <label>Zoom <input data-camera="zoom" type="range" min="0.65" max="1.7" step="0.05" value="1"></label>
+          <button type="button" class="outline" data-reset-view>Reset camera</button>
+        </div>
+        <p id="scene-legend" class="model-legend">${legend}</p><p class="model-legend" id="scene-instructions">Drag or use arrow keys to orbit. ${tip}</p>
+      </div><div id="plot" hidden></div>`;
+  }
+  function experimentPanel(id, l, r) {
+    const withModel = Object.hasOwn(modelInfo, id);
+    return `<h2>${withModel ? modelInfo[id][0] : "Try it yourself"}</h2><p class="study-task">${l.task}</p>
+      <div class="lab-screen">${withModel ? modelMarkup(id) : '<div id="plot"></div>'}<div class="metric" id="metric"></div></div>
+      <div class="ctrls">${labs[id].controls.map((c) => `<label class="lab-control">${esc(c.label)}${c.options ? `<select data-control="${c.key}">${c.options.map((v) => `<option ${r.values[c.key] === v ? "selected" : ""}>${esc(v)}</option>`).join("")}</select>` : `<output for="control-${c.key}" id="out-${c.key}">${r.values[c.key]}</output><input id="control-${c.key}" data-control="${c.key}" type="range" min="${c.min}" max="${c.max}" step="${c.step}" value="${r.values[c.key]}">`}</label>`).join("")}</div>
+      <div class="action-row">${id === "descent" ? '<button class="primary" data-act="step">Take optimizer step</button>' : ""}<button class="outline" data-act="reset">Reset experiment</button></div>
+      <p id="goal-status" class="check-status" role="status"></p>
+      ${r.prediction ? `<details class="study-details"><summary>Compare with my prediction</summary><p>${esc(r.prediction)}</p></details>` : ""}
+      <div class="action-row"><button class="primary" data-stage="checkpoint">Go to checkpoint</button><button class="text-btn" data-stage="theory">Back to the example</button></div>`;
   }
   function lessonPanel(id) {
     const r = state.records[id],
-      l = lessons[id];
-    if (r.tab === "theory")
-      return `<div class="lesson-text"><h2>The idea</h2><p>${l.theory}</p><div class="example"><strong>Worked example</strong><p>${l.example}</p></div><button class="primary" data-stage="experiment">Try the experiment</button></div>`;
-    if (r.tab === "experiment")
-      return `<h2>Experiment</h2><p class="foot-note">${l.task}</p><div class="lab-screen"><div id="plot"></div><div class="metric" id="metric"></div></div><div class="ctrls">${labs[id].controls.map((c) => `<label class="lab-control">${esc(c.label)}${c.options ? `<select data-control="${c.key}">${c.options.map((v) => `<option ${r.values[c.key] === v ? "selected" : ""}>${esc(v)}</option>`).join("")}</select>` : `<output for="control-${c.key}" id="out-${c.key}">${r.values[c.key]}</output><input id="control-${c.key}" data-control="${c.key}" type="range" min="${c.min}" max="${c.max}" step="${c.step}" value="${r.values[c.key]}">`}</label>`).join("")}</div>${id === "descent" ? '<button class="primary" data-act="step">Take optimizer step</button> ' : ""}<button class="outline" data-act="reset">Reset experiment</button><p id="goal-status" class="check-status" role="status"></p><div class="action-row"><button class="primary" data-stage="checkpoint">Go to checkpoint</button></div>`;
-    const next = pathOf(id).lessons[pathOf(id).lessons.indexOf(id) + 1];
-    return `<h2>Check your understanding</h2><p style="margin:12px 0 17px">${l.question}</p>${l.answers.map((a, i) => `<button class="choice ${r.answer === i ? (i === l.correct ? "right" : "wrong") : ""}" data-answer="${i}"><span class="answer-symbol">${"ABC"[i]}</span>${a}</button>`).join("")}<div role="status" class="feedback">${r.answer === null ? "" : r.answer === l.correct ? `<strong>Correct.</strong> ${l.reason}` : "Try again. Revisit the worked example or change a control in the experiment."}</div>${r.passed ? `<div class="example">${r.explored ? `<strong class="success">Lesson complete</strong><p>You reached the experiment goal and passed the checkpoint.</p><div class="action-row"><a class="primary" href="${next ? "#lesson/" + next : "#project/" + pathOf(id).id}">${next ? "Next lesson" : "Open capstone"}</a></div>` : '<strong>Checkpoint passed</strong><p>Reach the experiment goal to complete this lesson.</p><button class="text-btn" data-stage="experiment">Open experiment</button>'}</div>` : ""}`;
+      l = lessons[id],
+      p = pathOf(id);
+    const index = p.lessons.indexOf(id),
+      stage = p.stages.findIndex((stage) => stage.lessons.includes(id));
+    const objective = studyProjects[p.id][stage];
+    if (r.tab === "theory") {
+      const prediction =
+        studyPredictions[id] ||
+        `Prediction challenge. ${l.task} What change do you expect will get you there?`;
+      return `<div class="lesson-text"><h2>Make a prediction</h2><p>${prediction}</p>
+        <label class="sr" for="study-prediction">Your prediction</label><textarea id="study-prediction" rows="2" maxlength="800" placeholder="Write a prediction (optional)">${esc(r.prediction)}</textarea>
+        <details class="study-details" ${l.level === "Beginner" ? "open" : ""}><summary>Concept and worked example</summary><p>${l.theory}</p><div class="example"><strong>Worked example</strong><p>${l.example}</p></div></details>
+        <div class="study-connection"><strong>Use it in your project</strong><p>${objective}</p></div>
+        <div class="action-row"><button class="primary" data-stage="experiment">${Object.hasOwn(modelInfo, id) ? "Explore the 3D model" : "Try the experiment"}</button></div></div>`;
+    }
+    if (r.tab === "experiment") return experimentPanel(id, l, r);
+    const next = p.lessons[index + 1],
+      isStageEnd = p.stages[stage].lessons.at(-1) === id;
+    const projectLink = `#project/${p.id}/${stage + 1}`;
+    const actions =
+      r.explored && r.passed
+        ? `<div class="study-connection"><strong class="success">Lesson complete</strong>
+      <p>${objective}</p><div class="action-row">
+        ${isStageEnd ? `<a class="primary" href="${projectLink}">Try project step ${stage + 1}</a>` : ""}
+        ${next ? `<a class="${isStageEnd ? "outline" : "primary"}" href="#lesson/${next}/theory">Next lesson</a>` : ""}
+        ${!isStageEnd ? `<a class="text-btn" href="${projectLink}">See the project step</a>` : ""}
+      </div></div>`
+        : r.passed
+          ? '<div class="example"><strong>Checkpoint passed</strong><p>Reach the experiment goal to complete this lesson.</p><button class="text-btn" data-stage="experiment">Open experiment</button></div>'
+          : "";
+    return `<h2>Recall and apply</h2><p class="study-task">${l.question}</p><p class="metadata">Say or write your answer from memory before seeing the choices.</p>
+      <details class="study-details" ${r.answer !== null ? "open" : ""}><summary>Show answer choices</summary>
+        ${l.answers.map((a, i) => `<button class="choice ${r.answer === i ? (i === l.correct ? "right" : "wrong") : ""}" data-answer="${i}"><span class="answer-symbol">${"ABC"[i]}</span>${a}</button>`).join("")}</details>
+      <div role="status" class="feedback">${r.answer === null ? "" : r.answer === l.correct ? `<strong>Correct.</strong> ${l.reason}` : "Try again. Check your reasoning against the worked example."}</div>
+      ${r.answer !== null && r.answer !== l.correct ? `<details class="study-details"><summary>Get a worked-example hint</summary><p>${l.example}</p></details>` : ""}${actions}`;
   }
   function updateLab(id, save = false) {
     const r = state.records[id],
       result = labs[id].run(r.values);
     if (result.ok && !r.explored) {
       r.explored = true;
+      ensureReview(id);
       save = true;
     }
-    if (id !== "descent" || !document.querySelector(".lab-surface"))
-      document.querySelector("#plot").innerHTML = result.html;
-    if (id === "descent")
-      drawLossSurface(document.querySelector(".lab-surface"), r.values);
+    document.querySelector("#plot").innerHTML =
+      id === "descent"
+        ? `<p class="model-legend">Current weights · w₁ = ${r.values.x.toFixed(3)} · w₂ = ${r.values.y.toFixed(3)}</p>`
+        : result.html;
+    modelViewer?.draw();
     document.querySelector("#metric").textContent = result.metric;
     const status = document.querySelector("#goal-status");
-    status.textContent = r.explored
+    status.textContent = result.ok
       ? "✓ Experiment goal reached"
-      : "Experiment goal in progress";
+      : r.explored
+        ? "Goal already earned. Keep exploring this setup."
+        : "Experiment goal in progress";
     status.classList.toggle("success", r.explored);
     if (save) persist();
+  }
+  function reviewsPage(id) {
+    const due = dueReviews();
+    if (!id || !ids.includes(id) || !done(id)) {
+      return (
+        intro(
+          "Review",
+          "Retrieve what you learned after a break. Answer from memory, then compare with the worked answer.",
+        ) +
+        (due.length
+          ? `<section class="panel"><h2>${due.length} ${due.length === 1 ? "review" : "reviews"} due</h2><div class="action-row"><a class="primary" href="#review/${due[0]}">Start review</a></div></section><div class="row-list block">${due.map((lesson) => `<a class="row" href="#review/${lesson}"><span class="ico-tile">${icon("rotate")}</span><span class="row-main"><b>${lessons[lesson].title}</b><span>${pathOf(lesson).name}</span></span></a>`).join("")}</div>`
+          : `<p class="empty">${ids.some(done) ? "You’re caught up. Return when your next review is due." : "Complete an experiment and its checkpoint to schedule your first review."}</p><div class="action-row"><a class="outline" href="#paths">Explore learning paths</a></div>`)
+      );
+    }
+    const [question, answer] = studyRecall[id];
+    return `<div class="lesson-body">${intro("Review · " + lessons[id].title, "Try answering without opening the lesson.")}
+      <section class="panel"><h2>${question}</h2>
+      <details class="study-details"><summary>Show the worked answer</summary><p>${answer}</p>
+        <div class="action-row" id="review-grade"><button class="primary" data-review-grade="recalled">I recalled it</button><button class="outline" data-review-grade="practice">Needs practice</button></div>
+      </details><p id="review-result" class="check-status" role="status"></p><div id="review-next" class="action-row"></div>
+      <div class="action-row"><a class="text-btn" href="#lesson/${id}/theory">Revisit this lesson</a></div>
+      </section></div>`;
+  }
+  function gradeReview(id, recalled) {
+    const record = state.records[id];
+    const review = (record.review ||= cleanReview(null));
+    const now = Date.now();
+    if (review.due > now) {
+      document.querySelector("#review-result").textContent =
+        "This review is already scheduled. You can still practice the question.";
+      return;
+    }
+    const wait = recalled
+      ? reviewIntervals[Math.min(review.streak, reviewIntervals.length - 1)]
+      : 1;
+    record.review = {
+      due: now + wait * day,
+      updated: now,
+      streak: recalled ? Math.min(4, review.streak + 1) : 0,
+    };
+    persist();
+    document
+      .querySelectorAll("[data-review-grade]")
+      .forEach((button) => (button.disabled = true));
+    document.querySelector("#review-result").textContent =
+      `Saved. Review again in ${wait} ${wait === 1 ? "day" : "days"}.`;
+    const next = dueReviews()[0];
+    document.querySelector("#review-next").innerHTML =
+      `<a class="primary" href="${next ? "#review/" + next : "#review"}">${next ? "Review next lesson" : "Return to review"}</a>`;
+    document.querySelector("#review-next a").focus();
   }
   function observeCanvas(canvas, draw) {
     if (!canvas) return;
@@ -504,6 +688,8 @@
     heroObserver?.disconnect();
     heroObserver = null;
     cancelAnimationFrame(drawing);
+    modelViewer?.destroy();
+    modelViewer = null;
     let [page = "studio", id, tab] = route();
     let navPage = page,
       title = names[page],
@@ -512,6 +698,17 @@
       navPage = "paths";
       title = getPath(id).name;
       body = pathPage(getPath(id));
+    } else if (page === "models") {
+      body =
+        intro(
+          "3D models",
+          "Rotate, tilt, and zoom. Change the lesson controls to see what happens to the model.",
+        ) +
+        `<div class="row-list">${Object.keys(modelInfo)
+          .map((id) => lessonRow(id, "experiment"))
+          .join("")}</div>`;
+    } else if (page === "review") {
+      body = reviewsPage(id);
     } else if (page === "projects") {
       body =
         intro(
@@ -559,18 +756,32 @@
           document.querySelector("#project-status").textContent =
             projectStatus(id);
         },
+        ["1", "2", "3"].includes(tab) ? Number(tab) - 1 : undefined,
       );
     }
     if (page === "labs" || page === "library") filterCatalog();
     if (page === "lesson" && state.records[id]?.tab === "experiment") {
-      updateLab(id);
-      if (id === "descent")
-        observeCanvas(document.querySelector(".lab-surface"), () =>
-          drawLossSurface(
-            document.querySelector(".lab-surface"),
-            state.records[id].values,
-          ),
+      const canvas = document.querySelector("#lesson-model");
+      if (canvas)
+        modelViewer = mountModel(
+          canvas,
+          id,
+          () => state.records[id].values,
+          (values) => {
+            const stateValues = state.records[id].values;
+            for (const [key, value] of Object.entries(values)) {
+              const control = document.querySelector(`[data-control="${key}"]`);
+              if (control) {
+                control.value = value;
+                stateValues[key] = value;
+                const out = document.querySelector("#out-" + key);
+                if (out) out.textContent = value;
+              }
+            }
+            updateLab(id, true);
+          },
         );
+      updateLab(id);
     }
     if (restoreFocus) {
       main.focus({ preventScroll: true });
@@ -606,6 +817,9 @@
             old.passed = true;
             old.answer = lessons[id].correct;
           }
+          if (!old.prediction) old.prediction = r.prediction;
+          mergeReview(old, r);
+          ensureReview(id);
         }
       }
       for (const [id, draft] of Object.entries(incoming.projects)) {
@@ -663,6 +877,22 @@
     }
     const [, id] = route(),
       r = state.records[id];
+    if (el.dataset.modelMode) {
+      const scene = el.dataset.modelMode === "scene";
+      document.querySelector(".model-viewer").hidden = !scene;
+      document.querySelector("#plot").hidden = scene;
+      document
+        .querySelectorAll("[data-model-mode]")
+        .forEach((button) =>
+          button.setAttribute("aria-pressed", String(button === el)),
+        );
+      if (scene) modelViewer?.draw();
+      return;
+    }
+    if (el.dataset.reviewGrade && done(id)) {
+      gradeReview(id, el.dataset.reviewGrade === "recalled");
+      return;
+    }
     if (el.dataset.stage && r) {
       const dest = "#lesson/" + id + "/" + el.dataset.stage;
       if (location.hash !== dest) location.hash = dest;
@@ -671,6 +901,7 @@
     if (el.dataset.answer !== undefined && r) {
       r.answer = Number(el.dataset.answer);
       if (r.answer === lessons[id].correct) r.passed = true;
+      ensureReview(id);
       persist();
       document.querySelector("#lesson-panel").innerHTML = lessonPanel(id);
       document
@@ -758,6 +989,11 @@
       return;
     }
     const [, currentId] = route();
+    if (e.target.id === "study-prediction") {
+      state.records[currentId].prediction = e.target.value;
+      persist();
+      return;
+    }
     if (
       e.target.id === "project-notes" ||
       e.target.dataset.criterion !== undefined
@@ -792,7 +1028,7 @@
     if (e.key === key) {
       try {
         state = read();
-        if (!["lesson", "project"].includes(route()[0])) render();
+        if (!["lesson", "project", "review"].includes(route()[0])) render();
       } catch {}
     }
   });
