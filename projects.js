@@ -162,7 +162,7 @@ window.schoolProjects = {
   rl: {
     title: "Solve a slippery two-action MDP",
     brief:
-      "Compute a policy and check it against a simulator or spreadsheet. The agent starts at S. T is terminal and has value zero.",
+      "Compute a policy and check it against value iteration. The agent starts at S. T is terminal and has value zero.",
     concepts: ["bellman", "stochastic"],
     filename: "slippery-mdp.csv",
     data: [

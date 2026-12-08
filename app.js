@@ -90,12 +90,22 @@
     for (const path of paths) {
       const draft = raw.projects?.[path.id];
       if (!draft || typeof draft !== "object") continue;
+      const checked = schoolProjects[path.id].criteria.map(
+        (_, i) => draft.checked?.[i] === true,
+      );
+      const notes =
+        typeof draft.notes === "string" ? draft.notes.slice(0, 10000) : "";
       result.projects[path.id] = {
-        checked: schoolProjects[path.id].criteria.map(
-          (_, i) => draft.checked?.[i] === true,
-        ),
-        notes:
-          typeof draft.notes === "string" ? draft.notes.slice(0, 10000) : "",
+        checked,
+        notes,
+        legacyComplete:
+          draft.legacyComplete === true ||
+          (draft.legacyComplete === undefined &&
+            Boolean(notes.trim()) &&
+            checked.every(Boolean)),
+        workshop: draft.workshop
+          ? restoreWorkshop(schoolProjects[path.id], draft.workshop)
+          : null,
       };
     }
     if (ids.includes(raw.last) && result.records[raw.last])
@@ -207,7 +217,7 @@
   const started = (p) => p.lessons.some((id) => state.records[id]);
   const pct = (p) => Math.round((100 * count(p)) / p.lessons.length);
   function nav(n) {
-    return `<a href="#${n}" class="navlink" data-nav="${n}">${icon(n)}${names[n]}</a>`;
+    return `<a href="#${n}" class="navlink" data-nav="${n}">${icon(n === "projects" ? "layers" : n)}${names[n]}</a>`;
   }
   document.querySelector("#shell").innerHTML =
     `<aside class="sidebar" id="sidebar"><a href="#studio" class="brand"><img src="./brand.svg" alt=""><span>Vector<span> School</span></span></a><nav aria-label="Main navigation"><div class="railgroup"><div class="railtitle">Workspace</div>${["studio", "paths", "labs", "projects", "library"].map(nav).join("")}</div><div class="railgroup"><div class="railtitle">Personal</div>${nav("progress")}</div></nav><div class="railfoot"><a class="learner" href="#progress"><span class="avatar">${icon("user")}</span><span><strong>Local learner</strong><small>Personal workspace</small></span></a></div></aside><button class="scrim" aria-label="Close navigation"></button><div class="app"><header class="top"><div class="crumb"><button class="mobile-toggle" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">${icon("menu")}</button><a class="homecrumb" href="#studio">Workspace</a><span class="sep first">/</span><b id="crumb"></b></div><div class="topright"><span class="saved">${icon("save")}${saved ? "Local progress" : "Session only"}</span><a class="github" href="${repo}" target="_blank" rel="noopener">${icon("github")} GitHub</a></div></header><main id="main" tabindex="-1"></main></div>`;
@@ -276,13 +286,21 @@
     );
   }
   function newDraft(id) {
-    return { checked: schoolProjects[id].criteria.map(() => false), notes: "" };
+    return {
+      checked: schoolProjects[id].criteria.map(() => false),
+      notes: "",
+      workshop: null,
+      legacyComplete: false,
+    };
+  }
+  function projectVerified(id) {
+    return state.projects[id]?.workshop?.verified.every(Boolean) === true;
   }
   function projectDone(id) {
-    const draft = state.projects[id];
-    return Boolean(draft?.notes.trim() && draft.checked.every(Boolean));
+    return projectVerified(id) || state.projects[id]?.legacyComplete === true;
   }
   function projectStatus(id) {
+    if (projectVerified(id)) return "All steps verified";
     if (projectDone(id)) return "Self-assessed complete";
     return state.projects[id] ? "In progress" : "Ready to start";
   }
@@ -292,21 +310,27 @@
   function projectPage(id) {
     const project = schoolProjects[id];
     const draft = state.projects[id] || newDraft(id);
-    return `<div class="lesson-body"><div class="tags project-tags"><a class="tag" href="#path/${id}">${getPath(id).name}</a><span class="pill">Capstone</span></div>${intro(project.title, project.brief)}
-      <section class="panel lesson-text">
-        <h2>Baseline and starter data</h2><p>${project.baseline}</p>
-        <details class="project-data"><summary>Preview starter data</summary><pre>${esc(csv(project.data))}</pre></details>
+    return `<div class="capstone-page"><div class="tags project-tags"><a class="tag" href="#path/${id}">${getPath(id).name}</a><span class="pill">Capstone</span></div>${intro(project.title, project.brief)}
+      <details class="panel project-baseline">
+        <summary>Baseline, data, and related labs</summary>
+        <p>${project.baseline}</p>
+        <div class="project-data"><pre>${esc(csv(project.data))}</pre></div>
         <button class="outline" data-act="dataset">Download starter CSV</button>
-        <h3 class="subhead">Review related labs</h3><div class="tags">${project.concepts.map((id) => `<a class="tag" href="#lesson/${id}/experiment">${lessons[id].title}</a>`).join("")}</div>
-      </section>
+        <h3 class="subhead">Related labs</h3><div class="tags">${project.concepts.map((id) => `<a class="tag" href="#lesson/${id}/experiment">${lessons[id].title}</a>`).join("")}</div>
+      </details>
+      <section class="panel capstone-workshop" id="capstone-workshop"></section>
       <section class="block panel">
-        <h2>Project rubric</h2><p class="foot-note">Work in a spreadsheet or code, record your results below, and check each criterion when you have evidence for it.</p>
-        <div class="rubric">${project.criteria.map((criterion, index) => `<label><input type="checkbox" data-criterion="${index}" ${draft.checked[index] ? "checked" : ""}> <span>${criterion}</span></label>`).join("")}</div>
-        <label for="project-notes"><strong>Results and conclusions</strong></label>
+        <h2>Results and conclusions</h2>
+        <p class="foot-note">Record your results and what they mean. The checks validate your code. Use the reflection criteria to explain your findings.</p>
+        <details class="project-reflection"><summary>Reflection criteria</summary>
+          <div class="rubric">${project.criteria.map((criterion, index) => `<label><input type="checkbox" data-criterion="${index}" ${draft.checked[index] ? "checked" : ""}> <span>${criterion}</span></label>`).join("")}</div>
+        </details>
+        <label for="project-notes" class="sr">Results and conclusions</label>
         <textarea id="project-notes" maxlength="10000" rows="7" placeholder="Record baseline results, your comparison, and one limitation.">${esc(draft.notes)}</textarea>
-        <div class="action-row"><button class="outline" data-act="report">Download project report</button><span id="project-status" role="status" class="metadata">${projectStatus(id)}</span></div>
+        <div class="action-row"><button class="outline" data-act="report">Download project report</button><button class="outline" data-act="project-code">Download code</button><span id="project-status" role="status" class="metadata">${projectStatus(id)}</span></div>
       </section></div>`;
   }
+
   function csv(rows) {
     return (
       rows
@@ -378,7 +402,7 @@
         ],
         [
           paths.filter((p) => projectDone(p.id)).length + "/" + paths.length,
-          "Capstones self-assessed",
+          "Capstones completed",
         ],
       ]
         .map(
@@ -492,7 +516,7 @@
       body =
         intro(
           names.projects,
-          "Apply each branch with a starter dataset, a baseline, and a self-assessment rubric.",
+          "Write and run JavaScript in your browser. Each capstone includes three guided steps and automatic checks.",
         ) +
         `<div class="row-list">${paths.map((p) => projectRow(p.id)).join("")}</div>`;
     } else if (page === "project" && getPath(id)) {
@@ -523,6 +547,20 @@
       else a.removeAttribute("aria-current");
     });
     if (page === "studio") mountHero();
+    if (page === "project" && getPath(id)) {
+      mountWorkshop(
+        document.querySelector("#capstone-workshop"),
+        schoolProjects[id],
+        state.projects[id]?.workshop,
+        (workshop) => {
+          const draft = (state.projects[id] ||= newDraft(id));
+          draft.workshop = workshop;
+          persist([id]);
+          document.querySelector("#project-status").textContent =
+            projectStatus(id);
+        },
+      );
+    }
     if (page === "labs" || page === "library") filterCatalog();
     if (page === "lesson" && state.records[id]?.tab === "experiment") {
       updateLab(id);
@@ -577,7 +615,17 @@
           local.checked = local.checked.map(
             (checked, index) => checked || draft.checked[index],
           );
+          local.legacyComplete ||= draft.legacyComplete;
           if (!local.notes.trim()) local.notes = draft.notes;
+          if (
+            !local.workshop ||
+            local.workshop.code === schoolProjects[id].starter
+          )
+            local.workshop = draft.workshop || local.workshop;
+          else if (draft.workshop?.code === local.workshop.code)
+            local.workshop.verified = local.workshop.verified.map(
+              (passed, i) => passed || draft.workshop.verified[i],
+            );
         }
       }
       state.last = state.last || incoming.last;
@@ -654,6 +702,14 @@
         download(project.filename, "text/csv;charset=utf-8", csv(project.data));
         break;
       }
+      case "project-code": {
+        download(
+          id + "-project.js",
+          "text/javascript;charset=utf-8",
+          document.querySelector("#project-code").value,
+        );
+        break;
+      }
       case "report": {
         const project = schoolProjects[id];
         const draft = state.projects[id] || newDraft(id);
@@ -663,10 +719,16 @@
               `- [${draft.checked[i] ? "x" : " "}] ${criterion}`,
           )
           .join("\n");
+        const checks = project.steps
+          .map(
+            (step, i) =>
+              `- [${draft.workshop?.verified[i] ? "x" : " "}] ${step.title}`,
+          )
+          .join("\n");
         download(
           id + "-project-report.md",
           "text/markdown;charset=utf-8",
-          `# ${project.title}\n\n${project.brief}\n\n## Rubric\n\n${rubric}\n\n## Results and conclusions\n\n${draft.notes}\n`,
+          `# ${project.title}\n\n${project.brief}\n\n## Automatic checks\n\n${checks}\n\n## Reflection criteria\n\n${rubric}\n\n## Results and conclusions\n\n${draft.notes}\n`,
         );
         break;
       }

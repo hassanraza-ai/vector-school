@@ -1219,3 +1219,146 @@ select,
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+.capstone-page {
+  max-width: 1120px;
+}
+.capstone-workshop {
+  margin-top: 16px;
+}
+.project-baseline summary,
+.project-reflection summary,
+.workshop-result summary,
+.workshop-hint summary {
+  cursor: pointer;
+}
+.project-baseline summary,
+.project-reflection summary,
+.workshop-hint summary {
+  color: var(--purple);
+  font-weight: 600;
+}
+.project-baseline p,
+.project-reflection {
+  margin-top: 12px;
+}
+.workshop-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 17px;
+}
+.workshop-heading .pill {
+  white-space: nowrap;
+}
+.workshop-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.45fr);
+  gap: 22px;
+}
+.workshop-steps {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.workshop-steps button {
+  text-align: left;
+  font-size: 0.9rem;
+  padding: 8px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+}
+.workshop-steps button[aria-current] {
+  background: var(--soft);
+  border-color: #d9cae9;
+  color: #583592;
+  font-weight: 650;
+}
+#workshop-guide p,
+.workshop-tasks {
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+.workshop-tasks {
+  padding-left: 1.4rem;
+}
+.workshop-tasks li + li {
+  margin-top: 6px;
+}
+.workshop-signature {
+  display: block;
+  overflow-wrap: anywhere;
+  margin: 9px 0;
+  background: #f6f3fa;
+  padding: 7px;
+  border-radius: 5px;
+}
+.workshop-hint p {
+  padding-top: 6px;
+}
+.workshop-editor > label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 13px;
+  font:
+    600 0.85rem ui-monospace,
+    monospace;
+  background: #ede6f5;
+  color: #4a336c;
+  border-radius: 8px 8px 0 0;
+}
+.workshop-editor > label span {
+  font-weight: 400;
+}
+#project-code {
+  display: block;
+  width: 100%;
+  min-height: 230px;
+  padding: 12px;
+  color: #eee8f8;
+  border: 1px solid #393047;
+  border-radius: 0 0 8px 8px;
+  background: #262130;
+  font:
+    400 0.88rem/1.55 "IBM Plex Mono",
+    ui-monospace,
+    monospace;
+  tab-size: 2;
+  resize: vertical;
+}
+#code-help {
+  margin: 8px 0;
+}
+.workshop-failed {
+  color: #8a391e;
+}
+.workshop-result {
+  padding: 11px;
+  margin: 8px 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.workshop-result h4 {
+  margin-bottom: 7px;
+}
+.workshop-result details {
+  padding: 5px 0;
+  font-size: 0.88rem;
+}
+.workshop-result pre,
+.workshop-error {
+  background: #f5eff9;
+  color: #42324c;
+  border-radius: 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 8px;
+  margin: 6px 0;
+}
+@media (max-width: 970px) {
+  .workshop-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'nonce-vector-workshop' 'unsafe-eval'; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'"
+  />
+  <title>Capstone code runner</title>
+  <script nonce="vector-workshop">
+    // A fresh worker per run keeps learner code off both page threads.
+    function workerMain() {
+      const send = self.postMessage.bind(self);
+      function display(value, limit = 360) {
+        try {
+          const text =
+            typeof value === "string"
+              ? JSON.stringify(value)
+              : (JSON.stringify(value) ?? String(value));
+          return text.length > limit ? text.slice(0, limit) + "…" : text;
+        } catch {
+          return "[Value could not be displayed]";
+        }
+      }
+
+      function equals(actual, expected) {
+        if (typeof expected === "number")
+          return (
+            typeof actual === "number" &&
+            Number.isFinite(actual) &&
+            Math.abs(actual - expected) <=
+              1e-6 * Math.max(1, Math.abs(expected))
+          );
+        if (Array.isArray(expected))
+          return (
+            Array.isArray(actual) &&
+            actual.length === expected.length &&
+            expected.every((value, i) => equals(actual[i], value))
+          );
+        return actual === expected;
+      }
+
+      self.onmessage = ({ data: { code, steps, dataset } }) => {
+        self.onmessage = null;
+        const logs = [];
+        for (const level of ["log", "warn", "error"]) {
+          console[level] = (...values) => {
+            if (logs.length < 12)
+              logs.push(
+                values
+                  .slice(0, 6)
+                  .map((value) => display(value, 200))
+                  .join(" "),
+              );
+          };
+        }
+
+        try {
+          const load = new Function(
+            "DATA",
+            '"use strict";\n' +
+              code +
+              "\nreturn [" +
+              steps
+                .map(
+                  (step) =>
+                    `typeof ${step.name} === "function" ? ${step.name} : null`,
+                )
+                .join(",") +
+              "];",
+          );
+          const functions = load(dataset);
+          const results = steps.map((step, index) => ({
+            index: step.index,
+            cases: step.cases.map(({ label, args, expected }) => {
+              const entry = {
+                label,
+                input: display(args, 170),
+                expected: display(expected),
+                passed: false,
+              };
+              try {
+                if (!functions[index])
+                  throw Error(
+                    "Define the function " +
+                      step.name +
+                      " using the starter signature.",
+                  );
+                const actual = functions[index](...args);
+                return {
+                  ...entry,
+                  actual: display(actual),
+                  passed: equals(actual, expected),
+                };
+              } catch (error) {
+                return { ...entry, error: String(error).slice(0, 300) };
+              }
+            }),
+          }));
+          send({ results, logs });
+        } catch (error) {
+          send({ error: String(error).slice(0, 400), logs });
+        }
+      };
+    }
+
+    addEventListener("message", (event) => {
+      if (
+        window === parent ||
+        event.source !== parent ||
+        event.data?.type !== "vector-run"
+      )
+        return;
+      const { code, steps, dataset } = event.data;
+      if (
+        typeof code !== "string" ||
+        code.length > 20000 ||
+        !Array.isArray(steps) ||
+        !steps.every((step) => /^[a-zA-Z_$][\w$]*$/.test(step.name))
+      )
+        return;
+
+      const url = URL.createObjectURL(
+        new Blob(["(" + workerMain.toString() + ")()"], {
+          type: "text/javascript",
+        }),
+      );
+      let worker;
+      let timer;
+      function finish(result) {
+        clearTimeout(timer);
+        worker?.terminate();
+        URL.revokeObjectURL(url);
+        parent.postMessage({ type: "vector-result", ...result }, event.origin);
+      }
+      try {
+        worker = new Worker(url);
+        worker.onmessage = ({ data }) => finish(data);
+        worker.onerror = () =>
+          finish({
+            error:
+              "The JavaScript runner was interrupted. Try simplifying your code.",
+          });
+        timer = setTimeout(
+          () =>
+            finish({
+              error:
+                "Time limit reached. Check whether a loop or recursion has a stopping condition.",
+            }),
+          2500,
+        );
+        worker.postMessage({ code, steps, dataset });
+      } catch {
+        finish({
+          error: "This browser could not start the isolated JavaScript runner.",
+        });
+      }
+    });
+  </script>
+</html>
