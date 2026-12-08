@@ -2,6 +2,8 @@
 
 Start with an example you can predict by hand. Run it, inspect the result, then change one thing. The checkpoints below are suggested ways to demonstrate understanding. The linked courses and books provide deeper study and independent practice.
 
+For the full three-stage syllabus and independent capstone extensions, see the [advanced roadmap](ADVANCED-ROADMAP.md).
+
 ## Choosing a route
 
 | What you want to learn | Suggested order | What to bring |

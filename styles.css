@@ -1157,3 +1157,65 @@ select,
     scroll-behavior: auto !important;
   }
 }
+
+.curriculum-stages > section + section {
+  margin-top: 18px;
+}
+.curriculum-stages .stage-title {
+  justify-content: space-between;
+}
+.project-tags {
+  margin-bottom: 12px;
+}
+.project-data {
+  margin: 16px 0 12px;
+}
+.project-data summary {
+  cursor: pointer;
+  color: var(--purple);
+}
+.project-data pre {
+  overflow: auto;
+  max-height: 14rem;
+  padding: 12px;
+  border-radius: 8px;
+  background: #f6f3fa;
+  color: #514660;
+}
+.rubric {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0;
+}
+.rubric label {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.rubric input {
+  margin-top: 5px;
+  accent-color: var(--purple);
+}
+#project-notes {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid #d9d5df;
+  border-radius: 8px;
+  resize: vertical;
+  font: inherit;
+  color: var(--text);
+}
+#project-notes:focus-visible {
+  outline: 3px solid #9271d7;
+  outline-offset: 2px;
+}
+@media (min-width: 881px) {
+  .counter-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

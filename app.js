@@ -33,9 +33,10 @@
     paths: "Learning paths",
     labs: "Interactive labs",
     library: "Resource library",
+    projects: "Projects",
     progress: "My progress",
   };
-  const ids = Object.keys(lessons);
+  const ids = paths.flatMap((path) => path.lessons);
   const pathOf = (id) => paths.find((p) => p.lessons.includes(id));
   const getPath = (id) => paths.find((p) => p.id === id);
   const esc = (s) =>
@@ -56,7 +57,7 @@
     heroObserver = null,
     drawing = 0,
     heroAngle = 32;
-  const empty = () => ({ version: 1, records: {}, last: null });
+  const empty = () => ({ version: 1, records: {}, projects: {}, last: null });
   function normalize(raw) {
     if (
       !raw ||
@@ -84,6 +85,17 @@
           : "theory",
         answer,
         values: cleanValues(id, r.values),
+      };
+    }
+    for (const path of paths) {
+      const draft = raw.projects?.[path.id];
+      if (!draft || typeof draft !== "object") continue;
+      result.projects[path.id] = {
+        checked: schoolProjects[path.id].criteria.map(
+          (_, i) => draft.checked?.[i] === true,
+        ),
+        notes:
+          typeof draft.notes === "string" ? draft.notes.slice(0, 10000) : "",
       };
     }
     if (ids.includes(raw.last) && result.records[raw.last])
@@ -143,7 +155,7 @@
     notice =
       "Local progress could not be read. You can export your work from My progress.";
   }
-  function persist() {
+  function persist(editedProjects = []) {
     try {
       // Keep achievements earned in a second tab between storage events.
       let previous;
@@ -158,6 +170,9 @@
           state.records[id].explored ||= old.explored;
           state.records[id].passed ||= old.passed;
         }
+      }
+      for (const [id, draft] of Object.entries(previous.projects)) {
+        if (!editedProjects.includes(id)) state.projects[id] = draft;
       }
       localStorage.setItem(key, JSON.stringify(state));
       saved = true;
@@ -195,17 +210,17 @@
     return `<a href="#${n}" class="navlink" data-nav="${n}">${icon(n)}${names[n]}</a>`;
   }
   document.querySelector("#shell").innerHTML =
-    `<aside class="sidebar" id="sidebar"><a href="#studio" class="brand"><img src="./brand.svg" alt=""><span>Vector<span> School</span></span></a><nav aria-label="Main navigation"><div class="railgroup"><div class="railtitle">Workspace</div>${["studio", "paths", "labs", "library"].map(nav).join("")}</div><div class="railgroup"><div class="railtitle">Personal</div>${nav("progress")}</div></nav><div class="railfoot"><a class="learner" href="#progress"><span class="avatar">${icon("user")}</span><span><strong>Local learner</strong><small>Personal workspace</small></span></a></div></aside><button class="scrim" aria-label="Close navigation"></button><div class="app"><header class="top"><div class="crumb"><button class="mobile-toggle" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">${icon("menu")}</button><a class="homecrumb" href="#studio">Workspace</a><span class="sep first">/</span><b id="crumb"></b></div><div class="topright"><span class="saved">${icon("save")}${saved ? "Local progress" : "Session only"}</span><a class="github" href="${repo}" target="_blank" rel="noopener">${icon("github")} GitHub</a></div></header><main id="main" tabindex="-1"></main></div>`;
+    `<aside class="sidebar" id="sidebar"><a href="#studio" class="brand"><img src="./brand.svg" alt=""><span>Vector<span> School</span></span></a><nav aria-label="Main navigation"><div class="railgroup"><div class="railtitle">Workspace</div>${["studio", "paths", "labs", "projects", "library"].map(nav).join("")}</div><div class="railgroup"><div class="railtitle">Personal</div>${nav("progress")}</div></nav><div class="railfoot"><a class="learner" href="#progress"><span class="avatar">${icon("user")}</span><span><strong>Local learner</strong><small>Personal workspace</small></span></a></div></aside><button class="scrim" aria-label="Close navigation"></button><div class="app"><header class="top"><div class="crumb"><button class="mobile-toggle" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">${icon("menu")}</button><a class="homecrumb" href="#studio">Workspace</a><span class="sep first">/</span><b id="crumb"></b></div><div class="topright"><span class="saved">${icon("save")}${saved ? "Local progress" : "Session only"}</span><a class="github" href="${repo}" target="_blank" rel="noopener">${icon("github")} GitHub</a></div></header><main id="main" tabindex="-1"></main></div>`;
   const main = document.querySelector("main");
   const intro = (title, sub) =>
     `<div class="intro"><h1>${title}</h1><p>${sub}</p></div>`;
   function pathCard(p) {
-    return `<a class="card" href="#path/${p.id}"><div class="cover">${pathCover(p.id)}</div><div class="card-body"><div class="metadata"><span class="difficulty"><span class="bars-icon ${p.level === "Intermediate" ? "mid" : ""}" aria-hidden="true"><i></i><i></i><i></i></span>${p.level}</span><span>·</span><span>${p.lessons.length} lessons</span></div><h3>${p.name}</h3><p>${p.desc}</p><div class="card-foot"><span class="progress-inline"><span class="track"><span style="width:${pct(p)}%"></span></span>${pct(p)}% complete</span>${icon("chevron")}</div></div></a>`;
+    return `<a class="card" href="#path/${p.id}"><div class="cover">${pathCover(p.id)}</div><div class="card-body"><div class="metadata"><span>Beginner to advanced</span><span>·</span><span>${p.lessons.length} lessons</span></div><h3>${p.name}</h3><p>${p.desc}</p><div class="card-foot"><span class="progress-inline"><span class="track"><span style="width:${pct(p)}%"></span></span>${pct(p)}% complete</span>${icon("chevron")}</div></div></a>`;
   }
   function lessonRow(id, tab = "") {
     const l = lessons[id],
       p = pathOf(id);
-    return `<a class="row" href="#lesson/${id}${tab ? "/" + tab : ""}"><span class="ico-tile">${icon(done(id) ? "check" : tab === "experiment" ? "labs" : "book")}</span><span class="row-main"><b>${l.title}</b><span>${p.name} · ${done(id) ? "Completed" : l.intro}</span></span>${icon("chevron")}</a>`;
+    return `<a class="row" href="#lesson/${id}${tab ? "/" + tab : ""}"><span class="ico-tile">${icon(done(id) ? "check" : tab === "experiment" ? "labs" : "book")}</span><span class="row-main"><b>${l.title}</b><span>${p.name} · ${l.level} · ${done(id) ? "Completed" : l.intro}</span></span>${icon("chevron")}</a>`;
   }
   function studio() {
     return (
@@ -216,7 +231,7 @@
       `
     <section class="feature" aria-labelledby="featured"><div class="feature-copy"><div class="eyebrow">${icon("labs")} Featured lab</div><h2 id="featured">Exploring gradient descent</h2><p>Navigate a loss landscape and discover how a model learns, one step at a time.</p><div class="hero-actions"><a class="hero-button" href="#lesson/descent/experiment">${icon("play")} Launch lab</a><span class="type-mark">${icon("cube")} 3D simulation</span></div></div><div class="surface-wrap"><canvas id="hero-surface" aria-label="A purple wireframe loss landscape with two hills and a valley"></canvas><button class="rotate" data-act="rotate" aria-label="Rotate loss landscape">${icon("rotate")} Rotate</button></div></section>
     ${state.last ? `<section class="continue"><div class="section-head"><h2>Continue learning</h2></div><div class="row-list">${resumeRow()}</div></section>` : ""}
-    <section class="block"><div class="section-head"><div><h2>Learning paths</h2><p>Start with the foundations, then choose a branch.</p></div><a class="text-btn" href="#paths">${icon("paths")} View roadmap</a></div><div class="cards">${paths.slice(0, 3).map(pathCard).join("")}</div></section>
+    <section class="block"><div class="section-head"><div><h2>Learning paths</h2><p>Eight paths with beginner, intermediate, and advanced lessons.</p></div><a class="text-btn" href="#paths">${icon("paths")} View roadmap</a></div><div class="cards">${paths.slice(0, 3).map(pathCard).join("")}</div></section>
     <section class="block"><div class="section-head"><div><h2>Explore the labs</h2><p>Experiment with a concept in a few minutes.</p></div><a class="text-btn" href="#labs">All labs ${icon("chevron")}</a></div><div class="row-list">${["edges", "attention", "reward"].map((id) => lessonRow(id, "experiment")).join("")}</div></section>`
     );
   }
@@ -239,7 +254,7 @@
     return (
       intro(
         "Learning paths",
-        "Follow the suggested order or enter any path. Each path shows the concepts it builds on.",
+        "Follow the prerequisites between branches. Each path has three stages and a capstone project.",
       ) +
       groups
         .map(
@@ -253,11 +268,54 @@
     const next = p.lessons.find((id) => !done(id)) || p.lessons[0];
     return (
       intro(p.name, p.desc) +
-      `<div class="grid2"><div class="path-panel"><div class="cover">${pathCover(p.id)}</div><div class="path-summary"><div class="metadata">${p.level} · ${p.lessons.length} lessons · ${pct(p)}% complete</div><h2 class="subhead">Before you start</h2>${p.prereq.length ? `<p>Review these paths or bring equivalent experience.</p><div class="tags">${p.prereq.map((id) => `<a class="tag" href="#path/${id}">${getPath(id).name}</a>`).join("")}</div>` : "<p>Start here with basic arithmetic. The interactive lessons run in your browser.</p>"}<div class="action-row"><a class="primary" href="#lesson/${next}">${pct(p) === 100 ? "Revisit path" : started(p) ? "Continue path" : "Start path"}</a></div></div></div><section><h2 class="stage-title">Lessons in this path</h2><div class="row-list">${p.lessons.map((id) => lessonRow(id)).join("")}</div></section></div><section class="block"><div class="section-head"><h2>Further study</h2><a class="text-btn" href="#library/${p.id}">Path resources ${icon("chevron")}</a></div><div class="resources">${schoolResources
+      `<div class="grid2"><div class="path-panel"><div class="cover">${pathCover(p.id)}</div><div class="path-summary"><div class="metadata">${p.lessons.length} lessons · ${pct(p)}% complete</div><h2 class="subhead">Before you start</h2>${p.prereq.length ? `<p>Review these paths or bring equivalent experience.</p><div class="tags">${p.prereq.map((id) => `<a class="tag" href="#path/${id}">${getPath(id).name}</a>`).join("")}</div>` : "<p>Start here with basic arithmetic. The interactive lessons run in your browser.</p>"}<div class="action-row"><a class="primary" href="#lesson/${next}">${pct(p) === 100 ? "Revisit path" : started(p) ? "Continue path" : "Start path"}</a></div></div></div><section class="curriculum-stages" aria-label="Lessons in this path">${p.stages.map((stage) => `<section><h2 class="stage-title">${stage.name} <span class="metadata">${stage.lessons.filter(done).length}/${stage.lessons.length} complete</span></h2><div class="row-list">${stage.lessons.map((id) => lessonRow(id)).join("")}</div></section>`).join("")}</section></div><section class="block"><div class="section-head"><h2>Capstone project</h2></div><div class="row-list">${projectRow(p.id)}</div></section><section class="block"><div class="section-head"><h2>Further study</h2><a class="text-btn" href="#library/${p.id}">Path resources ${icon("chevron")}</a></div><div class="resources">${schoolResources
         .filter((r) => r.branch === p.id)
         .slice(0, 2)
         .map(resource)
         .join("")}</div></section>`
+    );
+  }
+  function newDraft(id) {
+    return { checked: schoolProjects[id].criteria.map(() => false), notes: "" };
+  }
+  function projectDone(id) {
+    const draft = state.projects[id];
+    return Boolean(draft?.notes.trim() && draft.checked.every(Boolean));
+  }
+  function projectStatus(id) {
+    if (projectDone(id)) return "Self-assessed complete";
+    return state.projects[id] ? "In progress" : "Ready to start";
+  }
+  function projectRow(id) {
+    return `<a href="#project/${id}" class="row"><span class="ico-tile">${icon(projectDone(id) ? "check" : "layers")}</span><span class="row-main"><b>${schoolProjects[id].title}</b><span>${getPath(id).name} · ${projectStatus(id)}</span></span>${icon("chevron")}</a>`;
+  }
+  function projectPage(id) {
+    const project = schoolProjects[id];
+    const draft = state.projects[id] || newDraft(id);
+    return `<div class="lesson-body"><div class="tags project-tags"><a class="tag" href="#path/${id}">${getPath(id).name}</a><span class="pill">Capstone</span></div>${intro(project.title, project.brief)}
+      <section class="panel lesson-text">
+        <h2>Baseline and starter data</h2><p>${project.baseline}</p>
+        <details class="project-data"><summary>Preview starter data</summary><pre>${esc(csv(project.data))}</pre></details>
+        <button class="outline" data-act="dataset">Download starter CSV</button>
+        <h3 class="subhead">Review related labs</h3><div class="tags">${project.concepts.map((id) => `<a class="tag" href="#lesson/${id}/experiment">${lessons[id].title}</a>`).join("")}</div>
+      </section>
+      <section class="block panel">
+        <h2>Project rubric</h2><p class="foot-note">Work in a spreadsheet or code, record your results below, and check each criterion when you have evidence for it.</p>
+        <div class="rubric">${project.criteria.map((criterion, index) => `<label><input type="checkbox" data-criterion="${index}" ${draft.checked[index] ? "checked" : ""}> <span>${criterion}</span></label>`).join("")}</div>
+        <label for="project-notes"><strong>Results and conclusions</strong></label>
+        <textarea id="project-notes" maxlength="10000" rows="7" placeholder="Record baseline results, your comparison, and one limitation.">${esc(draft.notes)}</textarea>
+        <div class="action-row"><button class="outline" data-act="report">Download project report</button><span id="project-status" role="status" class="metadata">${projectStatus(id)}</span></div>
+      </section></div>`;
+  }
+  function csv(rows) {
+    return (
+      rows
+        .map((row) =>
+          row
+            .map((cell) => '"' + String(cell).replaceAll('"', '""') + '"')
+            .join(","),
+        )
+        .join("\n") + "\n"
     );
   }
   function resource(r) {
@@ -272,7 +330,7 @@
           ? `${schoolResources.length} readings, courses, and tools selected for the roadmap. Each includes a study prompt.`
           : "Manipulate a model, test a prediction, and check your understanding.",
       ) +
-      `<div class="toolbar"><input id="search" type="search" aria-label="Search ${isLib ? "resources" : "labs"}" placeholder="Search ${isLib ? "resources" : "labs"}…"><select id="branch-filter" aria-label="Filter by learning path"><option value="">All learning paths</option>${paths.map((p) => `<option value="${p.id}" ${filter === p.id ? "selected" : ""}>${p.name}</option>`).join("")}</select></div><div id="results"></div>${isLib ? `<p class="foot-note"><a class="text-btn" target="_blank" rel="noopener" href="${repo}/blob/main/docs/CURRICULUM.md">Read the curriculum research guide ${icon("external")}</a></p>` : ""}`
+      `<div class="toolbar"><input id="search" type="search" aria-label="Search ${isLib ? "resources" : "labs"}" placeholder="Search ${isLib ? "resources" : "labs"}…"><select id="branch-filter" aria-label="Filter by learning path"><option value="">All learning paths</option>${paths.map((p) => `<option value="${p.id}" ${filter === p.id ? "selected" : ""}>${p.name}</option>`).join("")}</select></div><div id="results"></div>${isLib ? `<p class="foot-note"><a class="text-btn" target="_blank" rel="noopener" href="${repo}/blob/main/docs/CURRICULUM.md">Read the curriculum research guide ${icon("external")}</a></p><p class="foot-note"><a class="text-btn" target="_blank" rel="noopener" href="${repo}/blob/main/docs/ADVANCED-ROADMAP.md">Advanced roadmap and sources ${icon("external")}</a></p>` : ""}`
     );
   }
   function filterCatalog() {
@@ -306,7 +364,7 @@
     return (
       intro(
         "My progress",
-        "Your lessons and experiments are saved in this browser on this device.",
+        "Your lessons, experiments, and project notes are saved in this browser.",
       ) +
       `<div class="counter-grid">${[
         [completed + "/" + ids.length, "Lessons completed"],
@@ -317,6 +375,10 @@
         [
           ids.filter((id) => state.records[id]?.explored).length,
           "Lab goals reached",
+        ],
+        [
+          paths.filter((p) => projectDone(p.id)).length + "/" + paths.length,
+          "Capstones self-assessed",
         ],
       ]
         .map(
@@ -329,6 +391,13 @@
           ? `<section class="block"><div class="section-head"><h2>Completed lessons</h2></div><div class="row-list">${ids
               .filter(done)
               .map((id) => lessonRow(id))
+              .join("")}</div></section>`
+          : ""
+      }${
+        paths.some((p) => state.projects[p.id])
+          ? `<section class="block"><div class="section-head"><h2>My projects</h2></div><div class="row-list">${paths
+              .filter((p) => state.projects[p.id])
+              .map((p) => projectRow(p.id))
               .join("")}</div></section>`
           : ""
       }<section class="block panel"><h2>Progress backup</h2><p class="foot-note">Export a file to keep a copy or move to another device. Importing merges your completed work with this browser’s progress.</p><div class="action-row"><button class="outline" data-act="export">Export progress</button><button class="outline" data-act="import">Import progress</button><input type="file" accept=".json,application/json" id="backup" hidden></div><div id="backup-status" role="status" class="foot-note"></div></section>`
@@ -344,7 +413,7 @@
       r.tab = tab;
       persist();
     }
-    return `<div class="lesson-body"><div class="tags" style="margin-bottom:12px"><a class="tag" href="#path/${p.id}">${p.name}</a><span class="metadata">Lesson ${p.lessons.indexOf(id) + 1} of ${p.lessons.length}</span></div>${intro(l.title, l.intro)}<nav class="lesson-nav" aria-label="Lesson steps">${stages.map((s, i) => `<button data-stage="${s}" class="${r.tab === s ? "active" : ""}" aria-current="${r.tab === s ? "step" : "false"}">${i + 1}. ${titleCase(s)}</button>`).join("")}</nav><section class="panel" id="lesson-panel">${lessonPanel(id)}</section></div>`;
+    return `<div class="lesson-body"><div class="tags" style="margin-bottom:12px"><a class="tag" href="#path/${p.id}">${p.name}</a><span class="pill">${l.level}</span><span class="metadata">Lesson ${p.lessons.indexOf(id) + 1} of ${p.lessons.length}</span></div>${intro(l.title, l.intro)}<nav class="lesson-nav" aria-label="Lesson steps">${stages.map((s, i) => `<button data-stage="${s}" class="${r.tab === s ? "active" : ""}" aria-current="${r.tab === s ? "step" : "false"}">${i + 1}. ${titleCase(s)}</button>`).join("")}</nav><section class="panel" id="lesson-panel">${lessonPanel(id)}</section></div>`;
   }
   function lessonPanel(id) {
     const r = state.records[id],
@@ -354,7 +423,7 @@
     if (r.tab === "experiment")
       return `<h2>Experiment</h2><p class="foot-note">${l.task}</p><div class="lab-screen"><div id="plot"></div><div class="metric" id="metric"></div></div><div class="ctrls">${labs[id].controls.map((c) => `<label class="lab-control">${esc(c.label)}${c.options ? `<select data-control="${c.key}">${c.options.map((v) => `<option ${r.values[c.key] === v ? "selected" : ""}>${esc(v)}</option>`).join("")}</select>` : `<output for="control-${c.key}" id="out-${c.key}">${r.values[c.key]}</output><input id="control-${c.key}" data-control="${c.key}" type="range" min="${c.min}" max="${c.max}" step="${c.step}" value="${r.values[c.key]}">`}</label>`).join("")}</div>${id === "descent" ? '<button class="primary" data-act="step">Take optimizer step</button> ' : ""}<button class="outline" data-act="reset">Reset experiment</button><p id="goal-status" class="check-status" role="status"></p><div class="action-row"><button class="primary" data-stage="checkpoint">Go to checkpoint</button></div>`;
     const next = pathOf(id).lessons[pathOf(id).lessons.indexOf(id) + 1];
-    return `<h2>Check your understanding</h2><p style="margin:12px 0 17px">${l.question}</p>${l.answers.map((a, i) => `<button class="choice ${r.answer === i ? (i === l.correct ? "right" : "wrong") : ""}" data-answer="${i}"><span class="answer-symbol">${"ABC"[i]}</span>${a}</button>`).join("")}<div role="status" class="feedback">${r.answer === null ? "" : r.answer === l.correct ? `<strong>Correct.</strong> ${l.reason}` : "Try again. Revisit the worked example or change a control in the experiment."}</div>${r.passed ? `<div class="example">${r.explored ? `<strong class="success">Lesson complete</strong><p>You reached the experiment goal and passed the checkpoint.</p><div class="action-row"><a class="primary" href="${next ? "#lesson/" + next : "#path/" + pathOf(id).id}">${next ? "Next lesson" : "Return to path"}</a></div>` : '<strong>Checkpoint passed</strong><p>Reach the experiment goal to complete this lesson.</p><button class="text-btn" data-stage="experiment">Open experiment</button>'}</div>` : ""}`;
+    return `<h2>Check your understanding</h2><p style="margin:12px 0 17px">${l.question}</p>${l.answers.map((a, i) => `<button class="choice ${r.answer === i ? (i === l.correct ? "right" : "wrong") : ""}" data-answer="${i}"><span class="answer-symbol">${"ABC"[i]}</span>${a}</button>`).join("")}<div role="status" class="feedback">${r.answer === null ? "" : r.answer === l.correct ? `<strong>Correct.</strong> ${l.reason}` : "Try again. Revisit the worked example or change a control in the experiment."}</div>${r.passed ? `<div class="example">${r.explored ? `<strong class="success">Lesson complete</strong><p>You reached the experiment goal and passed the checkpoint.</p><div class="action-row"><a class="primary" href="${next ? "#lesson/" + next : "#project/" + pathOf(id).id}">${next ? "Next lesson" : "Open capstone"}</a></div>` : '<strong>Checkpoint passed</strong><p>Reach the experiment goal to complete this lesson.</p><button class="text-btn" data-stage="experiment">Open experiment</button>'}</div>` : ""}`;
   }
   function updateLab(id, save = false) {
     const r = state.records[id],
@@ -419,6 +488,17 @@
       navPage = "paths";
       title = getPath(id).name;
       body = pathPage(getPath(id));
+    } else if (page === "projects") {
+      body =
+        intro(
+          names.projects,
+          "Apply each branch with a starter dataset, a baseline, and a self-assessment rubric.",
+        ) +
+        `<div class="row-list">${paths.map((p) => projectRow(p.id)).join("")}</div>`;
+    } else if (page === "project" && getPath(id)) {
+      navPage = "projects";
+      title = schoolProjects[id].title;
+      body = projectPage(id);
     } else if (page === "lesson" && ids.includes(id)) {
       navPage = "labs";
       title = lessons[id].title;
@@ -465,15 +545,12 @@
       .querySelector(".mobile-toggle")
       .setAttribute("aria-expanded", String(open));
   }
-  function download() {
-    const blob = new Blob([JSON.stringify(state, null, 2)], {
-        type: "application/json",
-      }),
-      url = URL.createObjectURL(blob),
-      a = document.createElement("a");
-    a.href = url;
-    a.download = "vector-school-progress.json";
-    a.click();
+  function download(filename, type, data) {
+    const url = URL.createObjectURL(new Blob([data], { type }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    link.click();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
   }
   async function importFile(file) {
@@ -493,8 +570,18 @@
           }
         }
       }
+      for (const [id, draft] of Object.entries(incoming.projects)) {
+        const local = state.projects[id];
+        if (!local) state.projects[id] = draft;
+        else {
+          local.checked = local.checked.map(
+            (checked, index) => checked || draft.checked[index],
+          );
+          if (!local.notes.trim()) local.notes = draft.notes;
+        }
+      }
       state.last = state.last || incoming.last;
-      persist();
+      persist(Object.keys(incoming.projects));
       render();
       message = "Progress imported.";
     } catch {
@@ -553,11 +640,36 @@
         });
         break;
       case "export":
-        download();
+        download(
+          "vector-school-progress.json",
+          "application/json",
+          JSON.stringify(state, null, 2),
+        );
         break;
       case "import":
         document.querySelector("#backup").click();
         break;
+      case "dataset": {
+        const project = schoolProjects[id];
+        download(project.filename, "text/csv;charset=utf-8", csv(project.data));
+        break;
+      }
+      case "report": {
+        const project = schoolProjects[id];
+        const draft = state.projects[id] || newDraft(id);
+        const rubric = project.criteria
+          .map(
+            (criterion, i) =>
+              `- [${draft.checked[i] ? "x" : " "}] ${criterion}`,
+          )
+          .join("\n");
+        download(
+          id + "-project-report.md",
+          "text/markdown;charset=utf-8",
+          `# ${project.title}\n\n${project.brief}\n\n## Rubric\n\n${rubric}\n\n## Results and conclusions\n\n${draft.notes}\n`,
+        );
+        break;
+      }
       case "reset":
         r.values = defaults(id);
         persist();
@@ -583,6 +695,19 @@
       filterCatalog();
       return;
     }
+    const [, currentId] = route();
+    if (
+      e.target.id === "project-notes" ||
+      e.target.dataset.criterion !== undefined
+    ) {
+      const draft = (state.projects[currentId] ||= newDraft(currentId));
+      if (e.target.id === "project-notes") draft.notes = e.target.value;
+      else draft.checked[Number(e.target.dataset.criterion)] = e.target.checked;
+      persist([currentId]);
+      document.querySelector("#project-status").textContent =
+        projectStatus(currentId);
+      return;
+    }
     const k = e.target.dataset.control;
     if (!k) return;
     const [, id] = route(),
@@ -605,7 +730,7 @@
     if (e.key === key) {
       try {
         state = read();
-        if (route()[0] !== "lesson") render();
+        if (!["lesson", "project"].includes(route()[0])) render();
       } catch {}
     }
   });
