@@ -509,5 +509,9 @@
     };
   }
 
-  Object.assign(window, { modelInfo: info, mountModel });
+  function registerLessonModel(id, description, render) {
+    info[id] = description;
+    scenes[id] = render;
+  }
+  Object.assign(window, { modelInfo: info, mountModel, registerLessonModel });
 })();

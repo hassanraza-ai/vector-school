@@ -2,11 +2,11 @@
 
 [Open the school](https://hassanraza-ai.github.io/vector-school/) · [Explore the curriculum](docs/CURRICULUM.md) · [Advanced roadmap and sources](docs/ADVANCED-ROADMAP.md)
 
-Vector School is an open-source, browser-based introduction to artificial intelligence. Its eight learning paths contain 48 interactive lessons across beginner, intermediate, and advanced stages. Each pairs a prediction and worked example with a visual experiment, a retrieval checkpoint, and a connection to the capstone. The review queue brings completed lessons back with fresh examples. [Learning design and evidence](docs/LEARNING-DESIGN.md) The resource library has 27 study prompts linked to first-party courses, textbooks, and tools.
+Vector School is an open-source, browser-based introduction to artificial intelligence. Its eight learning paths contain 58 interactive lessons across beginner, intermediate, and advanced stages. Each pairs a prediction and worked example with a visual experiment, a retrieval checkpoint, and a connection to the capstone. The review queue brings completed lessons back with fresh examples. [Learning design and evidence](docs/LEARNING-DESIGN.md) The resource library has 27 study prompts linked to first-party courses, textbooks, and tools.
 
 ## Learn
 
-Start with the quality-control project in **Learning studio**, or open **3D models** for eight interactive scenes. Rotate, tilt, and zoom to examine each model. Change the experiment controls to test a prediction, or switch to the 2D or data view. Open **Learning paths** for the recommended sequence and each path's prerequisites. All paths are open.
+Start with the quality-control project in **Learning studio**, or open **3D models** for sixteen interactive scenes. Rotate, tilt, and zoom to examine each model. Change the experiment controls to test a prediction, or switch to the 2D or data view. Open **Learning paths** for the recommended sequence and each path's prerequisites. All paths are open.
 
 - Foundations leads to machine learning and classical search.
 - Machine learning leads to neural networks and responsible AI.
@@ -16,6 +16,10 @@ Start with the quality-control project in **Learning studio**, or open **3D mode
 Each branch ends with a browser-based JavaScript capstone. Start with the editable starter functions, follow three guided steps, and run one step or all checks. Feedback shows the input, expected result, actual result, or error for each case. All three checks must pass for automatic completion. You can keep reflection notes and download your code, starter CSV, or Markdown report.
 
 A lesson counts as complete after you reach its experiment goal and answer its checkpoint correctly. You can revisit a completed experiment and change parameters. The studio remembers your last lesson.
+
+## Textbook companion
+
+The [textbook companion](https://hassanraza-ai.github.io/vector-school/#textbook) follows Stuart Russell and Peter Norvig’s *Artificial Intelligence: A Modern Approach*, third edition. It maps all 27 chapters to study topics and links school activities where available. Ten original activities, including eight interactive 3D demonstrations, are woven into the regular courses with their own quizzes, retrieval prompts, and reading citations. The reference edition is described on the [authors’ website](https://aima.cs.berkeley.edu/3rd-ed/). Local book files belong in the ignored `books/` directory.
 
 ## Progress
 

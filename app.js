@@ -35,6 +35,7 @@
     paths: "Learning paths",
     labs: "Interactive labs",
     library: "Resource library",
+    textbook: "Textbook companion",
     projects: "Projects",
     progress: "My progress",
   };
@@ -265,10 +266,10 @@
   const started = (p) => p.lessons.some((id) => state.records[id]);
   const pct = (p) => Math.round((100 * count(p)) / p.lessons.length);
   function nav(n) {
-    return `<a href="#${n}" class="navlink" data-nav="${n}">${icon({ projects: "layers", models: "cube", review: "rotate" }[n] || n)}${names[n]}</a>`;
+    return `<a href="#${n}" class="navlink" data-nav="${n}">${icon({ projects: "layers", models: "cube", review: "rotate", textbook: "book" }[n] || n)}${names[n]}</a>`;
   }
   document.querySelector("#shell").innerHTML =
-    `<aside class="sidebar" id="sidebar"><a href="#studio" class="brand"><img src="./brand.svg" alt=""><span>Vector<span> School</span></span></a><nav aria-label="Main navigation"><div class="railgroup"><div class="railtitle">Workspace</div>${["studio", "paths", "models", "labs", "projects", "library"].map(nav).join("")}</div><div class="railgroup"><div class="railtitle">Personal</div>${nav("review")}${nav("progress")}</div></nav><div class="railfoot"><a class="learner" href="#progress"><span class="avatar">${icon("user")}</span><span><strong>Local learner</strong><small>Personal workspace</small></span></a></div></aside><button class="scrim" aria-label="Close navigation"></button><div class="app"><header class="top"><div class="crumb"><button class="mobile-toggle" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">${icon("menu")}</button><a class="homecrumb" href="#studio">Workspace</a><span class="sep first">/</span><b id="crumb"></b></div><div class="topright"><span class="saved">${icon("save")}${saved ? "Local progress" : "Session only"}</span><a class="github" href="${repo}" target="_blank" rel="noopener">${icon("github")} GitHub</a></div></header><main id="main" tabindex="-1"></main></div>`;
+    `<aside class="sidebar" id="sidebar"><a href="#studio" class="brand"><img src="./brand.svg" alt=""><span>Vector<span> School</span></span></a><nav aria-label="Main navigation"><div class="railgroup"><div class="railtitle">Workspace</div>${["studio", "paths", "models", "labs", "projects", "textbook", "library"].map(nav).join("")}</div><div class="railgroup"><div class="railtitle">Personal</div>${nav("review")}${nav("progress")}</div></nav><div class="railfoot"><a class="learner" href="#progress"><span class="avatar">${icon("user")}</span><span><strong>Local learner</strong><small>Personal workspace</small></span></a></div></aside><button class="scrim" aria-label="Close navigation"></button><div class="app"><header class="top"><div class="crumb"><button class="mobile-toggle" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">${icon("menu")}</button><a class="homecrumb" href="#studio">Workspace</a><span class="sep first">/</span><b id="crumb"></b></div><div class="topright"><span class="saved">${icon("save")}${saved ? "Local progress" : "Session only"}</span><a class="github" href="${repo}" target="_blank" rel="noopener">${icon("github")} GitHub</a></div></header><main id="main" tabindex="-1"></main></div>`;
   const main = document.querySelector("main");
   const intro = (title, sub) =>
     `<div class="intro"><h1>${title}</h1><p>${sub}</p></div>`;
@@ -290,6 +291,7 @@
     <section class="feature" aria-labelledby="featured"><div class="feature-copy"><div class="eyebrow">${icon("labs")} Featured lab</div><h2 id="featured">Exploring gradient descent</h2><p>Navigate a loss landscape and discover how a model learns, one step at a time.</p><div class="hero-actions"><a class="hero-button" href="#models">${icon("play")} Explore 3D models</a><span class="type-mark">${icon("cube")} 3D simulation</span></div></div><div class="surface-wrap"><canvas id="hero-surface" aria-label="A purple wireframe loss landscape with two hills and a valley"></canvas><button class="rotate" data-act="rotate" aria-label="Rotate loss landscape">${icon("rotate")} Rotate</button></div></section>
     <section class="continue"><div class="section-head"><h2>${state.last ? "Continue learning" : "Start a course"}</h2><a class="text-btn" href="#review">${dueReviews().length ? `${dueReviews().length} due for review` : "Review lessons"}</a></div><div class="row-list">${state.last ? resumeRow() : `<a class="row" href="#path/foundations"><span class="ico-tile">${icon("layers")}</span><span class="row-main"><b>Design a quality-control rule</b><span>AI Foundations · Use data to decide when to inspect a part.</span></span>${icon("chevron")}</a>`}</div></section>
     <section class="block"><div class="section-head"><div><h2>Learning paths</h2><p>Eight paths with beginner, intermediate, and advanced lessons.</p></div><a class="text-btn" href="#paths">${icon("paths")} View roadmap</a></div><div class="cards">${paths.slice(0, 3).map(pathCard).join("")}</div></section>
+    <section class="block"><div class="section-head"><div><h2>Textbook companion</h2><p>Practice core ideas from Russell and Norvig’s third edition.</p></div><a class="text-btn" href="#textbook">Open companion ${icon("book")}</a></div></section>
     <section class="block"><div class="section-head"><div><h2>Explore the labs</h2><p>Experiment with a concept in a few minutes.</p></div><a class="text-btn" href="#labs">All labs ${icon("chevron")}</a></div><div class="row-list">${["edges", "attention", "reward"].map((id) => lessonRow(id, "experiment")).join("")}</div></section>`
     );
   }
@@ -422,6 +424,52 @@
   function resource(r) {
     return `<article class="resource"><span class="eyebrow">${esc(r.provider)}</span><h3>${esc(r.title)}</h3><p>${esc(r.note)}</p><a class="text-btn" target="_blank" rel="noopener" href="${esc(r.url)}" aria-label="Open ${esc(r.title)}">Open resource ${icon("external")}</a></article>`;
   }
+  function textbookPage() {
+    const { source, added, parts } = schoolTextbook;
+    const incomplete = added.find((id) => !done(id));
+    const chapters = parts
+      .map(
+        ([
+          title,
+          rows,
+        ]) => `<section class="panel book-part"><h3>${title}</h3><ul>
+      ${rows
+        .map(
+          ([
+            number,
+            focus,
+            items,
+          ]) => `<li><div><strong>Chapter ${number}</strong> · ${focus}</div>
+          ${items.length ? `<div class="tags">${items.map((id) => `<a class="tag" href="#lesson/${id}/theory">${lessons[id].title}</a>`).join("")}</div>` : '<p class="metadata">Suggested reading</p>'}</li>`,
+        )
+        .join("")}
+      </ul></section>`,
+      )
+      .join("");
+    return (
+      intro(
+        "Textbook companion",
+        "Artificial Intelligence: A Modern Approach · Stuart Russell and Peter Norvig · Third edition",
+      ) +
+      `<section class="panel book-intro"><div>
+        <h2>From an agent’s first decision to real-world motion</h2>
+        <p>Start with an agent and its objective. Add search and plans, reason from imperfect evidence, then learn from examples and test what the model can perceive or do. The activities use original examples and share progress with your courses.</p>
+        <div class="action-row"><a class="primary" href="#lesson/${incomplete || added[0]}/theory">${!incomplete ? "Revisit the activities" : added.some(done) ? "Continue textbook activities" : "Start with agent policies"}</a><a class="outline" href="${source}" target="_blank" rel="noopener">Official third-edition reference</a></div></div>
+        <div class="book-stats"><strong>${added.filter(done).length}/${added.length}</strong><span>Book activities completed</span></div>
+      </section>
+      <section class="block"><div class="section-head"><div><h2>Practice the book’s core ideas</h2><p>Predict, experiment, and answer a checkpoint. Each activity adds a spaced review question.</p></div></div><div class="row-list">${added.map((id) => lessonRow(id)).join("")}</div></section>
+      <section class="block panel book-synthesis"><h2>Design challenge · A delivery cart with a noisy sensor</h2>
+        <p>Design an agent that delivers a parcel without entering a blocked aisle. Work through three decisions, then compare your plan with a cart that drives whenever the lane looks clear.</p>
+        <ol>
+          <li><a href="#lesson/agent-policy/experiment">Define what earns a good score.</a> Include a cost for unnecessary action.</li>
+          <li><a href="#lesson/bayes-network/experiment">Estimate whether the aisle is blocked.</a> Explain why two sensors with different error rates can change your decision.</li>
+          <li><a href="#lesson/action-plans/experiment">Test the preconditions before moving.</a> Describe what the agent should do if the door is still closed or the evidence is ambiguous.</li>
+        </ol>
+        <a class="outline" href="#project/symbolic">Apply the design to the route-planning project</a>
+      </section>
+      <section class="block"><div class="section-head"><div><h2>Chapter-by-chapter reading map</h2><p>Third-edition chapter numbers, with related school lessons where available.</p></div></div><div class="book-parts">${chapters}</div></section>`
+    );
+  }
   function catalog(kind, filter) {
     const isLib = kind === "library";
     return (
@@ -431,7 +479,7 @@
           ? `${schoolResources.length} readings, courses, and tools selected for the roadmap. Each includes a study prompt.`
           : "Manipulate a model, test a prediction, and check your understanding.",
       ) +
-      `<div class="toolbar"><input id="search" type="search" aria-label="Search ${isLib ? "resources" : "labs"}" placeholder="Search ${isLib ? "resources" : "labs"}…"><select id="branch-filter" aria-label="Filter by learning path"><option value="">All learning paths</option>${paths.map((p) => `<option value="${p.id}" ${filter === p.id ? "selected" : ""}>${p.name}</option>`).join("")}</select></div><div id="results"></div>${isLib ? `<p class="foot-note"><a class="text-btn" target="_blank" rel="noopener" href="${repo}/blob/main/docs/CURRICULUM.md">Read the curriculum research guide ${icon("external")}</a></p><p class="foot-note"><a class="text-btn" href="${repo}/blob/main/docs/LEARNING-DESIGN.md">How the lessons are designed ${icon("external")}</a></p><p class="foot-note"><a class="text-btn" target="_blank" rel="noopener" href="${repo}/blob/main/docs/ADVANCED-ROADMAP.md">Advanced roadmap and sources ${icon("external")}</a></p>` : ""}`
+      `<div class="toolbar"><input id="search" type="search" aria-label="Search ${isLib ? "resources" : "labs"}" placeholder="Search ${isLib ? "resources" : "labs"}…"><select id="branch-filter" aria-label="Filter by learning path"><option value="">All learning paths</option>${paths.map((p) => `<option value="${p.id}" ${filter === p.id ? "selected" : ""}>${p.name}</option>`).join("")}</select></div><div id="results"></div>${isLib ? `<p class="foot-note"><a class="text-btn" target="_blank" rel="noopener" href="${repo}/blob/main/docs/CURRICULUM.md">Read the curriculum research guide ${icon("external")}</a></p><p class="foot-note"><a class="text-btn" href="#textbook">Russell and Norvig textbook companion</a></p><p class="foot-note"><a class="text-btn" href="${repo}/blob/main/docs/LEARNING-DESIGN.md">How the lessons are designed ${icon("external")}</a></p><p class="foot-note"><a class="text-btn" target="_blank" rel="noopener" href="${repo}/blob/main/docs/ADVANCED-ROADMAP.md">Advanced roadmap and sources ${icon("external")}</a></p>` : ""}`
     );
   }
   function filterCatalog() {
@@ -516,11 +564,12 @@
     }
     return `<div class="lesson-body"><div class="tags lesson-context"><a class="tag" href="#path/${p.id}">${p.name}</a><span class="pill">${l.level}</span><span class="metadata">Lesson ${p.lessons.indexOf(id) + 1} of ${p.lessons.length}</span></div>${intro(l.title, l.intro)}
       <nav class="lesson-nav" aria-label="Lesson steps">${stages.map((stage, i) => `<button data-stage="${stage}" class="${r.tab === stage ? "active" : ""}" aria-current="${r.tab === stage ? "step" : "false"}">${i + 1}. ${stageLabels[i]}</button>`).join("")}</nav>
-      <section class="panel" id="lesson-panel">${lessonPanel(id)}</section></div>`;
+      <section class="panel" id="lesson-panel">${lessonPanel(id)}</section>
+      ${l.book ? `<p class="foot-note">Reading reference · <a class="text-btn" href="#textbook">Russell &amp; Norvig, AIMA 3e, ${l.book}</a></p>` : ""}</div>`;
   }
   function modelMarkup(id) {
     const [name, legend, tip] = modelInfo[id];
-    return `<div class="model-tabs" role="group" aria-label="Model representation"><button type="button" class="outline" data-model-mode="scene" aria-pressed="true">3D model</button><button type="button" class="outline" data-model-mode="data" aria-pressed="false">${id === "descent" ? "Data view" : "2D diagram"}</button></div>
+    return `<div class="model-tabs" role="group" aria-label="Model representation"><button type="button" class="outline" data-model-mode="scene" aria-pressed="true">3D model</button><button type="button" class="outline" data-model-mode="data" aria-pressed="false">${id === "descent" || lessons[id].book ? "Data view" : "2D diagram"}</button></div>
       <div class="model-viewer"><canvas id="lesson-model" tabindex="0" role="img" aria-label="${name}" aria-describedby="scene-instructions scene-legend"></canvas>
         <div class="camera-controls" role="group" aria-label="Camera controls">
           <label>Rotate <input data-camera="angle" type="range" min="-180" max="180" value="32"></label>
@@ -562,6 +611,8 @@
     const next = p.lessons[index + 1],
       isStageEnd = p.stages[stage].lessons.at(-1) === id;
     const projectLink = `#project/${p.id}/${stage + 1}`;
+    const bookSequence = schoolTextbook.added;
+    const nextBook = l.book ? bookSequence[bookSequence.indexOf(id) + 1] : null;
     const actions =
       r.explored && r.passed
         ? `<div class="study-connection"><strong class="success">Lesson complete</strong>
@@ -569,6 +620,7 @@
         ${isStageEnd ? `<a class="primary" href="${projectLink}">Try project step ${stage + 1}</a>` : ""}
         ${next ? `<a class="${isStageEnd ? "outline" : "primary"}" href="#lesson/${next}/theory">Next lesson</a>` : ""}
         ${!isStageEnd ? `<a class="text-btn" href="${projectLink}">See the project step</a>` : ""}
+        ${l.book ? `<a class="text-btn" href="${nextBook ? "#lesson/" + nextBook + "/theory" : "#textbook"}">${nextBook ? "Next textbook activity" : "Return to the textbook companion"}</a>` : ""}
       </div></div>`
         : r.passed
           ? '<div class="example"><strong>Checkpoint passed</strong><p>Reach the experiment goal to complete this lesson.</p><button class="text-btn" data-stage="experiment">Open experiment</button></div>'
@@ -707,6 +759,8 @@
         `<div class="row-list">${Object.keys(modelInfo)
           .map((id) => lessonRow(id, "experiment"))
           .join("")}</div>`;
+    } else if (page === "textbook") {
+      body = textbookPage();
     } else if (page === "review") {
       body = reviewsPage(id);
     } else if (page === "projects") {
