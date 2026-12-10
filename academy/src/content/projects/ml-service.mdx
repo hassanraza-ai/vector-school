@@ -27,9 +27,21 @@ rubric:
     exemplary: The demo exercises the failure procedure and documents who should be notified and why.
 ---
 
+import { academyUrl } from "../../lib/routes";
+
 ## The decision
 
 An inspection team can review only part of each production batch. Build a local model service that helps select parts for review. The starter dataset is fictional. Treat its results as evidence about your pipeline and service under stated assumptions.
+
+## Project starter files
+
+The starter contains the same synthetic data, pipeline, and bounded local service used in the learning path. Evaluate the model and extend the endpoint tests as part of the capstone.
+
+- <a href={`${academyUrl()}starters/python/requirements.txt`} download>Python requirements</a>
+- <a href={`${academyUrl()}starters/python/inspection_models.py`} download>Model fitting and validation</a>
+- <a href={`${academyUrl()}starters/python/inspection_service.py`} download>Local HTTP service</a>
+- <a href={`${academyUrl()}starters/python/evaluate_capstone.py`} download>Held-out evaluation</a>
+- <a href={`${academyUrl()}starters/python/monitor_inspection.py`} download>Monitoring exercise</a>
 
 ## Build and evaluate
 

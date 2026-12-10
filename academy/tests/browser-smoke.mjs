@@ -78,7 +78,11 @@ try {
   await staticPage.getByRole("link", { name: "Next · Build a leak-resistant feature pipeline" }).click();
   await staticPage.getByRole("link", { name: "Next · Compare a tree ensemble to a baseline" }).click();
   await staticPage.getByRole("link", { name: "Next · Evaluate a clustering result" }).click();
-  await staticPage.getByRole("heading", { name: "Evaluate a clustering result", exact: true }).waitFor();
+  await staticPage.getByRole("link", { name: "Next · Serve a model locally" }).click();
+  await staticPage.getByRole("link", { name: "Next · Plan for deployment failures" }).click();
+  await staticPage.getByRole("link", { name: "Next · Build a small ML service" }).click();
+  await staticPage.getByRole("link", { name: "Open capstone brief" }).click();
+  await staticPage.getByRole("link", { name: "Local HTTP service" }).waitFor();
 
   await staticPage.goto(new URL("glossary/", home).href);
   const loss = staticPage.locator("#loss");

@@ -1,4 +1,8 @@
+import json
 from pathlib import Path
+from selectors import DefaultSelector, EVENT_READ
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
 import subprocess
 import sys
 import unittest
@@ -59,6 +63,61 @@ class PublishedPythonExamples(unittest.TestCase):
                 output = self.run_example("inspection_models.py", exercise, STARTERS / "synthetic-inspection.csv")
                 for fragment in fragments:
                     self.assertIn(fragment, output)
+
+
+    def test_evaluating_the_capstone(self):
+        output = self.run_example("evaluate_capstone.py", STARTERS / "synthetic-inspection.csv")
+        self.assertIn("Training rows: 72 · held-out rows: 24", output)
+        self.assertIn("Never flag baseline:", output)
+        self.assertIn("Fixed model policy:", output)
+        self.assertIn("Machine A:", output)
+        self.assertIn("Machine B:", output)
+
+    def test_monitoring_response(self):
+        self.assert_output(
+            "monitor_inspection.py",
+            "Baseline window: Continue monitoring\n"
+            "Missing readings: Investigate increased missing measurements\n"
+            "Confirmed incident: Pause automation and return to manual inspection",
+        )
+
+    def test_running_the_local_service(self):
+        with subprocess.Popen(
+            [sys.executable, str(PYTHON / "inspection_service.py"), str(STARTERS / "synthetic-inspection.csv"), "--port", "0"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            text=True,
+        ) as server:
+            try:
+                with DefaultSelector() as selector:
+                    selector.register(server.stdout, EVENT_READ)
+                    self.assertTrue(selector.select(timeout=15), "The local service did not start.")
+                announcement = server.stdout.readline().strip()
+                self.assertTrue(announcement.startswith("Listening on http://127.0.0.1:"), announcement)
+                address = announcement.removeprefix("Listening on ")
+
+                with urlopen(address + "/health", timeout=5) as response:
+                    self.assertEqual(json.load(response)["status"], "ready")
+
+                payload = {"machine": "A", "temperature_c": 53, "vibration_mm_s": 2.4}
+                request = Request(address + "/predict", data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})
+                with urlopen(request, timeout=5) as response:
+                    score = json.load(response)
+                    self.assertEqual(response.status, 200)
+                    self.assertTrue(0 <= score["score"] <= 1)
+                    self.assertIsInstance(score["flag_for_review"], bool)
+                    self.assertEqual(score["model_version"], "inspection-preview-1")
+
+                del payload["vibration_mm_s"]
+                invalid = Request(address + "/predict", data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})
+                with self.assertRaises(HTTPError) as error:
+                    urlopen(invalid, timeout=5)
+                with error.exception as response:
+                    self.assertEqual(response.code, 400)
+                    self.assertIn("vibration_mm_s", json.load(response)["error"])
+            finally:
+                server.terminate()
+                server.wait(timeout=10)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,87 @@
+"""Run a local demonstration API for the inspection capstone."""
+import argparse
+import json
+import math
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+import pandas as pd
+
+from inspection_models import FEATURES, TARGET, data_parts, make_classifier
+
+
+MODEL_VERSION = "inspection-preview-1"
+MAX_BODY = 2048
+
+
+def prediction_input(data):
+    if not isinstance(data, dict) or set(data) != set(FEATURES):
+        raise ValueError("Send machine, temperature_c, and vibration_mm_s.")
+    machine = data["machine"]
+    if not isinstance(machine, str) or not machine.strip() or len(machine) > 12:
+        raise ValueError("machine must be a nonempty name of 12 characters or fewer.")
+    for field, maximum in (("temperature_c", 110), ("vibration_mm_s", 20)):
+        value = data[field]
+        if type(value) not in (int, float) or not 0 <= value <= maximum or not math.isfinite(value):
+            raise ValueError(f"{field} must be a number from 0 to {maximum}.")
+    return {"machine": machine.strip(), **{field: data[field] for field in FEATURES if field != "machine"}}
+
+
+def make_handler(model, threshold):
+    class InspectionHandler(BaseHTTPRequestHandler):
+        def reply(self, code, payload):
+            body = json.dumps(payload).encode("utf-8")
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            if self.path == "/health":
+                self.reply(HTTPStatus.OK, {"status": "ready", "model_version": MODEL_VERSION})
+            else:
+                self.reply(HTTPStatus.NOT_FOUND, {"error": "Unknown route."})
+
+        def do_POST(self):
+            if self.path != "/predict":
+                self.reply(HTTPStatus.NOT_FOUND, {"error": "Unknown route."})
+                return
+            try:
+                size = int(self.headers.get("Content-Length", "0"))
+                if not 1 <= size <= MAX_BODY:
+                    raise ValueError(f"Expected a JSON request of 1 to {MAX_BODY} bytes.")
+                raw = json.loads(self.rfile.read(size))
+                features = prediction_input(raw)
+            except (ValueError, UnicodeDecodeError) as error:
+                self.reply(HTTPStatus.BAD_REQUEST, {"error": str(error)})
+                return
+            inputs = pd.DataFrame([features], columns=FEATURES)
+            score = float(model.predict_proba(inputs)[0, 1])
+            self.reply(HTTPStatus.OK, {
+                "score": round(score, 5),
+                "flag_for_review": score >= threshold,
+                "threshold": threshold,
+                "model_version": MODEL_VERSION,
+            })
+
+    return InspectionHandler
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("csv")
+    parser.add_argument("--port", type=int, default=8001)
+    parser.add_argument("--threshold", type=float, default=0.5)
+    args = parser.parse_args()
+    if not 0 <= args.threshold <= 1:
+        parser.error("threshold must be between zero and one")
+    training, _ = data_parts(args.csv)
+    model = make_classifier().fit(training[FEATURES], training[TARGET])
+    with HTTPServer(("127.0.0.1", args.port), make_handler(model, args.threshold)) as server:
+        print(f"Listening on http://127.0.0.1:{server.server_port}", flush=True)
+        server.serve_forever()
+
+
+if __name__ == "__main__":
+    main()

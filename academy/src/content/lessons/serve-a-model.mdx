@@ -1,0 +1,75 @@
+---
+title: Serve a model locally
+summary: Run a model through a local inference endpoint and verify valid and invalid inputs.
+module: ml-deployment
+order: 1
+level: L2
+priorLessons: [build-a-pipeline]
+objectives:
+  - Serve a prediction behind a documented input and output contract and test both successful and invalid requests.
+prerequisites: []
+concepts: [inference, input-contract, pipeline]
+estimatedMinutes: 25
+sources:
+  - title: Made With ML
+    url: https://madewithml.com/
+    use: Connects model pipelines to serving and testing.
+version: 0.1.0
+status: preview
+---
+
+import LessonPractice from "../../components/LessonPractice";
+import { serviceEvidence } from "../../lib/ml-deployment-questions";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>Which fields should an endpoint accept if inspection outcomes become known after prediction?</summary>
+  <p>Accept only features available before inspection. The outcome is used for evaluation later.</p>
+</details>
+
+<details>
+  <summary>What should a missing required measurement return to the caller?</summary>
+  <p>A clear field-level error, so the caller can correct the request or follow the manual process.</p>
+</details>
+
+## Why this matters
+
+A reproducible prediction in a notebook needs an interface other people and software can use. The interface should make invalid inputs visible and record which model generated each prediction.
+
+## Define what the service accepts
+
+The local example accepts a machine name, temperature, and vibration. The caller gets a score, review decision, threshold, and model version. Invalid, missing, or out-of-range measurements receive a 400 response. The training script can demonstrate imputation in the pipeline, while this endpoint deliberately requires observed measurements for its decision.
+
+## Work through a request
+
+Download the inspection exercise, service, dataset, and requirements into the same folder.
+
+<a href={`${academyUrl()}starters/python/inspection_models.py`} download>Model pipeline</a> · <a href={`${academyUrl()}starters/python/inspection_service.py`} download>Local service</a> · <a href={`${academyUrl()}starters/python/requirements.txt`} download>Requirements</a> · <a href={`${academyUrl()}starters/synthetic-inspection.csv`} download>Synthetic dataset</a>
+
+```sh
+python -m pip install -r requirements.txt
+python inspection_service.py synthetic-inspection.csv
+```
+
+In another terminal, send one complete prediction request.
+
+```sh
+curl -sS http://127.0.0.1:8001/predict \
+  -H 'Content-Type: application/json' \
+  -d '{"machine":"A","temperature_c":53,"vibration_mm_s":2.4}'
+```
+
+The complete request returns a numerical score, a Boolean decision, the threshold, and the model version. A request missing vibration receives a JSON error and status 400. Stop the local service when you finish.
+
+<LessonPractice
+  client:load
+  lessonId="serve-a-model"
+  practiceTitle="Verify the prediction contract"
+  predictionPrompt="Predict how the endpoint should respond when vibration is missing and when vibration is zero."
+  reflectionPrompt="What would you keep in the API response so a caller can reproduce or challenge a review decision?"
+  {...serviceEvidence}
+>
+  <p>Send a valid request, a request missing one measurement, and a request with a string in a numeric field. Compare status codes and show that invalid requests receive no prediction. Change the threshold to 0.75 on a fresh local run and explain what happens to the score and decision.</p>
+</LessonPractice>

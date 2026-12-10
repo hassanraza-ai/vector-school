@@ -251,4 +251,28 @@ export const glossary = {
     example: "Group scaled vibration and temperature readings without using inspection outcomes.",
     related: ["projection", "euclidean-distance"],
   },
+  "input-contract": {
+    name: "Input contract",
+    definition: "The data and constraints an interface expects a caller to meet.",
+    example: "A request includes a machine name and numeric temperature and vibration measurements.",
+    related: ["inference", "pipeline"],
+  },
+  monitoring: {
+    name: "Monitoring",
+    definition: "Checking agreed signals over time to decide whether a system needs attention.",
+    example: "Track the share of requests with missing measurements by machine version.",
+    related: ["drift", "rollback"],
+  },
+  drift: {
+    name: "Drift",
+    definition: "A change over time in the inputs or the relationship between inputs and outcomes.",
+    example: "A new sensor changes the distribution of vibration readings.",
+    related: ["monitoring", "generalization"],
+  },
+  rollback: {
+    name: "Rollback",
+    definition: "Returning to an earlier verified version or safe process after a problem.",
+    example: "Pause automated inspection flags and resume the approved manual process.",
+    related: ["monitoring", "mitigation"],
+  },
 } as const;

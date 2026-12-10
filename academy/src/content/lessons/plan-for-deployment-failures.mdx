@@ -1,0 +1,68 @@
+---
+title: Plan for deployment failures
+summary: Pick an observable warning, decide when to intervene, and rehearse a rollback or manual fallback.
+module: ml-deployment
+order: 2
+level: L2
+priorLessons: [serve-a-model, evaluate-classifier]
+objectives:
+  - Diagnose a simulated deployment failure and write an actionable monitoring and rollback rule.
+prerequisites: []
+concepts: [monitoring, drift, rollback]
+estimatedMinutes: 20
+sources:
+  - title: Full Stack Deep Learning
+    url: https://fullstackdeeplearning.com/
+    use: Connects deployment, monitoring, and ongoing model maintenance.
+version: 0.1.0
+status: preview
+---
+
+import LessonPractice from "../../components/LessonPractice";
+import { monitoringEvidence } from "../../lib/ml-deployment-questions";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>The prediction endpoint is healthy. Does this establish that its predictions are still reliable?</summary>
+  <p>It establishes availability. Reliability needs evidence about input coverage, errors, and outcomes.</p>
+</details>
+
+<details>
+  <summary>A new sensor version produces many missing values. What should a monitoring rule count?</summary>
+  <p>Count missing values over a defined window, ideally with a breakdown by sensor version, and compare with expected rates.</p>
+</details>
+
+## Why this matters
+
+A service can return 200 responses while its inputs and outcomes change. A runbook needs a signal the team can observe and someone who can act when that signal crosses a defined boundary.
+
+## Choose a trigger and response
+
+**Drift** is a change in the data or the relationship between measurements and outcomes. Input change is an investigation signal. It does not by itself prove that errors rose. Once labels arrive, compare delayed errors to your agreed standard. Record version, duration, denominators, and affected users. Avoid retaining request bodies when aggregate signal counts suffice.
+
+A response can include pausing automation, switching to a previous verified model, or returning to human review. Rehearse the change with a test request and confirm who owns recovery.
+
+## Work through an alert
+
+In one fictional window, nine of sixty requests lack a measurement. The example reports that missing readings exceeded its 10% trigger. In a later case, five verified errors exceed the limit of three. The example prompts the operator to return to manual review.
+
+<a href={`${academyUrl()}starters/python/monitor_inspection.py`} download>Download the monitoring exercise</a>
+
+```text
+Baseline window: Continue monitoring
+Missing readings: Investigate increased missing measurements
+Confirmed incident: Pause automation and return to manual inspection
+```
+
+<LessonPractice
+  client:load
+  lessonId="plan-for-deployment-failures"
+  practiceTitle="Write a rollback runbook"
+  predictionPrompt="Which triggers immediate intervention in this example, the missing measurements or the confirmed errors?"
+  reflectionPrompt="Name the signal, review interval, action owner, and test you would run after returning to the previous workflow."
+  {...monitoringEvidence}
+>
+  <p>Run the exercise with 6 missing readings and 3 confirmed errors out of 60. Then raise confirmed errors to 4. Explain the boundary and whether you would change it for a workflow with higher error costs.</p>
+</LessonPractice>

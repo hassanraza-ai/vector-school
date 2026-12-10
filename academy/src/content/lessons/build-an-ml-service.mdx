@@ -1,0 +1,69 @@
+---
+title: Build a small ML service
+summary: Combine reproducible model evaluation, a tested interface, and a clear operational decision.
+module: ml-deployment
+order: 3
+level: L2
+priorLessons: [plan-for-deployment-failures, compare-tree-ensemble, evaluate-clusters]
+project: ml-service
+objectives:
+  - Create a reproducible project that links a model, independent evaluation, inference tests, and a fallback procedure.
+prerequisites: []
+concepts: [baseline, input-contract, monitoring, rollback]
+estimatedMinutes: 20
+sources:
+  - title: Made With ML
+    url: https://madewithml.com/
+    use: Guides the combination of evaluation, testing, deployment, and monitoring.
+version: 0.1.0
+status: preview
+---
+
+import LessonPractice from "../../components/LessonPractice";
+import { serviceCapstoneEvidence } from "../../lib/ml-deployment-questions";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>What belongs in an evaluation report before showing a model score?</summary>
+  <p>Specify the target, intended decision, inputs, split, baseline, and metric so the score can be interpreted.</p>
+</details>
+
+<details>
+  <summary>How can another person reproduce the same result?</summary>
+  <p>Provide a pinned environment, a known dataset or retrieval method, a command, and recorded settings for the fitted pipeline and decision rule.</p>
+</details>
+
+## Why this matters
+
+A working endpoint is one part of the capstone. Evidence from the evaluation and operational criteria determines whether the endpoint should inform a real inspection decision.
+
+## Assemble the evidence
+
+Freeze a baseline, a fit, and a threshold selected on development evidence. Compare them on the reserved set and report the failures you observe, including important slices. Record assumptions and constraints. Demonstrate a valid and invalid request, and include a procedure to stop or roll back a problematic release.
+
+The code fitting the pipeline and the interface serving it should use the same feature names and transformations. Explain which context the evaluation represents and what remains unknown.
+
+## Work through a capstone report
+
+The evaluation script trains on the earlier batches and scores the selected threshold on the reserved later batches. It prints error counts for the baseline and the candidate, including a breakdown by machine.
+
+<a href={`${academyUrl()}starters/python/evaluate_capstone.py`} download>Download the evaluation script</a>
+
+```sh
+python evaluate_capstone.py synthetic-inspection.csv --threshold 0.5
+```
+
+Run it after downloading the model pipeline and dataset from the project materials. Report the threshold you chose using development evidence. Do not tune from the reserved results. If you revise the model after reviewing those results, collect a fresh evaluation set.
+
+<LessonPractice
+  client:load
+  lessonId="build-an-ml-service"
+  practiceTitle="Rehearse the project explanation"
+  predictionPrompt="Write the command, expected evidence, and one known limit you would give a reviewer before sharing the project."
+  reflectionPrompt="Which result supports one part of your recommendation? What would make you keep the prior manual process?"
+  {...serviceCapstoneEvidence}
+>
+  <p>Compare the never-flag baseline and model using the held-out cases. Identify one error slice. Explain how the reported evidence changes your pilot decision before using the rubric in the capstone brief.</p>
+</LessonPractice>
