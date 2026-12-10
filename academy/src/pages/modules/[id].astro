@@ -1,0 +1,45 @@
+---
+import { getCollection, getEntry } from "astro:content";
+import Layout from "../../components/Layout.astro";
+import { academyUrl } from "../../lib/routes";
+
+export async function getStaticPaths() {
+  const lessons = await getCollection("lessons");
+  return (await getCollection("modules")).map(module => ({
+    params: { id: module.id },
+    props: {
+      module,
+      lessons: lessons.filter(lesson => lesson.data.module.id === module.id)
+        .sort((a, b) => a.data.order - b.data.order),
+    },
+  }));
+}
+
+const { module, lessons } = Astro.props;
+const path = await getEntry(module.data.path);
+if (!path) throw new Error(`Missing path for ${module.id}`);
+const minutes = lessons.reduce((total, lesson) => total + lesson.data.estimatedMinutes, 0);
+---
+<Layout title={module.data.title} description={module.data.summary}>
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href={academyUrl("paths")}>Learning paths</a>
+    <a href={academyUrl(`paths/${path.id}`)}>{path.data.title}</a>
+    <span aria-current="page">{module.data.title}</span>
+  </nav>
+  <header class="intro">
+    <h1>{module.data.title}</h1>
+    <p class="lead">{module.data.summary}</p>
+    <p>{minutes} min of preview lessons</p>
+  </header>
+  <section class="card lesson">
+    <h2>Lessons</h2>
+    <ol>
+      {lessons.map(({ id, data }) => (
+        <li>
+          <a href={academyUrl(`lessons/${id}`)}>{data.title}</a> <span class="muted">· {data.estimatedMinutes} min</span>
+          <p>{data.summary}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+</Layout>

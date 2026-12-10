@@ -60,7 +60,15 @@ try {
   await page.goto(home);
   await page.getByRole("link", { name: "Try the preview lesson" }).click();
   await page.getByRole("heading", { name: "Diagnose gradient descent" }).waitFor();
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "lesson fits at 320px");
+  const reflow = await page.evaluate(() => ({
+    page: document.documentElement.scrollWidth,
+    viewport: innerWidth,
+    overflow: [...document.querySelectorAll("body *")].flatMap(element => {
+      const { right } = element.getBoundingClientRect();
+      return right > innerWidth + 1 ? [{ tag: element.tagName, class: element.getAttribute("class"), right }] : [];
+    }).slice(0, 12),
+  }));
+  assert.ok(reflow.page <= reflow.viewport, `lesson fits at 320px: ${JSON.stringify(reflow)}`);
 
   const prediction = page.getByLabel("What do you expect a much larger learning rate to do", { exact: false });
   await prediction.fill("Cross the valley and increase the loss.");

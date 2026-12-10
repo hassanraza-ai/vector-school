@@ -2,6 +2,7 @@
 import { getCollection, getEntry, render } from "astro:content";
 import Layout from "../../components/Layout.astro";
 import { academyUrl } from "../../lib/routes";
+import { glossary } from "../../lib/glossary";
 
 export async function getStaticPaths() {
   return (await getCollection("lessons")).map(lesson => ({
@@ -16,11 +17,13 @@ const module = await getEntry(data.module);
 const path = module && await getEntry(module.data.path);
 if (!module || !path) throw new Error(`Missing curriculum for ${lesson.id}`);
 const { Content } = await render(lesson);
+const terms = data.concepts.flatMap(id => Object.hasOwn(glossary, id) ? [{ id, ...glossary[id as keyof typeof glossary] }] : []);
 ---
 <Layout title={data.title} description={data.summary}>
   <nav class="crumbs" aria-label="Breadcrumb">
     <a href={academyUrl("paths")}>Learning paths</a>
     <a href={academyUrl(`paths/${path.id}`)}>{path.data.title}</a>
+    <a href={academyUrl(`modules/${module.id}`)}>{module.data.title}</a>
     <span aria-current="page">{data.title}</span>
   </nav>
   <article class="lesson">
@@ -36,9 +39,23 @@ const { Content } = await render(lesson);
       <ul>{data.prerequisites.map(prerequisite => <li>{prerequisite}</li>)}</ul>
     </section>
     <Content />
+    {terms.length > 0 && (
+      <section class="references" aria-labelledby="terms-title">
+        <h2 id="terms-title">Lesson vocabulary</h2>
+        {terms.map(term => (
+          <details>
+            <summary>{term.name}</summary>
+            <p>{term.definition}</p>
+            <p>{term.example}</p>
+            <p><a href={`${academyUrl("glossary")}#${term.id}`}>View {term.name.toLowerCase()} in the glossary</a></p>
+          </details>
+        ))}
+      </section>
+    )}
     <section class="references">
       <h2>References</h2>
       <ul>{data.sources.map(source => <li><a href={source.url}>{source.title}</a></li>)}</ul>
     </section>
+    <p><a href={academyUrl(`modules/${module.id}`)}>Return to {module.data.title.toLowerCase()}</a></p>
   </article>
 </Layout>

@@ -42,6 +42,7 @@ export default function GradientPractice() {
     section: string,
     update: (old: LessonProgress) => LessonProgress,
   ) {
+    setMessage("Saving…");
     const modify = (old: LessonProgress) => {
       const updated = { ...update(old), lastAccessed: new Date().toISOString(), lastSection: section };
       if (!updated.reviewDue && passedAny(updated, retrievalQuestions) && passedAny(updated, transferQuestions)) {

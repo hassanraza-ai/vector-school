@@ -49,7 +49,7 @@ const { path: { data }, modules } = Astro.props;
       {modules.length === 0 && <p>Lessons are in development.</p>}
       {modules.map(module => (
         <section>
-          <h3>{module.data.title}</h3>
+          <h3><a href={academyUrl(`modules/${module.id}`)}>{module.data.title}</a></h3>
           <p>{module.data.summary}</p>
           <ul>{module.lessons.map(({ id, data: lesson }) => (
             <li><a href={academyUrl(`lessons/${id}`)}>{lesson.title}</a> <span class="muted">· {lesson.estimatedMinutes} min</span></li>

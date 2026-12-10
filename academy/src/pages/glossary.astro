@@ -1,0 +1,24 @@
+---
+import Layout from "../components/Layout.astro";
+import { academyUrl } from "../lib/routes";
+import { glossary } from "../lib/glossary";
+const terms = Object.entries(glossary).sort(([, a], [, b]) => a.name.localeCompare(b.name));
+---
+<Layout title="Glossary" description="Definitions and examples for terms used in Vector School lessons.">
+  <header class="intro">
+    <h1>Glossary</h1>
+  </header>
+  <article class="lesson">
+    <nav aria-label="Glossary terms">
+      <ul>{terms.map(([id, term]) => <li><a href={`#${id}`}>{term.name}</a></li>)}</ul>
+    </nav>
+    {terms.map(([id, term]) => (
+      <section class="glossary-term" id={id}>
+        <h2>{term.name}</h2>
+        <p>{term.definition}</p>
+        <p>{term.example}</p>
+      </section>
+    ))}
+    <p><a href={academyUrl("lessons/gradient-descent")}>Apply these terms in Diagnose gradient descent</a></p>
+  </article>
+</Layout>

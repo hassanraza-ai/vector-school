@@ -18,7 +18,7 @@
 .container { width: min(100% - 2rem, 72rem); margin-inline: auto; }
 .site-header { border-bottom: 1px solid var(--line); }
 .header-inner { min-height: 4rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1rem; }
-.site-header nav { display: flex; gap: 1rem; flex-wrap: wrap; }
+.site-header nav { min-width: 0; display: flex; gap: 1rem; flex-wrap: wrap; }
 .site-header a { display: inline-flex; min-height: 44px; align-items: center; }
 a { color: var(--accent); text-underline-offset: 0.2em; text-decoration: underline; }
 a:hover { color: var(--ink); }
@@ -68,11 +68,11 @@ button, select { min-height: 44px; padding: 0.45rem 0.65rem; border: 1px solid v
 button { background: var(--paper); color: var(--accent); font-weight: 650; cursor: pointer; text-align: left; }
 button:not(:disabled):hover { background: #e5ece4; }
 button:disabled, select:disabled { opacity: 0.65; cursor: default; }
-select, textarea { background: var(--paper); color: var(--ink); }
+select, textarea { min-width: 0; max-width: 100%; background: var(--paper); color: var(--ink); }
 textarea { display: block; width: 100%; min-height: 5rem; border: 1px solid var(--muted); border-radius: 0.35rem; padding: 0.6rem; margin-top: 0.35rem; resize: vertical; }
 .lab { margin-block: 1rem; }
 .lab-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; margin-block: 1rem; }
-.lab-controls label, .confidence, .file-control { display: grid; gap: 0.25rem; align-items: start; }
+.lab-controls label, .confidence, .file-control { min-width: 0; display: grid; gap: 0.25rem; align-items: start; }
 .inline-control { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 .lab-figure { max-width: 25rem; margin-inline: auto; }
@@ -96,3 +96,4 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 .scene-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); gap: 0.5rem; margin-top: 0.75rem; }
 .scene-controls label { display: grid; }
 .scene-controls input { min-height: 44px; accent-color: var(--accent); }
+.glossary-term { scroll-margin-top: 1rem; border-top: 1px solid var(--line); margin-block: 1.5rem; }
