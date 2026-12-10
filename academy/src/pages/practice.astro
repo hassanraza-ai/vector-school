@@ -1,0 +1,43 @@
+---
+import Layout from "../components/Layout.astro";
+import Practice from "../components/Practice";
+import { lessonsInPath, loadCurriculum } from "../lib/curriculum";
+import { practiceBank } from "../lib/practice-bank";
+import { writtenPractice } from "../lib/written-practice";
+import type { LessonPracticeItems } from "../lib/practice";
+import { academyUrl } from "../lib/routes";
+
+const { paths, modules, lessons } = await loadCurriculum();
+const orderedPaths = paths.sort((a, b) => a.data.order - b.data.order);
+const practiceLessons: LessonPracticeItems[] = orderedPaths.flatMap(path =>
+  lessonsInPath(path.id, modules, lessons).map(({ id, data }) => {
+    const bank = practiceBank[id];
+    if (!bank?.retrievalQuestions.length || !bank?.transferQuestions.length) {
+      throw new Error(`Missing practice questions for ${id}.`);
+    }
+    return {
+      lesson: id, title: data.title, path: path.id, concept: data.concepts[0].replaceAll("-", " "),
+      retrieval: bank.retrievalQuestions, transfer: bank.transferQuestions,
+    };
+  }),
+);
+const topics = new Map(practiceLessons.map(({ lesson, title, path, concept }) => [lesson, { lesson, title, path, concept }]));
+const writing = writtenPractice.map(item => {
+  const topic = topics.get(item.lesson);
+  if (!topic || !item.criteria.length) throw new Error(`Written practice ${item.id} needs a lesson and rubric.`);
+  return { ...topic, ...item };
+});
+const pathChoices = orderedPaths.map(({ id, data }) => ({ id, title: data.title }));
+---
+<Layout title="Practice" description="Recall, apply, or explain ideas from the academy paths in a short practice set.">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href={academyUrl("paths")}>Learning paths</a>
+    <span aria-current="page">Practice</span>
+  </nav>
+  <header class="intro">
+    <h1>Practice</h1>
+    <p class="lead">Mix recall and application questions, try flashcards, or write a response and check it against a rubric.</p>
+    <p>Practice results stay in this session. Complete lesson checks to record mastery, or <a href={academyUrl("review")}>open spaced review</a> for ideas that are due.</p>
+  </header>
+  <Practice lessons={practiceLessons} writing={writing} paths={pathChoices} client:load />
+</Layout>

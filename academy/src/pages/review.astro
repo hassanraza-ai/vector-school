@@ -3,15 +3,15 @@ import { getCollection } from "astro:content";
 import Layout from "../components/Layout.astro";
 import ReviewQueue from "../components/ReviewQueue";
 import { academyUrl } from "../lib/routes";
-import { reviewBank } from "../lib/review-bank";
+import { practiceBank } from "../lib/practice-bank";
 import type { ReviewLesson } from "../lib/review-queue";
 
 const lessons: ReviewLesson[] = (await getCollection("lessons")).map(({ id, data }) => {
-  const questions = reviewBank[id];
+  const questions = practiceBank[id]?.reviewQuestions;
   if (!questions?.length) throw new Error(`Missing review questions for lesson ${id}.`);
   return { id, title: data.title, concept: data.concepts[0], questions };
 });
-if (lessons.length !== Object.keys(reviewBank).length) throw new Error("The review bank references an unpublished lesson.");
+if (lessons.length !== Object.keys(practiceBank).length) throw new Error("The practice bank references an unpublished lesson.");
 ---
 <Layout title="Spaced review" description="Retrieve older ideas in a short mixed session.">
   <nav class="crumbs" aria-label="Breadcrumb">

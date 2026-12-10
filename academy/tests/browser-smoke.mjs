@@ -828,6 +828,49 @@ try {
   await placement.getByText("Your saved lessons will appear here.", { exact: true }).waitFor();
   await placementContext.close();
 
+  const practiceContext = await browser.newContext({ viewport: { width: 320, height: 800 } });
+  practiceContext.setDefaultTimeout(10000);
+  const practice = await practiceContext.newPage();
+  await practice.goto(new URL("paths/", home).href);
+  await practice.getByRole("link", { name: "Practise concepts from one or both paths" }).click();
+  await practice.getByRole("button", { name: "Start practice", exact: true }).click();
+  await practice.getByRole("heading", { name: "Practice item 1 of 5", exact: true }).waitFor();
+  await practice.getByRole("link", { name: "What counts as AI?", exact: true }).waitFor();
+  await practice.getByRole("radio").first().check();
+  await practice.getByRole("button", { name: "Check my answer" }).click();
+  await practice.getByRole("button", { name: "Next practice item" }).press("Enter");
+  await practice.getByRole("link", { name: "Prepare reproducible data", exact: true }).waitFor();
+  await practice.getByText("Apply in a new example", { exact: false }).waitFor();
+  await practice.getByRole("button", { name: "End practice set" }).click();
+  await practice.getByLabel("Practice format").selectOption("flashcards");
+  await practice.getByLabel("Learning path").selectOption("machine-learning-engineer");
+  await practice.getByRole("button", { name: "Start practice", exact: true }).click();
+  await practice.getByRole("button", { name: "Reveal answer" }).click();
+  await practice.getByRole("heading", { name: "Answer", exact: true }).waitFor();
+  await practice.getByRole("button", { name: "I recalled it" }).click();
+  await practice.getByRole("button", { name: "Next practice item" }).waitFor();
+  await practice.getByRole("button", { name: "End practice set" }).click();
+
+  await practice.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+  await practiceContext.setOffline(true);
+  await practice.reload();
+  await practice.getByLabel("Practice format").selectOption("written");
+  await practice.getByLabel("Learning path").selectOption("ai-foundations");
+  await practice.getByRole("button", { name: "Start practice", exact: true }).click();
+  await practice.getByRole("textbox").fill("Invite participants who are unavailable on weekday mornings and compare both groups.");
+  await practice.getByRole("button", { name: "See the worked answer and rubric" }).click();
+  await practice.getByRole("heading", { name: "Worked answer" }).waitFor();
+  for (const choice of (await practice.getByRole("checkbox").all()).slice(0, 2)) await choice.check();
+  await practice.getByRole("button", { name: "Record my self-check" }).click();
+  await practice.getByText("2 of 3 rubric criteria met.", { exact: true }).waitFor();
+  assert.ok(await practice.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Practice fits at 320 px");
+  await practice.getByRole("button", { name: "Next practice item" }).click();
+  await practice.getByRole("heading", { name: "Practice item 2 of 3" }).waitFor();
+  await practiceContext.setOffline(false);
+  await practice.goto(new URL("progress/", home).href);
+  await practice.getByText("Your saved lessons will appear here.", { exact: true }).waitFor();
+  await practiceContext.close();
+
   console.log("Static reading, 320px reflow, 2D and 3D equivalence, WebGL fallback, mastery, review, accessibility, resume, and both backup formats passed.");
 } finally {
   await browser?.close();
