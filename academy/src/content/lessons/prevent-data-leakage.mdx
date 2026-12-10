@@ -1,0 +1,76 @@
+---
+title: Prevent data leakage
+summary: Preserve an honest test set and remove information that would be unavailable at prediction time.
+module: ml-data-and-framing
+order: 3
+level: L2
+priorLessons: [frame-a-prediction]
+objectives:
+  - Repair a leaking feature or split, and explain when its information becomes available.
+prerequisites: []
+concepts: [data-leakage, generalization, training]
+estimatedMinutes: 20
+sources:
+  - title: scikit-learn, Common pitfalls and recommended practices
+    url: https://scikit-learn.org/stable/common_pitfalls.html
+    use: Describes inconsistent preprocessing and preventing leakage.
+version: 0.1.0
+status: preview
+---
+
+import LessonPractice from "../../components/LessonPractice";
+import { leakageEvidence } from "../../lib/ml-questions";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>A model predicts which parts need inspection. Is the final inspection note available when the model must choose?</summary>
+  <p>No. The note is written after the decision. Using it would reveal future information.</p>
+</details>
+
+<details>
+  <summary>Can two measurements from the same part safely go to opposite sides of a split?</summary>
+  <p>If measurements of the same part are closely related, keep them together to avoid testing on near duplicates of training cases.</p>
+</details>
+
+## Why this matters
+
+A model can appear unusually accurate if it sees outcomes indirectly or if nearly identical cases cross the training and test boundary. Those advantages disappear when the model is used on genuinely new parts.
+
+## Make the information boundary explicit
+
+Draw a line at decision time. For each proposed input, record when it first becomes available. Reserve batches that arrive later if the real deployment will make predictions on new batches. Keep dependent records together when they share a part, person, or session.
+
+Fit any learned transformation using the training data. Apply the fitted rule to held-out data without using it to estimate means, select columns, or set thresholds.
+
+## Work through an inspection split
+
+The starter data contains eight batches. Reserve batches 7 and 8. Use the output label only for learning and scoring. The prediction inputs are machine, temperature, and vibration measurements available before inspection.
+
+<a href={`${academyUrl()}starters/python/split_inspection.py`} download>Download split_inspection.py</a> · <a href={`${academyUrl()}starters/synthetic-inspection.csv`} download>Download the synthetic inspections</a>
+
+```sh
+python split_inspection.py synthetic-inspection.csv
+```
+
+```text
+Training: 72 rows, batches ['1', '2', '3', '4', '5', '6']
+Test: 24 rows, batches ['7', '8']
+Features: machine, temperature_c, vibration_mm_s
+```
+
+<LessonPractice
+  client:load
+  lessonId="prevent-data-leakage"
+  practiceTitle="Repair a leaking design"
+  predictionPrompt="A proposed feature says whether a part was repaired after inspection. Can a pre-inspection model use it? Explain."
+  reflectionPrompt="Describe one way records from the same part could cause leakage and how you would test that your split prevents it."
+  {...leakageEvidence}
+>
+  <p>Change the cut-off to batch 6. Verify that none of the batches appears on both sides. Write down when each allowed input is measured and why the target is held separately.</p>
+  <details>
+    <summary>Check the result</summary>
+    <p>Batches 1–5 contain 60 training rows. Batches 6–8 contain 36 test rows. The target is linked to each row for fitting or scoring but excluded from the input to a prediction.</p>
+  </details>
+</LessonPractice>

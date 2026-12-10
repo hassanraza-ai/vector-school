@@ -1,0 +1,72 @@
+---
+title: Fit a first supervised model
+summary: Fit a regression line and compare its errors with a constant baseline on the same unseen examples.
+module: optimization
+order: 1
+level: L2
+priorLessons: [prevent-data-leakage]
+objectives:
+  - Fit a basic supervised model and interpret its held-out performance against a baseline.
+prerequisites: []
+concepts: [supervised-learning, baseline, mean-absolute-error]
+estimatedMinutes: 20
+sources:
+  - title: Made With ML
+    url: https://madewithml.com/
+    use: Background on fitting and evaluating simple regression models.
+version: 0.1.0
+status: preview
+---
+
+import LessonPractice from "../../components/LessonPractice";
+import { baselineEvidence } from "../../lib/ml-questions";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>What kind of target is daily water use in liters?</summary>
+  <p>It is a numerical quantity. Regression is an appropriate starting point.</p>
+</details>
+
+<details>
+  <summary>If a prediction is 10 and the target is 13, what is its absolute error?</summary>
+  <p>3 units. Absolute error discards the sign of the difference.</p>
+</details>
+
+## Why this matters
+
+A simple model gives you a reproducible starting point. If a more complicated model cannot improve a meaningful held-out comparison, the added complexity needs another reason.
+
+## Fit a line and compare fairly
+
+**Supervised learning** fits a model from inputs paired with target values. Regression predicts a quantity. Classification predicts a category or a score you can turn into a category.
+
+A linear regression predicts a number using an intercept plus a slope times the input. The worked code fits these coefficients by minimizing squared training errors. Compare it with a constant equal to the training median. To score both models, compute **mean absolute error** on the same held-out cases.
+
+## Work through a comparison
+
+In a toy exercise, a line fit to four earlier observations predicts 11 and 13 for the next two cases. These turn out to be 10 and 14. Its errors are 1 and 1, so its mean absolute error is 1. The median baseline predicts 6 twice, with errors 4 and 8 and mean 6.
+
+<a href={`${academyUrl()}starters/python/fit_baseline.py`} download>Download fit_baseline.py</a> · <a href={`${academyUrl()}starters/python/requirements.txt`} download>Download requirements.txt</a>
+
+```text
+Model: 1.0 + 2.0 × x
+Baseline MAE: 6.0
+Model MAE: 1.0
+```
+
+<LessonPractice
+  client:load
+  lessonId="fit-a-first-model"
+  practiceTitle="Check the baseline under a changed outcome"
+  predictionPrompt="Leave both fitted models unchanged. If the final recorded target falls from 14 to 6, predict how each error changes."
+  reflectionPrompt="What extra evidence would you need before choosing the line for production?"
+  {...baselineEvidence}
+>
+  <p>Change only the last held-out target in the script and rerun it. Compare the models on the same two cases. Explain the direction of the change without adjusting either model to the new target.</p>
+  <details>
+    <summary>Check the numbers</summary>
+    <p>The line’s errors become 1 and 7, so its mean absolute error is 4. The baseline’s become 4 and 0, so its error is 2. The fitted slope and intercept stay fixed. A result from two cases is too small to settle which model is useful in deployment.</p>
+  </details>
+</LessonPractice>

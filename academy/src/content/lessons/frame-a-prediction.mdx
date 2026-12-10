@@ -1,0 +1,71 @@
+---
+title: Frame a prediction problem
+summary: Define a prediction target and compare models using a metric tied to the decision.
+module: ml-data-and-framing
+order: 2
+level: L2
+priorLessons: [prepare-reproducible-data]
+objectives:
+  - Justify a target, baseline, and primary metric for an imbalanced prediction problem.
+prerequisites: []
+concepts: [baseline, recall, false-negative]
+estimatedMinutes: 20
+sources:
+  - title: Made With ML
+    url: https://madewithml.com/
+    use: Links product framing to model and evaluation decisions.
+version: 0.1.0
+status: preview
+---
+
+import LessonPractice from "../../components/LessonPractice";
+import { framingEvidence } from "../../lib/ml-questions";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>Two of 100 parts need review. What accuracy does a rule that never flags anything achieve?</summary>
+  <p>It gets 98 of 100 right, and misses every positive case.</p>
+</details>
+
+<details>
+  <summary>Who acts when a model flags a part?</summary>
+  <p>Identify a user, here an inspector, and the capacity or other constraints on that action.</p>
+</details>
+
+## Why this matters
+
+A team wants to inspect risky parts before packaging. Its model can achieve high accuracy by ignoring the rare failures that matter most. Define the decision before optimizing a score.
+
+## Describe the decision
+
+Write the unit of prediction, when inputs are available, what the target represents, what action follows, and the cost of each error. A **false negative** occurs when the model misses an item that needs inspection. A **false positive** uses capacity on a part that does not need it.
+
+A **baseline** makes it possible to ask whether the model improves the current process. **Recall** is the share of actual positives flagged. If capacity is capped, report how many cases the rule flags as well. You can also define a simple cost and revisit it when the assumptions change.
+
+## Work through a comparison
+
+In eight cases, two require inspection. The “never flag” baseline correctly classifies six cases and misses both positives. A second rule flags both positives and one false alarm. With a miss costing four units and a false alarm costing one, the baseline costs 8 and the second rule costs 1.
+
+<a href={`${academyUrl()}starters/python/frame_inspection.py`} download>Download and run the scoring example</a>
+
+```text
+Never flag: accuracy=0.750, recall=0.00, cost=8
+Rule: accuracy=0.875, recall=1.00, cost=1
+```
+
+<LessonPractice
+  client:load
+  lessonId="frame-a-prediction"
+  practiceTitle="Write a prediction brief"
+  predictionPrompt="Inspectors can check only 10 percent of parts. Which two numbers would you show beside accuracy?"
+  reflectionPrompt="When would a different cost of a miss change which rule you choose?"
+  {...framingEvidence}
+>
+  <p>Change the worked example so the rule catches one positive and flags two parts unnecessarily. Compute the review count, recall, and total cost. Write a short recommendation under a capacity of two reviews.</p>
+  <details>
+    <summary>Check the decision</summary>
+    <p>The rule flags three parts, reaches 50 percent recall, and costs 6 units. It would beat the baseline’s 8 units under the stated costs, but it exceeds the allowed review capacity. Evaluate a different threshold or use a constrained selection rule before recommending it.</p>
+  </details>
+</LessonPractice>

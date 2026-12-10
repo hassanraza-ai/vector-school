@@ -185,4 +185,40 @@ export const glossary = {
     example: "Compare an automated help tool with the existing policy page and staff escalation.",
     related: ["generalization", "verification"],
   },
+  "data-provenance": {
+    name: "Data provenance",
+    definition: "The origin and handling history of a dataset.",
+    example: "Record who collected a measurement, when, and why some rows were excluded.",
+    related: ["sample", "data-leakage"],
+  },
+  recall: {
+    name: "Recall",
+    definition: "The share of actual positives that the model flags as positive.",
+    example: "Flagging three of four defective parts gives recall 0.75.",
+    related: ["false-negative", "baseline"],
+  },
+  "false-negative": {
+    name: "False negative",
+    definition: "A case that actually meets the target condition but is predicted as negative.",
+    example: "A part that needs inspection is not flagged for review.",
+    related: ["recall"],
+  },
+  "data-leakage": {
+    name: "Data leakage",
+    definition: "Evaluation or training that uses information unavailable for the intended prediction.",
+    example: "A model uses the final inspection result to predict the pre-inspection decision.",
+    related: ["data-provenance", "generalization"],
+  },
+  "supervised-learning": {
+    name: "Supervised learning",
+    definition: "Learning a prediction rule from examples paired with known outcomes.",
+    example: "Fit a line to inputs and their measured repair durations.",
+    related: ["training", "mean-absolute-error"],
+  },
+  "mean-absolute-error": {
+    name: "Mean absolute error",
+    definition: "The average absolute difference between predictions and observed outcomes.",
+    example: "Absolute errors of 1 and 3 produce a mean absolute error of 2.",
+    related: ["supervised-learning", "loss"],
+  },
 } as const;

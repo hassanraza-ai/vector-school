@@ -39,3 +39,5 @@ See the [contribution guide](CONTRIBUTING.md) for lesson metadata, review, and c
 GitHub Actions checks the frozen build, unit tests, and a Chromium learner flow. The flow covers a 320 px viewport, static reading, keyboard search, the two lab modes, WebGL fallback, completion evidence, offline quizzes, guest backups, original-school history, and project starter files.
 
 The Gradient Descent preview is ready for the [prototype pilot](PILOT.md). The curriculum and project previews require independent review before release.
+
+The ML Engineer preview includes runnable Python exercises. From the academy directory, install `public/starters/python/requirements.txt` in a Python 3.13 environment and run `python tests/python-examples.py` to verify their published results.

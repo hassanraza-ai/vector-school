@@ -1,0 +1,75 @@
+---
+title: Prepare reproducible data
+summary: Turn small raw inspection readings into documented, reproducible model inputs.
+module: ml-data-and-framing
+order: 1
+level: L1
+objectives:
+  - Write and verify a reproducible transformation for numeric readings with blanks, invalid values, and duplicate rows.
+prerequisites:
+  - Basic Python functions and running a script.
+concepts: [sample, data-provenance]
+estimatedMinutes: 20
+sources:
+  - title: pandas, Reading and writing tabular data
+    url: https://pandas.pydata.org/docs/getting_started/intro_tutorials/02_read_write.html
+    use: Reference for reading CSV data into a table.
+  - title: Made With ML
+    url: https://madewithml.com/
+    use: Background on data preparation and reproducible ML workflows.
+version: 0.1.0
+status: preview
+---
+
+import LessonPractice from "../../components/LessonPractice";
+import { preparationEvidence } from "../../lib/ml-questions";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>How would Python distinguish the text "0" from the number 0?</summary>
+  <p>The first is a string. Explicit conversion produces a numeric value you can compare or aggregate.</p>
+</details>
+
+<details>
+  <summary>If two timestamps match, can you safely discard one row?</summary>
+  <p>Check what identifies a reading. Different devices could produce distinct observations at the same time.</p>
+</details>
+
+## Why this matters
+
+A dataset that looks clean in one editor can parse differently on another machine. Treat cleaning rules as transformations you can run, explain, and test.
+
+## Separate validity from input convenience
+
+Keep the raw file and record its provenance. Parse measurements into explicit numeric types. Mark blanks and invalid readings before choosing how to handle them. In this exercise, a reading marked missing, unparseable, infinite, or below zero is excluded. Exact duplicate rows are removed. Preserve distinct observations when their timestamps or device names happen to match.
+
+Dropping examples can distort coverage. Count what you removed and investigate whether removals concentrate on a device or batch. For learned preprocessing such as imputation, fit the rule after you define the split.
+
+## Work through an example
+
+Use pandas to read a synthetic CSV and parse numeric strings. Use NumPy to build a validity mask. The downloadable script exposes the transformation as a function you can run on another input.
+
+<a href={`${academyUrl()}starters/python/prepare_readings.py`} download>Download prepare_readings.py</a> · <a href={`${academyUrl()}starters/python/requirements.txt`} download>Download requirements.txt</a>
+
+```sh
+python -m pip install -r requirements.txt
+python prepare_readings.py
+```
+
+```text
+A01, A03, B02
+Removed rows: 3
+```
+
+<LessonPractice
+  client:load
+  lessonId="prepare-reproducible-data"
+  practiceTitle="Check a fresh measurement batch"
+  predictionPrompt="Predict what the transformation will do with a missing row, an invalid string, and two identical rows."
+  reflectionPrompt="Which excluded cases could distort your later evaluation? Explain how you would check for concentration by device."
+  {...preparationEvidence}
+>
+  <p>Change the sample to include 0, infinity, and the same measurement from two different devices. Record the expected retained rows first. Run the script and compare what the table actually retains.</p>
+</LessonPractice>

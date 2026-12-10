@@ -29,6 +29,16 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm test
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: academy/public/starters/python/requirements.txt
+      - run: python -m pip install --only-binary=:all: -r public/starters/python/requirements.txt
+      - run: python tests/python-examples.py
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
       - run: pnpm build
       - uses: actions/upload-artifact@v6
         with:

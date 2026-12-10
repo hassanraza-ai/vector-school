@@ -10,7 +10,7 @@ const dist = resolve("dist");
 const base = "/vector-school/academy/";
 const contentTypes = {
   html: "text/html", js: "text/javascript", css: "text/css", svg: "image/svg+xml",
-  csv: "text/csv", md: "text/markdown", webmanifest: "application/manifest+json", wasm: "application/wasm",
+  csv: "text/csv", md: "text/markdown", py: "text/plain", txt: "text/plain", webmanifest: "application/manifest+json", wasm: "application/wasm",
 };
 const fixture = new URL("fixtures/vector-school-progress-v1.json", import.meta.url);
 
@@ -64,6 +64,16 @@ try {
     assert.equal(uri, `${base}starters/${starter}`);
     assert.equal((await staticContext.request.get(new URL(uri, home).href)).ok(), true);
   }
+  await staticPage.goto(new URL("paths/machine-learning-engineer/", home).href);
+  await staticPage.getByRole("link", { name: "Prepare reproducible data" }).click();
+  await staticPage.getByRole("heading", { name: "Prepare reproducible data", exact: true }).waitFor();
+  const codeUri = await staticPage.getByRole("link", { name: "Download prepare_readings.py" }).getAttribute("href");
+  assert.equal((await staticContext.request.get(new URL(codeUri, home).href)).ok(), true);
+  await staticPage.getByRole("link", { name: "Next · Frame a prediction problem" }).click();
+  await staticPage.getByRole("link", { name: "Next · Prevent data leakage" }).click();
+  await staticPage.getByRole("link", { name: "Next · Fit a first supervised model" }).click();
+  await staticPage.getByRole("link", { name: "Next · Diagnose gradient descent" }).waitFor();
+
   await staticPage.goto(new URL("glossary/", home).href);
   const loss = staticPage.locator("#loss");
   await loss.getByRole("heading", { name: "Loss", exact: true }).waitFor();
