@@ -4,7 +4,7 @@
 
 Vector School is an open-source, browser-based introduction to artificial intelligence. Its eight learning paths contain 58 interactive lessons across beginner, intermediate, and advanced stages. Each pairs a prediction and worked example with a visual experiment, a retrieval checkpoint, and a connection to the capstone. The review queue brings completed lessons back with fresh examples. [Learning design and evidence](docs/LEARNING-DESIGN.md) The resource library has 27 study prompts linked to first-party courses, textbooks, and tools.
 
-![Vector School Learning Studio with learning paths and the active lesson](docs/assets/vector-school-learning-studio.png)
+![Vector School Learning Studio with a featured gradient descent experiment and learning paths](docs/assets/vector-school-learning-studio.png)
 
 ## Learn
 
