@@ -1,4 +1,4 @@
-import { useState, type SubmitEvent } from "react";
+import { useId, useState, type SubmitEvent } from "react";
 import type { Attempt } from "../lib/progress-model";
 
 export type Question = {
@@ -15,6 +15,7 @@ interface Props {
 }
 
 export default function KnowledgeCheck({ questions, onAttempt }: Props) {
+  const confidenceId = useId();
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState("");
   const [confidence, setConfidence] = useState("");
@@ -60,15 +61,15 @@ export default function KnowledgeCheck({ questions, onAttempt }: Props) {
           </label>
         ))}
       </fieldset>
-      <label className="confidence">
-        Confidence (optional)
-        <select value={confidence} onChange={event => setConfidence(event.currentTarget.value)} disabled={checked}>
+      <div className="confidence">
+        <label htmlFor={confidenceId}>Confidence (optional)</label>
+        <select id={confidenceId} value={confidence} onChange={event => setConfidence(event.currentTarget.value)} disabled={checked}>
           <option value="">Choose confidence</option>
           <option value="1">I’m guessing</option>
           <option value="2">Somewhat sure</option>
           <option value="3">Very sure</option>
         </select>
-      </label>
+      </div>
       <div className="button-row">
         {checked ? <button type="button" onClick={retry}>Try a similar question</button> : (
           <button type="submit" disabled={answer === ""}>Check my answer</button>

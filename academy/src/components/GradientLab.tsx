@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useId, useState } from "react";
 import GradientPlot from "./GradientPlot";
 import SceneBoundary, { UnavailableScene } from "./SceneBoundary";
 import {
@@ -16,6 +16,7 @@ import {
 const GradientScene = lazy(() => import("./GradientScene"));
 
 export default function GradientLab() {
+  const controls = useId();
   const [surface, setSurface] = useState<SurfaceId>("bowl");
   const [start, setStart] = useState<StartId>("example");
   const [rate, setRate] = useState(0.25);
@@ -34,6 +35,25 @@ export default function GradientLab() {
     setShow3d(false);
     setSceneError(true);
   }, []);
+
+  function switchView() {
+    if (show3d) {
+      setShow3d(false);
+      return;
+    }
+    try {
+      const probe = document.createElement("canvas").getContext("webgl2");
+      if (!probe) {
+        use2d();
+        return;
+      }
+      probe.getExtension("WEBGL_lose_context")?.loseContext();
+      setSceneError(false);
+      setShow3d(true);
+    } catch {
+      use2d();
+    }
+  }
 
   function reset(nextSurface = surface, nextStart = start) {
     setPlaying(false);
@@ -63,38 +83,38 @@ export default function GradientLab() {
     <div className="card lab">
       <p>Start in the convex bowl. Predict whether the loss will fall when you step at 0.25. Then change only the learning rate to 1.25 and compare the first two steps.</p>
       <div className="lab-controls">
-        <label>
-          Landscape
-          <select value={surface} onChange={event => {
+        <div>
+          <label htmlFor={`${controls}-landscape`}>Landscape</label>
+          <select id={`${controls}-landscape`} value={surface} onChange={event => {
             const value = event.currentTarget.value as SurfaceId;
             setSurface(value);
             reset(value);
           }}>
             {Object.entries(surfaces).map(([id, value]) => <option value={id} key={id}>{value.label}</option>)}
           </select>
-        </label>
-        <label>
-          Starting position
-          <select value={start} onChange={event => {
+        </div>
+        <div>
+          <label htmlFor={`${controls}-start`}>Starting position</label>
+          <select id={`${controls}-start`} value={start} onChange={event => {
             const value = event.currentTarget.value as StartId;
             setStart(value);
             reset(surface, value);
           }}>
             {Object.entries(startingPositions).map(([id, value]) => <option value={id} key={id}>{value.label}</option>)}
           </select>
-        </label>
-        <label>
-          Learning rate
-          <select value={rate} onChange={event => { setRate(Number(event.currentTarget.value)); reset(); }}>
+        </div>
+        <div>
+          <label htmlFor={`${controls}-rate`}>Learning rate</label>
+          <select id={`${controls}-rate`} value={rate} onChange={event => { setRate(Number(event.currentTarget.value)); reset(); }}>
             {rates.map(value => <option value={value} key={value}>{value}</option>)}
           </select>
-        </label>
-        <label>
-          Momentum
-          <select value={momentum} onChange={event => { setMomentum(Number(event.currentTarget.value)); reset(); }}>
+        </div>
+        <div>
+          <label htmlFor={`${controls}-momentum`}>Momentum</label>
+          <select id={`${controls}-momentum`} value={momentum} onChange={event => { setMomentum(Number(event.currentTarget.value)); reset(); }}>
             {[0, 0.3, 0.6, 0.9].map(value => <option value={value} key={value}>{value}</option>)}
           </select>
-        </label>
+        </div>
       </div>
       <p className="muted">Changing an experimental control starts a fresh run so you can compare results.</p>
       <div className="button-row">
@@ -104,7 +124,7 @@ export default function GradientLab() {
         <label className="inline-control"><input type="checkbox" checked={slow} onChange={event => setSlow(event.currentTarget.checked)} /> Slow playback</label>
       </div>
       <div className="button-row">
-        <button type="button" onClick={() => { setSceneError(false); setShow3d(!show3d); }}>
+        <button type="button" onClick={switchView}>
           {show3d ? "Use the 2D map" : "Open the 3D view"}
         </button>
         {sceneError && <p role="status">The 3D view could not load. The 2D map and readings show the same run.</p>}
@@ -113,7 +133,7 @@ export default function GradientLab() {
         <>
           <SceneBoundary fallback={<UnavailableScene unavailable={use2d} />}>
             <Suspense fallback={<><p role="status">Loading the 3D surface…</p><GradientPlot surface={surface} steps={steps} /></>}>
-              <GradientScene surface={surface} steps={steps} angle={angle} distance={distance} unavailable={use2d} />
+              <GradientScene surface={surface} steps={steps} angle={angle} distance={distance} />
             </Suspense>
           </SceneBoundary>
           <div className="scene-controls">

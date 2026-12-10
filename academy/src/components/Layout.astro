@@ -35,6 +35,9 @@ const home = academyUrl();
     <main id="main" class="container" tabindex="-1">
       <slot />
     </main>
-    <footer class="container site-footer"><a href="https://github.com/hassanraza-ai/vector-school">Vector School on GitHub</a></footer>
+    <footer class="container site-footer">
+      <a href={academyUrl("sources")}>Sources and corrections</a>
+      <a href="https://github.com/hassanraza-ai/vector-school">Vector School on GitHub</a>
+    </footer>
   </body>
 </html>

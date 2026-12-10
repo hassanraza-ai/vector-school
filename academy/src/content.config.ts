@@ -3,6 +3,7 @@ import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
 const required = z.string().trim().min(1);
+const citation = z.object({ title: required, url: z.url(), use: required });
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 
 const paths = defineCollection({
@@ -15,6 +16,7 @@ const paths = defineCollection({
     prerequisites: z.array(required),
     outcomes: z.array(required).min(1),
     capstone: required,
+    sources: z.array(citation).min(1),
     order: z.number().int().positive(),
   }),
 });
@@ -35,13 +37,14 @@ const lessons = defineCollection({
     title: required,
     summary: required,
     module: reference("modules"),
+    priorLessons: z.array(reference("lessons")).default([]),
     order: z.number().int().positive(),
     level: z.enum(["L0", "L1", "L2", "L3", "L4", "L5"]),
     objectives: z.array(required).min(1).max(4),
     prerequisites: z.array(required),
     concepts: z.array(slug).min(1),
     estimatedMinutes: z.number().int().min(10).max(25),
-    sources: z.array(z.object({ title: required, url: z.url() })).min(1),
+    sources: z.array(citation).min(1),
     version: z.string().regex(/^\d+\.\d+\.\d+$/),
   }).and(z.discriminatedUnion("status", [
     z.object({ status: z.literal("preview") }),

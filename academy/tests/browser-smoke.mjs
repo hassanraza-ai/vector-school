@@ -44,14 +44,17 @@ try {
   });
 
   const staticContext = await browser.newContext({ javaScriptEnabled: false });
+  staticContext.setDefaultTimeout(10000);
   const staticPage = await staticContext.newPage();
   await staticPage.goto(lesson);
   await staticPage.getByRole("heading", { name: "Diagnose gradient descent" }).waitFor();
   await staticPage.getByText("Use the table and example without running the lab").click();
   await staticPage.getByText("Starting at (2, 0) on the convex bowl", { exact: false }).waitFor();
   await staticContext.close();
+  console.log("Static lesson and no-script alternative passed.");
 
   const context = await browser.newContext({ viewport: { width: 320, height: 800 }, reducedMotion: "reduce" });
+  context.setDefaultTimeout(10000);
   const page = await context.newPage();
   const requests = [];
   const browserErrors = [];
@@ -91,6 +94,7 @@ try {
   await page.getByText("Step 1 · x -3 · y 0 · loss 9", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Use the 2D map" }).click();
 
+  console.log("Mobile reflow and equivalent 2D/3D optimizer runs passed.");
   const recall = page.locator("#retrieval");
   await recall.getByLabel("These steps increased the loss.").check();
   await recall.getByRole("button", { name: "Check my answer" }).click();
@@ -130,8 +134,10 @@ try {
   assert.equal(JSON.parse(backup).lessons["gradient-descent"].attempts.length, 3);
   assert.deepEqual(browserErrors, []);
   await context.close();
+  console.log("Recall, application, accessibility, and backup export passed.");
 
   const clean = await browser.newContext();
+  clean.setDefaultTimeout(10000);
   await clean.addInitScript(() => {
     const getContext = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (type, ...options) {

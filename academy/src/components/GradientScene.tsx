@@ -2,14 +2,12 @@ import { Canvas, useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import { BufferGeometry, Color, Float32BufferAttribute, LineSegments, LineBasicMaterial, PlaneGeometry, Vector3 } from "three";
 import { plotLimit, surfaces, type OptimizerStep, type SurfaceId } from "../lib/gradient-descent";
-import { UnavailableScene } from "./SceneBoundary";
 
 interface Props {
   surface: SurfaceId;
   steps: OptimizerStep[];
   angle: number;
   distance: number;
-  unavailable: () => void;
 }
 
 const height = (loss: number) => Math.log1p(loss) * 0.55;
@@ -92,14 +90,14 @@ function Trajectory({ steps }: Pick<Props, "steps">) {
   );
 }
 
-export default function GradientScene({ surface, steps, angle, distance, unavailable }: Props) {
+export default function GradientScene({ surface, steps, angle, distance }: Props) {
   return (
     <div
       className="gradient-scene"
       role="img"
       aria-label={`${surfaces[surface].label} loss surface with an optimizer trajectory. Higher positions indicate higher loss. Exact values appear in the step table.`}
     >
-      <Canvas dpr={[1, 1.5]} frameloop="demand" camera={{ fov: 42 }} fallback={<UnavailableScene unavailable={unavailable} />}>
+      <Canvas dpr={[1, 1.5]} frameloop="demand" camera={{ fov: 42 }}>
         <color attach="background" args={["#eef2e9"]} />
         <CameraPosition angle={angle} distance={distance} />
         <ambientLight intensity={1.75} />

@@ -10,4 +10,14 @@ outcomes:
   - Evaluate the risks of introducing AI into a real decision.
 capstone: Audit an AI use case and defend your recommendation.
 order: 1
+sources:
+  - title: Elements of AI
+    url: https://www.elementsofai.com/
+    use: Introductory terminology and exercises for learners without a coding background.
+  - title: Google AI Essentials
+    url: https://grow.google/ai-essentials/
+    use: Prompting and responsible use of AI tools in day-to-day tasks.
+  - title: AI for Everyone
+    url: https://www.deeplearning.ai/courses/ai-for-everyone
+    use: Evaluate what an AI use case can achieve and how it affects people.
 ---

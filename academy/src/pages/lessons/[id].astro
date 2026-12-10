@@ -17,6 +17,10 @@ const module = await getEntry(data.module);
 const path = module && await getEntry(module.data.path);
 if (!module || !path) throw new Error(`Missing curriculum for ${lesson.id}`);
 const { Content } = await render(lesson);
+const correction = new URL("https://github.com/hassanraza-ai/vector-school/issues/new");
+correction.searchParams.set("title", `Content correction for ${lesson.id}`);
+correction.searchParams.set("body", `Lesson: ${data.title} (${lesson.id})\nVersion: ${data.version}\n\nWhat should we review?\n`);
+const prerequisites = (await Promise.all(data.priorLessons.map(reference => getEntry(reference)))).filter(entry => entry !== undefined);
 const terms = data.concepts.flatMap(id => Object.hasOwn(glossary, id) ? [{ id, ...glossary[id as keyof typeof glossary] }] : []);
 ---
 <Layout title={data.title} description={data.summary}>
@@ -36,7 +40,10 @@ const terms = data.concepts.flatMap(id => Object.hasOwn(glossary, id) ? [{ id, .
       <h2>You’ll be able to</h2>
       <ul>{data.objectives.map(objective => <li>{objective}</li>)}</ul>
       <h3>Before you start</h3>
-      <ul>{data.prerequisites.map(prerequisite => <li>{prerequisite}</li>)}</ul>
+      <ul>
+        {data.prerequisites.map(prerequisite => <li>{prerequisite}</li>)}
+        {prerequisites.map(prerequisite => <li><a href={academyUrl(`lessons/${prerequisite.id}`)}>{prerequisite.data.title}</a></li>)}
+      </ul>
     </section>
     <Content />
     {terms.length > 0 && (
@@ -54,7 +61,9 @@ const terms = data.concepts.flatMap(id => Object.hasOwn(glossary, id) ? [{ id, .
     )}
     <section class="references">
       <h2>References</h2>
-      <ul>{data.sources.map(source => <li><a href={source.url}>{source.title}</a></li>)}</ul>
+      <ul>{data.sources.map(source => <li>{source.use} <a href={source.url}>{source.title}</a></li>)}</ul>
+      {data.status === "reviewed" ? <p>Reviewed {data.lastReviewed} by {data.reviewers.join(", ")}.</p> : <p>Preview lesson awaiting independent review.</p>}
+      <a href={correction.href}>Report a lesson correction</a>
     </section>
     <p><a href={academyUrl(`modules/${module.id}`)}>Return to {module.data.title.toLowerCase()}</a></p>
   </article>
