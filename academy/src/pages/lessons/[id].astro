@@ -57,7 +57,7 @@ const terms = data.concepts.flatMap(id => Object.hasOwn(glossary, id) ? [{ id, .
           <summary>{entry.data.title}</summary>
           <ol>
             {sequence.filter(candidate => candidate.data.module.id === entry.id).map(candidate => (
-              <li><a href={academyUrl(`lessons/${candidate.id}`)} aria-current={candidate.id === lesson.id ? "page" : undefined}>{candidate.data.title}</a><StatusBadge id={candidate.id} /></li>
+              <li><a href={academyUrl(`lessons/${candidate.id}`)} aria-current={candidate.id === lesson.id ? "page" : undefined}>{candidate.data.title}</a><StatusBadge id={candidate.id} minutes={candidate.data.estimatedMinutes} /></li>
             ))}
           </ol>
         </details>

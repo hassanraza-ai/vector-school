@@ -1,9 +1,24 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { addReviewAttempt, emptyLesson, mergeProgress, nextReview, parseProgress, pendingReview, resumeLesson, reviewSchedule } from "../src/lib/progress-model.ts";
+import { addReviewAttempt, emptyLesson, lessonEvidence, mergeProgress, nextReview, parseProgress, pendingReview, resumeLesson, reviewSchedule } from "../src/lib/progress-model.ts";
 
 test("the first review is due on the next local calendar day", () => {
   assert.equal(nextReview(new Date(2026, 11, 31, 23, 45)), "2027-01-01");
+});
+
+test("lesson states distinguish submitted work from mastery of the current checks", () => {
+  const recall = { itemId: "recall-1", correct: true, at: "2026-12-10T18:00:00.000Z" };
+  const transfer = { ...recall, itemId: "transfer-1", correct: false };
+  const status = lesson => lessonEvidence(lesson, ["recall-1"], ["transfer-1"]);
+  assert.equal(status(undefined).state, "Not started");
+  assert.equal(status({ ...emptyLesson(), attempts: [recall] }).state, "In progress");
+  assert.equal(status({ ...emptyLesson(), attempts: [recall, transfer] }).next, "Save a reflection");
+  const completed = { ...emptyLesson(), attempts: [recall, transfer], reflection: "My evidence." };
+  assert.equal(status(completed).state, "Completed");
+  assert.equal(status(completed).next, "Pass application");
+  assert.equal(status({ ...completed, attempts: [recall, { ...transfer, correct: true }] }).state, "Mastered");
+  const older = { ...completed, attempts: [{ ...recall, itemId: "retired-recall-1" }], reviewDue: "2026-12-11" };
+  assert.equal(status(older).state, "In progress");
 });
 
 test("resume uses the latest lesson in scope and skips unavailable anchors", () => {

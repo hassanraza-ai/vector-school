@@ -1,13 +1,22 @@
 ---
+import { practiceBank } from "../lib/practice-bank";
 interface Props {
   id: string;
+  minutes: number;
 }
-const { id } = Astro.props;
+const { id, minutes } = Astro.props;
+const bank = practiceBank[id];
 ---
-<span class="progress-state" data-progress-lesson={id}></span>
+<span
+  class="progress-state"
+  data-progress-lesson={id}
+  data-recall-items={bank?.retrievalQuestions.map(item => item.id).join(",")}
+  data-application-items={bank?.transferQuestions.map(item => item.id).join(",")}
+  data-minutes={minutes}
+><span data-progress-state></span><span data-progress-next></span></span>
 <script>
   import { progressChange, readProgress } from "../lib/progress";
-  import { calendarDay, pendingReview } from "../lib/progress-model";
+  import { calendarDay, lessonEvidence, pendingReview } from "../lib/progress-model";
 
   async function showLessonStates() {
     const badges = document.querySelectorAll<HTMLElement>("[data-progress-lesson]");
@@ -15,7 +24,22 @@ const { id } = Astro.props;
       const progress = await readProgress();
       for (const badge of badges) {
         const lesson = progress.lessons[badge.dataset.progressLesson ?? ""];
-        badge.textContent = lesson?.reviewDue ? "Mastered" : lesson ? "In progress" : "Not started";
+        const { state, next } = lessonEvidence(lesson, (badge.dataset.recallItems ?? "").split(","), (badge.dataset.applicationItems ?? "").split(","));
+        const stateLabel = badge.querySelector("[data-progress-state]");
+        const nextLabel = badge.querySelector("[data-progress-next]");
+        if (stateLabel) stateLabel.textContent = state;
+        if (nextLabel) nextLabel.textContent = next ? ` · ${next}` : "";
+        badge.dataset.state = state;
+      }
+      for (const summary of document.querySelectorAll<HTMLElement>("[data-lesson-time-remaining]")) {
+        const lessons = summary.parentElement?.querySelectorAll<HTMLElement>("[data-progress-lesson]") ?? [];
+        let minutes = 0;
+        for (const badge of lessons) {
+          if (badge.dataset.state === "Not started" || badge.dataset.state === "In progress") minutes += Number(badge.dataset.minutes ?? 0);
+        }
+        summary.textContent = minutes
+          ? `About ${minutes} min of published lesson work remains in lessons you haven’t finished. Allow extra time for mastery retries and projects.`
+          : "You’ve completed the lesson work. Check each lesson for any mastery steps or reviews due.";
       }
       for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-lesson-review]")) {
         const lesson = progress.lessons[link.dataset.lessonReview ?? ""];
@@ -24,7 +48,7 @@ const { id } = Astro.props;
         if (due) link.textContent = due <= calendarDay() ? "Review is due" : `Review due ${due}`;
       }
     } catch {
-      for (const badge of badges) badge.textContent = "";
+      for (const label of document.querySelectorAll("[data-progress-state], [data-progress-next], [data-lesson-time-remaining]")) label.textContent = "";
     }
   }
 

@@ -60,13 +60,14 @@ const minutes = lessons.reduce((total, lesson) => total + lesson.data.estimatedM
     </section>
     <section class="card">
       <h2>Preview curriculum</h2>
+      <p class="muted" data-lesson-time-remaining></p>
       {minutes > 0 ? <p>{minutes} min of available lessons, plus project work.</p> : <p>Lessons are in development.</p>}
       {modules.map(module => (
         <section>
           <h3><a href={academyUrl(`modules/${module.id}`)}>{module.data.title}</a></h3>
           <p>{module.data.summary}</p>
           <ul>{module.lessons.map(({ id, data: lesson }) => (
-            <li><a href={academyUrl(`lessons/${id}`)}>{lesson.title}</a> <span class="muted">· {lesson.estimatedMinutes} min</span> <StatusBadge id={id} /></li>
+            <li><a href={academyUrl(`lessons/${id}`)}>{lesson.title}</a> <span class="muted">· {lesson.estimatedMinutes} min</span> <StatusBadge id={id} minutes={lesson.estimatedMinutes} /></li>
           ))}</ul>
         </section>
       ))}

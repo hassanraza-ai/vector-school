@@ -29,6 +29,23 @@ export function emptyLesson(): LessonProgress {
   return { attempts: [], prediction: "", reflection: "", lastSection: "", lastAccessed: "" };
 }
 
+export function lessonEvidence(lesson: LessonProgress | undefined, recallIds: string[], applicationIds: string[]) {
+  const attempts = lesson?.attempts ?? [];
+  const recall = attempts.filter(item => recallIds.includes(item.itemId));
+  const application = attempts.filter(item => applicationIds.includes(item.itemId));
+  const recallPassed = recall.some(item => item.correct);
+  const applicationPassed = application.some(item => item.correct);
+  const finished = recall.length > 0 && application.length > 0 && Boolean(lesson?.reflection.trim());
+  const state = recallPassed && applicationPassed ? "Mastered" : finished ? "Completed" : lesson ? "In progress" : "Not started";
+  const next = state === "Mastered" ? "" :
+    !recall.length ? "Try recall" :
+    !application.length ? "Try application" :
+    !finished ? "Save a reflection" :
+    !recallPassed && !applicationPassed ? "Pass recall and application" :
+    !recallPassed ? "Pass recall" : "Pass application";
+  return { state, next, recallPassed, applicationPassed };
+}
+
 export function calendarDay(date = new Date()) {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");

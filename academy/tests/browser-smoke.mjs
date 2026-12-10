@@ -871,6 +871,35 @@ try {
   await practice.getByText("Your saved lessons will appear here.", { exact: true }).waitFor();
   await practiceContext.close();
 
+  const progressContext = await browser.newContext();
+  const progressPage = await progressContext.newPage();
+  const pathPage = new URL("paths/ai-foundations/", home).href;
+  const firstLesson = new URL("lessons/what-counts-as-ai/", home).href;
+  await progressPage.goto(pathPage);
+  const firstStatus = progressPage.locator('[data-progress-lesson="what-counts-as-ai"]');
+  await firstStatus.getByText("Not started", { exact: true }).waitFor();
+  await progressPage.getByText("About 200 min of published lesson work remains", { exact: false }).waitFor();
+  await progressPage.goto(firstLesson);
+  const recallCheck = progressPage.locator("#retrieval");
+  await recallCheck.getByRole("radio", { name: "Its prediction rule was fitted using examples.", exact: true }).check();
+  await recallCheck.getByRole("button", { name: "Check my answer" }).click();
+  await progressPage.locator('[data-progress-lesson="what-counts-as-ai"]').getByText("In progress", { exact: true }).waitFor();
+  const applicationCheck = progressPage.locator("#application");
+  await applicationCheck.getByRole("radio", { name: "A fixed threshold written by hand.", exact: true }).check();
+  await applicationCheck.getByRole("button", { name: "Check my answer" }).click();
+  await progressPage.locator("#reflection textarea").fill("The answer depends on where the decision rule came from.");
+  await progressPage.getByRole("button", { name: "Save reflection" }).click();
+  await progressPage.getByText("Lesson completed. To earn mastery, pass application.", { exact: true }).waitFor();
+  await progressPage.goto(pathPage);
+  await firstStatus.getByText("Completed", { exact: true }).waitFor();
+  await firstStatus.getByText("Pass application", { exact: false }).waitFor();
+  await progressPage.getByText("About 185 min of published lesson work remains", { exact: false }).waitFor();
+  await progressPage.goto(firstLesson);
+  await applicationCheck.getByRole("radio", { name: "Machine learning, because a decision rule was fitted from examples.", exact: true }).check();
+  await applicationCheck.getByRole("button", { name: "Check my answer" }).click();
+  await progressPage.locator('[data-progress-lesson="what-counts-as-ai"]').getByText("Mastered", { exact: true }).waitFor();
+  await progressContext.close();
+
   console.log("Static reading, 320px reflow, 2D and 3D equivalence, WebGL fallback, mastery, review, accessibility, resume, and both backup formats passed.");
 } finally {
   await browser?.close();

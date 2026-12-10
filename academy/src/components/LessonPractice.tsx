@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode, type SubmitEvent } from "react";
 import KnowledgeCheck, { type Question } from "./KnowledgeCheck";
 import { validateQuestions } from "../lib/assessment-validation";
-import { addReviewAttempt, calendarDay, emptyLesson, nextReview, reviewSchedule, type Attempt, type LessonProgress } from "../lib/progress-model";
+import { addReviewAttempt, calendarDay, emptyLesson, lessonEvidence, nextReview, reviewSchedule, type Attempt, type LessonProgress } from "../lib/progress-model";
 import { isProgressTemporary, readProgress, writeProgress } from "../lib/progress";
 
 interface Props {
@@ -13,10 +13,6 @@ interface Props {
   transferQuestions: Question[];
   reviewQuestions: Question[];
   children: ReactNode;
-}
-
-function passedAny(lesson: LessonProgress, items: Question[]) {
-  return items.some(item => lesson.attempts.some(attempt => attempt.itemId === item.id && attempt.correct));
 }
 
 export default function LessonPractice({
@@ -42,8 +38,9 @@ export default function LessonPractice({
   const [message, setMessage] = useState("");
   const [ready, setReady] = useState(false);
   const [reviewFinishedHere, setReviewFinishedHere] = useState<Question>();
-  const recallPassed = passedAny(lesson, retrievalQuestions);
-  const transferPassed = passedAny(lesson, transferQuestions);
+  const recallIds = retrievalQuestions.map(question => question.id);
+  const applicationIds = transferQuestions.map(question => question.id);
+  const { state, next, recallPassed, applicationPassed } = lessonEvidence(lesson, recallIds, applicationIds);
   const review = reviewSchedule(lesson);
   const reviewReady = Boolean(review && review.due <= calendarDay());
 
@@ -71,7 +68,7 @@ export default function LessonPractice({
     setMessage("Saving…");
     const modify = (old: LessonProgress) => {
       const updated = { ...update(old), lastAccessed: new Date().toISOString(), lastSection: section };
-      if (!updated.reviewDue && passedAny(updated, retrievalQuestions) && passedAny(updated, transferQuestions)) {
+      if (!updated.reviewDue && lessonEvidence(updated, recallIds, applicationIds).state === "Mastered") {
         updated.reviewDue = nextReview();
       }
       return updated;
@@ -134,9 +131,10 @@ export default function LessonPractice({
           <div className="button-row"><button type="submit" disabled={!ready}>Save reflection</button></div>
         </form>
         <p>
-          Recall {recallPassed ? "passed" : "to do"} · Application {transferPassed ? "passed" : "to do"}.
-          {recallPassed && transferPassed ? " Lesson mastery earned." : " Pass both checks to earn lesson mastery."}
+          Recall {recallPassed ? "passed" : "to do"} · Application {applicationPassed ? "passed" : "to do"}.
+          {state === "Mastered" ? " Lesson mastery earned." : " Pass both checks to earn lesson mastery."}
         </p>
+        {state === "Completed" && <p>Lesson completed. To earn mastery, {next.toLowerCase()}.</p>}
         <p role="status">{message}</p>
       </section>
       {review && (

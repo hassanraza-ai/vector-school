@@ -37,10 +37,11 @@ const minutes = lessons.reduce((total, lesson) => total + lesson.data.estimatedM
   </header>
   <section class="card lesson">
     <h2>Lessons</h2>
+    <p class="muted" data-lesson-time-remaining></p>
     <ol>
       {lessons.map(({ id, data }) => (
         <li>
-          <a href={academyUrl(`lessons/${id}`)}>{data.title}</a> <span class="muted">· {data.estimatedMinutes} min</span> <StatusBadge id={id} />
+          <a href={academyUrl(`lessons/${id}`)}>{data.title}</a> <span class="muted">· {data.estimatedMinutes} min</span> <StatusBadge id={id} minutes={data.estimatedMinutes} />
           <p>{data.summary}</p>
         </li>
       ))}
