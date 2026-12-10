@@ -10,7 +10,7 @@ const dist = resolve("dist");
 const base = "/vector-school/academy/";
 const contentTypes = {
   html: "text/html", js: "text/javascript", css: "text/css", svg: "image/svg+xml",
-  csv: "text/csv", md: "text/markdown", webmanifest: "application/manifest+json",
+  csv: "text/csv", md: "text/markdown", webmanifest: "application/manifest+json", wasm: "application/wasm",
 };
 const fixture = new URL("fixtures/vector-school-progress-v1.json", import.meta.url);
 
@@ -74,6 +74,18 @@ try {
   const browserErrors = [];
   page.on("request", request => requests.push(request.url()));
   page.on("pageerror", error => browserErrors.push(error.message));
+  await page.goto(home);
+  await page.keyboard.press("Control+k");
+  const searchInput = page.getByRole("searchbox", { name: "Search the academy" });
+  await searchInput.fill("objective");
+  await searchInput.press("Enter");
+  const lessonResult = page.locator(".search-results").getByRole("link", { name: "Diagnose gradient descent" });
+  assert.equal(await lessonResult.getAttribute("href"), `${base}lessons/gradient-descent/`);
+  assert.ok(requests.every(url => !url.includes("objective")), "search terms stay in the browser");
+  await searchInput.fill("zxqnonexistentconcept");
+  await searchInput.press("Enter");
+  await page.getByText("No matching lessons, glossary entries, or projects.", { exact: false }).waitFor();
+
   await page.goto(home);
   await page.getByRole("link", { name: "Try the preview lesson" }).click();
   await page.getByRole("heading", { name: "Diagnose gradient descent" }).waitFor();

@@ -30,10 +30,10 @@ const terms = data.concepts.flatMap(id => Object.hasOwn(glossary, id) ? [{ id, .
     <a href={academyUrl(`modules/${module.id}`)}>{module.data.title}</a>
     <span aria-current="page">{data.title}</span>
   </nav>
-  <article class="lesson">
+  <article class="lesson" data-pagefind-body>
     <header class="intro">
       <p class="label">{module.data.title} · {data.estimatedMinutes} min</p>
-      <h1>{data.title}</h1>
+      <h1 data-pagefind-meta="title">{data.title}</h1>
       <p class="lead">{data.summary}</p>
     </header>
     <section class="card">

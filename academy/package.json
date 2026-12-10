@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "astro dev",
     "check": "astro check --minimumFailingSeverity warning",
-    "build": "astro build && node scripts/build-offline.mjs",
+    "build": "astro build && pagefind --site dist && node scripts/build-offline.mjs",
     "preview": "astro preview",
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
     "test:browser": "node tests/browser-smoke.mjs"
@@ -32,7 +32,8 @@
     "typescript": "5.9.3",
     "@types/three": "0.187.0",
     "axe-core": "4.14.1",
-    "playwright": "1.62.1"
+    "playwright": "1.62.1",
+    "pagefind": "1.6.0"
   },
   "packageManager": "pnpm@11.25.0"
 }

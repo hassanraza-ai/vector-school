@@ -6,9 +6,9 @@ const terms = Object.entries(glossary).sort(([, a], [, b]) => a.name.localeCompa
 ---
 <Layout title="Glossary" description="Definitions and examples for terms used in Vector School lessons.">
   <header class="intro">
-    <h1>Glossary</h1>
+    <h1 data-pagefind-meta="title">Glossary</h1>
   </header>
-  <article class="lesson">
+  <article class="lesson" data-pagefind-body>
     <nav aria-label="Glossary terms">
       <ul>{terms.map(([id, term]) => <li><a href={`#${id}`}>{term.name}</a></li>)}</ul>
     </nav>

@@ -1,0 +1,14 @@
+---
+import Layout from "../components/Layout.astro";
+import SearchBox from "../components/SearchBox";
+import { academyUrl } from "../lib/routes";
+---
+<Layout title="Search" description="Find a lesson, glossary entry, or project in Vector School.">
+  <header class="intro">
+    <h1>Search</h1>
+  </header>
+  <div class="lesson">
+    <SearchBox client:load />
+    <noscript>Browse the <a href={academyUrl("paths")}>learning paths</a>, <a href={academyUrl("glossary")}>glossary</a>, or <a href={academyUrl("projects")}>projects</a>.</noscript>
+  </div>
+</Layout>

@@ -40,6 +40,7 @@ const offlineWorker = import.meta.env.PROD ? `${home}service-worker.js` : "";
           <a href={academyUrl("paths")}>Learning paths</a>
           <a href={academyUrl("projects")}>Projects</a>
           <a href={academyUrl("glossary")}>Glossary</a>
+          <a id="academy-search" href={academyUrl("search")} aria-keyshortcuts="Control+K Meta+K" title="Search with Ctrl+K or Command+K">Search</a>
           <a href={academyUrl("progress")}>My progress</a>
           <a href={home.replace(/[^/]+\/$/, "") || "/"}>Original school</a>
         </nav>
@@ -52,5 +53,17 @@ const offlineWorker = import.meta.env.PROD ? `${home}service-worker.js` : "";
       <a href={academyUrl("sources")}>Sources and corrections</a>
       <a href="https://github.com/hassanraza-ai/vector-school">Vector School on GitHub</a>
     </footer>
+    <script>
+      document.addEventListener("keydown", event => {
+        if (event.key.toLowerCase() !== "k" || !(event.ctrlKey || event.metaKey) || event.altKey || event.defaultPrevented) return;
+        if (event.target instanceof HTMLElement && event.target.closest("input, textarea, select, [contenteditable]")) return;
+        const link = document.querySelector<HTMLAnchorElement>("#academy-search");
+        if (!link) return;
+        event.preventDefault();
+        const input = document.querySelector<HTMLInputElement>("#search-query");
+        if (input) input.focus();
+        else window.location.assign(`${link.href}#search-query`);
+      });
+    </script>
   </body>
 </html>

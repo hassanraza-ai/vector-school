@@ -76,7 +76,7 @@ export default function GradientPractice() {
   }
 
   return (
-    <div className="lesson-practice">
+    <div className="lesson-practice" data-pagefind-ignore>
       <section id="practice" aria-labelledby="practice-title">
         <h2 id="practice-title">Practice on a loss landscape</h2>
         <form onSubmit={event => saveText(event, "practice", "prediction", prediction)}>
