@@ -31,3 +31,15 @@ export function validatePrerequisites(graph: Map<string, string[]>) {
 
   for (const id of graph.keys()) visit(id);
 }
+
+export function validatePrerequisiteOrder(sequence: string[], graph: Map<string, string[]>) {
+  const remaining = new Set(sequence);
+  for (const id of sequence) {
+    remaining.delete(id);
+    for (const prerequisite of graph.get(id) ?? []) {
+      if (remaining.has(prerequisite)) {
+        throw new Error(`Lesson ${id} requires ${prerequisite}, which comes later in the same path.`);
+      }
+    }
+  }
+}

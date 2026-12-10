@@ -11,6 +11,10 @@ outcomes:
   - Build a reproducible pipeline that prevents data leakage.
   - Serve a model and document how to detect and recover from failure.
 capstone: Build and evaluate a reproducible model service.
+evidence:
+  - A reproducible baseline and held-out evaluation with examples of where the model fails.
+  - A runnable local service, input validation tests, and a monitoring and rollback runbook.
+beyondPreview: Later additions will cover calibration, tuning, dimensionality reduction, anomaly detection, and deployment in more depth.
 order: 2
 sources:
   - title: AI and Data Scientist Roadmap

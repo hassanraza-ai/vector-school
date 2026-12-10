@@ -9,6 +9,10 @@ outcomes:
   - Check a model or tool's claims against evidence.
   - Evaluate the risks of introducing AI into a real decision.
 capstone: Audit an AI use case and defend your recommendation.
+evidence:
+  - A written audit with verification cases, sources, and the limits of your evidence.
+  - A recommendation with a success criterion, a privacy boundary, and an owner for corrections.
+beyondPreview: Later additions will cover more probability, model limitations, and social impacts.
 order: 1
 sources:
   - title: Elements of AI

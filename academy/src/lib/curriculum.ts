@@ -1,5 +1,5 @@
 import { getCollection } from "astro:content";
-import { validatePrerequisites, validateSequence } from "./curriculum-validation";
+import { validatePrerequisiteOrder, validatePrerequisites, validateSequence } from "./curriculum-validation";
 
 export async function loadCurriculum() {
   const [paths, modules, lessons, projects] = await Promise.all([
@@ -28,10 +28,19 @@ export async function loadCurriculum() {
       }
     }
   }
-  validatePrerequisites(new Map(lessons.map(lesson => [
+  const prerequisites = new Map(lessons.map(lesson => [
     lesson.id,
     lesson.data.priorLessons.map(reference => reference.id),
-  ])));
+  ]));
+  validatePrerequisites(prerequisites);
+  for (const path of paths) {
+    const sequence = modules.filter(module => module.data.path.id === path.id)
+      .sort((a, b) => a.data.order - b.data.order)
+      .flatMap(module => lessons.filter(lesson => lesson.data.module.id === module.id)
+        .sort((a, b) => a.data.order - b.data.order)
+        .map(lesson => lesson.id));
+    validatePrerequisiteOrder(sequence, prerequisites);
+  }
 
   for (const project of projects) {
     if (!pathIds.has(project.data.path.id)) throw new Error(`Project ${project.id} references missing path ${project.data.path.id}.`);

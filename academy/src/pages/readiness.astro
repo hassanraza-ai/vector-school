@@ -1,0 +1,51 @@
+---
+import Layout from "../components/Layout.astro";
+import { academyUrl } from "../lib/routes";
+
+const script = `def average(values):
+    return sum(values) / len(values)
+
+
+readings = [18, 20, 80, 22]
+within_range = [value for value in readings if value <= 30]
+print(within_range)
+print(average(within_range))`;
+---
+<Layout title="Python and statistics readiness" description="Check the Python and statistics skills used at the start of the Machine Learning Engineer path.">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href={academyUrl("paths")}>Learning paths</a>
+    <a href={academyUrl("paths/machine-learning-engineer")}>Machine Learning Engineer</a>
+    <span aria-current="page">Readiness</span>
+  </nav>
+  <article class="lesson">
+    <header class="intro">
+      <h1>Python and statistics readiness</h1>
+      <p class="lead">Try two short exercises before starting the Machine Learning Engineer path. Allow about 15 minutes. You can skip this check and start the path at any time.</p>
+    </header>
+    <section class="card">
+      <h2>Python · filter a list and call a function</h2>
+      <p>Predict the two lines the script prints. Then save it as <code>readiness.py</code> and run <code>python readiness.py</code> from that folder. It uses standard Python with no extra packages.</p>
+      <pre><code>{script}</code></pre>
+      <details>
+        <summary>Check your prediction</summary>
+        <pre><code>{`[18, 20, 22]
+20.0`}</code></pre>
+        <p>The list comprehension keeps a value when its comparison is true. <code>average()</code> divides the sum, 60, by the number of retained values, 3.</p>
+      </details>
+      <p>Change the threshold to 20 and predict again. At 20 the list should be <code>[18, 20]</code> and the average should be <code>19.0</code>. Use a new list to check your understanding.</p>
+    </section>
+    <section class="card">
+      <h2>Statistics · compare the sample and its spread</h2>
+      <p>Two machines have three readings each. Machine A reads 18, 20, and 22. Machine B reads 10, 20, and 30. Find each average and range. Which machine varies more in this sample?</p>
+      <details>
+        <summary>Check your comparison</summary>
+        <p>Both means are 20. The ranges, computed as highest minus lowest, are 4 for A and 20 for B. B varies more in these six readings. The same mean can hide differences in variability.</p>
+      </details>
+      <p>If the readings came from the same hour, explain what could change overnight and how you would sample it. Revisit <a href={academyUrl("lessons/sampling-gaps")}>Who is missing from the data?</a> for a worked example.</p>
+    </section>
+    <nav class="lesson-navigation" aria-label="After the readiness check">
+      <a class="button" href={academyUrl("lessons/prepare-reproducible-data")}>Start the first ML lesson</a>
+      <a href={academyUrl("paths/ai-foundations")}>Explore the no-code AI Foundations path</a>
+    </nav>
+  </article>
+</Layout>

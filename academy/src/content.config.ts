@@ -16,6 +16,8 @@ const paths = defineCollection({
     prerequisites: z.array(required),
     outcomes: z.array(required).min(1),
     capstone: required,
+    evidence: z.array(required).min(1),
+    beyondPreview: required,
     sources: z.array(citation).min(1),
     order: z.number().int().positive(),
   }),

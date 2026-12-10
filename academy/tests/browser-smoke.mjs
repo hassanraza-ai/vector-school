@@ -59,6 +59,15 @@ try {
     assert.equal((await staticContext.request.get(new URL(uri, home).href)).ok(), true);
   }
   await staticPage.goto(new URL("paths/machine-learning-engineer/", home).href);
+  await staticPage.getByText("20–40 hours of project work", { exact: false }).waitFor();
+  await staticPage.getByRole("link", { name: "Check and refresh your Python and statistics" }).click();
+  await staticPage.getByRole("heading", { name: "Python and statistics readiness" }).waitFor();
+  await staticPage.getByText("Check your prediction", { exact: true }).click();
+  await staticPage.getByText("20.0", { exact: false }).first().waitFor();
+  await staticPage.getByRole("link", { name: "Start the first ML lesson" }).click();
+  await staticPage.getByRole("heading", { name: "Prepare reproducible data", exact: true }).waitFor();
+  await staticPage.goBack();
+  await staticPage.goBack();
   await staticPage.getByRole("link", { name: "Prepare reproducible data" }).click();
   await staticPage.getByRole("heading", { name: "Prepare reproducible data", exact: true }).waitFor();
   const codeUri = await staticPage.getByRole("link", { name: "Download prepare_readings.py" }).getAttribute("href");
