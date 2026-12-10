@@ -26,3 +26,12 @@ Every lesson below remains available at `#lesson/<id>/theory`, `#lesson/<id>/exp
 - The original school uses `vector-school.progress.v1` in localStorage. Backups include lesson predictions, answers, parameters, tab and last lesson, review dates, project notes, edited workshop code, and check evidence. [Synthetic version 1 backup](tests/fixtures/vector-school-progress-v1.json)
 - Keep original achievements as historical evidence. Award academy mastery from the academy's assessment rules. Preserve original data and verify backup import from a clean browser before changing the root experience.
 - Before cutover, verify old catalog, path, lesson/tab, textbook, project, workshop, and review links against the candidate hosted build. Verify rollback on a prior artifact and confirm the Pages settings can be restored. During development use the branch solely for the preview build.
+
+
+## Prepare and verify the cutover
+
+1. Build and package the combined preview with its default repository base path. The CI browser checks visit original fragment links, execute the workshop runner, and navigate to both schools on one origin.
+2. Before configuring production, record the deployed source commit and current Pages setting, and keep a known-good artifact. Evaluate the release gates in the checklist and confirm with the maintainer that they can restore the prior Pages source.
+3. In an Actions-based release, upload the contents of `academy/.preview/vector-school/` as the Pages artifact. The repository host supplies the outer `/vector-school/` prefix. The artifact keeps the original entry point and places the academy under `/academy/` relative to it.
+4. Verify the academy home and pilot, 404, original bookmarks, same-origin backup archive, workshop execution, and starter downloads from the candidate host. Use `/vector-school/academy/` as the preview entry until the release decision.
+5. To roll back, redeploy the recorded previous artifact or restore the branch-and-root Pages source to the known-good commit using the normal deployment workflow. Check old hash URLs and storage after the rollback. Avoid clearing site data during either operation.

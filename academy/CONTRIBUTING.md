@@ -8,6 +8,8 @@ pnpm dev
 pnpm check
 pnpm test
 pnpm build
+pnpm test:budgets
+pnpm package:preview
 pnpm exec playwright install chromium
 pnpm test:browser
 ```

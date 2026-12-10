@@ -6,7 +6,8 @@ import { resolve, sep } from "node:path";
 import { chromium } from "playwright";
 
 const require = createRequire(import.meta.url);
-const dist = resolve("dist");
+const preview = resolve(".preview");
+const school = "/vector-school/";
 const base = "/vector-school/academy/";
 const contentTypes = {
   html: "text/html", js: "text/javascript", css: "text/css", svg: "image/svg+xml",
@@ -16,13 +17,13 @@ const fixture = new URL("fixtures/vector-school-progress-v1.json", import.meta.u
 
 const server = createServer(async (request, response) => {
   const url = new URL(request.url, "http://localhost");
-  if (!url.pathname.startsWith(base)) {
+  if (!url.pathname.startsWith(school)) {
     response.writeHead(404).end();
     return;
   }
 
-  const path = resolve(dist, url.pathname.slice(base.length) + (url.pathname.endsWith("/") ? "index.html" : ""));
-  if (!path.startsWith(dist + sep)) {
+  const path = resolve(preview, url.pathname.slice(1) + (url.pathname.endsWith("/") ? "index.html" : ""));
+  if (!path.startsWith(preview + sep)) {
     response.writeHead(404).end();
     return;
   }
@@ -45,6 +46,25 @@ try {
     executablePath: process.env.ACADEMY_CHROMIUM_PATH,
     args: ["--disable-dev-shm-usage", "--use-gl=angle", "--use-angle=swiftshader-webgl", "--enable-unsafe-swiftshader"],
   });
+
+  const legacyContext = await browser.newContext();
+  legacyContext.setDefaultTimeout(10000);
+  const legacy = await legacyContext.newPage();
+  const legacyHome = new URL(school, home);
+  await legacy.goto(new URL("#lesson/descent/experiment", legacyHome).href);
+  await legacy.getByRole("heading", { name: "Exploring gradient descent", exact: true }).waitFor();
+  await legacy.getByRole("button", { name: "Go to checkpoint", exact: true }).waitFor();
+  await legacy.goto(new URL("#textbook", legacyHome).href);
+  await legacy.getByRole("heading", { name: "Textbook companion", exact: true }).waitFor();
+  await legacy.goto(new URL("#project/ml", legacyHome).href);
+  await legacy.locator("#project-code").waitFor();
+  await legacy.getByRole("button", { name: "Check this step", exact: true }).click();
+  await legacy.locator("#workshop-output .workshop-result summary").first().waitFor();
+  await legacy.goto(home);
+  await legacy.getByRole("link", { name: "Original school", exact: true }).click();
+  assert.equal(new URL(legacy.url()).pathname, school);
+  await legacyContext.close();
+  console.log("Combined preview preserved legacy hash links and the workshop runner.");
 
   const staticContext = await browser.newContext({ javaScriptEnabled: false });
   staticContext.setDefaultTimeout(10000);
@@ -265,6 +285,14 @@ try {
   await reader.getByText("Reading preferences", { exact: true }).click();
   await reader.getByLabel("Color theme", { exact: true }).selectOption("contrast");
   assert.equal(await reader.locator("html").getAttribute("data-theme"), "contrast");
+  for (const route of ["", "paths/ai-foundations/", "projects/ai-use-case-audit/", "progress/", "pilot/"]) {
+    await reader.goto(new URL(route, home).href);
+    await reader.addScriptTag({ path: require.resolve("axe-core") });
+    const violations = await reader.evaluate(async () => (await window.axe.run({
+      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
+    })).violations.map(({ id, impact }) => ({ id, impact })));
+    assert.deepEqual(violations, [], `automated accessibility on ${route || "home"}`);
+  }
   await desktop.close();
 
   const context = await browser.newContext({ viewport: { width: 320, height: 800 }, reducedMotion: "reduce" });

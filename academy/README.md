@@ -26,7 +26,7 @@ The build emits static files in `dist/`. Set `ACADEMY_BASE_PATH` before building
 
 Path and module metadata live under `src/content/paths/` and `src/content/modules/`. Add a lesson as MDX in `src/content/lessons/`. Its filename is the public URL ID. Link it to a module, include observable objectives, prerequisites, and source references, then run the type check and build. Use `status: preview` until a reviewer signs off, then record the reviewer and review date.
 
-Run `pnpm exec playwright install chromium` and `pnpm test:browser` after a build to exercise the learner flow in Chromium.
+Run `pnpm package:preview`, `pnpm exec playwright install chromium`, and `pnpm test:browser` after a build to exercise the learner flow in Chromium.
 
 See the [legacy migration inventory](LEGACY-MIGRATION.md) for routes, backups, and cutover checks.
 
@@ -41,3 +41,17 @@ GitHub Actions checks the frozen build, unit tests, and a Chromium learner flow.
 The Gradient Descent preview is ready for the [prototype pilot](PILOT.md). The curriculum and project previews require independent review before release.
 
 The ML Engineer preview includes runnable Python exercises. From the academy directory, install `public/starters/python/requirements.txt` in a Python 3.13 environment and run `python tests/python-examples.py` to verify their published results.
+
+
+## Preview the combined site
+
+The CI artifact named `vector-school-preview` includes the original school at `vector-school/` and the academy at `vector-school/academy/`. Download and extract the artifact, then serve the extracted directory with a static HTTP server. For a local build, serve `.preview/` from the academy directory.
+
+```sh
+pnpm build
+pnpm test:budgets
+pnpm package:preview
+python3 -m http.server 4321 --bind 127.0.0.1 --directory .preview
+```
+
+Open [the academy on the combined server](http://127.0.0.1:4321/vector-school/academy/) or [the pilot checks](http://127.0.0.1:4321/vector-school/academy/pilot/). For an extracted CI artifact, use its extraction directory instead of `.preview`.

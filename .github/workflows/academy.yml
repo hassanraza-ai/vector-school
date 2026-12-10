@@ -40,10 +40,18 @@ jobs:
           OPENBLAS_NUM_THREADS: '1'
           OMP_NUM_THREADS: '1'
       - run: pnpm build
+      - run: pnpm test:budgets
+      - run: pnpm package:preview
+      - run: pnpm exec playwright install chromium --with-deps
+      - run: pnpm test:browser
       - uses: actions/upload-artifact@v6
         with:
           name: academy-preview
           path: academy/dist
           if-no-files-found: error
-      - run: pnpm exec playwright install chromium --with-deps
-      - run: pnpm test:browser
+      - uses: actions/upload-artifact@v6
+        with:
+          name: vector-school-preview
+          path: academy/.preview/
+          include-hidden-files: true
+          if-no-files-found: error
