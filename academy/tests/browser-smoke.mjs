@@ -244,7 +244,7 @@ try {
   await hiddenActivation.selectOption("linear");
   await beginner.getByText("Output score 5", { exact: true }).waitFor();
   await beginner.getByRole("button", { name: "Open the 3D view" }).click();
-  await beginner.locator(".lab-scene canvas").waitFor();
+  await beginner.locator(".lab-scene:not(.lab-scene-loading) canvas").waitFor();
   await beginner.getByText("Output score 5", { exact: true }).waitFor();
   await beginner.getByLabel("Connect hidden unit 2").uncheck();
   await beginner.getByText("Output score 3", { exact: true }).waitFor();
@@ -255,7 +255,7 @@ try {
   await beginner.getByLabel("Filter", { exact: true }).selectOption("rows");
   await beginner.getByText("Response 0 at row 1, column 2", { exact: false }).waitFor();
   await beginner.getByRole("button", { name: "Open the 3D view" }).click();
-  await beginner.locator(".lab-scene canvas").waitFor();
+  await beginner.locator(".lab-scene:not(.lab-scene-loading) canvas").waitFor();
   await beginner.getByText("Response 0 at row 1, column 2", { exact: false }).waitFor();
   await beginner.getByRole("button", { name: "Use the 2D map" }).click();
   await beginner.getByLabel("Add a border of zeros").check();
@@ -265,7 +265,7 @@ try {
   await beginner.getByText("Closest to Bus delay in four dimensions: Train delay, distance 0.43.", { exact: true }).waitFor();
   await beginner.getByRole("rowheader", { name: "Bus timetable", exact: true }).waitFor();
   await beginner.getByRole("button", { name: "Open the 3D view" }).click();
-  await beginner.locator(".lab-scene canvas").waitFor();
+  await beginner.locator(".lab-scene:not(.lab-scene-loading) canvas").waitFor();
   await beginner.getByLabel("Selected item", { exact: true }).selectOption("park-trail");
   await beginner.getByText("Closest to Park trail in four dimensions: Park map", { exact: false }).waitFor();
   await beginner.getByRole("link", { name: "Next · Write a prompt without exposing private data" }).click();
@@ -276,7 +276,7 @@ try {
   await beginner.getByLabel("Query context", { exact: true }).selectOption("water");
   await beginner.getByText("Largest weight: river", { exact: false }).waitFor();
   await beginner.getByRole("button", { name: "Open the 3D view" }).click();
-  await beginner.locator(".lab-scene canvas").waitFor();
+  await beginner.locator(".lab-scene:not(.lab-scene-loading) canvas").waitFor();
   await beginner.getByLabel("Query context", { exact: true }).selectOption("finance");
   await beginner.getByLabel("Mask the later token", { exact: false }).uncheck();
   await beginner.getByText("Largest weight: loan", { exact: false }).waitFor();
@@ -483,7 +483,7 @@ try {
   await page.getByText("Step 1 · x -3 · y 0 · loss 9", { exact: true }).waitFor();
 
   await page.getByRole("button", { name: "Open the 3D view" }).click();
-  await page.locator(".lab-scene canvas").waitFor();
+  await page.locator(".lab-scene:not(.lab-scene-loading) canvas").waitFor();
   await page.getByRole("slider", { name: "Camera angle" }).press("ArrowRight");
   await page.getByText("Step 1 · x -3 · y 0 · loss 9", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Use the 2D map" }).click();
@@ -694,7 +694,7 @@ try {
     await labPage.goto(location);
     await labPage.reload();
     await labPage.getByRole("button", { name: "Open the 3D view" }).press("Enter");
-    const canvas = labPage.locator(".lab-scene canvas");
+    const canvas = labPage.locator(".lab-scene:not(.lab-scene-loading) canvas");
     await canvas.waitFor();
     await changeControl();
     assert.equal(await readings.innerText(), experiment, `${id} preserves readings in both views`);
@@ -702,12 +702,12 @@ try {
       const quality = labPage.getByLabel("3D quality");
       await quality.selectOption("high");
       await labPage.waitForFunction(() => {
-        const canvas = document.querySelector(".lab-scene canvas");
+        const canvas = document.querySelector(".lab-scene:not(.lab-scene-loading) canvas");
         return canvas && Math.abs(canvas.width / canvas.clientWidth - 1.5) < 0.05;
       });
       await quality.selectOption("low");
       await labPage.waitForFunction(() => {
-        const canvas = document.querySelector(".lab-scene canvas");
+        const canvas = document.querySelector(".lab-scene:not(.lab-scene-loading) canvas");
         return canvas && Math.abs(canvas.width / canvas.clientWidth - 1) < 0.05;
       });
       await quality.focus();

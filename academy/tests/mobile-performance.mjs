@@ -1,8 +1,10 @@
 import { writeFile } from "node:fs/promises";
+import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { servePreview } from "./preview-server.mjs";
 
 const routes = ["", "paths/ai-foundations/", "lessons/gradient-descent/", "lessons/classifier-generalization/"];
+const labRoutes = ["gradient-descent", "forward-pass", "convolution", "embedding-space", "attention-context"];
 const profile = {
   viewport: { width: 390, height: 844 },
   cpuSlowdown: 4,
@@ -15,16 +17,39 @@ const profile = {
 const preview = await servePreview(process.env.ACADEMY_PREVIEW_DIR);
 let browser;
 const results = [];
+const labs = [];
+
+async function coldMobile(run, deviceScaleFactor = 1) {
+  const context = await browser.newContext({
+    viewport: profile.viewport, deviceScaleFactor, isMobile: true, hasTouch: true, serviceWorkers: "block",
+  });
+  try {
+    const page = await context.newPage();
+    const session = await context.newCDPSession(page);
+    await session.send("Network.enable");
+    await session.send("Network.setCacheDisabled", { cacheDisabled: true });
+    await session.send("Network.emulateNetworkConditions", {
+      offline: false, latency: profile.latencyMs,
+      downloadThroughput: profile.downstreamKbps * 1000 / 8,
+      uploadThroughput: profile.upstreamKbps * 1000 / 8,
+    });
+    await session.send("Emulation.setCPUThrottlingRate", { rate: profile.cpuSlowdown });
+    return await run(page);
+  } finally {
+    await context.close();
+  }
+}
+
 try {
-  browser = await chromium.launch({ executablePath: process.env.ACADEMY_CHROMIUM_PATH, args: ["--disable-dev-shm-usage"] });
+  browser = await chromium.launch({
+    executablePath: process.env.ACADEMY_CHROMIUM_PATH,
+    args: ["--disable-dev-shm-usage", "--use-gl=angle", "--use-angle=swiftshader-webgl", "--enable-unsafe-swiftshader"],
+  });
   for (const route of routes) {
     const samples = [];
     for (let sample = 0; sample < profile.samples; sample++) {
-      const context = await browser.newContext({
-        viewport: profile.viewport, isMobile: true, hasTouch: true, serviceWorkers: "block",
-      });
-      try {
-        await context.addInitScript(() => {
+      samples.push(await coldMobile(async page => {
+        await page.addInitScript(() => {
           const performanceSample = { lcpMs: 0, shifts: [] };
           window.academyPerformance = performanceSample;
           new PerformanceObserver(list => {
@@ -37,16 +62,6 @@ try {
             }
           }).observe({ type: "layout-shift", buffered: true });
         });
-        const page = await context.newPage();
-        const session = await context.newCDPSession(page);
-        await session.send("Network.enable");
-        await session.send("Network.setCacheDisabled", { cacheDisabled: true });
-        await session.send("Network.emulateNetworkConditions", {
-          offline: false, latency: profile.latencyMs,
-          downloadThroughput: profile.downstreamKbps * 1000 / 8,
-          uploadThroughput: profile.upstreamKbps * 1000 / 8,
-        });
-        await session.send("Emulation.setCPUThrottlingRate", { rate: profile.cpuSlowdown });
         await page.goto(new URL(route, preview.home).href, { waitUntil: "networkidle" });
         await page.waitForFunction(() => window.academyPerformance.lcpMs > 0);
         const { lcpMs, shifts } = await page.evaluate(() => window.academyPerformance);
@@ -63,18 +78,51 @@ try {
           last = time;
           cls = Math.max(cls, sum);
         }
-        samples.push({ lcpMs: Math.round(lcpMs), cls: Number(cls.toFixed(3)) });
-      } finally {
-        await context.close();
-      }
+        return { lcpMs: Math.round(lcpMs), cls: Number(cls.toFixed(3)) };
+      }));
     }
 
     const median = metric => samples.map(sample => sample[metric]).sort((a, b) => a - b)[1];
     results.push({ route: route || "/", medianLcpMs: median("lcpMs"), medianCls: median("cls"), samples });
   }
-  const report = { browser: browser.version(), profile, results };
+  for (const id of labRoutes) {
+    const route = `lessons/${id}/`;
+    labs.push(await coldMobile(async page => {
+      await page.goto(new URL(`${route}#practice`, preview.home).href, { waitUntil: "networkidle" });
+      const open = page.getByRole("button", { name: "Open the 3D view" });
+      await open.evaluate(button => button.addEventListener("click", () => performance.mark("open-3d"), { once: true }));
+      const scripts = [];
+      page.on("request", request => {
+        if (request.resourceType() === "script" && request.url().endsWith(".js")) scripts.push(request);
+      });
+      await open.click();
+      const canvas = page.locator(".lab-scene:not(.lab-scene-loading) canvas");
+      await canvas.waitFor();
+      await page.waitForFunction(() => {
+        const canvas = document.querySelector(".lab-scene:not(.lab-scene-loading) canvas");
+        return canvas && canvas.clientWidth > 0 && canvas.width > canvas.clientWidth;
+      });
+      const clickToCanvasMs = await page.evaluate(() =>
+        Math.round(performance.now() - performance.getEntriesByName("open-3d")[0].startTime));
+      const sizes = await Promise.all(scripts.map(request => request.sizes()));
+      const lazyScriptBytes = sizes.reduce((bytes, size) => bytes + size.responseBodySize, 0);
+      assert.ok(scripts.some(request => request.url().includes("/LabScenes.")) && lazyScriptBytes > 0,
+        `${route} loads the 3D scripts after the learner opens the view`);
+      return { route, clickToCanvasMs, lazyScriptBytes };
+    }, 2));
+  }
+  const report = {
+    browser: browser.version(), profile, results,
+    labProfile: { samples: 1, deviceScaleFactor: 2, renderer: "SwiftShader", scriptEncoding: "uncompressed local preview" },
+    labs,
+  };
   await writeFile("mobile-performance.json", JSON.stringify(report, null, 2) + "\n");
   console.table(results.map(({ route, medianLcpMs, medianCls }) => ({ route, medianLcpMs, medianCls })));
+  console.table(labs);
+  for (const { route, medianLcpMs, medianCls } of results) {
+    assert.ok(medianLcpMs < 2500, `${route} exceeds the 2.5 s mobile LCP budget`);
+    assert.ok(medianCls < 0.1, `${route} exceeds the 0.1 mobile CLS budget`);
+  }
 } finally {
   await browser?.close();
   await preview.close();

@@ -34,6 +34,12 @@ The [project briefs](PROJECT-BRIEFS.md) include two browsable previews and three
 
 See the [contribution guide](CONTRIBUTING.md) for lesson metadata, review, and corrections.
 
+## Study tools
+
+Path Finder compares the two available paths and builds a seven-day starter plan from eight answers. The answers stay in the open page.
+
+Open Spaced review from My progress after completing lesson recall and application. A session mixes up to five due ideas. Correct reviews advance through the 1, 3, 7, 21, and 60-day schedule. A missed idea returns the next day. Submitted answers survive a pause, a reload, or an offline session after caching. Existing version 1 backups keep their lesson evidence and seed the schedule from earlier passed reviews.
+
 ## Verified preview
 
 GitHub Actions checks the frozen build, unit tests, and a Chromium learner flow. The flow covers a 320 px viewport, static reading, keyboard search, the two lab modes, WebGL fallback, completion evidence, offline quizzes, guest backups, original-school history, and project starter files.
@@ -57,4 +63,4 @@ python3 -m http.server 4321 --bind 127.0.0.1 --directory .preview
 Open [the academy on the combined server](http://127.0.0.1:4321/vector-school/academy/) or [the pilot checks](http://127.0.0.1:4321/vector-school/academy/pilot/). For an extracted CI artifact, use its extraction directory instead of `.preview`.
 
 
-The CI performance artifact records three cold Chromium samples per route at a 390 px mobile viewport, 4× CPU slowdown, and a 1.6 Mbps connection with 150 ms latency. Run `pnpm test:performance` after packaging to repeat it. The report measures LCP and CLS under emulation. Use a physical mid-tier phone and iOS Safari for release acceptance.
+The CI performance artifact records three cold Chromium LCP and CLS samples per route at a 390 px mobile viewport, 4× CPU slowdown, and a 1.6 Mbps connection with 150 ms latency. It also records one cold opt-in sample per 3D lab. That sample measures time from opening the view to a sized canvas, and counts uncompressed JavaScript fetched by the local server after the click. `pnpm test:budgets` records the separate gzip bundle totals. Run `pnpm test:performance` after packaging to repeat the emulation. Use a physical mid-tier phone and iOS Safari for release acceptance.
