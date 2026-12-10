@@ -1,0 +1,49 @@
+---
+title: How a filter finds a pattern
+summary: Predict which image patches respond to a local filter and verify the numbers.
+module: representations
+order: 2
+level: L1
+priorLessons: [forward-pass]
+objectives:
+  - Calculate one local filter response and explain what a positive or negative value means.
+prerequisites: []
+concepts: [kernel, stride, padding]
+estimatedMinutes: 20
+sources:
+  - title: Deep Learning, Chapter 9, Convolutional Networks
+    url: https://www.deeplearningbook.org/contents/convnets.html
+    use: Explains local filters, stride, padding, and layer outputs.
+version: 0.1.0
+status: preview
+---
+
+import ConvolutionPractice from "../../components/ConvolutionPractice";
+
+## Quick check
+
+<details>
+  <summary>What is 1 × 1 + 0 × (−1)?</summary>
+  <p>The first product contributes 1. The second product contributes 0. The sum is 1.</p>
+</details>
+
+<details>
+  <summary>If a filter uses four nearby pixels, does changing a distant pixel affect that same response?</summary>
+  <p>Only pixels inside the current filter window contribute to its response.</p>
+</details>
+
+## Why this matters
+
+A visual inspection tool needs evidence of an edge at many possible positions. A local filter can look for the same pattern wherever it appears.
+
+## Place the filter over the image
+
+A **kernel** is a small grid of weights. At one position, multiply each covered pixel by the weight directly above it. Add the products to get the response at that position. Slide the same weights to another position to create a map of responses. Deep learning libraries commonly call this operation convolution even when the kernel is applied without flipping it.
+
+**Stride** says how many cells the window moves between positions. A stride of two reaches fewer positions than a stride of one. **Padding** adds values outside the original border so the filter can be evaluated farther out. The lab uses zeros for those values.
+
+## Work through a patch
+
+Suppose the top row of a two-by-two patch is [1, 1] and the bottom row is [0, 0]. A filter with weights [1, 1] on the top and [−1, −1] on the bottom gives 1 + 1 + 0 + 0 = 2. This positive value indicates the top is brighter. If the two rows swap, the same weights give −2. If the two rows are equally bright, the two contributions cancel.
+
+<ConvolutionPractice client:load />

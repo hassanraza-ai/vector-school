@@ -95,4 +95,22 @@ export const glossary = {
     example: "A hidden activation becomes one of the inputs to the output layer.",
     related: ["activation-function", "inference"],
   },
+  kernel: {
+    name: "Kernel",
+    definition: "A small grid of weights applied at local positions in a larger signal or image.",
+    example: "A two-by-two kernel can add the pixels on one side and subtract the pixels on the other.",
+    related: ["stride", "padding"],
+  },
+  stride: {
+    name: "Stride",
+    definition: "The gap between neighboring positions where a filter is applied.",
+    example: "With a stride of two, a filter moves two input cells at a time.",
+    related: ["kernel", "padding"],
+  },
+  padding: {
+    name: "Padding",
+    definition: "Values placed just outside a signal’s original bounds for a calculation.",
+    example: "A border of zeros supplies the missing values when a kernel partly crosses the image edge.",
+    related: ["kernel", "stride"],
+  },
 } as const;

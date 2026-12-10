@@ -253,3 +253,65 @@ export const networkEvidence = {
     ],
   }],
 } satisfies Checks;
+
+export const convolutionEvidence = {
+  retrievalQuestions: [
+    {
+      id: "convolution-recall-1",
+      prompt: "What produces one output value when a filter covers an image patch?",
+      options: ["The sum of pixel–weight products at matching positions.", "The sum of every pixel in the image.", "The number of times the filter has moved."],
+      correct: 0,
+      feedback: [
+        "Multiply corresponding pixels and weights, then add the products.",
+        "One filter response uses the pixels under the filter.",
+        "The number of moves tells you where the filter is, not the response there.",
+      ],
+    },
+    {
+      id: "convolution-recall-2",
+      prompt: "What changes when the stride goes from one cell to two?",
+      options: ["The filter weights double.", "The filter evaluates fewer overlapping positions.", "The image gets a new border."],
+      correct: 1,
+      feedback: [
+        "Stride determines how far the filter moves. It does not alter the weights.",
+        "Every move spans two cells, so some positions are skipped.",
+        "Padding adds border values. Stride changes the spacing between positions.",
+      ],
+    },
+  ],
+  transferQuestions: [
+    {
+      id: "convolution-transfer-1",
+      prompt: "A filter adds both left pixels and subtracts both right pixels. In a new patch, both left pixels are 0 and both right pixels are 1. What response do you predict?",
+      options: ["2", "0", "−2"],
+      correct: 2,
+      feedback: [
+        "A positive result would require more brightness on the positively weighted left side.",
+        "The two sides contribute different totals. The left contributes zero and the right contributes −2.",
+        "The left contributes nothing. Each right pixel contributes −1, giving −2.",
+      ],
+    },
+    {
+      id: "convolution-transfer-2",
+      prompt: "A two-by-two filter with all weights equal to 1 overlaps a corner. Three positions contain zero padding and one position contains a pixel of 4. What is the output there?",
+      options: ["4", "16", "1"],
+      correct: 0,
+      feedback: [
+        "The products from padding are zero. The one image pixel contributes 4 × 1 = 4.",
+        "Only one of the four positions contains the image pixel of 4.",
+        "The weights multiply the pixel values. The filter then sums all four products.",
+      ],
+    },
+  ],
+  reviewQuestions: [{
+    id: "convolution-review-1",
+    prompt: "A filter gives a high response on one patch and no response on another. The weights are unchanged. What should you compare?",
+    options: ["The number of weights printed in the filter.", "The matching pixel values and their signed contributions.", "The page position of the filter’s response table."],
+    correct: 1,
+    feedback: [
+      "The same filter has the same number of weights at both positions.",
+      "The pixels under the filter changed. Their signed products explain the two results.",
+      "The table displays the calculation. It does not determine it.",
+    ],
+  }],
+} satisfies Checks;

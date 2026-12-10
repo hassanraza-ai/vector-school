@@ -1,6 +1,7 @@
 import { Canvas, useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import { BufferGeometry, Color, Float32BufferAttribute, LineSegments, LineBasicMaterial, PlaneGeometry, Vector3 } from "three";
+import { image, type filteredPatch } from "../lib/convolution";
 import type { NetworkReading } from "../lib/forward-pass";
 import { plotLimit, surfaces, type OptimizerStep, type SurfaceId } from "../lib/gradient-descent";
 
@@ -152,6 +153,33 @@ export function NetworkScene({ reading, angle, distance }: NetworkProps) {
           <mesh key={index} position={[...position]}>
             <sphereGeometry args={[0.17 + Math.min(8, Math.abs(values[index])) * 0.025, 16, 12]} />
             <meshStandardMaterial color={index === 4 ? "#cf8d25" : index >= 2 ? "#a95b38" : "#327056"} />
+          </mesh>
+        ))}
+      </Canvas>
+    </div>
+  );
+}
+
+type ConvolutionProps = Pick<Props, "angle" | "distance"> & { terms: ReturnType<typeof filteredPatch>["terms"] };
+
+export function ConvolutionScene({ terms, angle, distance }: ConvolutionProps) {
+  return (
+    <div className="lab-scene" role="img" aria-label="A raised two-by-two filter aligns with the image cells beneath it. The next table lists the pixels, weights, and products.">
+      <Canvas dpr={[1, 1.5]} frameloop="demand" camera={{ fov: 42 }}>
+        <color attach="background" args={["#eef2e9"]} />
+        <CameraPosition angle={angle} distance={distance} />
+        <ambientLight intensity={1.75} />
+        <directionalLight position={[1, 5, 3]} intensity={2.25} />
+        {image.flatMap((pixels, row) => pixels.map((pixel, column) => (
+          <mesh key={`${row},${column}`} position={[column - 1.5, 0, row - 1.5]}>
+            <boxGeometry args={[0.88, 0.1, 0.88]} />
+            <meshStandardMaterial color={pixel ? "#dbe6dc" : "#3a594a"} />
+          </mesh>
+        )))}
+        {terms.map(({ row, column, weight }) => (
+          <mesh key={`${row},${column}`} position={[column - 1.5, 0.75, row - 1.5]}>
+            <boxGeometry args={[0.75, 0.22, 0.75]} />
+            <meshStandardMaterial color={weight > 0 ? "#e5a83f" : "#865533"} />
           </mesh>
         ))}
       </Canvas>
