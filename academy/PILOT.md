@@ -1,8 +1,10 @@
-# Gradient Descent preview pilot
+# Academy pilot guide
 
-Run a short lab usability check with 3–5 learners before scaling lesson and scene production. Use a verified preview build from GitHub Actions. Include at least one learner who prefers 2D or keyboard input and at least one who is comfortable with introductory machine learning. The preview has one lesson with automated build and browser checks. Record independent instructional and technical review before release.
+## Gradient Descent usability check
 
-## Tasks
+Run a short lab usability check with 3–5 learners. Use a verified combined preview build from GitHub Actions and record its commit. Include at least one learner who prefers 2D or keyboard input and at least one who is comfortable with introductory machine learning. Record independent instructional and technical review before release.
+
+### Tasks
 
 1. Ask the learner to locate the Machine Learning Engineer path, say what skills it assumes, and find the optimization lesson.
 2. Before showing the lab, ask what could happen when an optimizer takes a much larger step down a valley. Record their prediction in their own words.
@@ -11,7 +13,7 @@ Run a short lab usability check with 3–5 learners before scaling lesson and sc
 5. Give an unseen loss sequence with widening oscillations. Ask the learner to diagnose it, choose a controlled experiment, and explain which evidence would support their conclusion.
 6. Ask the learner to return to saved progress and explain what the review date means. Ask them to describe the next step they would take on their own.
 
-## Record evidence
+### Record evidence
 
 For each participant, record mode, device category, unaided completion, initial prediction, explanation, transfer result, navigation or interaction barriers, and issues to fix. Use participant codes and keep personal details out of public notes. A proficient transfer response recognizes growing loss as possible instability, changes the learning rate while holding the data and initial parameters fixed, and uses the result to support or revise the diagnosis.
 
@@ -26,4 +28,25 @@ After independent review, recruit ten external learners across both launch audie
 2. Have the learner choose their path, submit the pre-check, complete the three linked lessons, and return in the same browser for the post-check. Observe one application task per learner. Record whether they passed the evidence standard, device category, barriers, and intent to continue.
 3. Accept one paired file per participant and path. Store files outside the repository. From the academy directory, run `python scripts/report-pilot.py path-to-score-reports`. Report matched pairs, means before and after, change, and the paired effect size where there is variation and more than one pair.
 4. Publish aggregated results. Report attrition from the roster and the limitations of short forms. Follow up at 7 and 30 days and record response counts. Report delayed retention separately from the immediate check.
-5. Use the [draft KPI definitions](../ai-academy-plan/11-analytics-and-efficacy.md). For the weekly north-star count during the pilot, tally each distinct consenting learner once when they meet both the mastery and application criteria on linked concepts.
+5. Use the definitions below for the facilitator's evidence. Record the observation window and its end date before enrolling learners. Publish the same denominators for comparisons and explain any changes.
+
+### What counts as progress
+
+During the pilot, the facilitator records dates and pass outcomes by participant code and lesson, module, or project ID for learners who agree to share them. The score export contains paired totals only. Keep the roster, consent record, and learner materials private. Agree on a retention period and a way to withdraw before collecting evidence. Publish aggregated counts with the number observed and the number missing.
+
+**Weekly north-star count**. Use Monday through Sunday in the timezone agreed for the cohort. Count a learner once in a week when they pass the recall criterion and independently meet the application criterion for the same objective during that week. For the release pilot, record application from an observed transfer task or a project artifact judged against the relevant rubric. A submission or page visit alone does not qualify. Use the first qualifying pass for each objective in the window. Keep distinct learners who have started that week as the denominator when reporting a rate.
+
+| Measure | Numerator or comparison | Denominator or eligible observations | Draft target |
+|---|---|---|---|
+| Activation | New learners who reach the end of their first lesson and submit its retrieval check | Consenting new learners who start a lesson | >60% |
+| Lesson completion | Learner–lesson pairs that reach the final reflection or next step | Distinct learner–lesson pairs started in the observation window | >70% |
+| Module mastery | Learner–module pairs with recall at the published threshold and a passed application check | Distinct learner–module pairs with a started module | >50% |
+| 7-day return | Learners with a second study day within seven days of their first study day | New learners with seven days of observation | >30% |
+| 30-day return | Learners with a second study day within 30 days of their first study day | New learners with 30 days of observation | >15% |
+| Project submission | Learners who share a capstone artifact privately with the facilitator or through an optional public link | Learners who reach the capstone and have the full assigned project window | >20% |
+| Review adherence | Due learner–lesson reviews completed by the end of their due date | Reviews due during the observation window | >40% |
+| Calibration | Accuracy by reported confidence on the first attempt, compared between equivalent sets | First attempts with an explicit confidence selection, counted within each level | Improving |
+
+Deduplicate repeated page visits and attempts using the participant code and content ID. A second study day means a recorded lesson, practice, or review activity on a later calendar date. Report return separately from scores on the delayed retention checks. If follow-up evidence is missing, include the learner in the eligible cohort and report how many outcomes could be observed. If the pilot cannot observe a metric, report it as unmeasured. Report accessibility barriers and performance profiles alongside learning outcomes.
+
+The draft targets are hypotheses. For each path report the number invited, started, completed, and matched, the paired score results, the application criterion and how many met it, and the count interested in returning. Use a separate row for both delayed checks. Name the learning or accessibility issue behind each planned correction and identify which checks will show whether it improved. [Draft analytics and efficacy plan](../ai-academy-plan/11-analytics-and-efficacy.md)
