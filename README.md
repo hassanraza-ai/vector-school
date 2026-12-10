@@ -4,6 +4,8 @@
 
 Vector School is an open-source, browser-based introduction to artificial intelligence. Its eight learning paths contain 58 interactive lessons across beginner, intermediate, and advanced stages. Each pairs a prediction and worked example with a visual experiment, a retrieval checkpoint, and a connection to the capstone. The review queue brings completed lessons back with fresh examples. [Learning design and evidence](docs/LEARNING-DESIGN.md) The resource library has 27 study prompts linked to first-party courses, textbooks, and tools.
 
+![Vector School Learning Studio with a featured gradient descent experiment and learning paths](docs/assets/vector-school-learning-studio.png)
+
 ## Learn
 
 Start with the quality-control project in **Learning studio**, or open **3D models** for sixteen interactive scenes. Rotate, tilt, and zoom to examine each model. Change the experiment controls to test a prediction, or switch to the 2D or data view. Open **Learning paths** for the recommended sequence and each path's prerequisites. All paths are open.
@@ -47,3 +49,7 @@ The original code, lessons, and artwork are available under the [MIT License](LI
 ## Contribute a guided capstone
 
 Define the brief, data, and reflection criteria in `projects.js`. Add function signatures, step-by-step instructions, hints, and public test cases in `workshops.js`. Include at least one normal case and one edge case per step. The browser runner evaluates synchronous JavaScript in a time-limited worker inside an opaque-origin iframe. The runner has no network or storage access. Learner code runs locally and is included in exported progress backups.
+
+## Project status
+
+See the [workflow and Kanban snapshot](docs/project-board.md) for work available on main, in review, and suggested next.
