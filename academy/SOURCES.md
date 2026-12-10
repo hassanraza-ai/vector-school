@@ -18,4 +18,10 @@ The preview uses these sources as linked references for sequencing and verifying
 
 The repository’s [MIT license](../LICENSE) covers original school material. The preview’s synthetic inspection data, readings, policy card, worked examples, and lab geometry were created for this project. The combined artifact includes the existing school logo under the same license. Its legacy textbooks and course references remain external links. Private textbook files, learner data, credentials, and Git metadata are excluded from the combined build.
 
+| Launch materials | Provenance and reuse decision |
+|---|---|
+| Foundations examples and figures | The fictional policy and lab figures were written or produced in the academy. Course references go to their publishers. Any later screenshot needs its rights and accessibility description recorded before inclusion. |
+| ML Engineer datasets and code | The inspection readings and outcomes are synthetic fixtures. Keep them fictional and distribute them with the project’s original starter code under the MIT license. Link documentation and external notebooks at the source. Confirm license and attribution before copying a notebook. |
+| Legacy code and artwork | Keep the original Vector School copyright and MIT notice in the combined artifact. Continue linking to third-party textbooks. Obtain redistribution rights before bundling any textbook page or screenshot. |
+
 Independent review names and dates belong on the reviewed content records. Keep source and reuse status current whenever material changes. For external media, preserve its license, attribution, procurement date, and any redistribution constraints in the source record before shipping it.

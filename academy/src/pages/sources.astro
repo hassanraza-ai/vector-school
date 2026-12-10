@@ -12,7 +12,10 @@ const lessons = await getCollection("lessons");
     <p class="lead">These references inform the learning sequence and technical explanations. The academy develops its own examples, exercises, and assessments.</p>
   </header>
   <article class="lesson">
-    <p>Original school materials are available under the repository’s MIT license. Linked references retain their publishers’ terms.</p>
+    <h2>What the assessments show</h2>
+    <p>Vector School is free, open education. Its lessons draw on published references and ask you to explain your reasoning and apply it to a new case. A passed check records evidence against the stated objective. A future certificate would summarize verified learning and project evidence. Accredited qualifications and employment guarantees are outside the school’s scope.</p>
+    <p>Before relying on an AI-generated answer, identify the claims that matter, check them against an independent source, and record what remains uncertain. <a href={academyUrl("lessons/verify-generated-claims")}>Practice verifying a generated claim</a>.</p>
+    <p>Original school materials are available under the repository’s <a href="https://github.com/hassanraza-ai/vector-school/blob/main/LICENSE">MIT license</a>. Linked references retain their publishers’ terms.</p>
     <h2>Path references</h2>
     {paths.map(({ id, data }) => (
       <section id={id} class="glossary-term">
