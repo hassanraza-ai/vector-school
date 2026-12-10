@@ -3,7 +3,7 @@ import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
 const required = z.string().trim().min(1);
-const citation = z.object({ title: required, url: z.url(), use: required });
+const citation = z.object({ title: required, url: z.url({ protocol: /^https$/ }), use: required });
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 
 const paths = defineCollection({

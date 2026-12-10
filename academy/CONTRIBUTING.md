@@ -10,11 +10,12 @@ pnpm test
 pnpm build
 pnpm test:budgets
 pnpm package:preview
+pnpm test:links
 pnpm exec playwright install chromium
 pnpm test:browser
 ```
 
-Run the build before testing search or offline access. The static site mounts under `/vector-school/academy/` by default. The [legacy migration inventory](LEGACY-MIGRATION.md) tracks the existing school’s entry points and backup format.
+Run the build before testing search or offline access. Set `ACADEMY_RELEASE_BUILD=1` for a release build to require a review record on every published lesson. The static site mounts under `/vector-school/academy/` by default. The [legacy migration inventory](LEGACY-MIGRATION.md) tracks the existing school’s entry points and backup format.
 
 ## Add a lesson
 

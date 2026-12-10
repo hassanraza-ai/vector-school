@@ -42,6 +42,7 @@ jobs:
       - run: pnpm build
       - run: pnpm test:budgets
       - run: pnpm package:preview
+      - run: pnpm test:links
       - run: pnpm exec playwright install chromium --with-deps
       - run: pnpm test:browser
       - run: pnpm test:performance
