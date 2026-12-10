@@ -1,0 +1,16 @@
+export const legacyComparisons = [
+  { legacy: "vectors", title: "Vector geometry", academy: "embedding-space", tab: "experiment", reason: "Use full-coordinate distance to check what a projection hides." },
+  { legacy: "regression", title: "Linear regression", academy: "fit-a-first-model", tab: "theory", reason: "Measure a simple fit against a baseline on the same held-out data." },
+  { legacy: "descent", title: "Gradient descent", academy: "gradient-descent", tab: "experiment", reason: "Compare step size and momentum and diagnose loss that grows." },
+  { legacy: "generalization", title: "Generalization", academy: "estimate-generalization", tab: "experiment", reason: "Keep related cases together and account for variation across folds." },
+  { legacy: "kmeans", title: "Clustering", academy: "evaluate-clusters", tab: "experiment", reason: "Compare cluster settings and check whether a grouping is stable." },
+  { legacy: "activation", title: "Activation functions", academy: "forward-pass", tab: "experiment", reason: "Trace how an activation changes a hidden value and the output." },
+  { legacy: "xor", title: "XOR and hidden units", academy: "forward-pass", tab: "experiment", reason: "Practise following hidden-unit contributions. The XOR task stays in the original school." },
+  { legacy: "edges", title: "Convolution and edges", academy: "convolution", tab: "experiment", reason: "Compare the filter response at one cell using the same pixel values." },
+  { legacy: "stride", title: "Stride and padding", academy: "convolution", tab: "experiment", reason: "Separate a filter’s movement and edge behavior from its weights." },
+  { legacy: "attention", title: "Attention weights", academy: "attention-context", tab: "experiment", reason: "Compare how changing a query changes the weights on fixed keys and values." },
+  { legacy: "causal", title: "Causal masking", academy: "attention-context", tab: "experiment", reason: "Test which later position is excluded and how the remaining weights change." },
+  { legacy: "threshold", title: "Classification thresholds", academy: "evaluate-classifier", tab: "experiment", reason: "Count missed cases and false alerts under a review limit." },
+  { legacy: "groups", title: "Performance across groups", academy: "sampling-gaps", tab: "experiment", reason: "Identify where an aggregate result hides a gap in the evidence." },
+  { legacy: "shift", title: "Monitoring a changing input", academy: "plan-for-deployment-failures", tab: "experiment", reason: "Turn a change in the inputs into a monitoring and rollback decision." },
+] as const;

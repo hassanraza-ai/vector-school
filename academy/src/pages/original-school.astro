@@ -1,0 +1,47 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "../components/Layout.astro";
+import { legacyComparisons } from "../lib/legacy-links";
+import { academyUrl } from "../lib/routes";
+
+const original = academyUrl().replace(/[^/]+/$/, "") || "/";
+const lessons = new Map((await getCollection("lessons")).map(({ id, data }) => [id, data.title]));
+const comparisons = legacyComparisons.map(entry => {
+  const title = lessons.get(entry.academy);
+  if (!title) throw new Error(`Legacy route ${entry.legacy} references missing academy lesson ${entry.academy}.`);
+  return { ...entry, academyTitle: title };
+});
+---
+<Layout title="Original school and lesson guide" description="Open original Vector School courses, workshops, and textbook activities or find a related academy lesson.">
+  <header class="intro">
+    <h1>Original school and lesson guide</h1>
+    <p class="lead">Use your existing bookmarks to return to original Vector School lessons, experiments, and workshops. Explore related academy lessons when you want a new way to practise the idea.</p>
+    <div class="button-row">
+      <a class="button" href={original}>Open the original school</a>
+      <a href={academyUrl("progress")}>Back up original school work</a>
+    </div>
+  </header>
+  <section class="lesson" aria-labelledby="original-links">
+    <h2 id="original-links">Original resources</h2>
+    <ul>
+      <li><a href={`${original}#paths`}>All original learning paths and lessons</a></li>
+      <li><a href={`${original}#labs`}>Lab catalog</a> and <a href={`${original}#models`}>3D model catalog</a></li>
+      <li><a href={`${original}#textbook`}>Textbook companion and its activities</a></li>
+      <li><a href={`${original}#projects`}>All original project workshops</a>, including the <a href={`${original}#project/ml`}>Machine Learning workshop</a></li>
+      <li><a href={`${original}#review`}>Original review questions</a> and <a href={`${original}#progress`}>original progress</a></li>
+    </ul>
+    <p>Open the <a href={academyUrl("projects")}>academy capstones</a> for the new audit and ML service briefs. You can keep using your original project workspace with its saved drafts and checks.</p>
+  </section>
+  <section class="lesson" aria-labelledby="related-lessons">
+    <h2 id="related-lessons">Related academy lessons</h2>
+    <p>Original progress remains with the original lessons. Academy mastery comes from the academy lesson’s recall and application checks.</p>
+    <ul>
+      {comparisons.map(entry => (
+        <li>
+          <a href={`${original}#lesson/${entry.legacy}/${entry.tab}`}>{entry.title} in the original school</a>
+          <p><a href={academyUrl(`lessons/${entry.academy}`)}>{entry.academyTitle}</a> · {entry.reason}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Layout>

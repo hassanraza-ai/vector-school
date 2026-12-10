@@ -34,6 +34,20 @@ try {
   await legacy.goto(home);
   await legacy.getByRole("link", { name: "Original school", exact: true }).click();
   assert.equal(new URL(legacy.url()).pathname, school);
+  await legacy.goto(home);
+  await legacy.getByRole("link", { name: "Original school and lesson guide", exact: true }).click();
+  await legacy.getByRole("link", { name: "Gradient descent in the original school", exact: true }).click();
+  assert.equal(new URL(legacy.url()).hash, "#lesson/descent/experiment");
+  await legacy.getByRole("heading", { name: "Exploring gradient descent", exact: true }).waitFor();
+  await legacy.goBack();
+  await legacy.getByRole("link", { name: "Diagnose gradient descent", exact: true }).click();
+  await legacy.getByRole("heading", { name: "Diagnose gradient descent", exact: true }).waitFor();
+  await legacy.goBack();
+  await legacy.getByRole("link", { name: "Textbook companion and its activities", exact: true }).click();
+  await legacy.getByRole("heading", { name: "Textbook companion", exact: true }).waitFor();
+  await legacy.goto(new URL("#lesson/search/checkpoint", legacyHome).href);
+  assert.equal(new URL(legacy.url()).hash, "#lesson/search/checkpoint");
+  await legacy.getByRole("heading", { name: "Recall and apply", exact: true }).waitFor();
   await legacyContext.close();
   console.log("Combined preview preserved legacy hash links and the workshop runner.");
 

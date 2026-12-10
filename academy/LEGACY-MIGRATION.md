@@ -4,6 +4,16 @@ The live school uses the root of `main` on GitHub Pages. Develop the academy und
 
 Every lesson below remains available at `#lesson/<id>/theory`, `#lesson/<id>/experiment`, and `#lesson/<id>/checkpoint`. The original experiment or model can inform a new lesson once its objective and transfer evidence are checked. The academy’s Gradient Descent preview reuses the intent of `descent` and introduces explicit examples of convergence and divergence, momentum, and saddle points.
 
+The academy’s Original school and lesson guide links to the original catalog, textbook, workshops, and progress. Its [lesson mapping](src/lib/legacy-links.ts) identifies related academy work and preserves the original URL for each entry. A bookmark to the original school keeps using its original fragment route.
+
+| Original activity | Learning intent carried into the preview | Legacy material kept in the original school |
+|---|---|---|
+| `descent` | Compare update sizes against a common loss and trace their numerically observed effects. | Original controls and historical completion criteria. |
+| `activation`, `xor` | Follow hidden activations and explain the change in output when a hidden contribution is removed. | The XOR classification objective and activation experiments beyond the academy’s ReLU and linear comparison. |
+| `edges`, `stride` | Use corresponding pixel and weight products to explain a local response and compare padding and stride. | Original images, exercise ranges, and experiment checkpoints. |
+| `attention`, `causal` | Compare normalized attention weights under a changed query or mask. | Original token controls and model examples. |
+| `vectors`, `retrieval` | Compare distances in a representation and distinguish coordinate or similarity evidence from the usefulness of a result. | Original vector operations and document retrieval experiment. |
+
 | Original path | Lesson IDs (original order) | Capstone |
 |---|---|---|
 | `#path/foundations` | `agent-policy`, `vectors`, `probability`, `matrix`, `bayes`, `bayes-network`, `expectation`, `decision-utility`, `standardize` | `#project/foundations` |
