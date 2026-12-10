@@ -31,6 +31,7 @@ function EmbeddingLab() {
           </select>
         </div>
       </div>
+      <div className="button-row"><button type="button" onClick={() => setQueryId("bus-delay")}>Reset embedding</button></div>
       <p className="lab-readout" role="status">Closest to {query.label} in four dimensions: {results[0].label}, distance {results[0].fullDistance.toFixed(2)}.</p>
       <LabViewport
         map={

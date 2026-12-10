@@ -651,6 +651,75 @@ try {
   }
   await clean.close();
 
+  const labContext = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: "reduce" });
+  labContext.setDefaultTimeout(10000);
+  const labPage = await labContext.newPage();
+  for (const [id, table, reset, changeControl, answer] of [
+    ["gradient-descent", "Optimizer readings", "Reset run", async () => {
+      await labPage.getByRole("button", { name: "Step optimizer" }).press("Enter");
+    }, "Start from the same parameters with a smaller rate and compare losses."],
+    ["forward-pass", "Forward pass readout", "Reset network", async () => {
+      await labPage.getByLabel("Hidden activation", { exact: true }).selectOption("linear");
+    }, "The score rises from 4 to 8."],
+    ["convolution", "Filter calculation at the selected output", "Reset filter", async () => {
+      await labPage.getByLabel("Filter", { exact: true }).selectOption("rows");
+    }, "−2"],
+    ["embedding-space", "Distances from", "Reset embedding", async () => {
+      await labPage.getByLabel("Selected item", { exact: true }).selectOption("park-trail");
+    }, "B, because its only difference is 1 and A’s only difference is 2."],
+    ["attention-context", "Query vector", "Reset attention", async () => {
+      await labPage.getByLabel("Query context", { exact: true }).selectOption("water");
+    }, "3"],
+  ]) {
+    const location = new URL(`lessons/${id}/#practice`, home).href;
+    await labPage.goto(location);
+    const readings = labPage.getByRole("table", { name: table, exact: false });
+    const initial = await readings.innerText();
+    await changeControl();
+    const experiment = await readings.innerText();
+    assert.notEqual(experiment, initial, `${id} responds to the input change`);
+    await labPage.getByRole("link", { name: "Go to the application check" }).press("Enter");
+    assert.equal(new URL(labPage.url()).hash, "#application");
+    const transfer = labPage.locator("#application");
+    await transfer.getByLabel(answer, { exact: true }).check();
+    await transfer.getByRole("button", { name: "Check my answer" }).click();
+    const feedback = await transfer.getByRole("status").innerText();
+    assert.match(feedback, /^Correct\./);
+
+    await labPage.goto(location);
+    await labPage.reload();
+    await labPage.getByRole("button", { name: "Open the 3D view" }).press("Enter");
+    const canvas = labPage.locator(".lab-scene canvas");
+    await canvas.waitFor();
+    await changeControl();
+    assert.equal(await readings.innerText(), experiment, `${id} preserves readings in both views`);
+    if (id === "gradient-descent") {
+      const quality = labPage.getByLabel("3D quality");
+      await quality.selectOption("high");
+      await labPage.waitForFunction(() => {
+        const canvas = document.querySelector(".lab-scene canvas");
+        return canvas && Math.abs(canvas.width / canvas.clientWidth - 1.5) < 0.05;
+      });
+      await quality.selectOption("low");
+      await labPage.waitForFunction(() => {
+        const canvas = document.querySelector(".lab-scene canvas");
+        return canvas && Math.abs(canvas.width / canvas.clientWidth - 1) < 0.05;
+      });
+      await quality.focus();
+      await canvas.evaluate(element => element.getContext("webgl2").getExtension("WEBGL_lose_context").loseContext());
+      await labPage.getByText("The 3D view could not load.", { exact: false }).waitFor();
+      await labPage.waitForFunction(() => document.activeElement?.textContent === "Open the 3D view");
+      assert.equal(await readings.innerText(), experiment, "WebGL context loss preserves the current run");
+    }
+    await labPage.getByRole("button", { name: reset, exact: true }).press("Enter");
+    assert.equal(await readings.innerText(), initial, `${id} restores its default readings`);
+    await transfer.getByLabel(answer, { exact: true }).check();
+    await transfer.getByRole("button", { name: "Check my answer" }).click();
+    assert.equal(await transfer.getByRole("status").innerText(), feedback, `${id} scores the same transfer answer in both views`);
+  }
+  await labContext.close();
+  console.log("All five labs passed reset and view-independent transfer checks. Rendering quality and live context loss passed.");
+
   console.log("Static reading, 320px reflow, 2D and 3D equivalence, WebGL fallback, mastery, review, accessibility, resume, and both backup formats passed.");
 } finally {
   await browser?.close();

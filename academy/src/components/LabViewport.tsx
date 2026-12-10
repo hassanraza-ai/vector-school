@@ -1,11 +1,13 @@
-import { Suspense, useCallback, useState, type ReactNode } from "react";
+import { Suspense, useCallback, useRef, useState, type ReactNode } from "react";
 import SceneBoundary, { UnavailableScene } from "./SceneBoundary";
 
-export type LabCamera = { angle: number; distance: number };
+export const labQuality = { low: 1, medium: 1.25, high: 1.5 } as const;
+export type LabQuality = keyof typeof labQuality;
+export type LabSceneOptions = { angle: number; distance: number; quality: LabQuality; onUnavailable: () => void };
 
 interface Props {
   map: ReactNode;
-  scene: (camera: LabCamera) => ReactNode;
+  scene: (options: LabSceneOptions) => ReactNode;
   description: string;
 }
 
@@ -14,8 +16,12 @@ export default function LabViewport({ map, scene, description }: Props) {
   const [sceneError, setSceneError] = useState(false);
   const [angle, setAngle] = useState(43);
   const [distance, setDistance] = useState(8);
+  const [quality, setQuality] = useState<LabQuality>("medium");
+  const viewButton = useRef<HTMLButtonElement>(null);
+  const sceneControls = useRef<HTMLDivElement>(null);
 
   const use2d = useCallback(() => {
+    if (sceneControls.current?.contains(document.activeElement)) viewButton.current?.focus({ preventScroll: true });
     setShow3d(false);
     setSceneError(true);
   }, []);
@@ -42,7 +48,7 @@ export default function LabViewport({ map, scene, description }: Props) {
   return (
     <>
       <div className="button-row">
-        <button type="button" onClick={switchView}>
+        <button ref={viewButton} type="button" onClick={switchView}>
           {show3d ? "Use the 2D map" : "Open the 3D view"}
         </button>
         {sceneError && <p role="status">The 3D view could not load. The 2D map and readings show the same run.</p>}
@@ -50,17 +56,25 @@ export default function LabViewport({ map, scene, description }: Props) {
       {show3d ? (
         <>
           <SceneBoundary fallback={<UnavailableScene unavailable={use2d} />}>
-            <Suspense fallback={<><p role="status">Loading the 3D view…</p>{map}</>}>
-              {scene({ angle, distance })}
+            <Suspense fallback={<div className="lab-scene lab-scene-loading"><p role="status">Loading the 3D view. The readings below remain available.</p>{map}</div>}>
+              {scene({ angle, distance, quality, onUnavailable: use2d })}
             </Suspense>
           </SceneBoundary>
-          <div className="scene-controls">
+          <div ref={sceneControls} className="scene-controls">
             <label>Camera angle <input type="range" min="0" max="360" value={angle} onChange={event => setAngle(Number(event.currentTarget.value))} /></label>
             <label>Camera distance <input type="range" min="5" max="12" step="0.5" value={distance} onChange={event => setDistance(Number(event.currentTarget.value))} /></label>
+            <label>3D quality
+              <select value={quality} onChange={event => setQuality(event.currentTarget.value as LabQuality)}>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </select>
+            </label>
           </div>
           <p className="muted">Use the arrow keys on the camera controls. {description}</p>
         </>
       ) : map}
+      <p><a href="#application">Go to the application check</a></p>
     </>
   );
 }

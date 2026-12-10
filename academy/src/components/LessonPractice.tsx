@@ -115,7 +115,7 @@ export default function LessonPractice({
         <h2 id="retrieval-title">Retrieve the idea</h2>
         <KnowledgeCheck questions={retrievalQuestions} onAttempt={attempt => rememberAttempt("retrieval", attempt)} />
       </section>
-      <section id="application" aria-labelledby="application-title">
+      <section id="application" aria-labelledby="application-title" tabIndex={-1}>
         <h2 id="application-title">Apply it to a new example</h2>
         <KnowledgeCheck questions={transferQuestions} onAttempt={attempt => rememberAttempt("application", attempt)} />
       </section>

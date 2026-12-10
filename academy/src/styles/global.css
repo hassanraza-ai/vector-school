@@ -97,6 +97,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 }
 
 .lab-scene { min-height: 15rem; height: min(62vw, 24rem); margin-block: 1rem 0.5rem; border: 1px solid var(--line); border-radius: 0.35rem; overflow: hidden; }
+.lab-scene-loading { overflow: auto; padding: 0.5rem 0.75rem; }
 .scene-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); gap: 0.5rem; margin-top: 0.75rem; }
 .scene-controls label { display: grid; }
 .scene-controls input { min-height: 44px; accent-color: var(--accent); }

@@ -1,5 +1,6 @@
 import { Canvas, useThree } from "@react-three/fiber";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
+import { labQuality, type LabSceneOptions } from "./LabViewport";
 import { BufferGeometry, Color, Float32BufferAttribute, LineSegments, LineBasicMaterial, PlaneGeometry, Quaternion, Vector3 } from "three";
 import { image, type filteredPatch } from "../lib/convolution";
 import type { attend } from "../lib/attention";
@@ -7,12 +8,7 @@ import { examples, type EmbeddingId } from "../lib/embeddings";
 import type { NetworkReading } from "../lib/forward-pass";
 import { plotLimit, surfaces, type OptimizerStep, type SurfaceId } from "../lib/gradient-descent";
 
-interface Props {
-  surface: SurfaceId;
-  steps: OptimizerStep[];
-  angle: number;
-  distance: number;
-}
+type Props = LabSceneOptions & { surface: SurfaceId; steps: OptimizerStep[] };
 
 const height = (loss: number) => Math.log1p(loss) * 0.55;
 const plotted = ({ x, y }: { x: number; y: number }) => Math.abs(x) <= plotLimit && Math.abs(y) <= plotLimit;
@@ -29,6 +25,28 @@ function CameraPosition({ angle, distance }: Pick<Props, "angle" | "distance">) 
   }, [angle, distance, camera, invalidate]);
 
   return null;
+}
+
+function ContextListener({ onUnavailable }: Pick<LabSceneOptions, "onUnavailable">) {
+  const canvas = useThree(state => state.gl.domElement);
+  useEffect(() => {
+    canvas.addEventListener("webglcontextlost", onUnavailable);
+    return () => canvas.removeEventListener("webglcontextlost", onUnavailable);
+  }, [canvas, onUnavailable]);
+  return null;
+}
+
+function SceneCanvas({ children, angle, distance, quality, onUnavailable }: LabSceneOptions & { children: ReactNode }) {
+  return (
+    <Canvas dpr={[1, labQuality[quality]]} frameloop="demand" camera={{ fov: 42 }}>
+      <ContextListener onUnavailable={onUnavailable} />
+      <color attach="background" args={["#eef2e9"]} />
+      <CameraPosition angle={angle} distance={distance} />
+      <ambientLight intensity={1.75} />
+      <directionalLight position={[1, 5, 3]} intensity={2.25} />
+      {children}
+    </Canvas>
+  );
 }
 
 function Surface({ surface }: Pick<Props, "surface">) {
@@ -94,26 +112,22 @@ function Trajectory({ steps }: Pick<Props, "steps">) {
   );
 }
 
-export function GradientScene({ surface, steps, angle, distance }: Props) {
+export function GradientScene({ surface, steps, ...options }: Props) {
   return (
     <div
       className="lab-scene"
       role="img"
       aria-label={`${surfaces[surface].label} loss surface with an optimizer trajectory. Higher positions indicate higher loss. Exact values appear in the step table.`}
     >
-      <Canvas dpr={[1, 1.5]} frameloop="demand" camera={{ fov: 42 }}>
-        <color attach="background" args={["#eef2e9"]} />
-        <CameraPosition angle={angle} distance={distance} />
-        <ambientLight intensity={1.75} />
-        <directionalLight position={[1, 5, 3]} intensity={2.25} />
+      <SceneCanvas {...options}>
         <Surface surface={surface} />
         <Trajectory steps={steps} />
-      </Canvas>
+      </SceneCanvas>
     </div>
   );
 }
 
-type NetworkProps = Pick<Props, "angle" | "distance"> & { reading: NetworkReading };
+type NetworkProps = LabSceneOptions & { reading: NetworkReading };
 const nodePositions = [
   [-2, 0.5, -1],
   [-2, 0.5, 1],
@@ -141,15 +155,11 @@ function NetworkWires({ useSecond }: { useSecond: boolean }) {
   return <primitive object={line} />;
 }
 
-export function NetworkScene({ reading, angle, distance }: NetworkProps) {
+export function NetworkScene({ reading, ...options }: NetworkProps) {
   const values = [reading.x1, reading.x2, reading.h1, reading.h2, reading.score];
   return (
     <div className="lab-scene" role="img" aria-label="Three-layer network. Inputs connect through two hidden units to the score. Exact operations and values follow in the table.">
-      <Canvas dpr={[1, 1.5]} frameloop="demand" camera={{ fov: 42 }}>
-        <color attach="background" args={["#eef2e9"]} />
-        <CameraPosition angle={angle} distance={distance} />
-        <ambientLight intensity={1.75} />
-        <directionalLight position={[1, 5, 3]} intensity={2.25} />
+      <SceneCanvas {...options}>
         <NetworkWires useSecond={reading.useSecond} />
         {nodePositions.map((position, index) => (index !== 3 || reading.useSecond) && (
           <mesh key={index} position={[...position]}>
@@ -157,21 +167,17 @@ export function NetworkScene({ reading, angle, distance }: NetworkProps) {
             <meshStandardMaterial color={index === 4 ? "#cf8d25" : index >= 2 ? "#a95b38" : "#327056"} />
           </mesh>
         ))}
-      </Canvas>
+      </SceneCanvas>
     </div>
   );
 }
 
-type ConvolutionProps = Pick<Props, "angle" | "distance"> & { terms: ReturnType<typeof filteredPatch>["terms"] };
+type ConvolutionProps = LabSceneOptions & { terms: ReturnType<typeof filteredPatch>["terms"] };
 
-export function ConvolutionScene({ terms, angle, distance }: ConvolutionProps) {
+export function ConvolutionScene({ terms, ...options }: ConvolutionProps) {
   return (
     <div className="lab-scene" role="img" aria-label="A raised two-by-two filter aligns with the image cells beneath it. The next table lists the pixels, weights, and products.">
-      <Canvas dpr={[1, 1.5]} frameloop="demand" camera={{ fov: 42 }}>
-        <color attach="background" args={["#eef2e9"]} />
-        <CameraPosition angle={angle} distance={distance} />
-        <ambientLight intensity={1.75} />
-        <directionalLight position={[1, 5, 3]} intensity={2.25} />
+      <SceneCanvas {...options}>
         {image.flatMap((pixels, row) => pixels.map((pixel, column) => (
           <mesh key={`${row},${column}`} position={[column - 1.5, 0, row - 1.5]}>
             <boxGeometry args={[0.88, 0.1, 0.88]} />
@@ -184,14 +190,14 @@ export function ConvolutionScene({ terms, angle, distance }: ConvolutionProps) {
             <meshStandardMaterial color={weight > 0 ? "#e5a83f" : "#865533"} />
           </mesh>
         ))}
-      </Canvas>
+      </SceneCanvas>
     </div>
   );
 }
 
-type EmbeddingProps = Pick<Props, "angle" | "distance"> & { selected: EmbeddingId };
+type EmbeddingProps = LabSceneOptions & { selected: EmbeddingId };
 
-export function EmbeddingScene({ selected, angle, distance }: EmbeddingProps) {
+export function EmbeddingScene({ selected, ...options }: EmbeddingProps) {
   const plotted = new Map<string, { position: [number, number, number]; selected: boolean }>();
   for (const example of examples) {
     const [x, y, z] = example.vector;
@@ -201,11 +207,7 @@ export function EmbeddingScene({ selected, angle, distance }: EmbeddingProps) {
   }
   return (
     <div className="lab-scene" role="img" aria-label="Three-dimensional projection of four-dimensional vectors. Overlapping points are grouped. The distance table uses all four dimensions.">
-      <Canvas dpr={[1, 1.5]} frameloop="demand" camera={{ fov: 42 }}>
-        <color attach="background" args={["#eef2e9"]} />
-        <CameraPosition angle={angle} distance={distance} />
-        <ambientLight intensity={1.75} />
-        <directionalLight position={[1, 5, 3]} intensity={2.25} />
+      <SceneCanvas {...options}>
         <gridHelper args={[4, 8, "#758878", "#bbcbbc"]} position={[0, -0.2, 0]} />
         {[...plotted.entries()].map(([key, item]) => (
           <mesh key={key} position={item.position}>
@@ -213,21 +215,17 @@ export function EmbeddingScene({ selected, angle, distance }: EmbeddingProps) {
             <meshStandardMaterial color={item.selected ? "#dc9b2c" : "#327056"} />
           </mesh>
         ))}
-      </Canvas>
+      </SceneCanvas>
     </div>
   );
 }
 
-type AttentionProps = Pick<Props, "angle" | "distance"> & { weights: ReturnType<typeof attend> };
+type AttentionProps = LabSceneOptions & { weights: ReturnType<typeof attend> };
 
-export function AttentionScene({ weights, angle, distance }: AttentionProps) {
+export function AttentionScene({ weights, ...options }: AttentionProps) {
   return (
     <div className="lab-scene" role="img" aria-label="Four bars show attention weights for river, money, bank, and loan in that order. The accompanying table gives the exact numbers.">
-      <Canvas dpr={[1, 1.5]} frameloop="demand" camera={{ fov: 42 }}>
-        <color attach="background" args={["#eef2e9"]} />
-        <CameraPosition angle={angle} distance={distance} />
-        <ambientLight intensity={1.75} />
-        <directionalLight position={[1, 5, 3]} intensity={2.25} />
+      <SceneCanvas {...options}>
         <mesh position={[0, 0.45, 2.3]}>
           <sphereGeometry args={[0.2, 16, 10]} />
           <meshStandardMaterial color="#b17316" />
@@ -255,7 +253,7 @@ export function AttentionScene({ weights, angle, distance }: AttentionProps) {
             </group>
           );
         })}
-      </Canvas>
+      </SceneCanvas>
     </div>
   );
 }
