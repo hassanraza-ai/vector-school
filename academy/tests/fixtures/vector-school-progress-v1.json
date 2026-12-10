@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "records": {
+    "descent": {
+      "explored": true,
+      "passed": true,
+      "tab": "experiment",
+      "answer": 1,
+      "values": {
+        "rate": 0.12,
+        "x": 0.7,
+        "y": -0.6,
+        "steps": 3,
+        "trail": [{ "x": 1.3, "y": -0.85 }, { "x": 0.7, "y": -0.6 }]
+      },
+      "prediction": "The next small update will lower the loss.",
+      "review": { "due": 1796994000000, "updated": 1796907600000, "streak": 1 }
+    },
+    "probability": {
+      "explored": false,
+      "passed": false,
+      "tab": "theory",
+      "answer": null,
+      "values": { "orange": 4 },
+      "prediction": "",
+      "review": null
+    }
+  },
+  "projects": {
+    "ml": {
+      "checked": [true, false, true],
+      "notes": "Synthetic fixture: recheck the baseline with a held-out split.",
+      "legacyComplete": false,
+      "workshop": {
+        "code": "// Synthetic edited learner example\nfunction baseline(values) { return values[0] ?? null; }",
+        "step": 1,
+        "verified": [true, false, false]
+      }
+    }
+  },
+  "last": "descent"
+}
