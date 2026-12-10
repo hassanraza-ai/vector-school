@@ -122,7 +122,7 @@ const terms = data.concepts.flatMap(id => Object.hasOwn(glossary, id) ? [{ id, .
     {next ? <a href={academyUrl(`lessons/${next.id}`)}>Next</a> : <a href="#lesson-next">What’s next</a>}
   </nav>
   <dialog id="lesson-sheet" class="lesson-sheet">
-    <form method="dialog"><button type="submit" autofocus>Close</button></form>
+    <div class="lesson-sheet-controls"><button type="button" autofocus>Close</button></div>
   </dialog>
   <script>
     const toggle = document.querySelector<HTMLButtonElement>("#lesson-focus-toggle");
@@ -156,6 +156,16 @@ const terms = data.concepts.flatMap(id => Object.hasOwn(glossary, id) ? [{ id, .
         sheet.showModal();
       }
 
+      function closePanel() {
+        if (!sheet?.open) return;
+        sheet.close();
+        if (home && panel) home.replaceWith(panel);
+        panel = null;
+        home = null;
+        if (narrow.matches) trigger?.focus({ preventScroll: true });
+        trigger = null;
+      }
+
       function openBookmark() {
         if (!narrow.matches) return;
         const link = [...controls].find(control => control.hash === window.location.hash);
@@ -173,18 +183,16 @@ const terms = data.concepts.flatMap(id => Object.hasOwn(glossary, id) ? [{ id, .
       sheet.addEventListener("click", event => {
         if (event.target instanceof Element && event.target.closest("a[href^='#']")) {
           trigger = null;
-          sheet.close();
+          closePanel();
         }
       });
-      sheet.addEventListener("close", () => {
-        if (home && panel) home.replaceWith(panel);
-        panel = null;
-        home = null;
-        if (narrow.matches) trigger?.focus({ preventScroll: true });
-        trigger = null;
+      sheet.querySelector("button")?.addEventListener("click", closePanel);
+      sheet.addEventListener("cancel", event => {
+        event.preventDefault();
+        closePanel();
       });
       narrow.addEventListener("change", () => {
-        if (!narrow.matches && sheet.open) sheet.close();
+        if (!narrow.matches) closePanel();
       });
       layout.classList.add("has-lesson-sheet");
       window.addEventListener("hashchange", openBookmark);

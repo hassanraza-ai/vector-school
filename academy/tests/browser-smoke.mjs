@@ -480,10 +480,15 @@ try {
   await notesSheet.getByRole("button", { name: "Close", exact: true }).click();
   await notesSheet.waitFor({ state: "hidden" });
   await page.waitForFunction(() => document.activeElement?.textContent === "Notes");
-  await page.goto(new URL("#lesson-notes", lesson).href);
+  await page.evaluate(() => { window.location.hash = "lesson-notes"; });
   await notesSheet.waitFor();
-  await notes.scrollIntoViewIfNeeded();
-  await page.waitForFunction(() => document.querySelector("#private-lesson-notes")?.value === "Compare the two runs at the same start and momentum.");
+  const bookmarked = await context.newPage();
+  await bookmarked.goto(new URL("#lesson-notes", lesson).href);
+  const bookmarkedNotes = bookmarked.getByRole("dialog", { name: "Your lesson" });
+  await bookmarkedNotes.waitFor();
+  await bookmarkedNotes.scrollIntoViewIfNeeded();
+  await bookmarked.waitForFunction(() => document.querySelector("#private-lesson-notes")?.value === "Compare the two runs at the same start and momentum.");
+  await bookmarked.close();
   await page.goto(home);
   assert.equal(await page.getByRole("link", { name: "Resume your lesson" }).getAttribute("href"), `${base}lessons/gradient-descent/#reflection`);
   await page.getByRole("link", { name: "My progress", exact: true }).click();
