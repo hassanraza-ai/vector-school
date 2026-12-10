@@ -148,7 +148,7 @@ export default function ProgressTools({ destinations }: Props) {
       )}
       <section className="card progress-card">
         <h2>Back up your work</h2>
-        <p>Use a backup to move academy progress to another browser or device.</p>
+        <p>Use a backup to move academy progress to another browser or device. Import adds attempts and fills gaps. When text differs, it keeps the notes, reflections, and rubric selections already in this browser.</p>
         <div className="button-row">
           <button type="button" onClick={() => void exportBackup()} disabled={!ready || busy}>Export progress</button>
         </div>
@@ -185,6 +185,7 @@ export default function ProgressTools({ destinations }: Props) {
       <section className="card progress-card">
         <h2>Clear new lesson progress</h2>
         <p>{temporary ? "This clears the academy work held on this page." : "This deletes your academy lesson attempts, notes, and project assessments from this browser."}</p>
+        <p>Export a backup first if you want to keep a copy.</p>
         {confirmReset ? (
           <div className="button-row">
             <button type="button" onClick={() => void clear()} disabled={busy}>Clear academy progress</button>

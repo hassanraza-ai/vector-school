@@ -41,6 +41,18 @@ test("malformed progress fails validation before any merge", () => {
   assert.throws(() => parseProgress(JSON.parse('{"version":1,"lessons":{"__proto__":{}}}')));
 });
 
+test("backups accept leap days and reject dates the browser would normalize", () => {
+  const lesson = { ...emptyLesson(), lastAccessed: "2028-02-29T23:59:00.000Z", reviewDue: "2028-03-01" };
+  assert.deepEqual(parseProgress({ version: 1, lessons: { descent: lesson } }).lessons.descent, lesson);
+  for (const invalid of [
+    { ...lesson, lastAccessed: "2026-02-29T23:59:00.000Z" },
+    { ...lesson, reviewDue: "2028-02-30" },
+    { ...lesson, attempts: [{ itemId: "recall-1", correct: true, at: "2026-04-31T12:00:00.000Z" }] },
+  ]) {
+    assert.throws(() => parseProgress({ version: 1, lessons: { descent: invalid } }), /invalid lesson record/);
+  }
+});
+
 test("project assessment backups preserve saved local evidence and reject invalid criteria", () => {
   const updatedAt = "2026-12-10T18:00:00.000Z";
   const local = { version: 1, lessons: {}, projects: {

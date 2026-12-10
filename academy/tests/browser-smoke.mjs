@@ -148,8 +148,45 @@ try {
   assert.equal(interruptedBackup.lessons["what-counts-as-ai"].notes, "An interrupted edit still belongs in the download.");
   await interrupted.reload();
   await interrupted.waitForFunction(() => document.querySelector("#private-lesson-notes")?.value === "A trained detector uses past examples.");
+  const applicationTab = await interruptedStorage.newPage();
+  await applicationTab.goto(new URL("lessons/what-counts-as-ai/", home).href);
+  await interruptedNotes.fill("My newer notes describe the evidence for model training.");
+  const concurrentApplication = applicationTab.locator("#application");
+  await concurrentApplication.getByLabel("Machine learning, because a decision rule was fitted from examples.").check();
+  await Promise.all([
+    interrupted.getByRole("button", { name: "Save notes" }).click(),
+    concurrentApplication.getByRole("button", { name: "Check my answer" }).click(),
+  ]);
+  await interrupted.getByText("Notes saved in this browser.").waitFor();
+  await applicationTab.getByText("Lesson mastery earned.", { exact: false }).waitFor();
+
+  const importField = backupPage.getByLabel("Import a Vector School backup");
+  for (const [content, error] of [
+    ["{ invalid", "The file is not valid JSON."],
+    ['{"version":2,"lessons":{}}', "Choose a version 1 academy backup."],
+  ]) {
+    await importField.setInputFiles({ name: "invalid.json", mimeType: "application/json", buffer: Buffer.from(content) });
+    await backupPage.getByText(error, { exact: true }).waitFor();
+  }
+  await importField.setInputFiles({
+    name: "temporary-progress.json", mimeType: "application/json", buffer: Buffer.from(temporaryBackup),
+  });
+  await backupPage.getByText("Backup imported. Existing notes were preserved.").waitFor();
+  await backupPage.getByRole("button", { name: "Reset progress…" }).click();
+  await backupPage.getByRole("button", { name: "Cancel", exact: true }).click();
+  const mergedBackupEvent = backupPage.waitForEvent("download");
+  await backupPage.getByRole("button", { name: "Export progress" }).click();
+  const merged = JSON.parse(await readFile(await (await mergedBackupEvent).path(), "utf8")).lessons["what-counts-as-ai"];
+  assert.equal(merged.notes, "My newer notes describe the evidence for model training.");
+  assert.equal(merged.attempts.length, 2);
+
+  await backupPage.getByRole("button", { name: "Reset progress…" }).click();
+  await backupPage.getByRole("button", { name: "Clear academy progress" }).click();
+  await backupPage.getByText("Academy preview progress was cleared.", { exact: true }).waitFor();
+  await backupPage.reload();
+  await backupPage.getByText("Your saved lessons will appear here.", { exact: true }).waitFor();
   await interruptedStorage.close();
-  console.log("Blocked and interrupted progress storage preserved exportable work.");
+  console.log("Guest backups passed blocked and interrupted storage, concurrent edits, invalid files, and reset.");
 
   const foundations = await browser.newContext({ viewport: { width: 320, height: 800 } });
   foundations.setDefaultTimeout(10000);

@@ -67,11 +67,21 @@ const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const dueDate = /^\d{4}-\d{2}-\d{2}$/;
 const isoDate = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 
+function isTimestamp(value: unknown): value is string {
+  if (typeof value !== "string" || !isoDate.test(value)) return false;
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) && date.toISOString() === value;
+}
+
+function isCalendarDay(value: unknown): value is string {
+  return typeof value === "string" && dueDate.test(value) && isTimestamp(`${value}T00:00:00.000Z`);
+}
+
 function isAttempt(value: unknown): value is Attempt {
   return isObject(value) &&
     typeof value.itemId === "string" && slug.test(value.itemId) &&
     typeof value.correct === "boolean" &&
-    typeof value.at === "string" && isoDate.test(value.at) &&
+    isTimestamp(value.at) &&
     (value.confidence === undefined || value.confidence === 1 || value.confidence === 2 || value.confidence === 3);
 }
 
@@ -81,9 +91,9 @@ function isLesson(value: unknown): value is LessonProgress {
     typeof value.prediction === "string" && value.prediction.length <= 1000 &&
     typeof value.reflection === "string" && value.reflection.length <= 1000 &&
     (value.notes === undefined || typeof value.notes === "string" && value.notes.length <= 4000) &&
-    typeof value.lastAccessed === "string" && (value.lastAccessed === "" || isoDate.test(value.lastAccessed)) &&
+    (value.lastAccessed === "" || isTimestamp(value.lastAccessed)) &&
     typeof value.lastSection === "string" && (value.lastSection === "" || slug.test(value.lastSection)) &&
-    (value.reviewDue === undefined || typeof value.reviewDue === "string" && dueDate.test(value.reviewDue));
+    (value.reviewDue === undefined || isCalendarDay(value.reviewDue));
 }
 
 export function parseProgress(value: unknown): GuestProgress {
@@ -101,7 +111,7 @@ export function parseProgress(value: unknown): GuestProgress {
   for (const [id, project] of Object.entries(value.projects)) {
     if (!slug.test(id) || !isObject(project) || !isObject(project.levels) ||
         typeof project.reflection !== "string" || project.reflection.length > 4000 ||
-        typeof project.updatedAt !== "string" || !isoDate.test(project.updatedAt)) {
+        !isTimestamp(project.updatedAt)) {
       throw new Error("The backup contains an invalid project record.");
     }
     const levels: ProjectProgress["levels"] = {};
