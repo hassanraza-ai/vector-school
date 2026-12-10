@@ -1,0 +1,51 @@
+---
+title: How numbers represent similarity
+summary: Compare document vectors and find out which relationships disappear in a projection.
+module: representations
+order: 3
+level: L1
+priorLessons: [forward-pass]
+objectives:
+  - Compare potential neighbors using their distances and explain one limitation of a projection.
+prerequisites: []
+concepts: [embedding, euclidean-distance, projection]
+estimatedMinutes: 20
+sources:
+  - title: Machine Learning Crash Course, Embedding Space
+    url: https://developers.google.com/machine-learning/crash-course/embeddings/embedding-space
+    use: Background on vector representations and comparing neighboring items.
+version: 0.1.0
+status: preview
+---
+
+import EmbeddingPractice from "../../components/EmbeddingPractice";
+
+## Quick check
+
+<details>
+  <summary>Which is closer to 4 on a number line, 1 or 5?</summary>
+  <p>5 is one unit away. 1 is three units away.</p>
+</details>
+
+<details>
+  <summary>Two dots share the same x and y. What else could separate them in a 3D plot?</summary>
+  <p>They may have different z coordinates.</p>
+</details>
+
+## Why this matters
+
+A search tool may find two documents close together because their numerical representations are similar. You still need to check the content to decide whether either document answers the user’s question.
+
+## Represent and compare items
+
+An **embedding** is a vector of numbers that represents an item such as a sentence or image. A model learns representations useful for its training task. A chosen comparison rule, such as straight-line distance, measures how near two vectors are. This lesson uses hand-built four-number vectors as a transparent example.
+
+A **projection** displays fewer dimensions. In the lab, the 2D view keeps the first two coordinates and the 3D scene keeps the first three. Those views help you see structure while hiding differences along the omitted coordinates. Use the full-distance table to resolve a misleading overlap.
+
+## Work through an example
+
+Two vectors are [1, 2, 0, 4] and [1, 2, 0, 1]. The first three numbers match. A 3D projection of those dimensions puts the items at the same position. The full distance is 3 because that is the difference in their fourth component.
+
+A separate item [1, 2, 1, 4] looks farther away in that plot. Its full distance is only 1. The nearest point depends on which dimensions you use.
+
+<EmbeddingPractice client:load />

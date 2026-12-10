@@ -113,4 +113,22 @@ export const glossary = {
     example: "A border of zeros supplies the missing values when a kernel partly crosses the image edge.",
     related: ["kernel", "stride"],
   },
+  embedding: {
+    name: "Embedding",
+    definition: "A numerical vector that represents an item for a learned task.",
+    example: "A search model represents each document with a vector that can be compared with a query.",
+    related: ["euclidean-distance", "projection"],
+  },
+  "euclidean-distance": {
+    name: "Euclidean distance",
+    definition: "The straight-line distance between two positions using their numerical coordinates.",
+    example: "If only one coordinate differs by 3, the distance between the vectors is 3.",
+    related: ["embedding", "projection"],
+  },
+  projection: {
+    name: "Projection",
+    definition: "A view or transformation that displays positions in fewer dimensions.",
+    example: "A 2D diagram uses only two coordinates from each document vector.",
+    related: ["embedding", "euclidean-distance"],
+  },
 } as const;

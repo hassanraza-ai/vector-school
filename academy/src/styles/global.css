@@ -120,3 +120,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 .network-map li { display: grid; gap: 0.15rem; margin: 0; padding: 0.5rem; border: 1px solid var(--line); border-radius: 0.35rem; background: #eef2e9; }
 .network-map figcaption { font-size: 0.88rem; color: var(--muted); }
 .filter-grids { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); gap: 0.5rem; }
+.embedding-map { margin-block: 0.6rem; position: relative; min-height: 18rem; border: 1px solid var(--line); border-radius: 0.35rem; background: #eef2e9; }
+.embedding-marker { position: absolute; width: 1.15rem; transform: translateX(-50%); color: var(--ink); background: var(--paper); padding: 0.12rem; border: 1px solid var(--line); border-radius: 0.25rem; font-size: 0.78rem; line-height: 1.2; text-align: center; }
+.embedding-marker::after { content: ""; position: absolute; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--accent); top: 100%; left: calc(50% - 0.225rem); }
+.embedding-marker.current { outline: 2px solid #92601a; z-index: 1; }
+
+.embedding-legend { font-size: 0.88rem; }

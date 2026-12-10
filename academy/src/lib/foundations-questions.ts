@@ -315,3 +315,65 @@ export const convolutionEvidence = {
     ],
   }],
 } satisfies Checks;
+
+export const embeddingEvidence = {
+  retrievalQuestions: [
+    {
+      id: "embedding-recall-1",
+      prompt: "Why can two items overlap in a 2D view but have a positive full distance?",
+      options: ["Their omitted coordinates can differ.", "Distance is random every time it is computed.", "A 2D view shows all coordinates at once."],
+      correct: 0,
+      feedback: [
+        "The 2D view uses two coordinates. Extra dimensions can separate items that share those two.",
+        "The same measurement and same vectors yield the same result.",
+        "The view displays a subset or transformation of the original coordinates.",
+      ],
+    },
+    {
+      id: "embedding-recall-2",
+      prompt: "What does a smaller Euclidean distance tell you here?",
+      options: ["The items are identical in meaning.", "The vectors are closer according to the chosen calculation.", "Every model will place the items at the same distance."],
+      correct: 1,
+      feedback: [
+        "Proximity is evidence about a representation and its metric. It does not prove identical meaning.",
+        "Euclidean distance measures straight-line separation in the coordinates used.",
+        "Different training tasks and models can produce different representations.",
+      ],
+    },
+  ],
+  transferQuestions: [
+    {
+      id: "embedding-transfer-1",
+      prompt: "A query is [1, 1, 0, 2]. Candidate A is [1, 1, 0, 0]. Candidate B is [1, 2, 0, 2]. Which is closer across all four coordinates?",
+      options: ["A, because both begin with [1, 1].", "They are equally far away.", "B, because its only difference is 1 and A’s only difference is 2."],
+      correct: 2,
+      feedback: [
+        "The first two entries match, but A differs by 2 in the fourth coordinate.",
+        "Each has one differing coordinate, and the size of that difference is different.",
+        "Candidate B is 1 unit away, while A is 2 units away.",
+      ],
+    },
+    {
+      id: "embedding-transfer-2",
+      prompt: "A library search returns a nearby result that is irrelevant to the user’s question. How could you test whether this is a recurring issue?",
+      options: ["Label several relevant and irrelevant results for queries like this and compare those judgments with the rankings.", "Use only a 2D screenshot to decide whether all ranks are correct.", "Treat a small distance as evidence that the content answers the question."],
+      correct: 0,
+      feedback: [
+        "Independent relevance judgments let you check whether vector proximity matches the intended retrieval task.",
+        "A projection can hide differences and gives no direct evidence about the users’ task.",
+        "Distance measures the representation. Check the actual content and the ranking’s performance.",
+      ],
+    },
+  ],
+  reviewQuestions: [{
+    id: "embedding-review-1",
+    prompt: "A 3D plot draws two four-dimensional items at the same point. Which measurement will reveal whether they also match in the missing coordinate?",
+    options: ["The number of labels on the plot.", "Their distance computed using all coordinates.", "The zoom level of the camera."],
+    correct: 1,
+    feedback: [
+      "A plot may group labels without showing how the original vectors differ.",
+      "Full distance accounts for differences in the omitted coordinate.",
+      "Zoom only changes the view. It cannot recover the missing coordinate.",
+    ],
+  }],
+} satisfies Checks;

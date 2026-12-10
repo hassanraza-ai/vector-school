@@ -2,6 +2,7 @@ import { Canvas, useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import { BufferGeometry, Color, Float32BufferAttribute, LineSegments, LineBasicMaterial, PlaneGeometry, Vector3 } from "three";
 import { image, type filteredPatch } from "../lib/convolution";
+import { examples, type EmbeddingId } from "../lib/embeddings";
 import type { NetworkReading } from "../lib/forward-pass";
 import { plotLimit, surfaces, type OptimizerStep, type SurfaceId } from "../lib/gradient-descent";
 
@@ -180,6 +181,35 @@ export function ConvolutionScene({ terms, angle, distance }: ConvolutionProps) {
           <mesh key={`${row},${column}`} position={[column - 1.5, 0.75, row - 1.5]}>
             <boxGeometry args={[0.75, 0.22, 0.75]} />
             <meshStandardMaterial color={weight > 0 ? "#e5a83f" : "#865533"} />
+          </mesh>
+        ))}
+      </Canvas>
+    </div>
+  );
+}
+
+type EmbeddingProps = Pick<Props, "angle" | "distance"> & { selected: EmbeddingId };
+
+export function EmbeddingScene({ selected, angle, distance }: EmbeddingProps) {
+  const plotted = new Map<string, { position: [number, number, number]; selected: boolean }>();
+  for (const example of examples) {
+    const [x, y, z] = example.vector;
+    const coordinate = `${x},${y},${z}`;
+    const position: [number, number, number] = [x - 1.5, z, 1.5 - y];
+    plotted.set(coordinate, { position, selected: example.id === selected || Boolean(plotted.get(coordinate)?.selected) });
+  }
+  return (
+    <div className="lab-scene" role="img" aria-label="Three-dimensional projection of four-dimensional vectors. Overlapping points are grouped. The distance table uses all four dimensions.">
+      <Canvas dpr={[1, 1.5]} frameloop="demand" camera={{ fov: 42 }}>
+        <color attach="background" args={["#eef2e9"]} />
+        <CameraPosition angle={angle} distance={distance} />
+        <ambientLight intensity={1.75} />
+        <directionalLight position={[1, 5, 3]} intensity={2.25} />
+        <gridHelper args={[4, 8, "#758878", "#bbcbbc"]} position={[0, -0.2, 0]} />
+        {[...plotted.entries()].map(([key, item]) => (
+          <mesh key={key} position={item.position}>
+            <sphereGeometry args={[item.selected ? 0.24 : 0.15, 16, 12]} />
+            <meshStandardMaterial color={item.selected ? "#dc9b2c" : "#327056"} />
           </mesh>
         ))}
       </Canvas>
