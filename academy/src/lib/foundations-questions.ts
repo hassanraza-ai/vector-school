@@ -191,3 +191,65 @@ export const classifierEvidence = {
     ],
   }],
 } satisfies Checks;
+
+export const networkEvidence = {
+  retrievalQuestions: [
+    {
+      id: "network-recall-1",
+      prompt: "What is the result of applying ReLU to a raw hidden value of −3?",
+      options: ["−3", "0", "3"],
+      correct: 1,
+      feedback: [
+        "A linear activation would keep −3. ReLU clamps negative values to zero.",
+        "ReLU returns the larger of zero and its input.",
+        "ReLU does not flip the sign of a negative value.",
+      ],
+    },
+    {
+      id: "network-recall-2",
+      prompt: "During a forward pass, what happens after hidden units compute their activations?",
+      options: ["The next layer reads their values.", "The inputs are permanently overwritten.", "The weights are automatically retrained."],
+      correct: 0,
+      feedback: [
+        "Each layer transforms its current inputs and passes its outputs forward.",
+        "The derived values flow to another layer. The original input values remain those supplied to the network.",
+        "Applying a fitted network and learning its weights are different operations.",
+      ],
+    },
+  ],
+  transferQuestions: [
+    {
+      id: "network-transfer-1",
+      prompt: "A network has hidden raw sums of 4 and −2. Its output is the activated first value minus twice the activated second. Which score follows after changing both hidden activations from ReLU to linear?",
+      options: ["The score falls from 4 to 0.", "The score stays at 4.", "The score rises from 4 to 8."],
+      correct: 2,
+      feedback: [
+        "Under linear activation the second value is −2. Subtracting twice a negative value increases the output.",
+        "ReLU makes the second value zero. Linear activation lets its negative value contribute.",
+        "ReLU gives 4 − 2 × 0 = 4. Linear gives 4 − 2 × (−2) = 8.",
+      ],
+    },
+    {
+      id: "network-transfer-2",
+      prompt: "A sensor network uses ReLU and its output subtracts twice the second hidden activation. The hidden raw sums are 1 and 3. What happens if you disconnect the second unit?",
+      options: ["The score moves from −5 to 1.", "The score moves from 7 to 1.", "The score stays at −5."],
+      correct: 0,
+      feedback: [
+        "Both raw sums are positive. The original output is 1 − 6 = −5. With the second unit disconnected, only 1 remains.",
+        "The second activation has a negative output weight. Its contribution is subtracted.",
+        "Disconnecting a unit removes its contribution even if its activation was positive.",
+      ],
+    },
+  ],
+  reviewQuestions: [{
+    id: "network-review-1",
+    prompt: "A ReLU network’s first hidden unit produces 2 and its second raw sum is −5. A layer adds both activated values. What is the result?",
+    options: ["−3", "2", "7"],
+    correct: 1,
+    feedback: [
+      "The negative raw value is replaced by zero before the next layer reads it.",
+      "The next layer adds 2 and 0.",
+      "ReLU does not take the absolute value. The contribution of −5 is zero.",
+    ],
+  }],
+} satisfies Checks;

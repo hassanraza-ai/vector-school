@@ -1,6 +1,6 @@
-import { lazy, Suspense, useCallback, useEffect, useId, useState } from "react";
+import { lazy, useEffect, useId, useState } from "react";
 import GradientPlot from "./GradientPlot";
-import SceneBoundary, { UnavailableScene } from "./SceneBoundary";
+import LabViewport from "./LabViewport";
 import {
   atRunLimit,
   formatValue,
@@ -13,7 +13,7 @@ import {
   type SurfaceId,
 } from "../lib/gradient-descent";
 
-const GradientScene = lazy(() => import("./GradientScene"));
+const GradientScene = lazy(() => import("./LabScenes").then(module => ({ default: module.GradientScene })));
 
 export default function GradientLab() {
   const controls = useId();
@@ -23,37 +23,9 @@ export default function GradientLab() {
   const [momentum, setMomentum] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [slow, setSlow] = useState(false);
-  const [show3d, setShow3d] = useState(false);
-  const [sceneError, setSceneError] = useState(false);
-  const [angle, setAngle] = useState(43);
-  const [distance, setDistance] = useState(8);
   const [steps, setSteps] = useState(() => [startRun("bowl", "example")]);
   const current = steps[steps.length - 1];
   const stopped = atRunLimit(current);
-
-  const use2d = useCallback(() => {
-    setShow3d(false);
-    setSceneError(true);
-  }, []);
-
-  function switchView() {
-    if (show3d) {
-      setShow3d(false);
-      return;
-    }
-    try {
-      const probe = document.createElement("canvas").getContext("webgl2");
-      if (!probe) {
-        use2d();
-        return;
-      }
-      probe.getExtension("WEBGL_lose_context")?.loseContext();
-      setSceneError(false);
-      setShow3d(true);
-    } catch {
-      use2d();
-    }
-  }
 
   function reset(nextSurface = surface, nextStart = start) {
     setPlaying(false);
@@ -132,26 +104,11 @@ export default function GradientLab() {
           </div>
         </div>
       </details>
-      <div className="button-row">
-        <button type="button" onClick={switchView}>
-          {show3d ? "Use the 2D map" : "Open the 3D view"}
-        </button>
-        {sceneError && <p role="status">The 3D view could not load. The 2D map and readings show the same run.</p>}
-      </div>
-      {show3d ? (
-        <>
-          <SceneBoundary fallback={<UnavailableScene unavailable={use2d} />}>
-            <Suspense fallback={<><p role="status">Loading the 3D surface…</p><GradientPlot surface={surface} steps={steps} /></>}>
-              <GradientScene surface={surface} steps={steps} angle={angle} distance={distance} />
-            </Suspense>
-          </SceneBoundary>
-          <div className="scene-controls">
-            <label>Camera angle <input type="range" min="0" max="360" value={angle} onChange={event => setAngle(Number(event.currentTarget.value))} /></label>
-            <label>Camera distance <input type="range" min="5" max="12" step="0.5" value={distance} onChange={event => setDistance(Number(event.currentTarget.value))} /></label>
-          </div>
-          <p className="muted">Use the arrow keys on the camera controls. Height represents loss on a logarithmic scale.</p>
-        </>
-      ) : <GradientPlot surface={surface} steps={steps} />}
+      <LabViewport
+        map={<GradientPlot surface={surface} steps={steps} />}
+        scene={camera => <GradientScene surface={surface} steps={steps} {...camera} />}
+        description="Height represents loss on a logarithmic scale."
+      />
       <div className="lab-table">
         <table>
           <caption>Optimizer readings (up to 8 most recent steps)</caption>

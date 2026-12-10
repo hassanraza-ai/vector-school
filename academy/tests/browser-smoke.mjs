@@ -76,7 +76,7 @@ try {
   const beginner = await foundations.newPage();
   await beginner.goto(home);
   await beginner.getByRole("link", { name: "AI Foundations", exact: true }).click();
-  await beginner.getByText("50 min of available lessons, plus project work.", { exact: true }).waitFor();
+  await beginner.getByText("70 min of available lessons, plus project work.", { exact: true }).waitFor();
   await beginner.getByRole("link", { name: "What counts as AI?", exact: true }).click();
   await beginner.getByText("No prior experience needed.", { exact: true }).waitFor();
   assert.ok(await beginner.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Foundations lesson fits at 320px");
@@ -111,8 +111,20 @@ try {
   await beginner.getByRole("table", { name: "Held-out examples from a new batch" }).waitFor();
   await beginner.getByRole("button", { name: "Reset classifier" }).click();
   assert.equal(await testBatch.isDisabled(), true);
+  await beginner.getByRole("link", { name: "Next · How layers change an output" }).click();
+  await beginner.getByText("Output score 3", { exact: true }).waitFor();
+  const hiddenActivation = beginner.getByLabel("Hidden activation", { exact: true });
+  await hiddenActivation.selectOption("linear");
+  await beginner.getByText("Output score 5", { exact: true }).waitFor();
+  await beginner.getByRole("button", { name: "Open the 3D view" }).click();
+  await beginner.locator(".lab-scene canvas").waitFor();
+  await beginner.getByText("Output score 5", { exact: true }).waitFor();
+  await beginner.getByLabel("Connect hidden unit 2").uncheck();
+  await beginner.getByText("Output score 3", { exact: true }).waitFor();
+  await beginner.getByRole("button", { name: "Use the 2D map" }).click();
+  await beginner.getByText("h₂ disconnected", { exact: false }).waitFor();
   await foundations.close();
-  console.log("Foundations sequencing, mobile layout, independent progress, and held-out classification passed.");
+  console.log("Foundations sequencing, mobile layout, progress, classification, and the network lab passed.");
 
   const context = await browser.newContext({ viewport: { width: 320, height: 800 }, reducedMotion: "reduce" });
   context.setDefaultTimeout(10000);
@@ -150,7 +162,7 @@ try {
   await prediction.fill("Cross the valley and increase the loss.");
   await page.getByRole("button", { name: "Save prediction" }).click();
   await page.getByText("Saved in this browser.", { exact: true }).waitFor();
-  assert.ok(requests.every(url => !url.includes("GradientScene")), "3D bundle stays lazy");
+  assert.ok(requests.every(url => !url.includes("LabScenes")), "3D bundle stays lazy");
 
   const step = page.getByRole("button", { name: "Step optimizer" });
   await step.focus();
@@ -165,7 +177,7 @@ try {
   await page.getByText("Step 1 · x -3 · y 0 · loss 9", { exact: true }).waitFor();
 
   await page.getByRole("button", { name: "Open the 3D view" }).click();
-  await page.locator(".gradient-scene canvas").waitFor();
+  await page.locator(".lab-scene canvas").waitFor();
   await page.getByRole("slider", { name: "Camera angle" }).press("ArrowRight");
   await page.getByText("Step 1 · x -3 · y 0 · loss 9", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Use the 2D map" }).click();

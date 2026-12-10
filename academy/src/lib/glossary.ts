@@ -83,4 +83,16 @@ export const glossary = {
     example: "A classifier is checked against fresh inspections from a new batch.",
     related: ["training", "inference", "sampling-bias"],
   },
+  "activation-function": {
+    name: "Activation function",
+    definition: "A rule that transforms the raw value computed by a hidden unit.",
+    example: "ReLU changes −3 to 0 and keeps 2 as 2.",
+    related: ["forward-pass", "deep-learning"],
+  },
+  "forward-pass": {
+    name: "Forward pass",
+    definition: "Calculating a network’s output by passing values through its layers in order.",
+    example: "A hidden activation becomes one of the inputs to the output layer.",
+    related: ["activation-function", "inference"],
+  },
 } as const;

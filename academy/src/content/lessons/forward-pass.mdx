@@ -1,0 +1,51 @@
+---
+title: How layers change an output
+summary: Trace inputs through a small neural network and test which change reaches the output.
+module: representations
+order: 1
+level: L1
+priorLessons: [classifier-generalization]
+objectives:
+  - Predict how a hidden activation changes the score of a simple network.
+prerequisites: []
+concepts: [deep-learning, activation-function, forward-pass]
+estimatedMinutes: 20
+sources:
+  - title: Deep Learning, Chapter 6, Deep Feedforward Networks
+    url: https://www.deeplearningbook.org/contents/mlp.html
+    use: Explains layers, hidden activations, and feedforward computation.
+version: 0.1.0
+status: preview
+---
+
+import NetworkPractice from "../../components/NetworkPractice";
+
+## Quick check
+
+<details>
+  <summary>What is 1 − 2? What quantity do you get if you then replace negative results with zero?</summary>
+  <p>Subtracting gives −1. Replacing it with zero gives 0.</p>
+</details>
+
+<details>
+  <summary>A fitted model processes a new input with its existing weights. Which step is this?</summary>
+  <p>This is inference. The model is applying its learned rules to a new input.</p>
+</details>
+
+## Why this matters
+
+Changing an input can affect an intermediate calculation without changing the final output. If you inspect each layer, you can see which transformation turned a signal off and which transformation amplified it.
+
+## Trace a signal through the layers
+
+A **forward pass** computes a network’s output by moving from its inputs through its intermediate layers. Each hidden unit first adds weighted inputs. An **activation function** then transforms that raw sum. The next layer receives the transformed values.
+
+In this small network, one unit adds the two input values and another subtracts the second from the first. **ReLU** passes positive values through and maps negative values to zero. A linear activation keeps the raw value. The output layer computes a score from the hidden activations.
+
+## Work through an example
+
+With inputs 1 and 2, hidden unit 1 adds them and gets 3. Hidden unit 2 subtracts them and gets −1. With ReLU, they pass 3 and 0 to the output. The output is the first activation minus twice the second, so the score is 3 − 2 × 0 = 3.
+
+The score is a number from this network. A separate decision rule could turn it into a class. It does not automatically represent a probability.
+
+<NetworkPractice client:load />

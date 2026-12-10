@@ -92,7 +92,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
   .lab-controls { grid-template-columns: minmax(0, 1fr); }
 }
 
-.gradient-scene { min-height: 15rem; height: min(62vw, 24rem); margin-block: 1rem 0.5rem; border: 1px solid var(--line); border-radius: 0.35rem; overflow: hidden; }
+.lab-scene { min-height: 15rem; height: min(62vw, 24rem); margin-block: 1rem 0.5rem; border: 1px solid var(--line); border-radius: 0.35rem; overflow: hidden; }
 .scene-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); gap: 0.5rem; margin-top: 0.75rem; }
 .scene-controls label { display: grid; }
 .scene-controls input { min-height: 44px; accent-color: var(--accent); }
@@ -113,3 +113,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 
 .lesson > table { width: 100%; table-layout: fixed; margin-block: 1rem; }
 .lesson > table th, .lesson > table td { padding: 0.5rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; text-align: start; vertical-align: top; }
+
+.lab-controls input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--accent); }
+.network-map { margin-block: 1rem; }
+.network-map ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr)); gap: 0.5rem; padding: 0; list-style: none; }
+.network-map li { display: grid; gap: 0.15rem; margin: 0; padding: 0.5rem; border: 1px solid var(--line); border-radius: 0.35rem; background: #eef2e9; }
+.network-map figcaption { font-size: 0.88rem; color: var(--muted); }

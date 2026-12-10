@@ -17,8 +17,13 @@ const module = await getEntry(data.module);
 const path = module && await getEntry(module.data.path);
 if (!module || !path) throw new Error(`Missing curriculum for ${lesson.id}`);
 const { Content } = await render(lesson);
-const sequence = (await getCollection("lessons", candidate => candidate.data.module.id === module.id))
+const pathModules = (await getCollection("modules", candidate => candidate.data.path.id === path.id))
   .sort((a, b) => a.data.order - b.data.order);
+const allLessons = await getCollection("lessons");
+const sequence = pathModules.flatMap(entry =>
+  allLessons.filter(candidate => candidate.data.module.id === entry.id)
+    .sort((a, b) => a.data.order - b.data.order),
+);
 const position = sequence.findIndex(candidate => candidate.id === lesson.id);
 const previous = sequence[position - 1];
 const next = sequence[position + 1];

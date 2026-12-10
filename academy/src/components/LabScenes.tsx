@@ -1,6 +1,7 @@
 import { Canvas, useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import { BufferGeometry, Color, Float32BufferAttribute, LineSegments, LineBasicMaterial, PlaneGeometry, Vector3 } from "three";
+import type { NetworkReading } from "../lib/forward-pass";
 import { plotLimit, surfaces, type OptimizerStep, type SurfaceId } from "../lib/gradient-descent";
 
 interface Props {
@@ -90,10 +91,10 @@ function Trajectory({ steps }: Pick<Props, "steps">) {
   );
 }
 
-export default function GradientScene({ surface, steps, angle, distance }: Props) {
+export function GradientScene({ surface, steps, angle, distance }: Props) {
   return (
     <div
-      className="gradient-scene"
+      className="lab-scene"
       role="img"
       aria-label={`${surfaces[surface].label} loss surface with an optimizer trajectory. Higher positions indicate higher loss. Exact values appear in the step table.`}
     >
@@ -104,6 +105,55 @@ export default function GradientScene({ surface, steps, angle, distance }: Props
         <directionalLight position={[1, 5, 3]} intensity={2.25} />
         <Surface surface={surface} />
         <Trajectory steps={steps} />
+      </Canvas>
+    </div>
+  );
+}
+
+type NetworkProps = Pick<Props, "angle" | "distance"> & { reading: NetworkReading };
+const nodePositions = [
+  [-2, 0.5, -1],
+  [-2, 0.5, 1],
+  [0, 0.8, -1],
+  [0, 0.8, 1],
+  [2, 0.5, 0],
+] as const;
+
+function NetworkWires({ useSecond }: { useSecond: boolean }) {
+  const line = useMemo(() => {
+    const pairs = [[0, 2], [1, 2], [2, 4]];
+    if (useSecond) pairs.push([0, 3], [1, 3], [3, 4]);
+    const positions = pairs.flatMap(pair => pair.map(index => {
+      const [x, y, z] = nodePositions[index];
+      return new Vector3(x, y, z);
+    }));
+    return new LineSegments(new BufferGeometry().setFromPoints(positions), new LineBasicMaterial({ color: "#173f2e" }));
+  }, [useSecond]);
+
+  useEffect(() => () => {
+    line.geometry.dispose();
+    line.material.dispose();
+  }, [line]);
+
+  return <primitive object={line} />;
+}
+
+export function NetworkScene({ reading, angle, distance }: NetworkProps) {
+  const values = [reading.x1, reading.x2, reading.h1, reading.h2, reading.score];
+  return (
+    <div className="lab-scene" role="img" aria-label="Three-layer network. Inputs connect through two hidden units to the score. Exact operations and values follow in the table.">
+      <Canvas dpr={[1, 1.5]} frameloop="demand" camera={{ fov: 42 }}>
+        <color attach="background" args={["#eef2e9"]} />
+        <CameraPosition angle={angle} distance={distance} />
+        <ambientLight intensity={1.75} />
+        <directionalLight position={[1, 5, 3]} intensity={2.25} />
+        <NetworkWires useSecond={reading.useSecond} />
+        {nodePositions.map((position, index) => (index !== 3 || reading.useSecond) && (
+          <mesh key={index} position={[...position]}>
+            <sphereGeometry args={[0.17 + Math.min(8, Math.abs(values[index])) * 0.025, 16, 12]} />
+            <meshStandardMaterial color={index === 4 ? "#cf8d25" : index >= 2 ? "#a95b38" : "#327056"} />
+          </mesh>
+        ))}
       </Canvas>
     </div>
   );
