@@ -1,0 +1,44 @@
+---
+import { getCollection, getEntry, render } from "astro:content";
+import Layout from "../../components/Layout.astro";
+import { academyUrl } from "../../lib/routes";
+
+export async function getStaticPaths() {
+  return (await getCollection("lessons")).map(lesson => ({
+    params: { id: lesson.id },
+    props: { lesson },
+  }));
+}
+
+const { lesson } = Astro.props;
+const { data } = lesson;
+const module = await getEntry(data.module);
+const path = module && await getEntry(module.data.path);
+if (!module || !path) throw new Error(`Missing curriculum for ${lesson.id}`);
+const { Content } = await render(lesson);
+---
+<Layout title={data.title} description={data.summary}>
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href={academyUrl("paths")}>Learning paths</a>
+    <a href={academyUrl(`paths/${path.id}`)}>{path.data.title}</a>
+    <span aria-current="page">{data.title}</span>
+  </nav>
+  <article class="lesson">
+    <header class="intro">
+      <p class="label">{module.data.title} · {data.estimatedMinutes} min</p>
+      <h1>{data.title}</h1>
+      <p class="lead">{data.summary}</p>
+    </header>
+    <section class="card">
+      <h2>You’ll be able to</h2>
+      <ul>{data.objectives.map(objective => <li>{objective}</li>)}</ul>
+      <h3>Before you start</h3>
+      <ul>{data.prerequisites.map(prerequisite => <li>{prerequisite}</li>)}</ul>
+    </section>
+    <Content />
+    <section class="references">
+      <h2>References</h2>
+      <ul>{data.sources.map(source => <li><a href={source.url}>{source.title}</a></li>)}</ul>
+    </section>
+  </article>
+</Layout>

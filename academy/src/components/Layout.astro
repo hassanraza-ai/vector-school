@@ -1,0 +1,39 @@
+---
+import { academyUrl } from "../lib/routes";
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const home = academyUrl();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f6f5ef" />
+    <title>{title} · Vector School</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href={home}>Vector<span> School</span></a>
+        <nav aria-label="Main navigation">
+          <a href={academyUrl("paths")}>Learning paths</a>
+          <a href={academyUrl("progress")}>My progress</a>
+          <a href={home.replace(/[^/]+\/$/, "") || "/"}>Original school</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="container" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="container site-footer"><a href="https://github.com/hassanraza-ai/vector-school">Vector School on GitHub</a></footer>
+  </body>
+</html>

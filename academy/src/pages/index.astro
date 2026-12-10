@@ -1,0 +1,17 @@
+---
+import Layout from "../components/Layout.astro";
+import PathGrid from "../components/PathGrid.astro";
+import StartLesson from "../components/StartLesson";
+---
+
+<Layout title="Learn AI by doing" description="Structured AI learning paths with practical exercises and projects.">
+  <header class="intro">
+    <h1>Learn AI by doing.</h1>
+    <p class="lead">Understand how AI works, test your ideas, and build projects that show what you can do.</p>
+    <StartLesson lessonId="gradient-descent" client:load />
+  </header>
+  <section aria-labelledby="paths-title">
+    <h2 class="section-title" id="paths-title">Choose a learning path</h2>
+    <PathGrid />
+  </section>
+</Layout>

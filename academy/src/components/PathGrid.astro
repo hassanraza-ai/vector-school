@@ -1,0 +1,15 @@
+---
+import { getCollection } from "astro:content";
+import { academyUrl } from "../lib/routes";
+const paths = (await getCollection("paths")).sort((a, b) => a.data.order - b.data.order);
+---
+<div class="path-grid">
+  {paths.map(({ id, data }) => (
+    <article class="card">
+      <p class="label">{data.level}</p>
+      <h2><a href={academyUrl(`paths/${id}`)}>{data.title}</a></h2>
+      <p>{data.summary}</p>
+      <p class="muted">{data.audience}</p>
+    </article>
+  ))}
+</div>

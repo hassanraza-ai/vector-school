@@ -1,0 +1,32 @@
+{
+  "name": "vector-school-academy",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check --minimumFailingSeverity warning",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "node --test --test-concurrency=1 src/lib/*.test.ts"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "8.2.0",
+    "@astrojs/react": "7.1.10",
+    "@tailwindcss/vite": "4.3.5",
+    "astro": "7.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwindcss": "4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "typescript": "5.9.3"
+  },
+  "packageManager": "pnpm@11.25.0"
+}

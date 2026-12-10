@@ -1,0 +1,55 @@
+---
+title: Diagnose gradient descent
+summary: Use the loss landscape to tell steady progress, overshooting, and divergence apart.
+module: optimization
+order: 1
+level: L2
+objectives:
+  - Predict how changing the learning rate changes an optimizer step.
+  - Diagnose divergence from a sequence of losses.
+  - Explain how a saddle differs from a local minimum.
+prerequisites:
+  - A loss measures how poorly a model fits a task.
+  - A slope gives the direction and rate of change along one axis.
+concepts: [gradient-descent, learning-rate, momentum, saddle-point]
+estimatedMinutes: 20
+sources:
+  - title: Deep Learning, Chapter 4, Numerical Computation
+    url: https://www.deeplearningbook.org/contents/numerical.html
+version: 0.1.0
+status: preview
+---
+
+import GradientPractice from "../../components/GradientPractice";
+
+## Quick check
+
+<details>
+  <summary>Which prediction is better if its loss is 0.8 and a second prediction has loss 1.2?</summary>
+  <p>The first prediction is better according to this loss. Lower loss means a smaller measured error or penalty.</p>
+</details>
+
+<details>
+  <summary>At your current position, moving a little right increases the loss. Which way would you try first?</summary>
+  <p>Try a small move left. The slope tells you how loss changes near the current position.</p>
+</details>
+
+## Why this matters
+
+Suppose a model's training loss goes from 1 to 4 to 16, even though each update is supposed to help. Before adding data or changing the model, investigate the size of each update.
+
+## Follow the slope
+
+Imagine the two parameters of a model as coordinates on a map. At each point the height is the loss. The gradient points toward the steepest local increase. Gradient descent subtracts a multiple of that gradient. The multiplier is the **learning rate**.
+
+A small update can take a long time to reach a low-loss region. An update that crosses to the other side of a valley can still be useful if loss falls. When the crossings grow and loss rises, the steps are diverging. Check the trajectory and the numbers together.
+
+## Work through one update
+
+Start at `x = 2` on the simple loss `L(x) = x²`. The derivative at that point is 4. With learning rate 0.25, the next position is `2 − 0.25 × 4 = 1`. The loss falls from 4 to 1.
+
+With learning rate 1.25, the next position is `2 − 1.25 × 4 = −3`. The step crosses the minimum at zero and increases the loss to 9. The next step starts farther from zero. A few more updates will confirm the pattern.
+
+A flat slope deserves a second check in a landscape with several directions. At a **saddle**, moving away along one direction can reduce loss while moving along another can increase it. Near a local minimum, neither direction immediately offers a lower value.
+
+<GradientPractice client:load />

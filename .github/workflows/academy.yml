@@ -1,0 +1,47 @@
+name: Academy preview
+on:
+  pull_request:
+    paths: ['academy/**', '.github/workflows/academy.yml']
+  push:
+    branches: [main, 'codex/ai-academy-revamp']
+    paths: ['academy/**', '.github/workflows/academy.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: academy-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: academy
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm install --global pnpm@11.25.0
+      - name: Install dependencies
+        run: |
+          if [[ -f pnpm-lock.yaml ]]; then
+            pnpm install --frozen-lockfile
+          else
+            pnpm install --no-frozen-lockfile
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: academy-lockfile
+          path: academy/pnpm-lock.yaml
+          if-no-files-found: error
+      - run: pnpm check
+      - run: pnpm test
+      - run: pnpm build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: academy-preview
+          path: academy/dist
+          if-no-files-found: error

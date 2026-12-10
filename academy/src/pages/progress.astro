@@ -1,0 +1,15 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "../components/Layout.astro";
+import ProgressTools from "../components/ProgressTools";
+const lessons = await getCollection("lessons");
+const lessonTitles = Object.fromEntries(lessons.map(({ id, data }) => [id, data.title]));
+---
+<Layout title="My progress" description="Resume a lesson or back up the work saved in this browser.">
+  <header class="intro">
+    <h1>My progress</h1>
+  </header>
+  <div class="lesson">
+    <ProgressTools lessonTitles={lessonTitles} client:load />
+  </div>
+</Layout>
