@@ -1,0 +1,67 @@
+---
+title: Write a prompt without exposing private data
+summary: Replace sensitive details with fictional placeholders and define a checkable output.
+module: ai-tools
+order: 1
+level: L0
+priorLessons: [what-counts-as-ai, sampling-gaps]
+objectives:
+  - Rewrite a request using only information needed for the task and define how to check the answer.
+prerequisites: []
+concepts: [prompt, data-minimization]
+estimatedMinutes: 15
+sources:
+  - title: Google AI Essentials
+    url: https://grow.google/ai-essentials/
+    use: Introduces clear prompts and responsible use of AI tools.
+version: 0.1.0
+status: preview
+---
+
+import LessonPractice from "../../components/LessonPractice";
+import { safePromptEvidence } from "../../lib/responsible-questions";
+
+## Quick check
+
+<details>
+  <summary>Can you draft a generic appointment reminder without knowing a customer’s file number?</summary>
+  <p>Yes. A generic draft needs the kind of message and placeholders for information a member of staff can fill in.</p>
+</details>
+
+<details>
+  <summary>Does removing a name make a record safe to share if its address and appointment history remain?</summary>
+  <p>Those details can still identify someone. Remove information that the task does not require and follow the rules for the tool and data.</p>
+</details>
+
+## Why this matters
+
+You want a clear appointment reminder. Sending an entire client record is unnecessary and could disclose information about the person. Decide what the tool actually needs before you write the prompt.
+
+## Describe the job and its boundaries
+
+A **prompt** is the request and context you give an AI tool. Specify the task, audience, constraints, and a checkable output. Use placeholders or fabricated examples when authentic records are unnecessary. Check data handling requirements before using real records in any tool.
+
+The tool can invent details even when the prompt is clear. Before you send the draft, verify that it follows the stated facts, contains no invented policies, and leaves the placeholders for an authorized person to fill.
+
+## Work through a rewrite
+
+**Original request:** “Read this client history and send a reminder about their appointment.”
+
+**Rewritten request:** “Draft a short appointment reminder for a general audience. Use [date], [time], and [reply channel] as placeholders. Say how to request a change through the stated reply channel. Use plain language and omit cancellation fees.”
+
+**Check:** The output has all three placeholders, contains a way to request a change, and introduces no claim about a fee.
+
+<LessonPractice
+  client:load
+  lessonId="safe-prompting"
+  practiceTitle="Rewrite a request and define a check"
+  predictionPrompt="A team asks for a reminder that includes a fictional sample ID and a real appointment history. Which information could you omit before writing the prompt?"
+  reflectionPrompt="Write one sentence describing how you will tell whether the reply is usable without adding private data."
+  {...safePromptEvidence}
+>
+  <p>Rewrite the request to generate a generic return reminder for a community tool library. Use placeholders for the item and due date. Decide which policy claims the reply may include. You can complete this task without sending anything to an AI service.</p>
+  <details>
+    <summary>Compare with a sample rewrite</summary>
+    <p>Draft a friendly return reminder using [item], [due date], and [reply channel]. Ask the borrower to contact the library through [reply channel] if they need help. Include no fees or membership consequences. Check the placeholders and remove any policy the source does not support.</p>
+  </details>
+</LessonPractice>

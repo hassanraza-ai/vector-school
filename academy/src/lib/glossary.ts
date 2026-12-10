@@ -131,4 +131,28 @@ export const glossary = {
     example: "A 2D diagram uses only two coordinates from each document vector.",
     related: ["embedding", "euclidean-distance"],
   },
+  prompt: {
+    name: "Prompt",
+    definition: "The request and context supplied to an AI tool.",
+    example: "A template request specifies the audience, placeholders, and limits on claims.",
+    related: ["data-minimization", "verification"],
+  },
+  "data-minimization": {
+    name: "Data minimization",
+    definition: "Using only the information needed for the specific task.",
+    example: "A generic reminder can be drafted with placeholders instead of a real customer record.",
+    related: ["prompt"],
+  },
+  verification: {
+    name: "Verification",
+    definition: "Checking that a specific claim is supported by relevant evidence.",
+    example: "Compare a claimed deadline with the organizer’s dated announcement.",
+    related: ["hallucination", "prompt"],
+  },
+  hallucination: {
+    name: "Hallucination",
+    definition: "Generated content that sounds plausible but lacks factual support.",
+    example: "An answer invents weekend hours that do not appear in the published schedule.",
+    related: ["verification"],
+  },
 } as const;

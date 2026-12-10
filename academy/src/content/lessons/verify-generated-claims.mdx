@@ -1,0 +1,66 @@
+---
+title: Verify a generated claim
+summary: Trace a specific claim to independent evidence and correct or qualify it.
+module: ai-tools
+order: 3
+level: L0
+priorLessons: [safe-prompting, classifier-generalization]
+objectives:
+  - Evaluate a generated claim using the relevant source and record a corrected claim with its limits.
+prerequisites: []
+concepts: [verification, hallucination]
+estimatedMinutes: 15
+sources:
+  - title: Google AI Essentials
+    url: https://grow.google/ai-essentials/
+    use: Context for evaluating outputs and using AI tools responsibly.
+version: 0.1.0
+status: preview
+---
+
+import LessonPractice from "../../components/LessonPractice";
+import { verificationEvidence } from "../../lib/responsible-questions";
+
+## Quick check
+
+<details>
+  <summary>An answer sounds certain. What evidence would show that its deadline is right?</summary>
+  <p>Find the relevant published policy or dated announcement and check it applies to the specific situation.</p>
+</details>
+
+<details>
+  <summary>Two generated summaries repeat the same claim. Do you have two independent original sources?</summary>
+  <p>They could repeat the same mistake. Trace the claim to the primary evidence.</p>
+</details>
+
+## Why this matters
+
+An incorrect opening time can send someone to a closed building. A plausible-seeming answer should be checked at the level of the particular fact that matters.
+
+## Use a claim-by-claim verification process
+
+Break the response into specific claims. Identify a source that can answer each claim, usually the original policy, announcement, dataset, or report. Check its date, scope, and wording. Record the source and whether it supports, contradicts, or fails to address the claim.
+
+A **hallucination** is generated content that sounds plausible but lacks factual support. If you cannot verify something, mark it as uncertain. If reliable evidence contradicts it, correct the claim and record the reason.
+
+## Work through an example
+
+A generated reply says a fictional library opens at 9 a.m. every day. Its official schedule says weekday opening is 9 a.m., Saturday opening is 10 a.m., and Sunday is closed.
+
+The weekday part is supported. “Every day” is contradicted by Saturday and Sunday. A corrected reply gives the three schedules and cites the official schedule. A separate claim about holiday hours would need its own evidence.
+
+<LessonPractice
+  client:load
+  lessonId="verify-generated-claims"
+  practiceTitle="Check a generated answer against the policy"
+  predictionPrompt="A reply says registration is free for everyone and walk-ins are accepted. Which words should you check against the event instructions?"
+  reflectionPrompt="Write the corrected answer and identify one question the event instructions still cannot settle."
+  {...verificationEvidence}
+>
+  <p><strong>Fictional event notice.</strong> The workshop is free for residents. Advance booking is required. The notice gives no fee for visitors from outside the city.</p>
+  <p>Compare the generated reply with those facts. Mark a claim that the notice contradicts and a claim whose full scope is unsupported.</p>
+  <details>
+    <summary>Compare your verification</summary>
+    <p>Write “The workshop is free for residents and requires advance booking.” The walk-ins claim contradicts the instructions. Whether non-residents can attend for free remains unknown.</p>
+  </details>
+</LessonPractice>
