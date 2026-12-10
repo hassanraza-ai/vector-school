@@ -177,8 +177,18 @@ try {
   await beginner.getByLabel("A transit survey covers weekday mornings", { exact: false }).fill("Weekend riders may be missing.");
   await beginner.getByRole("button", { name: "Save prediction" }).click();
   await beginner.getByText("Saved in this browser.", { exact: true }).waitFor();
+  await beginner.goto(new URL("paths/ai-foundations/", home).href);
+  const pathResume = beginner.getByRole("link", { name: "Resume this path", exact: true });
+  await pathResume.waitFor();
+  assert.equal(await pathResume.getAttribute("href"), `${base}lessons/sampling-gaps/#practice`);
+  await beginner.goto(new URL("paths/machine-learning-engineer/", home).href);
+  await beginner.getByRole("link", { name: "Start this path", exact: true }).waitFor();
+  const shellResume = beginner.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Resume", exact: true });
+  await shellResume.click();
+  assert.equal(new URL(beginner.url()).hash, "#practice");
   await beginner.goto(home);
   const resumed = beginner.getByRole("link", { name: "Resume your lesson" });
+  await resumed.waitFor();
   assert.equal(await resumed.getAttribute("href"), `${base}lessons/sampling-gaps/#practice`);
   await beginner.goto(new URL("lessons/classifier-generalization/", home).href);
   const testBatch = beginner.getByRole("button", { name: "Test on a new batch" });
@@ -435,7 +445,14 @@ try {
   await application.getByRole("button", { name: "Check my answer" }).click();
   await page.getByText("Lesson mastery earned.", { exact: false }).waitFor();
   await page.getByText("First review due", { exact: false }).waitFor();
-  await page.locator("#lesson-outline").getByText("Mastered", { exact: true }).waitFor();
+  const outlineTrigger = page.getByRole("link", { name: "Outline", exact: true });
+  assert.equal(await page.locator("#lesson-outline").isVisible(), false);
+  await outlineTrigger.press("Enter");
+  const outline = page.getByRole("dialog", { name: "Path outline" });
+  await outline.getByText("Mastered", { exact: true }).waitFor();
+  await page.keyboard.press("Escape");
+  await outline.waitFor({ state: "hidden" });
+  await page.waitForFunction(() => document.activeElement?.textContent === "Outline");
   assert.equal(await page.locator("#review").getByRole("button", { name: "Check my answer" }).count(), 0);
 
   const reflection = page.getByLabel("Why did the large-rate run behave differently?", { exact: false });
@@ -452,12 +469,19 @@ try {
   }));
   assert.deepEqual(violations.map(({ id, impact }) => ({ id, impact })), [], "automated lesson accessibility");
 
-  await page.getByRole("link", { name: "Notes", exact: true }).click();
+  const notesTrigger = page.getByRole("link", { name: "Notes", exact: true });
+  await notesTrigger.click();
+  const notesSheet = page.getByRole("dialog", { name: "Your lesson" });
+  await notesSheet.waitFor();
   const notes = page.getByLabel("Notes for this lesson");
   await notes.fill("Compare the two runs at the same start and momentum.");
   await page.getByRole("button", { name: "Save notes" }).click();
   await page.getByText("Notes saved in this browser.", { exact: true }).waitFor();
-  await page.reload();
+  await notesSheet.getByRole("button", { name: "Close", exact: true }).click();
+  await notesSheet.waitFor({ state: "hidden" });
+  await page.waitForFunction(() => document.activeElement?.textContent === "Notes");
+  await page.goto(new URL("#lesson-notes", lesson).href);
+  await notesSheet.waitFor();
   await notes.scrollIntoViewIfNeeded();
   await page.waitForFunction(() => document.querySelector("#private-lesson-notes")?.value === "Compare the two runs at the same start and momentum.");
   await page.goto(home);

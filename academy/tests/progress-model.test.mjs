@@ -1,9 +1,20 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { emptyLesson, mergeProgress, nextReview, parseProgress, pendingReview } from "../src/lib/progress-model.ts";
+import { emptyLesson, mergeProgress, nextReview, parseProgress, pendingReview, resumeLesson } from "../src/lib/progress-model.ts";
 
 test("the first review is due on the next local calendar day", () => {
   assert.equal(nextReview(new Date(2026, 11, 31, 23, 45)), "2027-01-01");
+});
+
+test("resume uses the latest lesson in scope and skips unavailable anchors", () => {
+  const progress = { version: 1, lessons: {
+    sampling: { ...emptyLesson(), lastAccessed: "2026-12-10T18:00:00.000Z", lastSection: "practice" },
+    pipeline: { ...emptyLesson(), lastAccessed: "2026-12-10T19:00:00.000Z", lastSection: "review" },
+    retired: { ...emptyLesson(), lastAccessed: "2026-12-10T20:00:00.000Z", lastSection: "reflection" },
+  } };
+  assert.deepEqual(resumeLesson(progress, ["sampling", "pipeline"]), { id: "pipeline", section: "" });
+  assert.deepEqual(resumeLesson(progress, ["sampling"]), { id: "sampling", section: "practice" });
+  assert.equal(resumeLesson(progress, ["before-start"]), undefined);
 });
 
 test("import keeps local notes and merges evidence without duplicate attempts", () => {

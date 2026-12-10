@@ -45,6 +45,20 @@ export function pendingReview(lesson: LessonProgress) {
   return lesson.reviewDue;
 }
 
+const lessonSections = new Set(["practice", "retrieval", "application", "reflection", "review", "lesson-notes"]);
+
+export function resumeLesson(progress: GuestProgress, lessonIds: string[]) {
+  let latest: { id: string; record: LessonProgress } | undefined;
+  for (const id of lessonIds) {
+    if (!Object.hasOwn(progress.lessons, id)) continue;
+    const record = progress.lessons[id];
+    if (record.lastAccessed && (!latest || record.lastAccessed > latest.record.lastAccessed)) latest = { id, record };
+  }
+  if (!latest) return undefined;
+  const section = latest.record.lastSection;
+  return { id: latest.id, section: lessonSections.has(section) && (section !== "review" || Boolean(latest.record.reviewDue)) ? section : "" };
+}
+
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }

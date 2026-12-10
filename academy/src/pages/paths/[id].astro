@@ -1,6 +1,7 @@
 ---
 import { loadCurriculum } from "../../lib/curriculum";
 import Layout from "../../components/Layout.astro";
+import ResumeLesson from "../../components/ResumeLesson.astro";
 import StatusBadge from "../../components/StatusBadge.astro";
 import { academyUrl } from "../../lib/routes";
 
@@ -24,7 +25,8 @@ export async function getStaticPaths() {
 }
 
 const { path: { id, data }, modules, projects } = Astro.props;
-const minutes = modules.flatMap(module => module.lessons).reduce((total, lesson) => total + lesson.data.estimatedMinutes, 0);
+const lessons = modules.flatMap(module => module.lessons);
+const minutes = lessons.reduce((total, lesson) => total + lesson.data.estimatedMinutes, 0);
 ---
 <Layout title={data.title} description={data.summary}>
   <nav class="crumbs" aria-label="Breadcrumb"><a href={academyUrl("paths")}>Learning paths</a><span aria-current="page">{data.title}</span></nav>
@@ -33,6 +35,7 @@ const minutes = modules.flatMap(module => module.lessons).reduce((total, lesson)
     <h1>{data.title}</h1>
     <p class="lead">{data.summary}</p>
     <p>{data.audience}</p>
+    {lessons[0] && <ResumeLesson lessonIds={lessons.map(lesson => lesson.id)} startId={lessons[0].id} startLabel="Start this path" resumeLabel="Resume this path" />}
   </header>
   <div class="detail-grid">
     <section>

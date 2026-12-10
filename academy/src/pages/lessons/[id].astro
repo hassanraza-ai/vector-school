@@ -121,6 +121,9 @@ const terms = data.concepts.flatMap(id => Object.hasOwn(glossary, id) ? [{ id, .
     <a href="#lesson-notes">Notes</a>
     {next ? <a href={academyUrl(`lessons/${next.id}`)}>Next</a> : <a href="#lesson-next">What’s next</a>}
   </nav>
+  <dialog id="lesson-sheet" class="lesson-sheet">
+    <form method="dialog"><button type="submit" autofocus>Close</button></form>
+  </dialog>
   <script>
     const toggle = document.querySelector<HTMLButtonElement>("#lesson-focus-toggle");
     const layout = document.querySelector(".lesson-layout");
@@ -130,6 +133,62 @@ const terms = data.concepts.flatMap(id => Object.hasOwn(glossary, id) ? [{ id, .
         const active = layout.classList.toggle("lesson-focus");
         toggle.setAttribute("aria-pressed", String(active));
       });
+    }
+
+    const sheet = document.querySelector<HTMLDialogElement>("#lesson-sheet");
+    const controls = document.querySelectorAll<HTMLAnchorElement>(".lesson-mobile a[href='#lesson-outline'], .lesson-mobile a[href='#lesson-notes']");
+    if (layout && sheet && typeof sheet.showModal === "function") {
+      const narrow = window.matchMedia("(max-width: 61rem)");
+      let panel: HTMLElement | null = null;
+      let home: Comment | null = null;
+      let trigger: HTMLAnchorElement | null = null;
+
+      function openPanel(link: HTMLAnchorElement) {
+        const destination = document.querySelector<HTMLElement>(link.hash);
+        const title = destination?.getAttribute("aria-labelledby");
+        if (!sheet || panel || !destination || !title) return;
+        panel = destination;
+        trigger = link;
+        home = document.createComment("Lesson panel position");
+        panel.before(home);
+        sheet.append(panel);
+        sheet.setAttribute("aria-labelledby", title);
+        sheet.showModal();
+      }
+
+      function openBookmark() {
+        if (!narrow.matches) return;
+        const link = [...controls].find(control => control.hash === window.location.hash);
+        if (link) openPanel(link);
+      }
+
+      for (const link of controls) {
+        link.setAttribute("aria-haspopup", "dialog");
+        link.addEventListener("click", event => {
+          event.preventDefault();
+          openPanel(link);
+        });
+      }
+
+      sheet.addEventListener("click", event => {
+        if (event.target instanceof Element && event.target.closest("a[href^='#']")) {
+          trigger = null;
+          sheet.close();
+        }
+      });
+      sheet.addEventListener("close", () => {
+        if (home && panel) home.replaceWith(panel);
+        panel = null;
+        home = null;
+        if (narrow.matches) trigger?.focus({ preventScroll: true });
+        trigger = null;
+      });
+      narrow.addEventListener("change", () => {
+        if (!narrow.matches && sheet.open) sheet.close();
+      });
+      layout.classList.add("has-lesson-sheet");
+      window.addEventListener("hashchange", openBookmark);
+      openBookmark();
     }
   </script>
 </Layout>

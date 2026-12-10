@@ -1,10 +1,8 @@
 ---
-import { getCollection } from "astro:content";
 import Layout from "../components/Layout.astro";
 import PathGrid from "../components/PathGrid.astro";
-import StartLesson from "../components/StartLesson";
+import ResumeLesson from "../components/ResumeLesson.astro";
 import { academyUrl } from "../lib/routes";
-const lessonIds = (await getCollection("lessons")).map(lesson => lesson.id);
 ---
 
 <Layout title="Learn AI by doing" description="Structured AI learning paths with practical exercises and projects.">
@@ -12,7 +10,7 @@ const lessonIds = (await getCollection("lessons")).map(lesson => lesson.id);
     <h1>Learn AI by doing.</h1>
     <p class="lead">Understand how AI works, test your ideas, and build projects that show what you can do.</p>
     <div class="button-row">
-      <StartLesson lessonIds={lessonIds} previewId="what-counts-as-ai" client:load />
+      <ResumeLesson startId="what-counts-as-ai" startLabel="Start AI Foundations" resumeLabel="Resume your lesson" />
       <a href={academyUrl("lessons/gradient-descent")}>Try Gradient Descent</a>
     </div>
   </header>

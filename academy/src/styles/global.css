@@ -149,6 +149,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 .lesson-focus { display: block; }
 .lesson-focus > aside { display: none; }
 .lesson-mobile { display: none; }
+.lesson-sheet { position: fixed; inset: auto 0 0; width: 100%; max-width: 100%; max-height: min(85dvh, 38rem); margin: 0 auto; overflow-y: auto; box-sizing: border-box; padding: 1rem max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); border: 1px solid var(--line); border-radius: 0.75rem 0.75rem 0 0; color: var(--ink); background: var(--paper); }
+.lesson-sheet::backdrop { background: rgb(0 0 0 / 55%); }
+.lesson-sheet > form { display: flex; justify-content: flex-end; }
+.lesson-sheet > aside { padding-block: 0 0.5rem; border: 0; }
 @media (max-width: 61rem) {
   .lesson-layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .lesson-outline, .lesson-toolbox { padding-block: 0.75rem; border-block: 1px solid var(--line); }
@@ -157,6 +161,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
   .lesson-mobile { display: flex; justify-content: space-around; position: sticky; z-index: 5; bottom: 0; margin-top: 1rem; background: var(--paper); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
   .lesson-mobile a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 0.5rem; }
   .lesson-focus > aside { display: block; }
+  .lesson-layout.has-lesson-sheet > aside { display: none; }
   #lesson-focus-toggle { display: none; }
 }
 

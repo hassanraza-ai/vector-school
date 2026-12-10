@@ -1,0 +1,52 @@
+---
+import { getCollection } from "astro:content";
+import { academyUrl } from "../lib/routes";
+
+interface Props {
+  lessonIds?: string[];
+  startId?: string;
+  startLabel?: string;
+  resumeLabel: string;
+}
+
+const { lessonIds, startId, startLabel, resumeLabel } = Astro.props;
+const ids = lessonIds ?? (await getCollection("lessons")).map(lesson => lesson.id);
+const start = startId ? academyUrl(`lessons/${startId}`) : "";
+---
+<a
+  class:list={{ button: Boolean(start) }}
+  href={start || academyUrl("progress")}
+  hidden={!start}
+  data-resume-lessons={ids.join(",")}
+  data-start-url={start}
+  data-start-label={startLabel}
+  data-resume-label={resumeLabel}
+>{startLabel ?? resumeLabel}</a>
+
+<script>
+  import { progressChange, readProgress } from "../lib/progress";
+  import { academyUrl } from "../lib/routes";
+  import { resumeLesson } from "../lib/progress-model";
+
+  const links = document.querySelectorAll<HTMLAnchorElement>("[data-resume-lessons]");
+  async function updateLinks() {
+    const progress = await readProgress();
+    for (const link of links) {
+      const resume = resumeLesson(progress, (link.dataset.resumeLessons ?? "").split(","));
+      if (resume) {
+        link.href = `${academyUrl(`lessons/${resume.id}`)}${resume.section ? `#${resume.section}` : ""}`;
+        link.textContent = link.dataset.resumeLabel ?? "Resume";
+        link.hidden = false;
+      } else if (link.dataset.startUrl) {
+        link.href = link.dataset.startUrl;
+        link.textContent = link.dataset.startLabel ?? "Start";
+      } else {
+        link.hidden = true;
+      }
+    }
+  }
+
+  void updateLinks();
+  window.addEventListener(progressChange, updateLinks);
+  window.addEventListener("pageshow", event => { if (event.persisted) void updateLinks(); });
+</script>
