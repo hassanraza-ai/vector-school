@@ -1,19 +1,11 @@
 import { useEffect, useState, type ChangeEvent } from "react";
 import { clearLegacyArchive, readLegacyBackups, readProgress, resetProgress, saveLegacyBackup, writeProgress } from "../lib/progress";
+import { downloadJson } from "../lib/download";
 import { emptyProgress, mergeProgress, parseProgress, type GuestProgress } from "../lib/progress-model";
 import { isLegacyProgress, legacyBackup, originalProgressKey, type LegacyBackup } from "../lib/legacy-progress";
 
 interface Props {
   destinations: Record<string, { title: string; url: string }>;
-}
-
-function downloadJson(json: string, filename: string) {
-  const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  link.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export default function ProgressTools({ destinations }: Props) {

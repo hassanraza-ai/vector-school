@@ -205,6 +205,43 @@ try {
   await foundations.close();
   console.log("Foundations route, accessible labs, responsible tool practice, and capstone handoff passed.");
 
+  const pilotContext = await browser.newContext({ viewport: { width: 320, height: 800 } });
+  pilotContext.setDefaultTimeout(10000);
+  const pilot = await pilotContext.newPage();
+  await pilot.goto(new URL("pilot/", home).href);
+  const pilotPost = pilot.getByRole("button", { name: "Start the post-check" });
+  assert.equal(await pilotPost.isDisabled(), true);
+  await pilot.getByRole("button", { name: "Start the pre-check" }).click();
+  for (const answer of [
+    "A rule was fitted from the labeled examples.",
+    "People who already answered the survey.",
+    "Labels and outcomes from new examples not used in fitting.",
+  ]) await pilot.getByRole("radio", { name: answer, exact: true }).check();
+  await pilot.getByRole("button", { name: "Save pre-check" }).click();
+  await pilot.getByText("First check saved.", { exact: false }).waitFor();
+  await pilot.reload();
+  await pilot.getByText("Lessons for this pilot").click();
+  await pilot.getByRole("link", { name: "Will the classifier generalize?" }).waitFor();
+  await pilotPost.click();
+  for (const answer of [
+    "Only the fitted filter.",
+    "Residents who cannot use the app.",
+    "They give independent evidence about predictions on those new parts.",
+  ]) await pilot.getByRole("radio", { name: answer, exact: true }).check();
+  await pilot.getByRole("button", { name: "Save post-check" }).click();
+  await pilot.getByText("Before 2 of 3 · After 3 of 3", { exact: true }).waitFor();
+  const pilotDownload = pilot.waitForEvent("download");
+  await pilot.getByRole("button", { name: "Download paired scores" }).click();
+  assert.deepEqual(JSON.parse(await readFile(await (await pilotDownload).path())), {
+    version: 1, path: "foundations", before: 2, after: 3, possible: 3,
+  });
+  await pilot.getByText("Clear saved pilot scores", { exact: true }).click();
+  await pilot.getByRole("button", { name: "Clear both paths’ pilot scores" }).click();
+  await pilot.getByText("Pilot scores cleared.", { exact: true }).waitFor();
+  assert.equal(await pilotPost.isDisabled(), true);
+  await pilotContext.close();
+  console.log("Pilot pre/post sequence, local persistence, score export, and deletion passed.");
+
   const desktop = await browser.newContext({ viewport: { width: 1300, height: 850 }, colorScheme: "light" });
   desktop.setDefaultTimeout(10000);
   const reader = await desktop.newPage();

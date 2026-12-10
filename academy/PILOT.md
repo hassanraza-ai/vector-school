@@ -17,4 +17,13 @@ For each participant, record mode, device category, unaided completion, initial 
 
 ## Release pilot
 
-Once there are enough reviewed lessons, recruit ten external learners across both launch audiences and verify that each completes at least three lessons. Use equivalent pre/post questions for the concepts they actually study. Record application work and intent to continue. Follow up at 7 and 30 days for retention. Report matched scores, counts, accessibility findings, attrition, and limitations. Keep prototype usability findings separate from release efficacy figures.
+After independent review, recruit ten external learners across both launch audiences and verify that each completes at least three lessons. Use the academy’s `/pilot/` page for three-item matched forms. The page offers a distinct set of three lessons for each audience and keeps scores on the device. Record application work and intent to continue. Follow up at 7 and 30 days for retention. Report matched scores, counts, accessibility findings, attrition, and limitations. Keep prototype usability findings separate from release efficacy figures.
+
+
+### Facilitate and report the pilot
+
+1. Assign an anonymous participant code in the facilitator’s roster and explain the voluntary download and sharing step. Record invitation count, completion, and consent separately from the score files.
+2. Have the learner choose their path, submit the pre-check, complete the three linked lessons, and return in the same browser for the post-check. Observe one application task per learner. Record whether they passed the evidence standard, device category, barriers, and intent to continue.
+3. Accept one paired file per participant and path. Store files outside the repository. From the academy directory, run `python scripts/report-pilot.py path-to-score-reports`. Report matched pairs, means before and after, change, and the paired effect size where there is variation and more than one pair.
+4. Publish aggregated results. Report attrition from the roster and the limitations of short forms. Follow up at 7 and 30 days and record response counts. Report delayed retention separately from the immediate check.
+5. Use the [draft KPI definitions](../ai-academy-plan/11-analytics-and-efficacy.md). For the weekly north-star count during the pilot, tally each distinct consenting learner once when they meet both the mastery and application criteria on linked concepts.
