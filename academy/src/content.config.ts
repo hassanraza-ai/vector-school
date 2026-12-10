@@ -56,4 +56,23 @@ const lessons = defineCollection({
   ])),
 });
 
-export const collections = { paths, modules, lessons };
+const projects = defineCollection({
+  loader: glob({ base: "./src/content/projects", pattern: "*.mdx" }),
+  schema: z.object({
+    title: required,
+    path: reference("paths"),
+    summary: required,
+    hours: z.tuple([z.number().positive(), z.number().positive()])
+      .refine(([min, max]) => min <= max, { error: "The maximum hours must be at least the minimum." }),
+    starter: z.string().regex(/^[a-z0-9-]+\.(csv|md)$/),
+    rubric: z.array(z.object({
+      criterion: required,
+      emerging: required,
+      developing: required,
+      proficient: required,
+      exemplary: required,
+    })).min(1),
+  }),
+});
+
+export const collections = { paths, modules, lessons, projects };

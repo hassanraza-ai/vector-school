@@ -2,10 +2,11 @@ import { getCollection } from "astro:content";
 import { validatePrerequisites, validateSequence } from "./curriculum-validation";
 
 export async function loadCurriculum() {
-  const [paths, modules, lessons] = await Promise.all([
+  const [paths, modules, lessons, projects] = await Promise.all([
     getCollection("paths"),
     getCollection("modules"),
     getCollection("lessons"),
+    getCollection("projects"),
   ]);
   const pathIds = new Set(paths.map(path => path.id));
   const moduleIds = new Set(modules.map(module => module.id));
@@ -24,5 +25,9 @@ export async function loadCurriculum() {
     lesson.data.priorLessons.map(reference => reference.id),
   ])));
 
-  return { paths, modules, lessons };
+  for (const project of projects) {
+    if (!pathIds.has(project.data.path.id)) throw new Error(`Project ${project.id} references missing path ${project.data.path.id}.`);
+  }
+
+  return { paths, modules, lessons, projects };
 }

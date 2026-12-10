@@ -1,0 +1,48 @@
+---
+title: Build and evaluate a small ML service
+path: machine-learning-engineer
+summary: Predict whether a manufactured part needs inspection and build a service that makes its limitations clear.
+hours: [20, 40]
+starter: synthetic-inspection.csv
+rubric:
+  - criterion: Problem and baseline
+    emerging: The target is named.
+    developing: A baseline and metric are reported.
+    proficient: The target, decision costs, baseline, and primary metric match the inspection workflow.
+    exemplary: The report shows how capacity or error costs would change the chosen decision threshold.
+  - criterion: Data and model evaluation
+    emerging: A model is trained and a score is shown.
+    developing: The report includes a held-out split.
+    proficient: The split separates batches, preprocessing fits on training data, and the report compares with the baseline and examines errors.
+    exemplary: The report tests sensitivity to changes in batches, explains uncertainty, and identifies data needed for real use.
+  - criterion: Service and reproducibility
+    emerging: A prediction example is demonstrated.
+    developing: A local service and installation steps are provided.
+    proficient: A clean run reproduces the results, the endpoint validates inputs, and tests cover normal and invalid requests.
+    exemplary: A reader can reproduce the evaluation and verify that incompatible artifacts or inputs fail clearly.
+  - criterion: Operational judgement
+    emerging: One risk is mentioned.
+    developing: A monitoring signal is proposed.
+    proficient: The runbook specifies what to monitor, the trigger for human intervention, and a rollback procedure.
+    exemplary: The demo exercises the failure procedure and documents who should be notified and why.
+---
+
+## The decision
+
+An inspection team can review only part of each production batch. Build a local model service that helps select parts for review. The starter dataset is fictional. Treat its results as evidence about your pipeline and service under stated assumptions.
+
+## Build and evaluate
+
+1. Define what a false positive and a false negative cost. Choose a baseline and one primary metric that matches the review capacity.
+2. Reserve the latest batches for held-out evaluation. Restrict feature selection, preprocessing, and threshold adjustment to earlier batches. The `needs_inspection` column is the target.
+3. Fit a simple model with a reproducible pipeline. Compare with your baseline on the same held-out cases. Report errors by machine or batch and explain the limitations of the sample.
+4. Serve predictions locally. Document the input schema for measurements, how to run the service, what its output means, and what happens on missing or invalid input.
+5. Test at least one valid request and one invalid request. Specify a model-health signal, a threshold for investigation, and how to roll back to the prior model or manual review.
+
+## Submit your evidence
+
+Produce a repository with a reproducible environment, test command, evaluation report, README, and a short demo or accessible write-up. Include a reflection on what you would verify before relying on it in a real inspection process.
+
+## Extension
+
+Simulate a shift in vibration measurements and exercise the runbook. Record which signal warned you and which checks you would add.

@@ -4,12 +4,13 @@ import Layout from "../../components/Layout.astro";
 import { academyUrl } from "../../lib/routes";
 
 export async function getStaticPaths() {
-  const { paths, modules, lessons } = await loadCurriculum();
+  const { paths, modules, lessons, projects } = await loadCurriculum();
 
   return paths.map(path => ({
     params: { id: path.id },
     props: {
       path,
+      projects: projects.filter(project => project.data.path.id === path.id),
       modules: modules.filter(module => module.data.path.id === path.id)
         .sort((a, b) => a.data.order - b.data.order)
         .map(module => ({
@@ -21,7 +22,7 @@ export async function getStaticPaths() {
   }));
 }
 
-const { path: { id, data }, modules } = Astro.props;
+const { path: { id, data }, modules, projects } = Astro.props;
 ---
 <Layout title={data.title} description={data.summary}>
   <nav class="crumbs" aria-label="Breadcrumb"><a href={academyUrl("paths")}>Learning paths</a><span aria-current="page">{data.title}</span></nav>
@@ -41,6 +42,9 @@ const { path: { id, data }, modules } = Astro.props;
       ) : <p>Start here with no coding or AI background.</p>}
       <h2>What you’ll build</h2>
       <p>{data.capstone}</p>
+      <ul>{projects.map(project => (
+        <li><a href={academyUrl(`projects/${project.id}`)}>{project.data.title}</a></li>
+      ))}</ul>
       <p><a href={`${academyUrl("sources")}#${id}`}>Sources for this path</a></p>
     </section>
     <section class="card">

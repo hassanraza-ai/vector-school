@@ -98,3 +98,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 .scene-controls input { min-height: 44px; accent-color: var(--accent); }
 .glossary-term { scroll-margin-top: 1rem; border-top: 1px solid var(--line); margin-block: 1.5rem; }
 .site-footer { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+.project-rubric { margin-block-start: 2rem; min-width: 0; }
+.rubric-scroll table { min-width: 42rem; }
+.rubric-scroll th, .rubric-scroll td { padding: 0.65rem; vertical-align: top; }
+.rubric-scroll th[scope="col"] { text-transform: capitalize; }

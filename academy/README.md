@@ -29,3 +29,5 @@ Path and module metadata live under `src/content/paths/` and `src/content/module
 Run `pnpm exec playwright install chromium` and `pnpm test:browser` after a build to exercise the learner flow in Chromium.
 
 See the [legacy migration inventory](LEGACY-MIGRATION.md) for routes, backups, and cutover checks.
+
+The [project briefs](PROJECT-BRIEFS.md) include two browsable previews and three expansion briefs. Use the [pilot protocol](PILOT.md) to evaluate the completed lesson with learners.

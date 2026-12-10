@@ -1,0 +1,23 @@
+---
+import { loadCurriculum } from "../../lib/curriculum";
+import Layout from "../../components/Layout.astro";
+import { academyUrl } from "../../lib/routes";
+const { paths, projects } = await loadCurriculum();
+---
+<Layout title="Project previews" description="Build and evaluate a practical project in either learning path.">
+  <header class="intro">
+    <h1>Project previews</h1>
+    <p class="lead">Use a real decision, starter materials, and a rubric to turn your learning into evidence.</p>
+  </header>
+  <div class="path-grid">
+    {paths.sort((a, b) => a.data.order - b.data.order).flatMap(path =>
+      projects.filter(project => project.data.path.id === path.id).map(({ id, data }) => (
+        <article class="card">
+          <p class="label">{path.data.title}</p>
+          <h2><a href={academyUrl(`projects/${id}`)}>{data.title}</a></h2>
+          <p>{data.summary}</p>
+        </article>
+      ))
+    )}
+  </div>
+</Layout>

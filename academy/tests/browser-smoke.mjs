@@ -8,7 +8,10 @@ import { chromium } from "playwright";
 const require = createRequire(import.meta.url);
 const dist = resolve("dist");
 const base = "/vector-school/academy/";
-const contentTypes = { html: "text/html", js: "text/javascript", css: "text/css", svg: "image/svg+xml" };
+const contentTypes = {
+  html: "text/html", js: "text/javascript", css: "text/css", svg: "image/svg+xml",
+  csv: "text/csv", md: "text/markdown",
+};
 const fixture = new URL("fixtures/vector-school-progress-v1.json", import.meta.url);
 
 const server = createServer(async (request, response) => {
@@ -50,8 +53,19 @@ try {
   await staticPage.getByRole("heading", { name: "Diagnose gradient descent" }).waitFor();
   await staticPage.getByText("Use the table and example without running the lab").click();
   await staticPage.getByText("Starting at (2, 0) on the convex bowl", { exact: false }).waitFor();
+  for (const [path, title, starter] of [
+    ["ai-use-case-audit", "Audit an AI use case", "ai-use-case-audit.md"],
+    ["ml-service", "Build and evaluate a small ML service", "synthetic-inspection.csv"],
+  ]) {
+    await staticPage.goto(new URL(`projects/${path}/`, home).href);
+    await staticPage.getByRole("heading", { name: title, exact: true }).waitFor();
+    await staticPage.getByRole("columnheader", { name: "proficient" }).waitFor();
+    const uri = await staticPage.getByRole("link", { name: "Download starter material" }).getAttribute("href");
+    assert.equal(uri, `${base}starters/${starter}`);
+    assert.equal((await staticContext.request.get(new URL(uri, home).href)).ok(), true);
+  }
   await staticContext.close();
-  console.log("Static lesson and no-script alternative passed.");
+  console.log("Static lesson, no-script alternative, and project starter files passed.");
 
   const context = await browser.newContext({ viewport: { width: 320, height: 800 }, reducedMotion: "reduce" });
   context.setDefaultTimeout(10000);
@@ -83,7 +97,10 @@ try {
   await step.focus();
   await step.press("Enter");
   await page.getByText("Step 1 · x 1 · y 0 · loss 1", { exact: true }).waitFor();
-  await page.getByLabel("Learning rate", { exact: true }).selectOption("1.25");
+  const rate = page.getByLabel("Learning rate", { exact: true });
+  await rate.focus();
+  await rate.press("End");
+  assert.equal(await rate.inputValue(), "1.25");
   await step.focus();
   await step.press("Enter");
   await page.getByText("Step 1 · x -3 · y 0 · loss 9", { exact: true }).waitFor();
@@ -162,6 +179,10 @@ try {
   await restored.getByRole("button", { name: "Open the 3D view" }).click();
   await restored.getByText("The 3D view could not load.", { exact: false }).waitFor();
   await restored.getByRole("img", { name: "Convex bowl loss map.", exact: false }).waitFor();
+  const fallbackStep = restored.getByRole("button", { name: "Step optimizer" });
+  await fallbackStep.focus();
+  await fallbackStep.press("Enter");
+  await restored.getByText("Step 1 · x 1 · y 0 · loss 1", { exact: true }).waitFor();
   await clean.close();
 
   console.log("Static reading, 320px reflow, 2D and 3D equivalence, WebGL fallback, mastery, review, accessibility, resume, and both backup formats passed.");
