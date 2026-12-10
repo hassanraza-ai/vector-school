@@ -65,4 +65,22 @@ export const glossary = {
     example: "A website-only survey can miss people who use a service in person.",
     related: ["sample", "target-population"],
   },
+  training: {
+    name: "Training",
+    definition: "Fitting model parameters or a decision rule using examples or feedback.",
+    example: "A classifier chooses a width threshold using known inspection outcomes.",
+    related: ["inference", "machine-learning"],
+  },
+  inference: {
+    name: "Inference",
+    definition: "Applying a fitted model to an input to produce a prediction or output.",
+    example: "A classifier applies a trained threshold to the width of a new part.",
+    related: ["training", "generalization"],
+  },
+  generalization: {
+    name: "Generalization",
+    definition: "A model’s ability to perform well on relevant new examples.",
+    example: "A classifier is checked against fresh inspections from a new batch.",
+    related: ["training", "inference", "sampling-bias"],
+  },
 } as const;

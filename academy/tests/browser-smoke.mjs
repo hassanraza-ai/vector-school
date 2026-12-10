@@ -76,7 +76,7 @@ try {
   const beginner = await foundations.newPage();
   await beginner.goto(home);
   await beginner.getByRole("link", { name: "AI Foundations", exact: true }).click();
-  await beginner.getByText("30 min of available lessons, plus project work.", { exact: true }).waitFor();
+  await beginner.getByText("50 min of available lessons, plus project work.", { exact: true }).waitFor();
   await beginner.getByRole("link", { name: "What counts as AI?", exact: true }).click();
   await beginner.getByText("No prior experience needed.", { exact: true }).waitFor();
   assert.ok(await beginner.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Foundations lesson fits at 320px");
@@ -100,8 +100,19 @@ try {
   await beginner.goto(home);
   const resumed = beginner.getByRole("link", { name: "Resume your lesson" });
   assert.equal(await resumed.getAttribute("href"), `${base}lessons/sampling-gaps/#practice`);
+  await beginner.goto(new URL("lessons/classifier-generalization/", home).href);
+  const testBatch = beginner.getByRole("button", { name: "Test on a new batch" });
+  assert.equal(await testBatch.isDisabled(), true);
+  await beginner.getByRole("button", { name: "Train on six parts" }).click();
+  await beginner.getByText("Training: 6 of 6 correct.", { exact: false }).waitFor();
+  assert.equal(await beginner.getByRole("table", { name: "Held-out examples from a new batch" }).count(), 0);
+  await testBatch.click();
+  await beginner.getByText("New batch: 3 of 6 correct.", { exact: false }).waitFor();
+  await beginner.getByRole("table", { name: "Held-out examples from a new batch" }).waitFor();
+  await beginner.getByRole("button", { name: "Reset classifier" }).click();
+  assert.equal(await testBatch.isDisabled(), true);
   await foundations.close();
-  console.log("Foundations sequencing, mobile layout, and independent progress passed.");
+  console.log("Foundations sequencing, mobile layout, independent progress, and held-out classification passed.");
 
   const context = await browser.newContext({ viewport: { width: 320, height: 800 }, reducedMotion: "reduce" });
   context.setDefaultTimeout(10000);

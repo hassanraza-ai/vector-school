@@ -129,3 +129,65 @@ export const samplingGaps = {
     ],
   }],
 } satisfies Checks;
+
+export const classifierEvidence = {
+  retrievalQuestions: [
+    {
+      id: "classifier-recall-1",
+      prompt: "Which action is inference?",
+      options: ["Finding a threshold using labeled parts.", "Using the fitted threshold to predict a label for a new part.", "Changing the threshold to match another training label."],
+      correct: 1,
+      feedback: [
+        "Choosing a threshold from examples changes the model. This is training.",
+        "Applying the already-fitted rule to a new input is inference.",
+        "Adjusting the rule is training or tuning rather than applying a fixed model.",
+      ],
+    },
+    {
+      id: "classifier-recall-2",
+      prompt: "What is a held-out test set for?",
+      options: ["Choosing the best model parameters.", "Copying the training examples into a separate file.", "Checking a fixed model on examples it did not learn from."],
+      correct: 2,
+      feedback: [
+        "Fit or tune using other data. Reserve the test set for a later check.",
+        "Moving a copy does not make those examples new to the model.",
+        "A held-out set gives evidence about predictions on new examples from the conditions sampled.",
+      ],
+    },
+  ],
+  transferQuestions: [
+    {
+      id: "classifier-transfer-1",
+      prompt: "A recycling classifier gets 19 of 20 examples right in its training photos. In 20 new photos from a later collection it gets only 11 right. What can you conclude?",
+      options: ["The training number establishes that the classifier is ready to use.", "The result is weaker on new photos. Record the failures and check image conditions before relying on it.", "Add the failed test images to training and report the earlier training score."],
+      correct: 1,
+      feedback: [
+        "The 19 of 20 score is from the examples used to fit the classifier.",
+        "The held-out result is direct evidence about these new photos. Investigate the errors and evaluate again on new cases after changes.",
+        "Once those images are used for training, they cannot serve as the final independent test.",
+      ],
+    },
+    {
+      id: "classifier-transfer-2",
+      prompt: "An email classifier works well on new messages in English. It will also be used with messages in Urdu. What evidence would address this change in use?",
+      options: ["A held-out Urdu set with labeled examples relevant to the new use.", "More training examples in English followed by the old test.", "A chart of training accuracy with no information about language."],
+      correct: 0,
+      feedback: [
+        "A new test represents an intended condition whose performance is still uncertain.",
+        "The English test cannot establish performance on Urdu messages.",
+        "Without a language breakdown, the chart cannot answer how well the classifier handles the new use.",
+      ],
+    },
+  ],
+  reviewQuestions: [{
+    id: "classifier-review-1",
+    prompt: "You adjust a model after seeing which examples it missed in its final test. How should you confirm the improvement?",
+    options: ["Treat the old score as the new score.", "Fit the final model on every available example and report its training score.", "Evaluate the changed model on a fresh labeled set withheld from those decisions."],
+    correct: 2,
+    feedback: [
+      "The old score describes the old model.",
+      "Training accuracy tells you how the model fit examples it already used.",
+      "The fresh held-out set checks whether the changes help on examples still unseen.",
+    ],
+  }],
+} satisfies Checks;

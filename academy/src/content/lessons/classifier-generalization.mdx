@@ -1,0 +1,56 @@
+---
+title: Will the classifier generalize?
+summary: Train a small model without code and compare its training predictions with results on new examples.
+module: ai-literacy
+order: 3
+level: L0
+priorLessons: [what-counts-as-ai, sampling-gaps]
+objectives:
+  - Distinguish training from inference and use held-out results to judge a classifier.
+prerequisites: []
+concepts: [machine-learning, training, inference, generalization]
+estimatedMinutes: 20
+sources:
+  - title: Machine Learning Crash Course, Dividing Datasets
+    url: https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets
+    use: Clarifies how training and held-out test sets serve different decisions.
+  - title: Machine Learning Crash Course, Generalization
+    url: https://developers.google.com/machine-learning/crash-course/overfitting/generalization
+    use: Background on measuring performance on unseen examples.
+version: 0.1.0
+status: preview
+---
+
+import ClassifierPractice from "../../components/ClassifierPractice";
+
+## Quick check
+
+<details>
+  <summary>A model fits a decision rule to six labeled examples. Where did its rule come from?</summary>
+  <p>The rule was chosen using the examples and their labels.</p>
+</details>
+
+<details>
+  <summary>Which cases give an independent check, the six training cases or six fresh cases?</summary>
+  <p>Use the fresh cases. The model was fitted to the training cases.</p>
+</details>
+
+## Why this matters
+
+An inspection team wants help picking parts to examine. A prototype predicts every outcome in its development batch. Before relying on it, the team needs to see what it predicts when a new batch arrives.
+
+## Fit once, then check what happens
+
+A **classifier** predicts a category. In this exercise the categories are inspection pass and fail. The model uses only one measurement, width. During **training**, it compares candidate thresholds using labeled examples and chooses the most accurate one.
+
+During **inference**, the model applies its saved rule to an input. It makes a prediction without needing the real inspection label. The label matters afterward when you score the prediction.
+
+**Generalization** means a model continues to perform well on relevant new examples. A **held-out test set** contains cases kept out of fitting and model selection. Once test cases guide changes, use fresh cases for the next independent check.
+
+## Work through a smaller example
+
+Suppose all pieces below 50 mm in your training sample failed and the rest passed. You fit a rule that predicts pass from 50 mm upward.
+
+A new 51 mm part arrives. The rule predicts pass. Its physical inspection later returns fail. Write down both outcomes. The prediction records what the model inferred, and the inspection supplies the reference outcome. This failure gives you a reason to look for missing measurements, shifts in production, or unreliable labels. The failure alone cannot tell you which explanation is right.
+
+<ClassifierPractice client:load />
