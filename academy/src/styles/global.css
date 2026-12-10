@@ -42,6 +42,11 @@ li + li { margin-top: 0.25rem; }
 .label, .muted { font-size: 0.88rem; color: var(--muted); }
 .label { font-weight: 650; letter-spacing: 0.02em; }
 .path-grid, .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+.path-finder-form { max-width: 52rem; }
+.path-finder-form legend { padding-inline: 0; font-weight: 650; }
+.path-finder-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: 0.85rem 1rem; margin-block-start: 0.75rem; }
+.path-finder-fields > div { display: grid; align-content: start; gap: 0.25rem; min-width: 0; }
+.path-finder-results { margin-block-start: 2rem; }
 .card { padding: clamp(1rem, 3vw, 1.75rem); background: var(--paper); border: 1px solid var(--line); border-radius: 0.65rem; }
 .card > :first-child { margin-top: 0; }
 .button { display: inline-flex; align-items: center; min-height: 44px; padding: 0.45rem 0.9rem; border-radius: 0.35rem; background: var(--accent); color: var(--canvas); text-decoration: none; font-weight: 650; }

@@ -720,6 +720,39 @@ try {
   await labContext.close();
   console.log("All five labs passed reset and view-independent transfer checks. Rendering quality and live context loss passed.");
 
+  const finderContext = await browser.newContext({ viewport: { width: 320, height: 800 } });
+  finderContext.setDefaultTimeout(10000);
+  const finder = await finderContext.newPage();
+  await finder.goto(home);
+  await finder.getByRole("link", { name: "Find your learning path" }).click();
+  await finder.getByRole("link", { name: "Choose a path directly" }).waitFor();
+  for (const [id, value] of Object.entries({
+    interest: "models", python: "none", math: "none", hours: "3",
+    goal: "curiosity", domain: "education", style: "guided", work: "build",
+  })) await finder.locator(`#${id}`).selectOption(value);
+  await finder.getByRole("button", { name: "Show my study plan" }).press("Enter");
+  await finder.waitForFunction(() => document.activeElement?.id === "finder-results");
+  const ranked = finder.locator(".path-finder-results article");
+  assert.equal(await ranked.first().getByRole("link", { name: "AI Foundations", exact: true }).getAttribute("href"), `${base}paths/ai-foundations/`);
+  await ranked.nth(1).getByRole("link", { name: "Try the Python and statistics warm-up" }).waitFor();
+  assert.equal(await finder.locator(".path-finder-results ol > li").count(), 7);
+  assert.ok(await finder.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Path Finder fits at 320 px");
+  await finder.getByRole("button", { name: "Edit my answers" }).click();
+  await finder.waitForFunction(() => document.activeElement?.id === "interest");
+  await finder.locator("#python").selectOption("fluent");
+  await finder.locator("#math").selectOption("fluent");
+  await finder.locator("#hours").selectOption("10");
+  await finder.locator("#work").selectOption("deploy");
+  await finder.getByRole("button", { name: "Show my study plan" }).click();
+  await ranked.first().getByRole("link", { name: "Machine Learning Engineer", exact: true }).waitFor();
+  assert.equal(new URL(finder.url()).search, "");
+  await finder.addScriptTag({ path: require.resolve("axe-core") });
+  const finderViolations = await finder.evaluate(async () => (await window.axe.run({
+    runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
+  })).violations.map(({ id, impact }) => ({ id, impact })));
+  assert.deepEqual(finderViolations, [], "Path Finder accessibility at 320 px");
+  await finderContext.close();
+
   console.log("Static reading, 320px reflow, 2D and 3D equivalence, WebGL fallback, mastery, review, accessibility, resume, and both backup formats passed.");
 } finally {
   await browser?.close();

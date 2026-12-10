@@ -1,0 +1,130 @@
+export const finderQuestions = [
+  { id: "interest", label: "What interests you most?", options: {
+    models: "Building models", products: "Building products", research: "Research",
+    strategy: "Strategy and decisions", creative: "Creative work", robotics: "Robots and control",
+  } },
+  { id: "python", label: "How comfortable are you with Python?", options: {
+    none: "I want to start without code", learning: "I’m learning the basics",
+    scripts: "I can write and run a script", fluent: "I use Python regularly",
+  } },
+  { id: "math", label: "How comfortable are you with statistics?", options: {
+    none: "I’m new to statistics", learning: "I’m practising the basics",
+    statistics: "I can explain means, variation, and samples", fluent: "I use statistics regularly",
+  } },
+  { id: "hours", label: "How many hours can you study this week?", options: {
+    "3": "3 hours", "5": "5 hours", "10": "10 hours", "20": "20 hours",
+  } },
+  { id: "goal", label: "What is your goal?", options: {
+    job: "Prepare for a job", promotion: "Grow in my current role", project: "Build a project", curiosity: "Explore out of curiosity",
+  } },
+  { id: "domain", label: "Which domain would you like to explore?", options: {
+    everyday: "Everyday tools", education: "Education", creative: "Creative work",
+    health: "Health", finance: "Finance", robotics: "Robotics",
+  } },
+  { id: "style", label: "How do you prefer to study?", options: {
+    guided: "Follow guided steps", explore: "Try my own examples",
+  } },
+  { id: "work", label: "What would you like to do most often?", options: {
+    build: "Build", analyze: "Analyze", deploy: "Deploy", lead: "Lead",
+  } },
+] as const;
+
+type Preferences = { [Question in typeof finderQuestions[number] as Question["id"]]: keyof Question["options"] };
+export type FinderPathId = "ai-foundations" | "machine-learning-engineer";
+type Lesson = { id: string; title: string; minutes: number };
+export type FinderPath = {
+  id: FinderPathId;
+  title: string;
+  lessons: Lesson[];
+  project: { id: string; title: string; hours: [number, number] };
+};
+export type FinderCatalog = Record<FinderPathId, FinderPath>;
+
+export function readFinderAnswers(form: FormData): Preferences | undefined {
+  const entries = finderQuestions.map(({ id, options }) => {
+    const value = form.get(id);
+    return [id, typeof value === "string" && Object.hasOwn(options, value) ? value : undefined];
+  });
+  return entries.some(([, value]) => value === undefined) ? undefined : Object.fromEntries(entries) as Preferences;
+}
+
+const weekPlans = {
+  "3": { blocks: [1, 0, 1, 0, 1], projectMinutes: 20 },
+  "5": { blocks: [1, 1, 1, 0, 1], projectMinutes: 35 },
+  "10": { blocks: [2, 1, 2, 0, 1], projectMinutes: 60 },
+  "20": { blocks: [2, 2, 2, 1, 2], projectMinutes: 90 },
+};
+
+const interests = {
+  models: "building models",
+  products: "building products",
+  research: "research",
+  strategy: "strategy and decisions",
+  creative: "creative work",
+  robotics: "robots and control",
+};
+
+const applications = {
+  everyday: "a fictional search or recommendation tool",
+  education: "a fictional library or course assistant",
+  creative: "a fictional tool that sorts or tags creative assets",
+  health: "a fictional clinic appointment organizer using synthetic data",
+  finance: "a fictional expense categorizer using synthetic data",
+  robotics: "a fictional sensor check using synthetic readings",
+};
+
+const nextSteps = {
+  job: "Save a short explanation and a piece of evidence you could discuss in an interview.",
+  promotion: "Write how you could test a similar idea at work using shareable data.",
+  project: "Choose one capstone milestone and record the evidence it will need.",
+  curiosity: "Write one question you still have and pick a lesson that can help answer it.",
+};
+
+export function findPaths(answers: Preferences, catalog: FinderCatalog) {
+  const foundations = catalog["ai-foundations"];
+  const engineer = catalog["machine-learning-engineer"];
+  const gaps = [
+    ...(answers.python === "none" || answers.python === "learning" ? ["Write and run a short Python script with a list and a function."] : []),
+    ...(answers.math === "none" || answers.math === "learning" ? ["Compare means and variation and explain what a sample represents."] : []),
+  ];
+  const technicalWork = ["models", "research", "robotics"].includes(answers.interest) || ["analyze", "deploy"].includes(answers.work);
+  const engineerFirst = gaps.length === 0 && technicalWork && answers.work !== "lead";
+  const foundationPick = {
+    ...foundations,
+    gaps: [],
+    reason: gaps.length > 0
+      ? `Start exploring ${interests[answers.interest]} through AI examples and a written audit while you build your prerequisites.`
+      : `Use AI Foundations to evaluate claims and decisions related to ${interests[answers.interest]}, then produce an evidence-based audit.`,
+  };
+  const engineerPick = {
+    ...engineer,
+    gaps,
+    reason: technicalWork
+      ? "Practise model evaluation with Python. Compare a baseline on held-out data and turn the result into a local service."
+      : "Choose this path if you want to move from evaluating an AI use case to building and operating a model yourself.",
+  };
+  const ranked = engineerFirst ? [engineerPick, foundationPick] : [foundationPick, engineerPick];
+  const path = ranked[0];
+  const { blocks, projectMinutes } = weekPlans[answers.hours];
+  let position = 0;
+  const week = blocks.map((count, index) => {
+    const lessons = path.lessons.slice(position, position + count);
+    position += lessons.length;
+    return {
+      day: index + 1,
+      lessons,
+      minutes: lessons.length ? lessons.reduce((total, lesson) => total + lesson.minutes, 0) : 10,
+      task: lessons.length ? "Do the worked example and explain one answer in your own words." : "Return to a recent lesson and try its review from memory.",
+    };
+  });
+  return {
+    ranked,
+    week,
+    hours: Number(answers.hours),
+    projectMinutes,
+    projectTask: answers.style === "guided"
+      ? `Read your capstone brief and use its first rubric criterion to plan a test for ${applications[answers.domain]}.`
+      : `Sketch your own example for ${applications[answers.domain]}. Decide what result you would trust and what would change your decision.`,
+    wrapUp: nextSteps[answers.goal],
+  };
+}

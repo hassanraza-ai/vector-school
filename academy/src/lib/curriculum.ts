@@ -1,7 +1,14 @@
-import { getCollection } from "astro:content";
+import { getCollection, type CollectionEntry } from "astro:content";
 import { validatePrerequisiteOrder, validatePrerequisites, validateSequence } from "./curriculum-validation";
 import { validateModuleAssessment } from "./module-assessment";
 import { assessments } from "./module-assessments";
+
+export function lessonsInPath(pathId: string, modules: CollectionEntry<"modules">[], lessons: CollectionEntry<"lessons">[]) {
+  return modules.filter(module => module.data.path.id === pathId)
+    .sort((a, b) => a.data.order - b.data.order)
+    .flatMap(module => lessons.filter(lesson => lesson.data.module.id === module.id)
+      .sort((a, b) => a.data.order - b.data.order));
+}
 
 export async function loadCurriculum() {
   const [paths, modules, lessons, projects] = await Promise.all([
@@ -36,11 +43,7 @@ export async function loadCurriculum() {
   ]));
   validatePrerequisites(prerequisites);
   for (const path of paths) {
-    const sequence = modules.filter(module => module.data.path.id === path.id)
-      .sort((a, b) => a.data.order - b.data.order)
-      .flatMap(module => lessons.filter(lesson => lesson.data.module.id === module.id)
-        .sort((a, b) => a.data.order - b.data.order)
-        .map(lesson => lesson.id));
+    const sequence = lessonsInPath(path.id, modules, lessons).map(lesson => lesson.id);
     validatePrerequisiteOrder(sequence, prerequisites);
   }
   for (const [id, assessment] of Object.entries(assessments)) {

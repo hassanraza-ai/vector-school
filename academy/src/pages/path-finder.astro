@@ -1,0 +1,37 @@
+---
+import Layout from "../components/Layout.astro";
+import PathFinder from "../components/PathFinder";
+import { lessonsInPath, loadCurriculum } from "../lib/curriculum";
+import type { FinderCatalog, FinderPathId } from "../lib/path-finder";
+import { academyUrl } from "../lib/routes";
+
+const { paths, modules, lessons, projects } = await loadCurriculum();
+function availablePath(id: FinderPathId) {
+  const path = paths.find(entry => entry.id === id);
+  const project = projects.find(entry => entry.data.path.id === id);
+  const sequence = lessonsInPath(id, modules, lessons);
+  if (!path || !project || sequence.length === 0) throw new Error(`Path Finder requires lessons and a capstone for ${id}.`);
+  return {
+    id,
+    title: path.data.title,
+    lessons: sequence.map(({ id: lessonId, data }) => ({ id: lessonId, title: data.title, minutes: data.estimatedMinutes })),
+    project: { id: project.id, title: project.data.title, hours: project.data.hours },
+  };
+}
+const catalog: FinderCatalog = {
+  "ai-foundations": availablePath("ai-foundations"),
+  "machine-learning-engineer": availablePath("machine-learning-engineer"),
+};
+---
+<Layout title="Path Finder" description="Compare the two available AI learning paths and make a first-week plan.">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href={academyUrl("paths")}>Learning paths</a>
+    <span aria-current="page">Path Finder</span>
+  </nav>
+  <header class="intro">
+    <h1>Find your learning path</h1>
+    <p class="lead">Answer eight questions to compare the two preview paths and plan your first week.</p>
+    <p>Answers stay on this page. <a href={academyUrl("paths")}>Choose a path directly</a> whenever you prefer.</p>
+  </header>
+  <PathFinder catalog={catalog} client:load />
+</Layout>
