@@ -47,6 +47,19 @@ The starter contains the same synthetic data, pipeline, and bounded local servic
 - <a href={`${academyUrl()}starters/python/evaluate_capstone.py`} download>Held-out evaluation</a>
 - <a href={`${academyUrl()}starters/python/monitor_inspection.py`} download>Monitoring exercise</a>
 
+### Run from a clean folder
+
+Save the five files above and the synthetic inspection CSV from the download button in the same folder. Open a terminal there. Use Python 3.13 and create a fresh virtual environment with `python -m venv .venv`. Activate it with `source .venv/bin/activate` on macOS or Linux, or `.\.venv\Scripts\Activate.ps1` in PowerShell.
+
+```sh
+python -m pip install -r requirements.txt
+python evaluate_capstone.py synthetic-inspection.csv
+python monitor_inspection.py
+python inspection_service.py synthetic-inspection.csv --port 8000
+```
+
+The evaluation should list 72 training rows, 24 held-out rows, a baseline, a fixed policy, and results by machine. The monitoring exercise should prescribe manual inspection for the confirmed incident. With the service running, open `http://127.0.0.1:8000/health` in your browser. Use the <a href={academyUrl("lessons/serve-a-model")}>service lesson’s request examples</a> to check a valid prediction and a validation error. Stop the service with Ctrl+C.
+
 ## Build and evaluate
 
 1. Define what a false positive and a false negative cost. Choose a baseline and one primary metric that matches the review capacity.
@@ -57,7 +70,7 @@ The starter contains the same synthetic data, pipeline, and bounded local servic
 
 ## Submit your evidence
 
-Produce a repository with a reproducible environment, test command, evaluation report, README, and a short demo or accessible write-up. Include a reflection on what you would verify before relying on it in a real inspection process.
+Produce a repository with a reproducible environment, test command, evaluation report, README, and a short demo or accessible write-up. In the README, state the inspection decision, your approach and split, the results relative to the baseline, the largest limitation, and what you would verify next. Include the commands a reader needs to reproduce the results and a link to the runbook.
 
 ## Extension
 

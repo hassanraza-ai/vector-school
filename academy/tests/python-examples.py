@@ -5,6 +5,8 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 import subprocess
 import sys
+from shutil import copyfile
+from tempfile import TemporaryDirectory
 import unittest
 
 
@@ -14,9 +16,22 @@ PYTHON = STARTERS / "python"
 
 
 class PublishedPythonExamples(unittest.TestCase):
-    def run_example(self, example, *arguments):
+    @classmethod
+    def setUpClass(cls):
+        clean = TemporaryDirectory()
+        cls.addClassCleanup(clean.cleanup)
+        cls.capstone = Path(clean.name)
+        for filename in (
+            "evaluate_capstone.py", "inspection_models.py", "inspection_service.py",
+            "monitor_inspection.py", "requirements.txt",
+        ):
+            copyfile(PYTHON / filename, cls.capstone / filename)
+        copyfile(STARTERS / "synthetic-inspection.csv", cls.capstone / "synthetic-inspection.csv")
+
+    def run_example(self, example, *arguments, directory=PYTHON):
         completed = subprocess.run(
-            [sys.executable, "-B", str(PYTHON / example), *map(str, arguments)],
+            [sys.executable, "-B", str(directory / example), *map(str, arguments)],
+            cwd=directory,
             capture_output=True,
             text=True,
             check=True,
@@ -66,7 +81,7 @@ class PublishedPythonExamples(unittest.TestCase):
 
 
     def test_evaluating_the_capstone(self):
-        output = self.run_example("evaluate_capstone.py", STARTERS / "synthetic-inspection.csv")
+        output = self.run_example("evaluate_capstone.py", "synthetic-inspection.csv", directory=self.capstone)
         self.assertIn("Training rows: 72 · held-out rows: 24", output)
         self.assertIn("Never flag baseline:", output)
         self.assertIn("Fixed model policy:", output)
@@ -74,8 +89,8 @@ class PublishedPythonExamples(unittest.TestCase):
         self.assertIn("Machine B:", output)
 
     def test_monitoring_response(self):
-        self.assert_output(
-            "monitor_inspection.py",
+        self.assertEqual(
+            self.run_example("monitor_inspection.py", directory=self.capstone),
             "Baseline window: Continue monitoring\n"
             "Missing readings: Investigate increased missing measurements\n"
             "Confirmed incident: Pause automation and return to manual inspection",
@@ -83,7 +98,8 @@ class PublishedPythonExamples(unittest.TestCase):
 
     def test_running_the_local_service(self):
         with subprocess.Popen(
-            [sys.executable, "-B", str(PYTHON / "inspection_service.py"), str(STARTERS / "synthetic-inspection.csv"), "--port", "0"],
+            [sys.executable, "-B", "inspection_service.py", "synthetic-inspection.csv", "--port", "0"],
+            cwd=self.capstone,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
             text=True,
