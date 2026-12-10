@@ -29,3 +29,20 @@ test("malformed progress fails validation before any merge", () => {
   assert.throws(() => parseProgress({ version: 1, lessons: { descent: { attempts: [] } } }));
   assert.throws(() => parseProgress(JSON.parse('{"version":1,"lessons":{"__proto__":{}}}')));
 });
+
+test("project assessment backups preserve saved local evidence and reject invalid criteria", () => {
+  const updatedAt = "2026-12-10T18:00:00.000Z";
+  const local = { version: 1, lessons: {}, projects: {
+    "ai-use-case-audit": { levels: { scope: "proficient" }, reflection: "My audit evidence", updatedAt },
+  } };
+  const incoming = { version: 1, lessons: {}, projects: {
+    "ai-use-case-audit": { levels: { scope: "emerging", evidence: "developing" }, reflection: "Other notes", updatedAt },
+  } };
+  const merged = mergeProgress(parseProgress(local), parseProgress(incoming));
+  assert.deepEqual(merged.projects["ai-use-case-audit"], {
+    levels: { scope: "proficient", evidence: "developing" }, reflection: "My audit evidence", updatedAt,
+  });
+  assert.throws(() => parseProgress({ ...incoming, projects: {
+    "ai-use-case-audit": { levels: { scope: "complete" }, reflection: "", updatedAt },
+  } }), /invalid rubric level/);
+});

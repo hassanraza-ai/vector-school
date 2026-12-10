@@ -196,6 +196,19 @@ try {
   await beginner.goto(capstoneLesson);
   await beginner.getByRole("link", { name: "Open capstone brief" }).click();
   await beginner.getByRole("link", { name: "Download starter material" }).waitFor();
+  const ranking = beginner.getByLabel("Scope and stakeholders", { exact: true });
+  await ranking.scrollIntoViewIfNeeded();
+  await ranking.selectOption("proficient");
+  await beginner.getByLabel("Evidence and remaining limitations").fill("My draft compared the assistant with the library policy.");
+  await beginner.getByRole("button", { name: "Save self-assessment" }).click();
+  await beginner.getByText("Project self-assessment saved in this browser.", { exact: true }).waitFor();
+  await beginner.reload();
+  await ranking.scrollIntoViewIfNeeded();
+  await beginner.waitForFunction(() => Array.from(document.querySelectorAll(".self-assessment select")).some(select => select.value === "proficient"));
+  const capstoneExport = beginner.waitForEvent("download");
+  await beginner.getByRole("button", { name: "Download self-assessment" }).click();
+  assert.equal(JSON.parse(await readFile(await (await capstoneExport).path())).levels.scope, "proficient");
+  assert.match(await beginner.getByRole("link", { name: "Open the GitHub submission form" }).getAttribute("href"), /template=academy-project.yml/);
   await foundations.close();
   console.log("Foundations route, accessible labs, responsible tool practice, and capstone handoff passed.");
 

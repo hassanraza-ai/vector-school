@@ -16,7 +16,7 @@ PYTHON = STARTERS / "python"
 class PublishedPythonExamples(unittest.TestCase):
     def run_example(self, example, *arguments):
         completed = subprocess.run(
-            [sys.executable, str(PYTHON / example), *map(str, arguments)],
+            [sys.executable, "-B", str(PYTHON / example), *map(str, arguments)],
             capture_output=True,
             text=True,
             check=True,
@@ -83,7 +83,7 @@ class PublishedPythonExamples(unittest.TestCase):
 
     def test_running_the_local_service(self):
         with subprocess.Popen(
-            [sys.executable, str(PYTHON / "inspection_service.py"), str(STARTERS / "synthetic-inspection.csv"), "--port", "0"],
+            [sys.executable, "-B", str(PYTHON / "inspection_service.py"), str(STARTERS / "synthetic-inspection.csv"), "--port", "0"],
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
             text=True,

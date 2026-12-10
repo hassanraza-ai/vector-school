@@ -2,6 +2,8 @@
 import { getEntry, render } from "astro:content";
 import { loadCurriculum } from "../../lib/curriculum";
 import Layout from "../../components/Layout.astro";
+import ProjectAssessment from "../../components/ProjectAssessment";
+import { rubricLevels } from "../../lib/progress-model";
 import { academyUrl } from "../../lib/routes";
 
 export async function getStaticPaths() {
@@ -17,7 +19,10 @@ const { data } = project;
 const path = await getEntry(data.path);
 if (!path) throw new Error(`Missing path for project ${project.id}`);
 const { Content } = await render(project);
-const levels = ["emerging", "developing", "proficient", "exemplary"] as const;
+const criteria = data.rubric.map(row => ({ id: row.id, label: row.criterion }));
+const submission = new URL("https://github.com/hassanraza-ai/vector-school/issues/new");
+submission.searchParams.set("template", "academy-project.yml");
+submission.searchParams.set("title", `Academy project · ${data.title}`);
 ---
 <Layout title={data.title} description={data.summary}>
   <nav class="crumbs" aria-label="Breadcrumb">
@@ -37,14 +42,20 @@ const levels = ["emerging", "developing", "proficient", "exemplary"] as const;
       <h2 id="rubric-title">Score your work</h2>
       <div class="lab-table rubric-scroll" tabindex="0" role="region" aria-label="Project scoring rubric">
         <table>
-          <thead><tr><th scope="col">Criterion</th>{levels.map(level => <th scope="col">{level}</th>)}</tr></thead>
+          <thead><tr><th scope="col">Criterion</th>{rubricLevels.map(level => <th scope="col">{level}</th>)}</tr></thead>
           <tbody>
             {data.rubric.map(row => (
-              <tr><th scope="row">{row.criterion}</th>{levels.map(level => <td>{row[level]}</td>)}</tr>
+              <tr><th scope="row">{row.criterion}</th>{rubricLevels.map(level => <td>{row[level]}</td>)}</tr>
             ))}
           </tbody>
         </table>
       </div>
+      <div class="lesson"><ProjectAssessment id={project.id} criteria={criteria} client:visible /></div>
+    </section>
+    <section class="lesson references">
+      <h2>Share your project</h2>
+      <p>Sharing is optional. If you choose to post, link a repository or public write-up with your evaluation evidence and limitations. Keep private work and personal data out of the public issue.</p>
+      <a href={submission.href}>Open the GitHub submission form</a>
     </section>
   </article>
 </Layout>

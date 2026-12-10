@@ -5,22 +5,26 @@ summary: Predict whether a manufactured part needs inspection and build a servic
 hours: [20, 40]
 starter: synthetic-inspection.csv
 rubric:
-  - criterion: Problem and baseline
+  - id: problem
+    criterion: Problem and baseline
     emerging: The target is named.
     developing: A baseline and metric are reported.
     proficient: The target, decision costs, baseline, and primary metric match the inspection workflow.
     exemplary: The report shows how capacity or error costs would change the chosen decision threshold.
-  - criterion: Data and model evaluation
+  - id: data
+    criterion: Data and model evaluation
     emerging: A model is trained and a score is shown.
     developing: The report includes a held-out split.
     proficient: The split separates batches, preprocessing fits on training data, and the report compares with the baseline and examines errors.
     exemplary: The report tests sensitivity to changes in batches, explains uncertainty, and identifies data needed for real use.
-  - criterion: Service and reproducibility
+  - id: service
+    criterion: Service and reproducibility
     emerging: A prediction example is demonstrated.
     developing: A local service and installation steps are provided.
     proficient: A clean run reproduces the results, the endpoint validates inputs, and tests cover normal and invalid requests.
     exemplary: A reader can reproduce the evaluation and verify that incompatible artifacts or inputs fail clearly.
-  - criterion: Operational judgement
+  - id: operation
+    criterion: Operational judgement
     emerging: One risk is mentioned.
     developing: A monitoring signal is proposed.
     proficient: The runbook specifies what to monitor, the trigger for human intervention, and a rollback procedure.

@@ -19,7 +19,10 @@ await mkdir(output, { recursive: true });
 for (const file of new Set(["index.html", "workshop-runner.html", "LICENSE", "docs", ...assets])) {
   await cp(resolve(source, file), resolve(output, file), { recursive: true });
 }
-await cp("dist", resolve(output, "academy"), { recursive: true });
+await cp("dist", resolve(output, "academy"), {
+  recursive: true,
+  filter: path => !path.split(/[\\/]/).includes("__pycache__") && !path.endsWith(".pyc"),
+});
 await copyFile("dist/404.html", resolve(output, "404.html"));
 await writeFile(resolve(output, ".nojekyll"), "");
 console.log("Combined preview staged at .preview/vector-school/");

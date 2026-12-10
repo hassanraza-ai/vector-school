@@ -67,6 +67,7 @@ const projects = defineCollection({
       .refine(([min, max]) => min <= max, { error: "The maximum hours must be at least the minimum." }),
     starter: z.string().regex(/^[a-z0-9-]+\.(csv|md)$/),
     rubric: z.array(z.object({
+      id: slug,
       criterion: required,
       emerging: required,
       developing: required,

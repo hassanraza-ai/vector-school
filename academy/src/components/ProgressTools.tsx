@@ -168,7 +168,7 @@ export default function ProgressTools({ destinations }: Props) {
       </section>
       <section className="card progress-card">
         <h2>Clear new lesson progress</h2>
-        <p>This deletes your academy lesson attempts and notes from this browser.</p>
+        <p>This deletes your academy lesson attempts, notes, and project assessments from this browser.</p>
         {confirmReset ? (
           <div className="button-row">
             <button type="button" onClick={() => void clear()} disabled={busy}>Clear academy progress</button>

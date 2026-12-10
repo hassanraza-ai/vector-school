@@ -1,0 +1,26 @@
+name: Share an academy project
+description: Share your completed academy project and the evidence behind it.
+title: "Academy project: "
+body:
+  - type: input
+    id: project
+    attributes:
+      label: Capstone and public repository or write-up
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: What did you build and what evidence supports it?
+      description: Include evaluation, limitations, and what you would verify next. Public issues should contain only material you may share.
+    validations:
+      required: true
+  - type: dropdown
+    id: showcase
+    attributes:
+      label: May maintainers contact you in this issue about featuring your work?
+      options:
+        - "No"
+        - "Yes"
+    validations:
+      required: true

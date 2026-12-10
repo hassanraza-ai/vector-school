@@ -15,7 +15,10 @@ export type LessonProgress = {
   reviewDue?: string;
 };
 
-export type GuestProgress = { version: 1; lessons: Record<string, LessonProgress> };
+export const rubricLevels = ["emerging", "developing", "proficient", "exemplary"] as const;
+export type RubricLevel = typeof rubricLevels[number];
+export type ProjectProgress = { levels: Record<string, RubricLevel>; reflection: string; updatedAt: string };
+export type GuestProgress = { version: 1; lessons: Record<string, LessonProgress>; projects?: Record<string, ProjectProgress> };
 
 export function emptyProgress(): GuestProgress {
   return { version: 1, lessons: {} };
@@ -69,7 +72,25 @@ export function parseProgress(value: unknown): GuestProgress {
     if (!slug.test(id) || !isLesson(lesson)) throw new Error("The backup contains an invalid lesson record.");
     lessons[id] = lesson;
   }
-  return { version: 1, lessons };
+  if (value.projects === undefined) return { version: 1, lessons };
+  if (!isObject(value.projects)) throw new Error("The backup contains invalid project records.");
+  const projects: Record<string, ProjectProgress> = {};
+  for (const [id, project] of Object.entries(value.projects)) {
+    if (!slug.test(id) || !isObject(project) || !isObject(project.levels) ||
+        typeof project.reflection !== "string" || project.reflection.length > 4000 ||
+        typeof project.updatedAt !== "string" || !isoDate.test(project.updatedAt)) {
+      throw new Error("The backup contains an invalid project record.");
+    }
+    const levels: ProjectProgress["levels"] = {};
+    for (const [criterion, level] of Object.entries(project.levels)) {
+      if (!slug.test(criterion) || !rubricLevels.some(candidate => candidate === level)) {
+        throw new Error("The backup contains an invalid rubric level.");
+      }
+      levels[criterion] = level as RubricLevel;
+    }
+    projects[id] = { levels, reflection: project.reflection, updatedAt: project.updatedAt };
+  }
+  return { version: 1, lessons, projects };
 }
 
 function mergeLesson(current: LessonProgress, incoming: LessonProgress): LessonProgress {
@@ -95,5 +116,16 @@ export function mergeProgress(current: GuestProgress, incoming: GuestProgress): 
   for (const [id, record] of Object.entries(incoming.lessons)) {
     lessons[id] = Object.hasOwn(lessons, id) ? mergeLesson(lessons[id], record) : record;
   }
-  return { version: 1, lessons };
+  const projects = { ...incoming.projects, ...current.projects };
+  for (const [id, incomingDraft] of Object.entries(incoming.projects ?? {})) {
+    const currentDraft = current.projects?.[id];
+    if (currentDraft) {
+      projects[id] = {
+        levels: { ...incomingDraft.levels, ...currentDraft.levels },
+        reflection: currentDraft.reflection || incomingDraft.reflection,
+        updatedAt: [currentDraft.updatedAt, incomingDraft.updatedAt].sort()[1],
+      };
+    }
+  }
+  return Object.keys(projects).length ? { version: 1, lessons, projects } : { version: 1, lessons };
 }
