@@ -1,5 +1,5 @@
 import { useState, type SubmitEvent } from "react";
-import { searchAlternatives } from "../lib/search-terms";
+import { pagefindQuery, searchAlternatives } from "../lib/search-terms";
 import { academyUrl } from "../lib/routes";
 
 type SearchResult = { url: string; excerpt: string; meta: { title?: string } };
@@ -41,7 +41,7 @@ export default function SearchBox() {
       const index = await loadIndex();
       const matches = new Map<string, Awaited<ReturnType<SearchIndex["search"]>>["results"][number]>();
       for (const term of alternatives) {
-        for (const result of (await index.search(term)).results.slice(0, 12)) {
+        for (const result of (await index.search(pagefindQuery(term))).results.slice(0, 12)) {
           if (!matches.has(result.id)) matches.set(result.id, result);
         }
       }
