@@ -71,6 +71,38 @@ try {
   await staticContext.close();
   console.log("Static lesson, no-script alternative, glossary, and project starter files passed.");
 
+  const foundations = await browser.newContext({ viewport: { width: 320, height: 800 } });
+  foundations.setDefaultTimeout(10000);
+  const beginner = await foundations.newPage();
+  await beginner.goto(home);
+  await beginner.getByRole("link", { name: "AI Foundations", exact: true }).click();
+  await beginner.getByText("30 min of available lessons, plus project work.", { exact: true }).waitFor();
+  await beginner.getByRole("link", { name: "What counts as AI?", exact: true }).click();
+  await beginner.getByText("No prior experience needed.", { exact: true }).waitFor();
+  assert.ok(await beginner.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Foundations lesson fits at 320px");
+
+  const beginnerRecall = beginner.locator("#retrieval");
+  await beginnerRecall.getByLabel("Its prediction rule was fitted using examples.").check();
+  await beginnerRecall.getByRole("button", { name: "Check my answer" }).click();
+  await beginner.getByText("Recall passed · Application to do.", { exact: false }).waitFor();
+  const beginnerTransfer = beginner.locator("#application");
+  await beginnerTransfer.getByLabel("Machine learning, because a decision rule was fitted from examples.").check();
+  await beginnerTransfer.getByRole("button", { name: "Check my answer" }).click();
+  await beginner.getByText("Lesson mastery earned.", { exact: false }).waitFor();
+
+  await beginner.getByRole("link", { name: "Next · Who is missing from the data?" }).click();
+  await beginner.getByRole("heading", { name: "Who is missing from the data?" }).waitFor();
+  await beginner.getByRole("link", { name: "What counts as AI?", exact: true }).waitFor();
+  await beginner.getByText("Recall to do · Application to do.", { exact: false }).waitFor();
+  await beginner.getByLabel("A transit survey covers weekday mornings", { exact: false }).fill("Weekend riders may be missing.");
+  await beginner.getByRole("button", { name: "Save prediction" }).click();
+  await beginner.getByText("Saved in this browser.", { exact: true }).waitFor();
+  await beginner.goto(home);
+  const resumed = beginner.getByRole("link", { name: "Resume your lesson" });
+  assert.equal(await resumed.getAttribute("href"), `${base}lessons/sampling-gaps/#practice`);
+  await foundations.close();
+  console.log("Foundations sequencing, mobile layout, and independent progress passed.");
+
   const context = await browser.newContext({ viewport: { width: 320, height: 800 }, reducedMotion: "reduce" });
   context.setDefaultTimeout(10000);
   const page = await context.newPage();

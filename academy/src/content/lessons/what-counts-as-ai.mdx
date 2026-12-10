@@ -1,0 +1,75 @@
+---
+title: What counts as AI?
+summary: Use evidence about how a system works to distinguish AI, machine learning, and deep learning.
+module: ai-literacy
+order: 1
+level: L0
+objectives:
+  - Classify a system from its description and justify the classification with evidence about its method.
+prerequisites: []
+concepts: [machine-learning, deep-learning, search]
+estimatedMinutes: 15
+sources:
+  - title: Elements of AI
+    url: https://course.elementsofai.com/
+    use: Background on AI terminology and the relationship between AI and machine learning.
+  - title: AI for Everyone
+    url: https://www.deeplearning.ai/courses/ai-for-everyone
+    use: Context for recognizing practical AI applications and their limits.
+version: 0.1.0
+status: preview
+---
+
+import LessonPractice from "../../components/LessonPractice";
+import { aiSystems } from "../../lib/foundations-questions";
+
+## Quick check
+
+<details>
+  <summary>A lamp turns on when it gets dark. What information does it need?</summary>
+  <p>It needs a reading about light. A simple sensor and a threshold can be enough.</p>
+</details>
+
+<details>
+  <summary>Two apps make the same suggestion. Can you tell whether they use the same method?</summary>
+  <p>You need more evidence. They can agree on the output even if one uses hand-written rules and one learns from examples.</p>
+</details>
+
+## Why this matters
+
+A vendor says its software uses AI to route service requests. Before judging the product, find out whether someone programmed the routing rules, trained a model from past requests, or combined both methods. That determines which evidence to ask for and which failures to investigate.
+
+## Three useful categories
+
+**Artificial intelligence** covers approaches to tasks such as planning, perception, language, and decision-making. A program that searches for a route through a network can fall within AI even when it uses supplied rules and costs.
+
+**Machine learning** fits a model or decision rule from examples or feedback. The fitted pattern then produces answers for new inputs. One product can combine learned parts and ordinary rules.
+
+**Deep learning** is a branch of machine learning that uses neural networks with multiple processing layers. Layers learn successive representations of the input. A trained model can still make mistakes, especially outside the conditions represented in training and evaluation.
+
+## Work through an example
+
+A support tool reads requests and suggests a department. The team compares three descriptions.
+
+| Implementation | Evidence to use | What you can infer |
+|---|---|---|
+| An employee writes “send any form with ‘invoice’ to Accounts.” | A person supplied the condition and action. | The implementation uses a fixed rule. |
+| A decision tree is fitted to past tickets labeled by department. | Examples determine the fitted decision rule. | The tool uses machine learning. |
+| A many-layer neural network is trained using the same labels. | A multilayer network learns parameters from examples. | The tool uses deep learning, which is also machine learning. |
+
+Each tool can suggest the same department. Ask how the system arrived at that suggestion and how its behavior was tested.
+
+<LessonPractice
+  client:load
+  lessonId="what-counts-as-ai"
+  practiceTitle="Classify an unfamiliar system"
+  predictionPrompt="A chess assistant searches candidate moves using hand-written piece scores. Which parts, if any, learned from examples?"
+  reflectionPrompt="What evidence would you ask a vendor for before classifying an unfamiliar AI system?"
+  {...aiSystems}
+>
+  <p>Compare the chess assistant with a mail filter that fits a small statistical model from labeled spam and normal email. Identify the input, the rule or model, and how the decision method was obtained in each case.</p>
+  <details>
+    <summary>Compare your prediction with an explanation</summary>
+    <p>The chess assistant searches using supplied scores. The filter fits a statistical decision rule from examples, so it uses machine learning. If the chess scores were fitted from games, that learned component would change your classification.</p>
+  </details>
+</LessonPractice>

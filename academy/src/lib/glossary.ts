@@ -29,4 +29,40 @@ export const glossary = {
     example: "A small move in the y direction can lower the loss even if a move in the x direction raises it.",
     related: ["loss", "gradient-descent"],
   },
+  "machine-learning": {
+    name: "Machine learning",
+    definition: "Fitting a model or decision rule from examples or feedback.",
+    example: "A model fits weights from labeled emails and uses them to classify new messages.",
+    related: ["deep-learning", "sample"],
+  },
+  "deep-learning": {
+    name: "Deep learning",
+    definition: "Machine learning with neural networks that use multiple processing layers.",
+    example: "A network learns successive image representations before predicting an object’s label.",
+    related: ["machine-learning"],
+  },
+  search: {
+    name: "Search",
+    definition: "Exploring possible choices or states to find a solution that meets a goal.",
+    example: "A planner compares route costs to find a low-cost path across a road map.",
+    related: ["machine-learning"],
+  },
+  sample: {
+    name: "Sample",
+    definition: "The people or cases that actually contributed observations.",
+    example: "Weekday riders who answered at one bus stop are a sample of the city’s riders.",
+    related: ["target-population", "sampling-bias"],
+  },
+  "target-population": {
+    name: "Target population",
+    definition: "The entire group that a question or conclusion is intended to describe.",
+    example: "A city-wide transit estimate is about all of the city’s riders.",
+    related: ["sample", "sampling-bias"],
+  },
+  "sampling-bias": {
+    name: "Sampling bias",
+    definition: "Systematic distortion introduced by how observations enter a sample.",
+    example: "A website-only survey can miss people who use a service in person.",
+    related: ["sample", "target-population"],
+  },
 } as const;

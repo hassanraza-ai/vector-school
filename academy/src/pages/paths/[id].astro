@@ -23,6 +23,7 @@ export async function getStaticPaths() {
 }
 
 const { path: { id, data }, modules, projects } = Astro.props;
+const minutes = modules.flatMap(module => module.lessons).reduce((total, lesson) => total + lesson.data.estimatedMinutes, 0);
 ---
 <Layout title={data.title} description={data.summary}>
   <nav class="crumbs" aria-label="Breadcrumb"><a href={academyUrl("paths")}>Learning paths</a><span aria-current="page">{data.title}</span></nav>
@@ -49,7 +50,7 @@ const { path: { id, data }, modules, projects } = Astro.props;
     </section>
     <section class="card">
       <h2>Preview curriculum</h2>
-      {modules.length === 0 && <p>Lessons are in development.</p>}
+      {minutes > 0 ? <p>{minutes} min of available lessons, plus project work.</p> : <p>Lessons are in development.</p>}
       {modules.map(module => (
         <section>
           <h3><a href={academyUrl(`modules/${module.id}`)}>{module.data.title}</a></h3>

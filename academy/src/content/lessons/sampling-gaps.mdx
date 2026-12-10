@@ -1,0 +1,72 @@
+---
+title: Who is missing from the data?
+summary: Find gaps in a dataset and explain which results may be unreliable because of them.
+module: ai-literacy
+order: 2
+level: L0
+priorLessons: [what-counts-as-ai]
+objectives:
+  - Identify who is missing from a sample and name one claim that needs more evidence.
+prerequisites: []
+concepts: [sample, target-population, sampling-bias]
+estimatedMinutes: 15
+sources:
+  - title: Elements of AI
+    url: https://course.elementsofai.com/
+    use: Context for how data influences AI predictions.
+version: 0.1.0
+status: preview
+---
+
+import LessonPractice from "../../components/LessonPractice";
+import { samplingGaps } from "../../lib/foundations-questions";
+
+## Quick check
+
+<details>
+  <summary>A city wants to understand all bus riders. It surveys only people at one stop. Who is the target?</summary>
+  <p>All bus riders are the target population. The respondents at that stop are the sample.</p>
+</details>
+
+<details>
+  <summary>What could you learn from surveying 200 more people at the same stop?</summary>
+  <p>You might learn more about people using that stop. If other stops are absent from the sample, those extra responses cannot describe them directly.</p>
+</details>
+
+## Why this matters
+
+A city has limited money for shelter repairs. It must choose which bus stops to inspect first. An impressive-looking estimate from a survey can lead it to prioritize the places that were easiest to survey.
+
+## Compare the target and sample
+
+A **target population** is the group a claim should describe. A **sample** is the group that provided evidence. Start by writing both down and checking times, locations, devices, and access requirements.
+
+**Sampling bias** can arise when the method systematically underrepresents part of the target. The missing group might have a different experience. State the uncertainty clearly and collect more relevant observations before broadening the claim.
+
+## Work through an example
+
+Four in five respondents at Central Station say their usual stop has a shelter. A draft report says four in five riders across the city have access to a shelter. The survey ran at the station on weekday mornings.
+
+| Check | What we know |
+|---|---|
+| What the survey observed | Morning weekday travelers at Central Station. |
+| Who might be missing | Night-shift riders, weekend riders, and people whose routes bypass the station. |
+| What the result supports | Four in five respondents reported access to a shelter. |
+| Evidence still needed | Observations across stops, route areas, and times before making a city-wide estimate. |
+
+Keep the claim at the level supported by the evidence. The absence of data about another group leaves its experience uncertain.
+
+<LessonPractice
+  client:load
+  lessonId="sampling-gaps"
+  practiceTitle="Critique how a survey was collected"
+  predictionPrompt="A transit survey covers weekday mornings at the central station. Name one group it could miss and one claim you would limit."
+  reflectionPrompt="If you could add one collection time or location, which would you choose and what uncertainty would it address?"
+  {...samplingGaps}
+>
+  <p>A museum measures visitor satisfaction with a QR survey on Level 2. It plans to use the results to decide which services to keep across both floors. Write the target population, the likely sample, and a collection change that would reach a missing group.</p>
+  <details>
+    <summary>Compare your critique with an explanation</summary>
+    <p>The target includes all visitors. The sample includes people on Level 2 who can and choose to use the QR code. Survey visitors on both floors and provide another way to respond, such as a staffed feedback desk. Record the method so you can compare responses.</p>
+  </details>
+</LessonPractice>

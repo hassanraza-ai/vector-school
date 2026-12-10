@@ -1,7 +1,9 @@
 ---
+import { getCollection } from "astro:content";
 import Layout from "../components/Layout.astro";
 import { academyUrl } from "../lib/routes";
 import { glossary } from "../lib/glossary";
+const lessons = await getCollection("lessons");
 const terms = Object.entries(glossary).sort(([, a], [, b]) => a.name.localeCompare(b.name));
 ---
 <Layout title="Glossary" description="Definitions and examples for terms used in Vector School lessons.">
@@ -17,10 +19,12 @@ const terms = Object.entries(glossary).sort(([, a], [, b]) => a.name.localeCompa
         <h2>{term.name}</h2>
         <p>{term.definition}</p>
         <p>{term.example}</p>
+        {lessons.filter(lesson => lesson.data.concepts.includes(id)).map(lesson => (
+          <p><a href={academyUrl(`lessons/${lesson.id}`)}>Practise in {lesson.data.title}</a></p>
+        ))}
         <p>Related concepts</p>
         <ul>{term.related.map(related => <li><a href={`#${related}`}>{glossary[related].name}</a></li>)}</ul>
       </section>
     ))}
-    <p><a href={academyUrl("lessons/gradient-descent")}>Apply these terms in Diagnose gradient descent</a></p>
   </article>
 </Layout>

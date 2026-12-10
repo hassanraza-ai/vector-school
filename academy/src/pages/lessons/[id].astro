@@ -17,6 +17,11 @@ const module = await getEntry(data.module);
 const path = module && await getEntry(module.data.path);
 if (!module || !path) throw new Error(`Missing curriculum for ${lesson.id}`);
 const { Content } = await render(lesson);
+const sequence = (await getCollection("lessons", candidate => candidate.data.module.id === module.id))
+  .sort((a, b) => a.data.order - b.data.order);
+const position = sequence.findIndex(candidate => candidate.id === lesson.id);
+const previous = sequence[position - 1];
+const next = sequence[position + 1];
 const correction = new URL("https://github.com/hassanraza-ai/vector-school/issues/new");
 correction.searchParams.set("title", `Content correction for ${lesson.id}`);
 correction.searchParams.set("body", `Lesson: ${data.title} (${lesson.id})\nVersion: ${data.version}\n\nWhat should we review?\n`);
@@ -40,10 +45,11 @@ const terms = data.concepts.flatMap(id => Object.hasOwn(glossary, id) ? [{ id, .
       <h2>You’ll be able to</h2>
       <ul>{data.objectives.map(objective => <li>{objective}</li>)}</ul>
       <h3>Before you start</h3>
-      <ul>
+      {data.prerequisites.length === 0 && prerequisites.length === 0 && <p>No prior experience needed.</p>}
+      {(data.prerequisites.length > 0 || prerequisites.length > 0) && <ul>
         {data.prerequisites.map(prerequisite => <li>{prerequisite}</li>)}
         {prerequisites.map(prerequisite => <li><a href={academyUrl(`lessons/${prerequisite.id}`)}>{prerequisite.data.title}</a></li>)}
-      </ul>
+      </ul>}
     </section>
     <Content />
     {terms.length > 0 && (
@@ -65,6 +71,10 @@ const terms = data.concepts.flatMap(id => Object.hasOwn(glossary, id) ? [{ id, .
       {data.status === "reviewed" ? <p>Reviewed {data.lastReviewed} by {data.reviewers.join(", ")}.</p> : <p>Preview lesson awaiting independent review.</p>}
       <a href={correction.href}>Report a lesson correction</a>
     </section>
-    <p><a href={academyUrl(`modules/${module.id}`)}>Return to {module.data.title.toLowerCase()}</a></p>
+    <nav class="lesson-navigation" aria-label="Lesson navigation">
+      {previous && <a href={academyUrl(`lessons/${previous.id}`)}>Previous · {previous.data.title}</a>}
+      {next && <a href={academyUrl(`lessons/${next.id}`)}>Next · {next.data.title}</a>}
+      <a href={academyUrl(`modules/${module.id}`)}>Return to {module.data.title.toLowerCase()}</a>
+    </nav>
   </article>
 </Layout>

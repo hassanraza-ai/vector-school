@@ -3,19 +3,23 @@ import { readProgress } from "../lib/progress";
 import { academyUrl } from "../lib/routes";
 
 interface Props {
-  lessonId: string;
+  lessonIds: string[];
+  previewId: string;
 }
 
-export default function StartLesson({ lessonId }: Props) {
-  const [resume, setResume] = useState("");
+export default function StartLesson({ lessonIds, previewId }: Props) {
+  const [resume, setResume] = useState<{ id: string; section: string }>();
   useEffect(() => {
     let active = true;
     readProgress().then(progress => {
-      if (active) setResume(progress.lessons[lessonId]?.lastSection ?? "");
+      const latest = lessonIds
+        .filter(id => progress.lessons[id]?.lastSection)
+        .sort((a, b) => progress.lessons[b].lastAccessed.localeCompare(progress.lessons[a].lastAccessed))[0];
+      if (active && latest) setResume({ id: latest, section: progress.lessons[latest].lastSection });
     }).catch(() => {});
     return () => { active = false; };
-  }, [lessonId]);
+  }, [lessonIds]);
 
-  const url = academyUrl(`lessons/${lessonId}`);
-  return <a className="button" href={resume ? `${url}#${resume}` : url}>{resume ? "Resume your lesson" : "Try the preview lesson"}</a>;
+  const url = academyUrl(`lessons/${resume?.id ?? previewId}`);
+  return <a className="button" href={resume ? `${url}#${resume.section}` : url}>{resume ? "Resume your lesson" : "Try the preview lesson"}</a>;
 }

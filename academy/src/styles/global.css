@@ -107,3 +107,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 .search-results > li { border-top: 1px solid var(--line); padding-block: 0.65rem; }
 .lab-primary { grid-template-columns: minmax(0, 14rem); }
 .lab-readout { padding: 0.6rem 0.75rem; border-inline-start: 3px solid var(--accent); background: #e5ece4; font-variant-numeric: tabular-nums; }
+
+.lesson-navigation { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-block-start: 1rem; }
+.lesson-navigation a { display: inline-flex; align-items: center; min-height: 44px; }
+
+.lesson > table { width: 100%; table-layout: fixed; margin-block: 1rem; }
+.lesson > table th, .lesson > table td { padding: 0.5rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; text-align: start; vertical-align: top; }
