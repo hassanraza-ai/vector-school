@@ -377,3 +377,65 @@ export const embeddingEvidence = {
     ],
   }],
 } satisfies Checks;
+
+export const attentionEvidence = {
+  retrievalQuestions: [
+    {
+      id: "attention-recall-1",
+      prompt: "What determines the weights in this attention example?",
+      options: ["How the query matches each allowed key.", "How large each value number is.", "The order in which the rows are displayed."],
+      correct: 0,
+      feedback: [
+        "The query–key comparisons are normalized into weights.",
+        "Values are combined after weights have been computed.",
+        "Display order does not determine the key–query comparison.",
+      ],
+    },
+    {
+      id: "attention-recall-2",
+      prompt: "What happens to a masked token's contribution?",
+      options: ["It is doubled to compensate for being hidden.", "It contributes zero to the output.", "Its weight stays the same but is hidden from the table."],
+      correct: 1,
+      feedback: [
+        "The mask excludes the token from the weighted sum.",
+        "The mask sets that position's weight to zero.",
+        "Masking changes the calculation, not just the display.",
+      ],
+    },
+  ],
+  transferQuestions: [
+    {
+      id: "attention-transfer-1",
+      prompt: "A query gives weights of 0.75 and 0.25 to values 4 and 0. What will the attention output be?",
+      options: ["4", "1", "3"],
+      correct: 2,
+      feedback: [
+        "A weight below one reduces the contribution of the value 4.",
+        "The value 4 has the larger weight, 0.75.",
+        "The output is 0.75 × 4 + 0.25 × 0 = 3.",
+      ],
+    },
+    {
+      id: "attention-transfer-2",
+      prompt: "A later token strongly matches the query. What changes when you mask it?",
+      options: ["Its weight becomes zero and the allowed weights are normalized again.", "Its value is automatically copied to the other positions.", "The query becomes an attention weight."],
+      correct: 0,
+      feedback: [
+        "The masked token contributes nothing. The remaining positions share the total weight.",
+        "Values stay attached to their own positions in this calculation.",
+        "The query still compares with the allowed keys to produce scores.",
+      ],
+    },
+  ],
+  reviewQuestions: [{
+    id: "attention-review-1",
+    prompt: "Two keys and values remain fixed. A different query changes their relative weights. What can change downstream?",
+    options: ["Only the spelling of the tokens.", "The combination of values passed to the next computation.", "The earlier token values are replaced with the query."],
+    correct: 1,
+    feedback: [
+      "The weights affect the numerical result.",
+      "The output is a weighted combination, so changing the weights can change that output.",
+      "The query determines comparisons. The values remain the information being combined.",
+    ],
+  }],
+} satisfies Checks;

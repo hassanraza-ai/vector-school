@@ -1,7 +1,8 @@
 import { Canvas, useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
-import { BufferGeometry, Color, Float32BufferAttribute, LineSegments, LineBasicMaterial, PlaneGeometry, Vector3 } from "three";
+import { BufferGeometry, Color, Float32BufferAttribute, LineSegments, LineBasicMaterial, PlaneGeometry, Quaternion, Vector3 } from "three";
 import { image, type filteredPatch } from "../lib/convolution";
+import type { attend } from "../lib/attention";
 import { examples, type EmbeddingId } from "../lib/embeddings";
 import type { NetworkReading } from "../lib/forward-pass";
 import { plotLimit, surfaces, type OptimizerStep, type SurfaceId } from "../lib/gradient-descent";
@@ -212,6 +213,48 @@ export function EmbeddingScene({ selected, angle, distance }: EmbeddingProps) {
             <meshStandardMaterial color={item.selected ? "#dc9b2c" : "#327056"} />
           </mesh>
         ))}
+      </Canvas>
+    </div>
+  );
+}
+
+type AttentionProps = Pick<Props, "angle" | "distance"> & { weights: ReturnType<typeof attend> };
+
+export function AttentionScene({ weights, angle, distance }: AttentionProps) {
+  return (
+    <div className="lab-scene" role="img" aria-label="Four bars show attention weights for river, money, bank, and loan in that order. The accompanying table gives the exact numbers.">
+      <Canvas dpr={[1, 1.5]} frameloop="demand" camera={{ fov: 42 }}>
+        <color attach="background" args={["#eef2e9"]} />
+        <CameraPosition angle={angle} distance={distance} />
+        <ambientLight intensity={1.75} />
+        <directionalLight position={[1, 5, 3]} intensity={2.25} />
+        <mesh position={[0, 0.45, 2.3]}>
+          <sphereGeometry args={[0.2, 16, 10]} />
+          <meshStandardMaterial color="#b17316" />
+        </mesh>
+        {weights.map((token, index) => {
+          const x = (index - 1.5) * 1.05;
+          const height = token.weight * 2.4 + 0.08;
+          const start = new Vector3(0, 0.45, 2.3);
+          const end = new Vector3(x, height, -0.6);
+          const delta = end.clone().sub(start);
+          const rotation = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), delta.clone().normalize());
+          const radius = 0.018 + token.weight * 0.14;
+          return (
+            <group key={token.label}>
+              <mesh position={[x, height / 2, -0.6]}>
+                <boxGeometry args={[0.62, height, 0.68]} />
+                <meshStandardMaterial color={token.masked ? "#6e7773" : "#327056"} />
+              </mesh>
+              {!token.masked && (
+                <mesh position={start.lerp(end, 0.5)} quaternion={rotation}>
+                  <cylinderGeometry args={[radius, radius, delta.length(), 8]} />
+                  <meshStandardMaterial color="#a07331" />
+                </mesh>
+              )}
+            </group>
+          );
+        })}
       </Canvas>
     </div>
   );

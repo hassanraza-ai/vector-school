@@ -76,7 +76,7 @@ try {
   const beginner = await foundations.newPage();
   await beginner.goto(home);
   await beginner.getByRole("link", { name: "AI Foundations", exact: true }).click();
-  await beginner.getByText("140 min of available lessons, plus project work.", { exact: true }).waitFor();
+  await beginner.getByText("160 min of available lessons, plus project work.", { exact: true }).waitFor();
   await beginner.getByRole("link", { name: "What counts as AI?", exact: true }).click();
   await beginner.getByText("No prior experience needed.", { exact: true }).waitFor();
   assert.ok(await beginner.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Foundations lesson fits at 320px");
@@ -144,6 +144,15 @@ try {
   await beginner.getByRole("link", { name: "Next · Write a prompt without exposing private data" }).click();
   await beginner.getByText("Compare with a sample rewrite").click();
   await beginner.getByText("Draft a friendly return reminder", { exact: false }).waitFor();
+  await beginner.getByRole("link", { name: "Next · How attention weighs context" }).click();
+  await beginner.getByText("Largest weight: money", { exact: false }).waitFor();
+  await beginner.getByLabel("Query context", { exact: true }).selectOption("water");
+  await beginner.getByText("Largest weight: river", { exact: false }).waitFor();
+  await beginner.getByRole("button", { name: "Open the 3D view" }).click();
+  await beginner.locator(".lab-scene canvas").waitFor();
+  await beginner.getByLabel("Query context", { exact: true }).selectOption("finance");
+  await beginner.getByLabel("Mask the later token", { exact: false }).uncheck();
+  await beginner.getByText("Largest weight: loan", { exact: false }).waitFor();
   await beginner.getByRole("link", { name: "Next · Verify a generated claim" }).click();
   await beginner.getByText("Compare your verification").click();
   await beginner.getByText("requires advance booking", { exact: false }).first().waitFor();

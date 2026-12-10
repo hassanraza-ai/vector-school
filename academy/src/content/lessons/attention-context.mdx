@@ -1,0 +1,51 @@
+---
+title: How attention weighs context
+summary: Change a query and compare which tokens contribute to its output.
+module: ai-tools
+order: 2
+level: L1
+priorLessons: [embedding-space]
+objectives:
+  - Predict how changing a query or mask changes the relative weights of tokens.
+prerequisites: []
+concepts: [attention, attention-mask]
+estimatedMinutes: 20
+sources:
+  - title: Attention Is All You Need
+    url: https://arxiv.org/abs/1706.03762
+    use: Defines scaled dot-product attention and masking.
+version: 0.1.0
+status: preview
+---
+
+import AttentionPractice from "../../components/AttentionPractice";
+
+## Quick check
+
+<details>
+  <summary>What is 0.75 × 8 + 0.25 × 4?</summary>
+  <p>The contributions are 6 and 1. The sum is 7.</p>
+</details>
+
+<details>
+  <summary>If a comparison uses a direction represented by [2, 0], which of [2, 0] and [0, 2] points in the same direction?</summary>
+  <p>[2, 0] points in the same direction. [0, 2] points along the other axis.</p>
+</details>
+
+## Why this matters
+
+“Bank” can refer to land beside a river or a financial institution. In a language model, context can influence which token representations contribute more to the next computation.
+
+## Queries, keys, and values
+
+A **query** is a learned vector used to compare with contexts. A **key** is a vector the query is compared with at another position or its own position. A **value** is the information that position can contribute. The model converts the allowed comparison scores into nonnegative weights that add to one, then combines values using those weights.
+
+An **attention mask** excludes particular positions. For example, a model predicting the next token is usually prevented from reading later tokens. Masking also redistributes the weight among the allowed positions. In this lab the vectors and scalar values are hand-set so you can inspect the calculation. Trained models have more dimensions and layers.
+
+## Follow one weighted sum
+
+Imagine two allowed values are 8 and 4 with weights 0.75 and 0.25. The sum is 6 + 1 = 7. If the first position is excluded, the weight of the second becomes 1 and the new output is 4.
+
+A high weight describes this part of the calculation. Treating it as a complete explanation of the model’s final answer would require more evidence.
+
+<AttentionPractice client:load />

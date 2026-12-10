@@ -155,4 +155,16 @@ export const glossary = {
     example: "An answer invents weekend hours that do not appear in the published schedule.",
     related: ["verification"],
   },
+  attention: {
+    name: "Attention",
+    definition: "A computation that compares queries with keys and uses the resulting weights to combine values.",
+    example: "A query in a finance context gives greater weight to a matching money-related key.",
+    related: ["attention-mask", "embedding"],
+  },
+  "attention-mask": {
+    name: "Attention mask",
+    definition: "A rule that excludes certain positions from the weighted combination.",
+    example: "A model predicting the next token can be masked from reading later positions.",
+    related: ["attention"],
+  },
 } as const;

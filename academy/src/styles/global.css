@@ -126,3 +126,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 .embedding-marker.current { outline: 2px solid #92601a; z-index: 1; }
 
 .embedding-legend { font-size: 0.88rem; }
+.weight-map { margin-block: 0.75rem; }
+.weight-map > div { display: grid; grid-template-columns: 3.4rem minmax(1rem, 1fr) 4.2rem; align-items: center; gap: 0.45rem; margin-block: 0.35rem; }
+.weight-track { height: 1.15rem; background: #e5ece4; border-radius: 0.25rem; overflow: hidden; }
+.weight-track > span { display: block; height: 100%; background: var(--accent); }
