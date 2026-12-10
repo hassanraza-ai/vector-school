@@ -11,22 +11,28 @@
     "check": "astro check --minimumFailingSeverity warning",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "node --test --test-concurrency=1 tests/*.test.mjs"
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs",
+    "test:browser": "node tests/browser-smoke.mjs"
   },
   "dependencies": {
-    "@astrojs/mdx": "8.2.0",
-    "@astrojs/react": "7.1.10",
+    "@astrojs/mdx": "8.1.6",
+    "@astrojs/react": "7.1.9",
     "@tailwindcss/vite": "4.3.5",
-    "astro": "7.5.0",
+    "astro": "7.4.14",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "tailwindcss": "4.3.5"
+    "tailwindcss": "4.3.5",
+    "@react-three/fiber": "9.8.2",
+    "three": "0.187.0"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "@types/three": "0.187.0",
+    "axe-core": "4.14.1",
+    "playwright": "1.62.1"
   },
   "packageManager": "pnpm@11.25.0"
 }

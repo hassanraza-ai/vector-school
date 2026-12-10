@@ -1,0 +1,157 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import { createRequire } from "node:module";
+import { resolve, sep } from "node:path";
+import { chromium } from "playwright";
+
+const require = createRequire(import.meta.url);
+const dist = resolve("dist");
+const base = "/vector-school/academy/";
+const contentTypes = { html: "text/html", js: "text/javascript", css: "text/css", svg: "image/svg+xml" };
+const fixture = new URL("fixtures/vector-school-progress-v1.json", import.meta.url);
+
+const server = createServer(async (request, response) => {
+  const url = new URL(request.url, "http://localhost");
+  if (!url.pathname.startsWith(base)) {
+    response.writeHead(404).end();
+    return;
+  }
+
+  const path = resolve(dist, url.pathname.slice(base.length) + (url.pathname.endsWith("/") ? "index.html" : ""));
+  if (!path.startsWith(dist + sep)) {
+    response.writeHead(404).end();
+    return;
+  }
+  try {
+    const body = await readFile(path);
+    const extension = path.split(".").at(-1);
+    response.writeHead(200, { "Content-Type": contentTypes[extension] || "application/octet-stream" }).end(body);
+  } catch {
+    response.writeHead(404).end();
+  }
+});
+
+await new Promise(resolveListening => server.listen(0, "127.0.0.1", resolveListening));
+const home = `http://127.0.0.1:${server.address().port}${base}`;
+const lesson = new URL("lessons/gradient-descent/", home).href;
+
+let browser;
+try {
+  browser = await chromium.launch({
+    executablePath: process.env.ACADEMY_CHROMIUM_PATH,
+    args: ["--disable-dev-shm-usage", "--use-gl=angle", "--use-angle=swiftshader-webgl", "--enable-unsafe-swiftshader"],
+  });
+
+  const staticContext = await browser.newContext({ javaScriptEnabled: false });
+  const staticPage = await staticContext.newPage();
+  await staticPage.goto(lesson);
+  await staticPage.getByRole("heading", { name: "Diagnose gradient descent" }).waitFor();
+  await staticPage.getByText("Use the table and example without running the lab").click();
+  await staticPage.getByText("Starting at (2, 0) on the convex bowl", { exact: false }).waitFor();
+  await staticContext.close();
+
+  const context = await browser.newContext({ viewport: { width: 320, height: 800 }, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  const requests = [];
+  const browserErrors = [];
+  page.on("request", request => requests.push(request.url()));
+  page.on("pageerror", error => browserErrors.push(error.message));
+  await page.goto(home);
+  await page.getByRole("link", { name: "Try the preview lesson" }).click();
+  await page.getByRole("heading", { name: "Diagnose gradient descent" }).waitFor();
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "lesson fits at 320px");
+
+  const prediction = page.getByLabel("What do you expect a much larger learning rate to do", { exact: false });
+  await prediction.fill("Cross the valley and increase the loss.");
+  await page.getByRole("button", { name: "Save prediction" }).click();
+  await page.getByText("Saved in this browser.", { exact: true }).waitFor();
+  assert.ok(requests.every(url => !url.includes("GradientScene")), "3D bundle stays lazy");
+
+  const step = page.getByRole("button", { name: "Step optimizer" });
+  await step.focus();
+  await step.press("Enter");
+  await page.getByText("Step 1 · x 1 · y 0 · loss 1", { exact: true }).waitFor();
+  await page.getByLabel("Learning rate", { exact: true }).selectOption("1.25");
+  await step.focus();
+  await step.press("Enter");
+  await page.getByText("Step 1 · x -3 · y 0 · loss 9", { exact: true }).waitFor();
+
+  await page.getByRole("button", { name: "Open the 3D view" }).click();
+  await page.locator(".gradient-scene canvas").waitFor();
+  await page.getByRole("slider", { name: "Camera angle" }).press("ArrowRight");
+  await page.getByText("Step 1 · x -3 · y 0 · loss 9", { exact: true }).waitFor();
+  await page.getByRole("button", { name: "Use the 2D map" }).click();
+
+  const recall = page.locator("#retrieval");
+  await recall.getByLabel("These steps increased the loss.").check();
+  await recall.getByRole("button", { name: "Check my answer" }).click();
+  await recall.getByText("Both changes are decreases.", { exact: false }).waitFor();
+  await recall.getByRole("button", { name: "Try a similar question" }).click();
+  await recall.getByRole("radio", { name: "1.5", exact: true }).check();
+  await recall.getByRole("button", { name: "Check my answer" }).click();
+  await page.getByText("Pass both checks to earn lesson mastery.", { exact: false }).waitFor();
+
+  const application = page.locator("#application");
+  await application.getByLabel("Start from the same parameters", { exact: false }).check();
+  await application.getByRole("button", { name: "Check my answer" }).click();
+  await page.getByText("Lesson mastery earned.", { exact: false }).waitFor();
+  await page.getByText("First review due", { exact: false }).waitFor();
+
+  const reflection = page.getByLabel("Why did the large-rate run behave differently?", { exact: false });
+  await reflection.fill("The larger update crosses the valley and moves farther away.");
+  await page.getByRole("button", { name: "Save reflection" }).click();
+  await page.getByText("Saved in this browser.", { exact: true }).waitFor();
+  await page.reload();
+  await page.getByText("Lesson mastery earned.", { exact: false }).waitFor();
+  assert.equal(await prediction.inputValue(), "Cross the valley and increase the loss.");
+  assert.equal(await reflection.inputValue(), "The larger update crosses the valley and moves farther away.");
+  await page.addScriptTag({ path: require.resolve("axe-core") });
+  const { violations } = await page.evaluate(() => window.axe.run({
+    runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
+  }));
+  assert.deepEqual(violations.map(({ id, impact }) => ({ id, impact })), [], "automated lesson accessibility");
+
+  await page.goto(home);
+  assert.equal(await page.getByRole("link", { name: "Resume your lesson" }).getAttribute("href"), `${base}lessons/gradient-descent/#reflection`);
+  await page.getByRole("link", { name: "My progress", exact: true }).click();
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export progress" }).click();
+  const download = await downloadPromise;
+  const backup = await readFile(await download.path());
+  assert.equal(JSON.parse(backup).lessons["gradient-descent"].attempts.length, 3);
+  assert.deepEqual(browserErrors, []);
+  await context.close();
+
+  const clean = await browser.newContext();
+  await clean.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...options) {
+      if (type.startsWith("webgl")) return null;
+      return getContext.call(this, type, ...options);
+    };
+  });
+  const restored = await clean.newPage();
+  await restored.goto(new URL("progress/", home).href);
+  const importInput = restored.getByLabel("Import a Vector School backup");
+  await importInput.setInputFiles({ name: "academy-progress.json", mimeType: "application/json", buffer: backup });
+  await restored.getByText("Backup imported.", { exact: false }).waitFor();
+  const original = await readFile(fixture);
+  await importInput.setInputFiles({ name: "original-school.json", mimeType: "application/json", buffer: original });
+  await restored.getByText("Original school backup archived.", { exact: false }).waitFor();
+  const archivedDownload = restored.waitForEvent("download");
+  await restored.getByRole("button", { name: "Download original backup" }).click();
+  assert.deepEqual(JSON.parse(await readFile(await (await archivedDownload).path())), JSON.parse(original));
+
+  await restored.getByRole("link", { name: "Diagnose gradient descent" }).click();
+  await restored.getByText("Lesson mastery earned.", { exact: false }).waitFor();
+  await restored.getByRole("button", { name: "Open the 3D view" }).click();
+  await restored.getByText("The 3D view could not load.", { exact: false }).waitFor();
+  await restored.getByRole("img", { name: "Convex bowl loss map.", exact: false }).waitFor();
+  await clean.close();
+
+  console.log("Static reading, 320px reflow, 2D and 3D equivalence, WebGL fallback, mastery, review, accessibility, resume, and both backup formats passed.");
+} finally {
+  await browser?.close();
+  await new Promise((resolveClosing, reject) => server.close(error => error ? reject(error) : resolveClosing()));
+}

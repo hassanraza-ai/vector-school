@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import GradientPlot from "./GradientPlot";
+import SceneBoundary, { UnavailableScene } from "./SceneBoundary";
 import {
   atRunLimit,
   formatValue,
@@ -12,6 +13,8 @@ import {
   type SurfaceId,
 } from "../lib/gradient-descent";
 
+const GradientScene = lazy(() => import("./GradientScene"));
+
 export default function GradientLab() {
   const [surface, setSurface] = useState<SurfaceId>("bowl");
   const [start, setStart] = useState<StartId>("example");
@@ -19,9 +22,18 @@ export default function GradientLab() {
   const [momentum, setMomentum] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [slow, setSlow] = useState(false);
+  const [show3d, setShow3d] = useState(false);
+  const [sceneError, setSceneError] = useState(false);
+  const [angle, setAngle] = useState(43);
+  const [distance, setDistance] = useState(8);
   const [steps, setSteps] = useState(() => [startRun("bowl", "example")]);
   const current = steps[steps.length - 1];
   const stopped = atRunLimit(current);
+
+  const use2d = useCallback(() => {
+    setShow3d(false);
+    setSceneError(true);
+  }, []);
 
   function reset(nextSurface = surface, nextStart = start) {
     setPlaying(false);
@@ -91,7 +103,26 @@ export default function GradientLab() {
         <button type="button" onClick={() => reset()}>Reset run</button>
         <label className="inline-control"><input type="checkbox" checked={slow} onChange={event => setSlow(event.currentTarget.checked)} /> Slow playback</label>
       </div>
-      <GradientPlot surface={surface} steps={steps} />
+      <div className="button-row">
+        <button type="button" onClick={() => { setSceneError(false); setShow3d(!show3d); }}>
+          {show3d ? "Use the 2D map" : "Open the 3D view"}
+        </button>
+        {sceneError && <p role="status">The 3D view could not load. The 2D map and readings show the same run.</p>}
+      </div>
+      {show3d ? (
+        <>
+          <SceneBoundary fallback={<UnavailableScene unavailable={use2d} />}>
+            <Suspense fallback={<><p role="status">Loading the 3D surface…</p><GradientPlot surface={surface} steps={steps} /></>}>
+              <GradientScene surface={surface} steps={steps} angle={angle} distance={distance} unavailable={use2d} />
+            </Suspense>
+          </SceneBoundary>
+          <div className="scene-controls">
+            <label>Camera angle <input type="range" min="0" max="360" value={angle} onChange={event => setAngle(Number(event.currentTarget.value))} /></label>
+            <label>Camera distance <input type="range" min="5" max="12" step="0.5" value={distance} onChange={event => setDistance(Number(event.currentTarget.value))} /></label>
+          </div>
+          <p className="muted">Use the arrow keys on the camera controls. Height represents loss on a logarithmic scale.</p>
+        </>
+      ) : <GradientPlot surface={surface} steps={steps} />}
       <p role="status" aria-live={playing && !stopped ? "off" : "polite"}>
         Step {current.step} · x {formatValue(current.x)} · y {formatValue(current.y)} · loss {formatValue(current.loss)}
         {stopped && ". Run limit reached. Reset or adjust a control to continue."}

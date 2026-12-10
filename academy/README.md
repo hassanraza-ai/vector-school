@@ -15,6 +15,7 @@ Open [the local preview](http://localhost:4321/vector-school/academy/).
 
 ```sh
 pnpm check
+pnpm test
 pnpm build
 pnpm preview
 ```
@@ -24,5 +25,7 @@ The build emits static files in `dist/`. Set `ACADEMY_BASE_PATH` before building
 ## Edit the curriculum
 
 Path and module metadata live under `src/content/paths/` and `src/content/modules/`. Add a lesson as MDX in `src/content/lessons/`. Its filename is the public URL ID. Link it to a module, include observable objectives, prerequisites, and source references, then run the type check and build. Use `status: preview` until a reviewer signs off, then record the reviewer and review date.
+
+Run `pnpm exec playwright install chromium` and `pnpm test:browser` after a build to exercise the learner flow in Chromium.
 
 See the [legacy migration inventory](LEGACY-MIGRATION.md) for routes, backups, and cutover checks.
