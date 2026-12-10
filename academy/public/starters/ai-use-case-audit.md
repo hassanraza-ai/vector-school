@@ -22,8 +22,15 @@
 |---|---|---|---|---|
 | | | | | |
 
+### Sample finding
+
+The reply about reserved books omits the renewal restriction. A borrower could incorrectly plan on another 21 days. Record this as an unsupported answer about a reserved item, then decide how the pilot should handle renewal questions.
+
 - Intended users and scope
 - Current alternative
+- Supported capability and observed limitation
+- Who could be affected and how
+- Information the assistant should leave out of the request
 - Recommendation and uncertainty
 - Mitigation owner and success criterion
 - When to stop the pilot

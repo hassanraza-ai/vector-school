@@ -6,3 +6,6 @@
 - Added five labs with shared calculations, numerical readouts, and browser fallback.
 - Added local progress, backups, offline lessons, and an archive for original school progress.
 - Added an optional paired-score pilot and the combined preview package for testing original school routes alongside the academy.
+- Added Path Finder, optional placement diagnostics for both paths, offline practice, and a spaced-review queue.
+- Added lesson progress states based on submitted checks, with separate completion and mastery evidence and remaining workload on path and module pages.
+- Added an original-school guide with links to existing bookmarks and related academy lessons.

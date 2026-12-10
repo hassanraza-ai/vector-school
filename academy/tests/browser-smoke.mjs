@@ -327,6 +327,9 @@ try {
   await beginner.goto(capstoneLesson);
   await beginner.getByRole("link", { name: "Open capstone brief" }).click();
   await beginner.getByRole("link", { name: "Download starter material" }).waitFor();
+  await beginner.getByRole("heading", { name: "Check your evidence", exact: true }).waitFor();
+  await beginner.getByText("Compare with a sample finding", { exact: true }).click();
+  await beginner.getByText("That missing condition could cause a borrower", { exact: false }).waitFor();
   const ranking = beginner.getByLabel("Scope and stakeholders", { exact: true });
   await ranking.scrollIntoViewIfNeeded();
   await ranking.selectOption("proficient");

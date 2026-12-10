@@ -37,6 +37,20 @@ A library wants to answer common questions faster. It is considering a text assi
 4. For each case, keep the question, evidence, expected behavior, observed answer, and consequence of having the wrong answer. Use the supplied transcripts or generate your own with fictional data.
 5. Propose a pilot decision. Specify the allowed use, who owns corrections, what success would look like, and what would cause you to stop the trial.
 
+## Check your evidence
+
+- **Capability and limit.** Identify one question the assistant handles from the policy and one that should go to staff.
+- **Verification.** Record the relevant policy line, expected behavior, actual behavior, and consequence for all six cases.
+- **Stakeholders and privacy.** Explain who is affected by a wrong answer and what personal details the assistant should avoid collecting.
+- **Decision and mitigation.** Define the pilot scope, the staff role responsible for escalations, a measurable success criterion, and when to pause.
+
+<details>
+  <summary>Compare with a sample finding</summary>
+  <p>The assistant said every standard loan could be renewed once. The policy restricts renewal when another borrower has reserved the item. That missing condition could cause a borrower to rely on a renewal that will be refused.</p>
+  <p>A pilot could leave renewal status to staff or the existing account page and include a synthetic reserved-item case in every review. One unsupported renewal promise would trigger a pause and a check of the cited rule.</p>
+  <p>Use the same evidence chain for a different reply. Record what the reply says, the rule it should follow, who is affected, and your verification or mitigation.</p>
+</details>
+
 ## Submit your evidence
 
 Write a short audit with a table of cases, source references, a recommendation, and the biggest limitation. For a portfolio, include a README or opening summary with the problem, the cases and sources you used, the result, its limits, and the next check. Keep the case table so another reader can reproduce your judgments from the supplied policy. Include a two-minute explanation or a written equivalent. Use the rubric to score your own work and name one improvement.
