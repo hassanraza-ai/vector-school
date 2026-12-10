@@ -85,6 +85,63 @@ try {
   await staticContext.close();
   console.log("Static lesson, no-script alternative, glossary, and project starter files passed.");
 
+  const blockedStorage = await browser.newContext();
+  await blockedStorage.addInitScript(() => {
+    Object.defineProperty(window, "indexedDB", {
+      get() { throw new DOMException("Storage blocked by this browser", "SecurityError"); },
+    });
+  });
+  const temporary = await blockedStorage.newPage();
+  await temporary.goto(new URL("lessons/what-counts-as-ai/", home));
+  const temporaryNotice = temporary.locator("#temporary-progress");
+  await temporaryNotice.getByRole("status").getByText(/Work is kept on this page only/).waitFor();
+  await temporary.getByLabel("Notes for this lesson").fill("A trained detector uses past examples.");
+  await temporary.getByRole("button", { name: "Save notes" }).click();
+  await temporary.getByText("Notes kept on this page.", { exact: false }).waitFor();
+  const temporaryRecall = temporary.locator("#retrieval");
+  await temporaryRecall.getByLabel("Its prediction rule was fitted using examples.").check();
+  await temporaryRecall.getByRole("button", { name: "Check my answer" }).click();
+  await temporary.getByText("Recall passed · Application to do.", { exact: false }).waitFor();
+  const backupEvent = temporary.waitForEvent("download");
+  await temporaryNotice.getByRole("button", { name: "Download temporary progress" }).click();
+  const temporaryBackup = await readFile(await (await backupEvent).path(), "utf8");
+  const temporaryLesson = JSON.parse(temporaryBackup).lessons["what-counts-as-ai"];
+  assert.equal(temporaryLesson.notes, "A trained detector uses past examples.");
+  assert.equal(temporaryLesson.attempts.length, 1);
+  assert.equal(temporaryLesson.attempts[0].correct, true);
+  await blockedStorage.close();
+
+  const interruptedStorage = await browser.newContext();
+  const interrupted = await interruptedStorage.newPage();
+  const backupPage = await interruptedStorage.newPage();
+  await backupPage.goto(new URL("progress/", home));
+  await backupPage.getByLabel("Import a Vector School backup").setInputFiles({
+    name: "temporary-progress.json", mimeType: "application/json", buffer: Buffer.from(temporaryBackup),
+  });
+  await backupPage.getByText("Backup imported. Existing notes were preserved.").waitFor();
+  await interrupted.goto(new URL("lessons/what-counts-as-ai/", home));
+  const interruptedNotes = interrupted.getByLabel("Notes for this lesson");
+  await interrupted.waitForFunction(() => document.querySelector("#private-lesson-notes")?.value === "A trained detector uses past examples.");
+  await interrupted.evaluate(() => {
+    const original = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (...args) {
+      const request = original.apply(this, args);
+      this.transaction.abort();
+      return request;
+    };
+  });
+  await interruptedNotes.fill("An interrupted edit still belongs in the download.");
+  await interrupted.getByRole("button", { name: "Save notes" }).click();
+  await interrupted.getByText("Notes kept on this page.", { exact: false }).waitFor();
+  const interruptedBackupEvent = interrupted.waitForEvent("download");
+  await interrupted.getByRole("button", { name: "Download temporary progress" }).click();
+  const interruptedBackup = JSON.parse(await readFile(await (await interruptedBackupEvent).path(), "utf8"));
+  assert.equal(interruptedBackup.lessons["what-counts-as-ai"].notes, "An interrupted edit still belongs in the download.");
+  await interrupted.reload();
+  await interrupted.waitForFunction(() => document.querySelector("#private-lesson-notes")?.value === "A trained detector uses past examples.");
+  await interruptedStorage.close();
+  console.log("Blocked and interrupted progress storage preserved exportable work.");
+
   const foundations = await browser.newContext({ viewport: { width: 320, height: 800 } });
   foundations.setDefaultTimeout(10000);
   const beginner = await foundations.newPage();

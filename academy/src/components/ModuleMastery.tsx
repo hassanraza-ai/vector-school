@@ -2,7 +2,7 @@ import { useEffect, useState, type SubmitEvent } from "react";
 import KnowledgeCheck from "./KnowledgeCheck";
 import { earnedModuleMastery, scoreModuleForm, type ModuleAssessment } from "../lib/module-assessment";
 import { emptyLesson, type Attempt } from "../lib/progress-model";
-import { readProgress, writeProgress } from "../lib/progress";
+import { isProgressTemporary, readProgress, writeProgress } from "../lib/progress";
 
 export default function ModuleMastery({ assessment }: { assessment: ModuleAssessment }) {
   const { id, forms, application, threshold } = assessment;
@@ -45,7 +45,7 @@ export default function ModuleMastery({ assessment }: { assessment: ModuleAssess
         };
       });
       setAttempts(updated.lessons[id].attempts);
-      setStatus("Module evidence saved in this browser.");
+      setStatus(isProgressTemporary() ? "Module evidence kept on this page. Download temporary progress to save it." : "Module evidence saved in this browser.");
     } catch {
       setAttempts(previous => [...previous, attempt]);
       setStatus("Could not save the module evidence. It is available in this tab.");

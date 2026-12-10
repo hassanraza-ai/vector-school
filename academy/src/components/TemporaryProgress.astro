@@ -1,0 +1,24 @@
+<div id="temporary-progress" class="card progress-card" hidden data-pagefind-ignore>
+  <p role="status"></p>
+  <button type="button">Download temporary progress</button>
+</div>
+
+<script>
+  import { downloadJson } from "../lib/download";
+  import { isProgressTemporary, progressChange, readProgress } from "../lib/progress";
+
+  const notice = document.querySelector<HTMLElement>("#temporary-progress")!;
+  const status = notice.querySelector<HTMLElement>("[role=status]")!;
+  function showNotice() {
+    if (!notice.hidden || !isProgressTemporary()) return;
+    notice.hidden = false;
+    status.textContent = "Browser storage is unavailable. Work is kept on this page only. Download a backup before reloading or leaving.";
+  }
+
+  notice.querySelector("button")?.addEventListener("click", async () => {
+    const progress = await readProgress();
+    downloadJson(JSON.stringify(progress, null, 2), "vector-school-academy-progress.json");
+  });
+  window.addEventListener(progressChange, showNotice);
+  showNotice();
+</script>

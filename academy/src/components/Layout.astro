@@ -1,5 +1,6 @@
 ---
 import DisplayPreferences from "./DisplayPreferences.astro";
+import TemporaryProgress from "./TemporaryProgress.astro";
 import { academyUrl } from "../lib/routes";
 import "../styles/global.css";
 
@@ -56,6 +57,7 @@ const offlineWorker = import.meta.env.PROD ? `${home}service-worker.js` : "";
       </div>
     </header>
     <main id="main" class="container" tabindex="-1">
+      <TemporaryProgress />
       <slot />
     </main>
     <footer class="container site-footer">

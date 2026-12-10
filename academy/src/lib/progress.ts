@@ -8,14 +8,36 @@ const legacyKey = "original-school-backups";
 export const progressChange = "academy-progress-change";
 
 let database: Promise<IDBDatabase> | undefined;
+let currentProgress = emptyProgress();
+let temporary = false;
+let pendingWrite = Promise.resolve();
+
+export function isProgressTemporary() {
+  return temporary;
+}
+
+function useTemporaryProgress() {
+  if (temporary) return;
+  temporary = true;
+  window.dispatchEvent(new Event(progressChange));
+}
 
 function openDatabase() {
   if (database) return database;
   database = new Promise<IDBDatabase>((resolve, reject) => {
     const request = indexedDB.open(databaseName, 1);
+    let blocked = false;
     request.onupgradeneeded = () => request.result.createObjectStore(storeName);
     request.onerror = () => reject(request.error);
+    request.onblocked = () => {
+      blocked = true;
+      reject(new Error("Close other school tabs to let this browser open progress storage."));
+    };
     request.onsuccess = () => {
+      if (blocked) {
+        request.result.close();
+        return;
+      }
       request.result.onversionchange = () => {
         request.result.close();
         database = undefined;
@@ -82,14 +104,41 @@ function readLegacyValue(value: unknown): LegacyBackup[] {
   return value;
 }
 
-export function readProgress() {
-  return readStored(progressKey, readGuestValue);
+export async function readProgress() {
+  await pendingWrite;
+  if (!temporary) {
+    try {
+      const saved = await readStored(progressKey, readGuestValue);
+      if (!temporary) currentProgress = saved;
+    } catch {
+      useTemporaryProgress();
+    }
+  }
+  return currentProgress;
 }
 
-export async function writeProgress(update: (previous: GuestProgress) => GuestProgress) {
-  const written = await updateStored(progressKey, readGuestValue, update);
-  window.dispatchEvent(new Event(progressChange));
-  return written;
+export function writeProgress(update: (previous: GuestProgress) => GuestProgress) {
+  const write = pendingWrite.then(async () => {
+    if (temporary) {
+      currentProgress = update(currentProgress);
+    } else {
+      let draft: GuestProgress | undefined;
+      try {
+        currentProgress = await updateStored(progressKey, readGuestValue, previous => {
+          currentProgress = previous;
+          draft = update(previous);
+          return draft;
+        });
+      } catch {
+        currentProgress = draft ?? update(currentProgress);
+        useTemporaryProgress();
+      }
+    }
+    window.dispatchEvent(new Event(progressChange));
+    return currentProgress;
+  });
+  pendingWrite = write.then(() => {}, () => {});
+  return write;
 }
 
 export function readLegacyBackups() {
@@ -100,7 +149,7 @@ export function saveLegacyBackup(backup: LegacyBackup) {
   return updateStored(legacyKey, readLegacyValue, current => addLegacyBackup(current, backup));
 }
 
-export async function resetProgress(key = progressKey): Promise<void> {
+async function deleteStored(key: string): Promise<void> {
   const db = await openDatabase();
   return new Promise((resolve, reject) => {
     const transaction = db.transaction(storeName, "readwrite");
@@ -110,6 +159,13 @@ export async function resetProgress(key = progressKey): Promise<void> {
   });
 }
 
+export async function resetProgress() {
+  await pendingWrite;
+  if (!temporary) await deleteStored(progressKey);
+  currentProgress = emptyProgress();
+  window.dispatchEvent(new Event(progressChange));
+}
+
 export function clearLegacyArchive() {
-  return resetProgress(legacyKey);
+  return deleteStored(legacyKey);
 }

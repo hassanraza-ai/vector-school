@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode, type SubmitEvent } from "react";
 import KnowledgeCheck, { type Question } from "./KnowledgeCheck";
 import { calendarDay, emptyLesson, nextReview, type Attempt, type LessonProgress } from "../lib/progress-model";
-import { readProgress, writeProgress } from "../lib/progress";
+import { isProgressTemporary, readProgress, writeProgress } from "../lib/progress";
 
 interface Props {
   lessonId: string;
@@ -76,7 +76,7 @@ export default function LessonPractice({
         },
       }));
       setLesson(data.lessons[lessonId]);
-      setMessage("Saved in this browser.");
+      setMessage(isProgressTemporary() ? "Kept on this page. Download temporary progress to save it." : "Saved in this browser.");
     } catch {
       setLesson(previous => modify(previous));
       setMessage("Browser storage is unavailable. Your latest work is available in this tab.");

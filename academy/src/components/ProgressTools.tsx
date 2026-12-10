@@ -1,5 +1,5 @@
 import { useEffect, useState, type ChangeEvent } from "react";
-import { clearLegacyArchive, readLegacyBackups, readProgress, resetProgress, saveLegacyBackup, writeProgress } from "../lib/progress";
+import { clearLegacyArchive, isProgressTemporary, readLegacyBackups, readProgress, resetProgress, saveLegacyBackup, writeProgress } from "../lib/progress";
 import { downloadJson } from "../lib/download";
 import { calendarDay, emptyProgress, mergeProgress, parseProgress, pendingReview, type GuestProgress } from "../lib/progress-model";
 import { isLegacyProgress, legacyBackup, originalProgressKey, type LegacyBackup } from "../lib/legacy-progress";
@@ -14,6 +14,7 @@ export default function ProgressTools({ destinations }: Props) {
   const [archiveStatus, setArchiveStatus] = useState("");
   const [status, setStatus] = useState("");
   const [ready, setReady] = useState(false);
+  const [temporary, setTemporary] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [confirmArchiveReset, setConfirmArchiveReset] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -31,6 +32,7 @@ export default function ProgressTools({ destinations }: Props) {
     readProgress().then(progress => {
       if (!active) return;
       setData(progress);
+      setTemporary(isProgressTemporary());
       setReady(true);
     }).catch(() => {
       if (active) setStatus("This browser did not let the academy read local progress.");
@@ -84,7 +86,8 @@ export default function ProgressTools({ destinations }: Props) {
       const incoming: GuestProgress = parseProgress(raw);
       const merged = await writeProgress(current => mergeProgress(current, incoming));
       setData(merged);
-      setStatus("Backup imported. Existing notes were preserved.");
+      setTemporary(isProgressTemporary());
+      setStatus(isProgressTemporary() ? "Backup opened on this page. Download temporary progress to keep changes." : "Backup imported. Existing notes were preserved.");
     } catch (error) {
       setStatus(error instanceof SyntaxError ? "The file is not valid JSON." : error instanceof Error ? error.message : "Could not import this backup.");
     } finally {
@@ -113,7 +116,7 @@ export default function ProgressTools({ destinations }: Props) {
       await resetProgress();
       setData(emptyProgress());
       setConfirmReset(false);
-      setStatus("Academy preview progress was cleared.");
+      setStatus(temporary ? "Temporary progress was cleared from this page." : "Academy preview progress was cleared.");
     } catch {
       setStatus("Could not clear your local progress.");
     } finally {
@@ -145,7 +148,7 @@ export default function ProgressTools({ destinations }: Props) {
       )}
       <section className="card progress-card">
         <h2>Back up your work</h2>
-        <p>Progress is stored in this browser. Use a backup to move academy progress to another browser or device.</p>
+        <p>Use a backup to move academy progress to another browser or device.</p>
         <div className="button-row">
           <button type="button" onClick={() => void exportBackup()} disabled={!ready || busy}>Export progress</button>
         </div>
@@ -181,7 +184,7 @@ export default function ProgressTools({ destinations }: Props) {
       </section>
       <section className="card progress-card">
         <h2>Clear new lesson progress</h2>
-        <p>This deletes your academy lesson attempts, notes, and project assessments from this browser.</p>
+        <p>{temporary ? "This clears the academy work held on this page." : "This deletes your academy lesson attempts, notes, and project assessments from this browser."}</p>
         {confirmReset ? (
           <div className="button-row">
             <button type="button" onClick={() => void clear()} disabled={busy}>Clear academy progress</button>

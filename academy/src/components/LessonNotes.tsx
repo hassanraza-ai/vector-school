@@ -1,6 +1,6 @@
 import { useEffect, useState, type SubmitEvent } from "react";
 import { emptyLesson } from "../lib/progress-model";
-import { readProgress, writeProgress } from "../lib/progress";
+import { isProgressTemporary, readProgress, writeProgress } from "../lib/progress";
 
 export default function LessonNotes({ id }: { id: string }) {
   const [notes, setNotes] = useState("");
@@ -40,7 +40,7 @@ export default function LessonNotes({ id }: { id: string }) {
           },
         };
       });
-      setStatus("Notes saved in this browser.");
+      setStatus(isProgressTemporary() ? "Notes kept on this page. Download temporary progress to save them." : "Notes saved in this browser.");
     } catch {
       setStatus("Could not save your notes. They are still available in this tab.");
     } finally {
