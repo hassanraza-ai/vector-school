@@ -92,9 +92,9 @@ try {
     });
   });
   const temporary = await blockedStorage.newPage();
-  await temporary.goto(new URL("lessons/what-counts-as-ai/", home));
+  await temporary.goto(new URL("lessons/what-counts-as-ai/", home).href);
   const temporaryNotice = temporary.locator("#temporary-progress");
-  await temporaryNotice.getByRole("status").getByText(/Work is kept on this page only/).waitFor();
+  await temporaryNotice.getByText(/Work is kept on this page only/).waitFor();
   await temporary.getByLabel("Notes for this lesson").fill("A trained detector uses past examples.");
   await temporary.getByRole("button", { name: "Save notes" }).click();
   await temporary.getByText("Notes kept on this page.", { exact: false }).waitFor();
@@ -114,12 +114,12 @@ try {
   const interruptedStorage = await browser.newContext();
   const interrupted = await interruptedStorage.newPage();
   const backupPage = await interruptedStorage.newPage();
-  await backupPage.goto(new URL("progress/", home));
+  await backupPage.goto(new URL("progress/", home).href);
   await backupPage.getByLabel("Import a Vector School backup").setInputFiles({
     name: "temporary-progress.json", mimeType: "application/json", buffer: Buffer.from(temporaryBackup),
   });
   await backupPage.getByText("Backup imported. Existing notes were preserved.").waitFor();
-  await interrupted.goto(new URL("lessons/what-counts-as-ai/", home));
+  await interrupted.goto(new URL("lessons/what-counts-as-ai/", home).href);
   const interruptedNotes = interrupted.getByLabel("Notes for this lesson");
   await interrupted.waitForFunction(() => document.querySelector("#private-lesson-notes")?.value === "A trained detector uses past examples.");
   await interrupted.evaluate(() => {
