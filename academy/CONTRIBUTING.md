@@ -29,3 +29,9 @@ Run the build before testing search or offline access. The static site mounts un
 ## Report or review a change
 
 Use the correction link on a lesson and include the version, the issue, and the evidence. Keep learner notes, project code, and private data out of public reports. For a lesson pull request, include the objective, evidence of transfer, applicable fallback checks, and a short summary of what changed.
+
+## Handle a correction
+
+The maintainer acknowledges the issue, checks it against the relevant source, and routes technical or instructional corrections to the relevant reviewer. Link the issue in the fixing pull request. Update the lesson version and review record when the correction passes review. Use a changelog entry for changes that affect an exercise, recorded learning evidence, or a prerequisite.
+
+Use the [source register](SOURCES.md) to review linked references and reuse boundaries. Record permission before adapting any third-party asset.

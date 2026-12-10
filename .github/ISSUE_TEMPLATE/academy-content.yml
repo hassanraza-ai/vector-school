@@ -1,0 +1,22 @@
+name: Academy content correction
+description: Report an error, outdated explanation, or broken reference in the academy.
+title: "Academy content: "
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Lesson URL or ID
+      placeholder: lessons/gradient-descent/
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Lesson version, if shown
+  - type: textarea
+    id: correction
+    attributes:
+      label: What needs to change?
+      description: Include what you observed, what you expected, and any primary reference that supports the correction. Leave personal data, private notes, and learner code out of the issue.
+    validations:
+      required: true

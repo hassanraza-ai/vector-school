@@ -1,0 +1,21 @@
+name: Academy accessibility or lab issue
+description: Report a barrier in a lesson, assessment, backup, or interactive lab.
+title: "Academy accessibility: "
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page or lab URL
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, device, and assistive technology if relevant
+  - type: textarea
+    id: barrier
+    attributes:
+      label: Barrier and steps to observe it
+      description: Tell us what you were trying to learn or do, whether you used 2D or 3D, and what stopped you. Keep account details and learner work out of public issues.
+    validations:
+      required: true

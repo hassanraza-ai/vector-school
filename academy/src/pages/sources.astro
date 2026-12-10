@@ -12,6 +12,7 @@ const lessons = await getCollection("lessons");
     <p class="lead">These references inform the learning sequence and technical explanations. The academy develops its own examples, exercises, and assessments.</p>
   </header>
   <article class="lesson">
+    <p>Original school materials are available under the repository’s MIT license. Linked references retain their publishers’ terms.</p>
     <h2>Path references</h2>
     {paths.map(({ id, data }) => (
       <section id={id} class="glossary-term">
@@ -30,7 +31,7 @@ const lessons = await getCollection("lessons");
     <section class="glossary-term">
       <h2>Report a correction</h2>
       <p>Tell us which lesson or page you were using, what you expected, and which evidence would help us review it.</p>
-      <a href="https://github.com/hassanraza-ai/vector-school/issues/new">Open a content issue on GitHub</a>
+      <a href="https://github.com/hassanraza-ai/vector-school/issues/new?template=academy-content.yml">Open a content issue on GitHub</a>
     </section>
   </article>
 </Layout>

@@ -285,7 +285,7 @@ try {
   await reader.getByText("Reading preferences", { exact: true }).click();
   await reader.getByLabel("Color theme", { exact: true }).selectOption("contrast");
   assert.equal(await reader.locator("html").getAttribute("data-theme"), "contrast");
-  for (const route of ["", "paths/ai-foundations/", "projects/ai-use-case-audit/", "progress/", "pilot/"]) {
+  for (const route of ["", "paths/ai-foundations/", "projects/ai-use-case-audit/", "progress/", "pilot/", "sources/", "search/"]) {
     await reader.goto(new URL(route, home).href);
     await reader.addScriptTag({ path: require.resolve("axe-core") });
     const violations = await reader.evaluate(async () => (await window.axe.run({
@@ -469,6 +469,18 @@ try {
   await fallbackStep.focus();
   await fallbackStep.press("Enter");
   await restored.getByText("Step 1 · x 1 · y 0 · loss 1", { exact: true }).waitFor();
+  for (const [id, table] of [
+    ["forward-pass", "Forward pass readout"],
+    ["convolution", "Filter calculation at the selected output"],
+    ["embedding-space", "Distances from Bus delay"],
+    ["attention-context", "Query vector"],
+  ]) {
+    await restored.goto(new URL(`lessons/${id}/#practice`, home).href);
+    await restored.getByRole("button", { name: "Open the 3D view" }).click();
+    await restored.getByText("The 3D view could not load.", { exact: false }).waitFor();
+    await restored.getByRole("table", { name: table, exact: false }).waitFor();
+    await restored.locator("#application").getByRole("button", { name: "Check my answer" }).waitFor();
+  }
   await clean.close();
 
   console.log("Static reading, 320px reflow, 2D and 3D equivalence, WebGL fallback, mastery, review, accessibility, resume, and both backup formats passed.");

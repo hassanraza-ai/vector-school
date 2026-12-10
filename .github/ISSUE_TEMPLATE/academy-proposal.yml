@@ -1,0 +1,22 @@
+name: Academy lesson or translation proposal
+description: Propose a lesson, lab, or translation tied to an existing learning outcome.
+title: "Academy proposal: "
+body:
+  - type: input
+    id: path
+    attributes:
+      label: Path and module or language
+    validations:
+      required: true
+  - type: textarea
+    id: learning
+    attributes:
+      label: Learning objective and evidence
+      description: Describe the learner outcome, prerequisites, application task, source lineage, and accessible alternative where relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: review
+    attributes:
+      label: Ownership and review
+      description: Describe your proposed author, subject-matter review, or translation review.
