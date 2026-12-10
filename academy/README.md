@@ -31,3 +31,11 @@ Run `pnpm exec playwright install chromium` and `pnpm test:browser` after a buil
 See the [legacy migration inventory](LEGACY-MIGRATION.md) for routes, backups, and cutover checks.
 
 The [project briefs](PROJECT-BRIEFS.md) include two browsable previews and three expansion briefs. Use the [pilot protocol](PILOT.md) to evaluate the completed lesson with learners.
+
+See the [contribution guide](CONTRIBUTING.md) for lesson metadata, review, and corrections.
+
+## Verified preview
+
+GitHub Actions checks the frozen build, unit tests, and a Chromium learner flow. The flow covers a 320 px viewport, static reading, keyboard search, the two lab modes, WebGL fallback, completion evidence, offline quizzes, guest backups, original-school history, and project starter files.
+
+The Gradient Descent preview is ready for the [prototype pilot](PILOT.md). The curriculum and project previews require independent review before release.

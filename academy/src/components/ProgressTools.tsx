@@ -140,7 +140,7 @@ export default function ProgressTools({ lessonTitles }: Props) {
         <ul>
           {archives.map(archive => (
             <li key={archive.json}>
-              <p>{archive.source === "browser" ? "From this browser" : "Imported"} · {archive.lessons} lessons · {archive.projects} projects</p>
+              <p>{archive.source === "browser" ? "From this browser" : "Imported"} · {archive.lessons} {archive.lessons === 1 ? "lesson" : "lessons"} · {archive.projects} {archive.projects === 1 ? "project" : "projects"}</p>
               <button
                 type="button"
                 onClick={() => downloadJson(archive.json, `vector-school-progress-${archive.savedAt.slice(0, 10)}.json`)}

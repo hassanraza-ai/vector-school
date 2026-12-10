@@ -1,0 +1,29 @@
+# Contribute to the academy preview
+
+Use Node.js 24 or newer and pnpm 11. Run the commands from the academy directory.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+pnpm check
+pnpm test
+pnpm build
+pnpm exec playwright install chromium
+pnpm test:browser
+```
+
+Run the build before testing search or offline access. The static site mounts under `/vector-school/academy/` by default. The [legacy migration inventory](LEGACY-MIGRATION.md) tracks the existing school’s entry points and backup format.
+
+## Add a lesson
+
+- Choose one observable objective and an application that tests it in a fresh context.
+- Use the [Gradient Descent example](src/content/lessons/gradient-descent.mdx) for the MDX and section structure. The lesson filename becomes its public ID. Use unique order numbers within each module.
+- Link existing prerequisite lessons through `priorLessons`. Describe any background the learner needs and include a quick check they can answer.
+- Give each question plausible alternatives and feedback that explains the choices. Keep transfer evidence separate from recall.
+- Give each interactive a keyboard path, output that can be read as data or text, and an alternative that preserves the same learning and assessment. Verify mobile reflow and reduced-motion behavior.
+- Cite first-party sources and note how they informed the lesson. Original examples, graphics, and starter materials should have a clear license and provenance.
+- Use preview status during development. Record a version, reviewers, and review date after accuracy, teaching quality, and accessibility have been reviewed.
+
+## Report or review a change
+
+Use the correction link on a lesson and include the version, the issue, and the evidence. Keep learner notes, project code, and private data out of public reports. For a lesson pull request, include the objective, evidence of transfer, applicable fallback checks, and a short summary of what changed.

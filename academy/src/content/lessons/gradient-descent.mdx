@@ -5,7 +5,7 @@ module: optimization
 order: 1
 level: L2
 objectives:
-  - Predict how changing the learning rate changes an optimizer step.
+  - Predict how learning rate and momentum affect an optimizer update.
   - Diagnose divergence from a sequence of losses.
   - Explain how a saddle differs from a local minimum.
 prerequisites:
@@ -50,6 +50,8 @@ A small update can take a long time to reach a low-loss region. An update that c
 Start at `x = 2` on the simple loss `L(x) = x²`. The derivative at that point is 4. With learning rate 0.25, the next position is `2 − 0.25 × 4 = 1`. The loss falls from 4 to 1.
 
 With learning rate 1.25, the next position is `2 − 1.25 × 4 = −3`. The step crosses the minimum at zero and increases the loss to 9. The next step starts farther from zero. A few more updates will confirm the pattern.
+
+**Momentum** carries part of the previous update into the next. After the first worked-example update, the position is 1 and the previous change was −1. With rate 0.25 and momentum 0.5, the new change is −0.5 from the current gradient and −0.5 from momentum. The optimizer reaches 0. Without momentum it reaches 0.5. In other landscapes, carried motion can make overshooting worse.
 
 A flat slope deserves a second check in a landscape with several directions. At a **saddle**, moving away along one direction can reduce loss while moving along another can increase it. Near a local minimum, neither direction immediately offers a lower value.
 

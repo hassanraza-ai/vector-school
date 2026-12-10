@@ -82,37 +82,11 @@ export default function GradientLab() {
   return (
     <div className="card lab">
       <p>Start in the convex bowl. Predict whether the loss will fall when you step at 0.25. Then change only the learning rate to 1.25 and compare the first two steps.</p>
-      <div className="lab-controls">
-        <div>
-          <label htmlFor={`${controls}-landscape`}>Landscape</label>
-          <select id={`${controls}-landscape`} value={surface} onChange={event => {
-            const value = event.currentTarget.value as SurfaceId;
-            setSurface(value);
-            reset(value);
-          }}>
-            {Object.entries(surfaces).map(([id, value]) => <option value={id} key={id}>{value.label}</option>)}
-          </select>
-        </div>
-        <div>
-          <label htmlFor={`${controls}-start`}>Starting position</label>
-          <select id={`${controls}-start`} value={start} onChange={event => {
-            const value = event.currentTarget.value as StartId;
-            setStart(value);
-            reset(surface, value);
-          }}>
-            {Object.entries(startingPositions).map(([id, value]) => <option value={id} key={id}>{value.label}</option>)}
-          </select>
-        </div>
+      <div className="lab-controls lab-primary">
         <div>
           <label htmlFor={`${controls}-rate`}>Learning rate</label>
           <select id={`${controls}-rate`} value={rate} onChange={event => { setRate(Number(event.currentTarget.value)); reset(); }}>
             {rates.map(value => <option value={value} key={value}>{value}</option>)}
-          </select>
-        </div>
-        <div>
-          <label htmlFor={`${controls}-momentum`}>Momentum</label>
-          <select id={`${controls}-momentum`} value={momentum} onChange={event => { setMomentum(Number(event.currentTarget.value)); reset(); }}>
-            {[0, 0.3, 0.6, 0.9].map(value => <option value={value} key={value}>{value}</option>)}
           </select>
         </div>
       </div>
@@ -123,6 +97,41 @@ export default function GradientLab() {
         <button type="button" onClick={() => reset()}>Reset run</button>
         <label className="inline-control"><input type="checkbox" checked={slow} onChange={event => setSlow(event.currentTarget.checked)} /> Slow playback</label>
       </div>
+      <p className="lab-readout" role="status" aria-live={playing && !stopped ? "off" : "polite"}>
+        Step {current.step} · x {formatValue(current.x)} · y {formatValue(current.y)} · loss {formatValue(current.loss)}
+        {stopped && ". Run limit reached. Reset or adjust a control to continue."}
+      </p>
+      <details>
+        <summary>Landscape, starting position, and momentum</summary>
+        <div className="lab-controls">
+          <div>
+            <label htmlFor={`${controls}-landscape`}>Landscape</label>
+            <select id={`${controls}-landscape`} value={surface} onChange={event => {
+              const value = event.currentTarget.value as SurfaceId;
+              setSurface(value);
+              reset(value);
+            }}>
+              {Object.entries(surfaces).map(([id, value]) => <option value={id} key={id}>{value.label}</option>)}
+            </select>
+          </div>
+          <div>
+            <label htmlFor={`${controls}-start`}>Starting position</label>
+            <select id={`${controls}-start`} value={start} onChange={event => {
+              const value = event.currentTarget.value as StartId;
+              setStart(value);
+              reset(surface, value);
+            }}>
+              {Object.entries(startingPositions).map(([id, value]) => <option value={id} key={id}>{value.label}</option>)}
+            </select>
+          </div>
+          <div>
+            <label htmlFor={`${controls}-momentum`}>Momentum</label>
+            <select id={`${controls}-momentum`} value={momentum} onChange={event => { setMomentum(Number(event.currentTarget.value)); reset(); }}>
+              {[0, 0.3, 0.5, 0.6, 0.9].map(value => <option value={value} key={value}>{value}</option>)}
+            </select>
+          </div>
+        </div>
+      </details>
       <div className="button-row">
         <button type="button" onClick={switchView}>
           {show3d ? "Use the 2D map" : "Open the 3D view"}
@@ -143,10 +152,6 @@ export default function GradientLab() {
           <p className="muted">Use the arrow keys on the camera controls. Height represents loss on a logarithmic scale.</p>
         </>
       ) : <GradientPlot surface={surface} steps={steps} />}
-      <p role="status" aria-live={playing && !stopped ? "off" : "polite"}>
-        Step {current.step} · x {formatValue(current.x)} · y {formatValue(current.y)} · loss {formatValue(current.loss)}
-        {stopped && ". Run limit reached. Reset or adjust a control to continue."}
-      </p>
       <div className="lab-table">
         <table>
           <caption>Optimizer readings (up to 8 most recent steps)</caption>
@@ -163,7 +168,7 @@ export default function GradientLab() {
           </tbody>
         </table>
       </div>
-      <p>Try the saddle at (0, 0) and at (0, 0.1). Explain why the first run stays put and the second can find a lower loss.</p>
+      <p>Try the saddle at (0, 0) and at (0, 0.1). Explain why the first run stays put and the second can find a lower loss. On the bowl, compare the second update with momentum set to 0 and 0.5.</p>
     </div>
   );
 }

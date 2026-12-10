@@ -64,8 +64,12 @@ try {
     assert.equal(uri, `${base}starters/${starter}`);
     assert.equal((await staticContext.request.get(new URL(uri, home).href)).ok(), true);
   }
+  await staticPage.goto(new URL("glossary/", home).href);
+  const loss = staticPage.locator("#loss");
+  await loss.getByRole("heading", { name: "Loss", exact: true }).waitFor();
+  assert.equal(await loss.getByRole("link", { name: "Gradient descent", exact: true }).getAttribute("href"), "#gradient-descent");
   await staticContext.close();
-  console.log("Static lesson, no-script alternative, and project starter files passed.");
+  console.log("Static lesson, no-script alternative, glossary, and project starter files passed.");
 
   const context = await browser.newContext({ viewport: { width: 320, height: 800 }, reducedMotion: "reduce" });
   context.setDefaultTimeout(10000);
@@ -122,6 +126,13 @@ try {
   await page.getByRole("slider", { name: "Camera angle" }).press("ArrowRight");
   await page.getByText("Step 1 · x -3 · y 0 · loss 9", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Use the 2D map" }).click();
+
+  await rate.selectOption("0.25");
+  await page.getByText("Landscape, starting position, and momentum", { exact: true }).click();
+  await page.getByLabel("Momentum", { exact: true }).selectOption("0.5");
+  await step.press("Enter");
+  await step.press("Enter");
+  await page.getByText("Step 2 · x 0 · y 0 · loss 0", { exact: true }).waitFor();
 
   console.log("Mobile reflow and equivalent 2D/3D optimizer runs passed.");
   const recall = page.locator("#retrieval");
@@ -182,17 +193,27 @@ try {
       return getContext.call(this, type, ...options);
     };
   });
+  const original = await readFile(fixture);
+  await clean.addInitScript(raw => localStorage.setItem("vector-school.progress.v1", raw), original.toString("utf8"));
   const restored = await clean.newPage();
   await restored.goto(new URL("progress/", home).href);
   const importInput = restored.getByLabel("Import a Vector School backup");
+  await restored.getByText("From this browser · 2 lessons · 1 project").waitFor();
   await importInput.setInputFiles({ name: "academy-progress.json", mimeType: "application/json", buffer: backup });
   await restored.getByText("Backup imported.", { exact: false }).waitFor();
-  const original = await readFile(fixture);
-  await importInput.setInputFiles({ name: "original-school.json", mimeType: "application/json", buffer: original });
+  const importedOriginal = JSON.parse(original);
+  importedOriginal.projects.ml.notes = "Keep this second draft from the exported file.";
+  await importInput.setInputFiles({
+    name: "original-school.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(importedOriginal)),
+  });
   await restored.getByText("Original school backup archived.", { exact: false }).waitFor();
   const archivedDownload = restored.waitForEvent("download");
-  await restored.getByRole("button", { name: "Download original backup" }).click();
-  assert.deepEqual(JSON.parse(await readFile(await (await archivedDownload).path())), JSON.parse(original));
+  await restored.getByRole("listitem").filter({ hasText: "Imported · 2 lessons · 1 project" })
+    .getByRole("button", { name: "Download original backup" }).click();
+  assert.deepEqual(JSON.parse(await readFile(await (await archivedDownload).path())), importedOriginal);
+  assert.equal(await restored.evaluate(() => localStorage.getItem("vector-school.progress.v1")), original.toString("utf8"));
 
   await restored.getByRole("link", { name: "Diagnose gradient descent" }).click();
   await restored.getByText("Lesson mastery earned.", { exact: false }).waitFor();

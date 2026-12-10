@@ -105,3 +105,5 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 .academy-search input { flex: 1 1 12rem; min-width: 0; min-height: 44px; padding: 0.45rem 0.65rem; background: var(--paper); border: 1px solid var(--muted); border-radius: 0.35rem; }
 .search-results { padding: 0; list-style: none; }
 .search-results > li { border-top: 1px solid var(--line); padding-block: 0.65rem; }
+.lab-primary { grid-template-columns: minmax(0, 14rem); }
+.lab-readout { padding: 0.6rem 0.75rem; border-inline-start: 3px solid var(--accent); background: #e5ece4; font-variant-numeric: tabular-nums; }
