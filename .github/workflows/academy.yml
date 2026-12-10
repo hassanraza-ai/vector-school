@@ -1,5 +1,6 @@
-name: Academy preview
+name: Academy preview and release
 on:
+  workflow_dispatch:
   pull_request:
     paths: ['academy/**', '.github/workflows/academy.yml']
   push:
@@ -10,11 +11,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: academy-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.event_name == 'workflow_dispatch' && 'academy-pages-release' || format('academy-preview-{0}', github.ref) }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 jobs:
   build:
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    env:
+      ACADEMY_RELEASE_BUILD: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
     defaults:
@@ -62,3 +66,25 @@ jobs:
           path: academy/.preview/
           include-hidden-files: true
           if-no-files-found: error
+      - name: Package the Pages release
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: academy/.preview/vector-school
+
+  deploy:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy the combined school
+        id: deployment
+        uses: actions/deploy-pages@v4
