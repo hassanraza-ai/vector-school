@@ -3,6 +3,7 @@ import { clearLegacyArchive, isProgressTemporary, readLegacyBackups, readProgres
 import { downloadJson } from "../lib/download";
 import { calendarDay, emptyProgress, mergeProgress, parseProgress, pendingReview, type GuestProgress } from "../lib/progress-model";
 import { isLegacyProgress, legacyBackup, originalProgressKey, type LegacyBackup } from "../lib/legacy-progress";
+import { academyUrl } from "../lib/routes";
 
 interface Props {
   destinations: Record<string, { title: string; url: string }>;
@@ -133,7 +134,7 @@ export default function ProgressTools({ destinations }: Props) {
           {records.map(([id, lesson]) => (
             <li key={id}>
               <a href={`${destinations[id].url}${lesson.lastSection ? `#${lesson.lastSection}` : ""}`}>{destinations[id].title}</a>
-              {pendingReview(lesson) && <span> · First review due {lesson.reviewDue}</span>}
+              {pendingReview(lesson) && <span> · Review due {pendingReview(lesson)}</span>}
             </li>
           ))}
         </ul>
@@ -141,6 +142,7 @@ export default function ProgressTools({ destinations }: Props) {
       {due.length > 0 && (
         <section className="card progress-card">
           <h2>Reviews due</h2>
+          <a className="button" href={academyUrl("review")}>Start a mixed review session</a>
           <ul>{due.map(({ id, day }) => (
             <li key={id}><a href={`${destinations[id].url}#review`}>Review {destinations[id].title}</a> · <time dateTime={day}>{day}</time></li>
           ))}</ul>

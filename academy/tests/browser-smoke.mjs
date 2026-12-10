@@ -633,7 +633,7 @@ try {
   const review = restored.locator("#review");
   await review.getByLabel("The large updates can overshoot useful positions.").check();
   await review.getByRole("button", { name: "Check my answer" }).click();
-  await review.getByText("First review complete.", { exact: true }).waitFor();
+  await review.getByText("Next review due", { exact: false }).waitFor();
   await restored.goto(new URL("progress/", home).href);
   assert.equal(await restored.getByRole("heading", { name: "Reviews due", exact: true }).count(), 0);
 
@@ -752,6 +752,37 @@ try {
   })).violations.map(({ id, impact }) => ({ id, impact })));
   assert.deepEqual(finderViolations, [], "Path Finder accessibility at 320 px");
   await finderContext.close();
+
+  const reviewContext = await browser.newContext({ viewport: { width: 320, height: 800 } });
+  reviewContext.setDefaultTimeout(10000);
+  const queuePage = await reviewContext.newPage();
+  await queuePage.clock.setFixedTime(new Date(2027, 0, 12, 14));
+  await queuePage.goto(new URL("progress/", home).href);
+  const overdue = Object.fromEntries([
+    ["gradient-descent", "2027-01-09"], ["sampling-gaps", "2027-01-10"], ["what-counts-as-ai", "2027-01-11"],
+  ].map(([id, reviewDue]) => [id, { attempts: [], prediction: "", reflection: "", lastSection: "", lastAccessed: "", reviewDue }]));
+  await queuePage.getByLabel("Import a Vector School backup").setInputFiles({
+    name: "review-fixture.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ version: 1, lessons: overdue })),
+  });
+  await queuePage.getByRole("link", { name: "Start a mixed review session" }).click();
+  await queuePage.getByRole("button", { name: "Start review", exact: true }).click();
+  await queuePage.getByRole("heading", { name: "Diagnose gradient descent", exact: true }).waitFor();
+  await queuePage.getByLabel("The original training data changed during the trial.", { exact: true }).check();
+  await queuePage.getByRole("button", { name: "Check my answer" }).click();
+  await queuePage.getByText("Next review due 2027-01-13.", { exact: true }).waitFor();
+  await queuePage.getByRole("button", { name: "Pause review" }).click();
+  await queuePage.getByRole("button", { name: "Resume review" }).waitFor();
+  await queuePage.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+  await reviewContext.setOffline(true);
+  await queuePage.reload();
+  await queuePage.getByRole("button", { name: "Resume review" }).click();
+  await queuePage.getByRole("heading", { name: "Who is missing from the data?", exact: true }).waitFor();
+  await queuePage.getByLabel("People who use the library but rarely go to the website.", { exact: true }).check();
+  await queuePage.getByRole("button", { name: "Check my answer" }).click();
+  await queuePage.getByText("Next review due 2027-01-15.", { exact: true }).waitFor();
+  await queuePage.getByRole("button", { name: "Next review" }).click();
+  await queuePage.getByRole("heading", { name: "What counts as AI?", exact: true }).waitFor();
+  await reviewContext.close();
 
   console.log("Static reading, 320px reflow, 2D and 3D equivalence, WebGL fallback, mastery, review, accessibility, resume, and both backup formats passed.");
 } finally {

@@ -15,6 +15,7 @@ const destinations = Object.fromEntries([
 <Layout title="My progress" description="Resume a lesson or back up the work saved in this browser.">
   <header class="intro">
     <h1>My progress</h1>
+    <a href={academyUrl("review")}>Open spaced review</a>
   </header>
   <div class="lesson">
     <ProgressTools destinations={destinations} client:load />

@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { emptyLesson, mergeProgress, nextReview, parseProgress, pendingReview, resumeLesson } from "../src/lib/progress-model.ts";
+import { addReviewAttempt, emptyLesson, mergeProgress, nextReview, parseProgress, pendingReview, resumeLesson, reviewSchedule } from "../src/lib/progress-model.ts";
 
 test("the first review is due on the next local calendar day", () => {
   assert.equal(nextReview(new Date(2026, 11, 31, 23, 45)), "2027-01-01");
@@ -71,9 +71,38 @@ test("project assessment backups preserve saved local evidence and reject invali
 });
 
 
-test("a first review stays due until a correct review attempt", () => {
+test("a legacy review answer seeds the first new interval", () => {
   const record = { ...emptyLesson(), reviewDue: "2026-12-11" };
-  const wrong = { itemId: "gradient-review-1", correct: false, at: "2026-12-11T18:00:00.000Z" };
-  assert.equal(pendingReview({ ...record, attempts: [wrong] }), "2026-12-11");
-  assert.equal(pendingReview({ ...record, attempts: [wrong, { ...wrong, correct: true }] }), undefined);
+  const answered = { itemId: "gradient-review-1", correct: true, at: new Date(2026, 11, 11, 12).toISOString() };
+  assert.equal(pendingReview({ ...record, attempts: [answered] }), "2026-12-14");
+});
+
+test("correct reviews use the fixed intervals and missed reviews return tomorrow", () => {
+  let lesson = { ...emptyLesson(), reviewDue: "2026-12-11" };
+  for (const [day, correct, due] of [
+    ["2026-12-11", true, "2026-12-14"],
+    ["2026-12-14", true, "2026-12-21"],
+    ["2026-12-21", false, "2026-12-22"],
+    ["2026-12-22", true, "2026-12-29"],
+    ["2026-12-29", true, "2027-01-19"],
+    ["2027-01-19", true, "2027-03-20"],
+    ["2027-03-20", true, "2027-05-19"],
+  ]) {
+    const attempt = { itemId: "gradient-review-1", correct, at: `${day}T18:00:00.000Z` };
+    lesson = addReviewAttempt(lesson, attempt, day);
+    assert.equal(pendingReview(lesson), due);
+    assert.equal(reviewSchedule(lesson).reviewedOn, day);
+    assert.equal(addReviewAttempt(lesson, attempt, day), lesson);
+  }
+  assert.equal(reviewSchedule(lesson).count, 7);
+});
+
+test("backup merge preserves the explicitly recorded review day", () => {
+  const lesson = { ...emptyLesson(), reviewDue: "2026-12-10" };
+  const answer = { itemId: "gradient-review-1", correct: true, at: "2026-12-11T01:00:00.000Z" };
+  const local = { version: 1, lessons: { descent: addReviewAttempt(lesson, answer, "2026-12-10") } };
+  const oldCopy = { version: 1, lessons: { descent: { ...lesson, attempts: [answer] } } };
+  const merged = mergeProgress(parseProgress(local), oldCopy);
+  assert.equal(merged.lessons.descent.attempts.length, 1);
+  assert.equal(pendingReview(merged.lessons.descent), "2026-12-13");
 });

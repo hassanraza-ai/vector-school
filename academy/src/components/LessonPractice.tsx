@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode, type SubmitEvent } from "react";
 import KnowledgeCheck, { type Question } from "./KnowledgeCheck";
 import { validateQuestions } from "../lib/assessment-validation";
-import { calendarDay, emptyLesson, nextReview, type Attempt, type LessonProgress } from "../lib/progress-model";
+import { addReviewAttempt, calendarDay, emptyLesson, nextReview, reviewSchedule, type Attempt, type LessonProgress } from "../lib/progress-model";
 import { isProgressTemporary, readProgress, writeProgress } from "../lib/progress";
 
 interface Props {
@@ -41,10 +41,11 @@ export default function LessonPractice({
   const [reflection, setReflection] = useState("");
   const [message, setMessage] = useState("");
   const [ready, setReady] = useState(false);
+  const [reviewFinishedHere, setReviewFinishedHere] = useState<Question>();
   const recallPassed = passedAny(lesson, retrievalQuestions);
   const transferPassed = passedAny(lesson, transferQuestions);
-  const reviewed = passedAny(lesson, reviewQuestions);
-  const reviewReady = Boolean(lesson.reviewDue && lesson.reviewDue <= calendarDay());
+  const review = reviewSchedule(lesson);
+  const reviewReady = Boolean(review && review.due <= calendarDay());
 
   useEffect(() => {
     let active = true;
@@ -95,6 +96,12 @@ export default function LessonPractice({
     void save(section, old => ({ ...old, attempts: [...old.attempts, attempt] }));
   }
 
+  function rememberReview(attempt: Attempt) {
+    setReviewFinishedHere(reviewQuestions.find(question => question.id === attempt.itemId));
+    const day = calendarDay();
+    void save("review", old => addReviewAttempt(old, attempt, day));
+  }
+
   function saveText(event: SubmitEvent<HTMLFormElement>, section: string, field: "prediction" | "reflection", value: string) {
     event.preventDefault();
     void save(section, previous => ({ ...previous, [field]: value.trim() }));
@@ -132,16 +139,14 @@ export default function LessonPractice({
         </p>
         <p role="status">{message}</p>
       </section>
-      {lesson.reviewDue && (
+      {review && (
         <section id="review" aria-labelledby="review-title">
           <h2 id="review-title">Review</h2>
-          {reviewed ? <p>First review complete.</p> : (
-            <>
-              <p>First review due <time dateTime={lesson.reviewDue}>{lesson.reviewDue}</time>.</p>
-              {reviewReady ? <KnowledgeCheck questions={reviewQuestions} onAttempt={attempt => rememberAttempt("review", attempt)} /> :
-                <p>Come back on the due date to retrieve the idea after a break.</p>}
-            </>
+          <p role="status">{review.reviewedOn ? "Next review due " : "First review due "}<time dateTime={review.due}>{review.due}</time>.</p>
+          {(reviewReady || reviewFinishedHere) && (
+            <KnowledgeCheck questions={[reviewFinishedHere ?? reviewQuestions[review.count % reviewQuestions.length]]} onAttempt={rememberReview} singleAttempt />
           )}
+          {!reviewReady && !reviewFinishedHere && <p>Come back on the due date to retrieve the idea after a break.</p>}
         </section>
       )}
     </div>

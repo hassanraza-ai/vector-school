@@ -3,7 +3,7 @@ import { copyFile, readdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
 const output = resolve("dist");
-const shellFiles = ["index.html", "404.html", "app.webmanifest", "icon.svg"];
+const shellFiles = ["index.html", "404.html", "app.webmanifest", "icon.svg", "review/index.html"];
 
 await copyFile("../brand.svg", resolve(output, "icon.svg"));
 const bundledFiles = await readdir(resolve(output, "_astro"));

@@ -3,6 +3,7 @@ export type Attempt = {
   correct: boolean;
   confidence?: number;
   at: string;
+  reviewDay?: string;
 };
 
 export type LessonProgress = {
@@ -40,9 +41,43 @@ export function nextReview(now = new Date()) {
   return calendarDay(due);
 }
 
+const reviewIntervals = [1, 3, 7, 21, 60];
+
+export function reviewSchedule(lesson: LessonProgress) {
+  if (!lesson.reviewDue) return undefined;
+  let due = lesson.reviewDue;
+  let stage = 0;
+  let reviewedOn: string | undefined;
+  let count = 0;
+  const reviews = lesson.attempts.filter(attempt => attempt.reviewDay || /-review-\d+$/.test(attempt.itemId))
+    .sort((a, b) => a.at.localeCompare(b.at));
+
+  for (const attempt of reviews) {
+    const day = attempt.reviewDay ?? calendarDay(new Date(attempt.at));
+    if (day < due) continue;
+    reviewedOn = day;
+    count++;
+    stage = attempt.correct ? Math.min(stage + 1, reviewIntervals.length - 1) : Math.max(0, stage - 1);
+    const date = new Date(`${day}T00:00:00.000Z`);
+    date.setUTCDate(date.getUTCDate() + (attempt.correct ? reviewIntervals[stage] : 1));
+    due = date.toISOString().slice(0, 10);
+  }
+  return { due, reviewedOn, count };
+}
+
 export function pendingReview(lesson: LessonProgress) {
-  if (!lesson.reviewDue || lesson.attempts.some(attempt => attempt.correct && /-review-\d+$/.test(attempt.itemId))) return undefined;
-  return lesson.reviewDue;
+  return reviewSchedule(lesson)?.due;
+}
+
+export function addReviewAttempt(lesson: LessonProgress, attempt: Attempt, day: string): LessonProgress {
+  const due = pendingReview(lesson);
+  if (!due || day < due) return lesson;
+  return {
+    ...lesson,
+    attempts: [...lesson.attempts, { ...attempt, reviewDay: day }],
+    lastAccessed: attempt.at,
+    lastSection: "review",
+  };
 }
 
 const lessonSections = new Set(["practice", "retrieval", "application", "reflection", "review", "lesson-notes"]);
@@ -82,6 +117,7 @@ function isAttempt(value: unknown): value is Attempt {
     typeof value.itemId === "string" && slug.test(value.itemId) &&
     typeof value.correct === "boolean" &&
     isTimestamp(value.at) &&
+    (value.reviewDay === undefined || isCalendarDay(value.reviewDay)) &&
     (value.confidence === undefined || value.confidence === 1 || value.confidence === 2 || value.confidence === 3);
 }
 
@@ -129,7 +165,8 @@ export function parseProgress(value: unknown): GuestProgress {
 function mergeLesson(current: LessonProgress, incoming: LessonProgress): LessonProgress {
   const attempts = new Map<string, Attempt>();
   for (const attempt of [...current.attempts, ...incoming.attempts]) {
-    attempts.set(`${attempt.itemId}:${attempt.at}:${attempt.correct}`, attempt);
+    const key = `${attempt.itemId}:${attempt.at}:${attempt.correct}`;
+    if (attempt.reviewDay || !attempts.get(key)?.reviewDay) attempts.set(key, attempt);
   }
   const latest = current.lastAccessed >= incoming.lastAccessed ? current : incoming;
   const reviewDue = [current.reviewDue, incoming.reviewDue].filter(Boolean).sort().at(0);
