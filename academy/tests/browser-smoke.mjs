@@ -76,7 +76,7 @@ try {
   const beginner = await foundations.newPage();
   await beginner.goto(home);
   await beginner.getByRole("link", { name: "AI Foundations", exact: true }).click();
-  await beginner.getByText("160 min of available lessons, plus project work.", { exact: true }).waitFor();
+  await beginner.getByText("200 min of available lessons, plus project work.", { exact: true }).waitFor();
   await beginner.getByRole("link", { name: "What counts as AI?", exact: true }).click();
   await beginner.getByText("No prior experience needed.", { exact: true }).waitFor();
   assert.ok(await beginner.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Foundations lesson fits at 320px");
@@ -156,8 +156,13 @@ try {
   await beginner.getByRole("link", { name: "Next · Verify a generated claim" }).click();
   await beginner.getByText("Compare your verification").click();
   await beginner.getByText("requires advance booking", { exact: false }).first().waitFor();
+  await beginner.getByRole("link", { name: "Next · Decide who bears the risk" }).click();
+  await beginner.getByRole("heading", { name: "Choose who owns the intervention", exact: true }).waitFor();
+  await beginner.getByRole("link", { name: "Next · Audit an AI use case" }).click();
+  await beginner.getByRole("link", { name: "Open capstone brief" }).click();
+  await beginner.getByRole("link", { name: "Download starter material" }).waitFor();
   await foundations.close();
-  console.log("Foundations sequencing, mobile layout, independent progress, labs, and responsible tool practice passed.");
+  console.log("Foundations route, accessible labs, responsible tool practice, and capstone handoff passed.");
 
   const context = await browser.newContext({ viewport: { width: 320, height: 800 }, reducedMotion: "reduce" });
   context.setDefaultTimeout(10000);

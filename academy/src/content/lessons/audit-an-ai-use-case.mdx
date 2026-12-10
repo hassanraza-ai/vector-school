@@ -1,0 +1,70 @@
+---
+title: Audit an AI use case
+summary: Turn a set of observed failures and safeguards into a recommendation someone can act on.
+module: ai-use-case-audit
+order: 2
+project: ai-use-case-audit
+level: L0
+priorLessons: [ai-risk-decisions, safe-prompting, verify-generated-claims]
+objectives:
+  - Defend a recommendation for an AI use case with test evidence, limitations, and a monitoring decision.
+prerequisites: []
+concepts: [baseline, verification, mitigation]
+estimatedMinutes: 20
+sources:
+  - title: AI for Everyone
+    url: https://www.deeplearning.ai/courses/ai-for-everyone
+    use: Context for evaluating realistic AI projects and their likely effects.
+version: 0.1.0
+status: preview
+---
+
+import LessonPractice from "../../components/LessonPractice";
+import { auditEvidence } from "../../lib/responsible-questions";
+
+## Quick check
+
+<details>
+  <summary>Why include a baseline when comparing a proposed AI tool?</summary>
+  <p>It shows what the existing process can achieve and gives you a basis for judging whether a new tool is worthwhile.</p>
+</details>
+
+<details>
+  <summary>A test misses an affected group. What belongs in the report?</summary>
+  <p>State what is known from the tested cases, who is missing, and what evidence would reduce the uncertainty.</p>
+</details>
+
+## Why this matters
+
+A reviewer has to decide whether to pilot a tool, limit its scope, or keep the current process. Give them enough evidence to evaluate your reasoning.
+
+## Build a short audit
+
+1. State the intended use and the **baseline**, such as a policy page or staff response.
+2. Collect representative questions, including ambiguous cases and situations that require escalation.
+3. Verify each claim against a reference. Record outcomes and consequences.
+4. Explain who is affected, what the team should change, and who owns the correction.
+5. State the recommended scope, what evidence would change your mind, and when the trial should stop.
+
+## Work through a decision
+
+A fictional visitor information tool correctly answers four opening-hours questions and invents an exception for a visitor needing assistance. The four successes support a narrow scheduling trial. The exception case supports a separate safeguard. A reviewer could recommend a small trial for general information after adding a staff escalation route and confirming that exception cases consistently reach it.
+
+<LessonPractice
+  client:load
+  lessonId="audit-an-ai-use-case"
+  practiceTitle="Explain what the evidence supports"
+  predictionPrompt="A pilot passes the straightforward questions but fails an exception that could affect access. Which use would you consider first?"
+  reflectionPrompt="Write a recommendation with one condition, one uncertainty, and a stop rule."
+  {...auditEvidence}
+>
+  <p>Imagine a tool that knows the location of returned items but misses questions about damaged equipment. Decide what the tool can safely answer, which existing process you would compare it with, and what event would stop a pilot.</p>
+  <details>
+    <summary>Compare with a sample decision</summary>
+    <p>Consider a trial for location questions if mapped locations are verified and the current staff process is the comparison. Route damage reports to staff. Stop or narrow the trial if it handles a damage case as a routine return.</p>
+  </details>
+</LessonPractice>
+
+## Continue to the capstone
+
+Use the audit brief and the starter material from the AI Foundations project to produce and score your own evidence.

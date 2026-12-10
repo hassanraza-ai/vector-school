@@ -1,0 +1,65 @@
+---
+title: Decide who bears the risk
+summary: Identify who benefits, who could be harmed, and who can intervene when an AI tool is wrong.
+module: ai-use-case-audit
+order: 1
+level: L0
+priorLessons: [verify-generated-claims]
+objectives:
+  - Write a risk entry that links a likely failure to an affected group, an owner, and a mitigation.
+prerequisites: []
+concepts: [stakeholder, mitigation]
+estimatedMinutes: 20
+sources:
+  - title: AI for Everyone
+    url: https://www.deeplearning.ai/courses/ai-for-everyone
+    use: Introduces opportunities, limits, and social impacts of using AI.
+version: 0.1.0
+status: preview
+---
+
+import LessonPractice from "../../components/LessonPractice";
+import { stakeholderEvidence } from "../../lib/responsible-questions";
+
+## Quick check
+
+<details>
+  <summary>A clinic proposes automated appointment reminders. Who could be affected besides the clinic manager?</summary>
+  <p>Patients, staff who handle changes, and people whose preferred contact method is not supported could be affected.</p>
+</details>
+
+<details>
+  <summary>What is a mitigation you can test?</summary>
+  <p>“Send requests for exceptions to a named staff queue” can be observed and tested.</p>
+</details>
+
+## Why this matters
+
+An AI tool can save time for staff and create new burdens for people who need help. Identify the consequences for different groups before recommending a pilot.
+
+## Link risks to interventions
+
+A **stakeholder** is a person or group affected by the decision. Include people who maintain the tool and people whose requests it handles. For each likely failure, name the affected group, the possible consequence, what you know, and what remains uncertain.
+
+A **mitigation** reduces the chance or impact of a failure. Assign someone who can actually intervene. State how to check the mitigation and what outcome would make the team pause.
+
+Depending on the use case, also consider consent and data provenance, accessibility, exposure to misuse, extra labor, resource use, and obligations the organization needs to verify.
+
+## Work through a risk entry
+
+A library answer tool could give a generic reply to a visitor who needs an accessibility arrangement. That person may make an unnecessary trip. A proposed mitigation routes individual arrangements to staff and gives a working contact method. The service lead owns the check. Before the pilot, test representative accessibility questions and pause if a supported escalation case is answered with a fabricated arrangement.
+
+<LessonPractice
+  client:load
+  lessonId="ai-risk-decisions"
+  practiceTitle="Choose who owns the intervention"
+  predictionPrompt="A tool writes messages about missed recycling collection. Who could be affected if it assumes everyone has access to the same online form?"
+  reflectionPrompt="Write your risk entry with the affected group, failure, mitigation, owner, and an observable pause criterion."
+  {...stakeholderEvidence}
+>
+  <p>A city wants a tool to answer recycling questions. One neighborhood has different collection rules. Draft a mitigation that addresses the source of the discrepancy and gives residents a route to help.</p>
+  <details>
+    <summary>Compare with a sample risk entry</summary>
+    <p>Affected group: residents of that neighborhood. Failure: generic answers point to the wrong collection rules. Public works owns a verified neighborhood-specific lookup and a staff escalation route. Pause if the pilot gives an unsupported collection date for a verified test address.</p>
+  </details>
+</LessonPractice>

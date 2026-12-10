@@ -167,4 +167,22 @@ export const glossary = {
     example: "A model predicting the next token can be masked from reading later positions.",
     related: ["attention"],
   },
+  stakeholder: {
+    name: "Stakeholder",
+    definition: "A person or group affected by a decision or responsible for part of it.",
+    example: "People who need a library’s accessibility support are affected by a new automated help tool.",
+    related: ["mitigation", "sampling-bias"],
+  },
+  mitigation: {
+    name: "Mitigation",
+    definition: "An action that reduces the chance or impact of a failure.",
+    example: "Route requests about individual accessibility arrangements to staff.",
+    related: ["stakeholder", "verification"],
+  },
+  baseline: {
+    name: "Baseline",
+    definition: "A reference method or result used to compare a new approach.",
+    example: "Compare an automated help tool with the existing policy page and staff escalation.",
+    related: ["generalization", "verification"],
+  },
 } as const;

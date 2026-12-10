@@ -9,6 +9,7 @@ export async function loadCurriculum() {
     getCollection("projects"),
   ]);
   const pathIds = new Set(paths.map(path => path.id));
+  const projectsById = new Map(projects.map(project => [project.id, project]));
   const moduleIds = new Set(modules.map(module => module.id));
   validateSequence(paths.map(({ id, data }) => ({ id, order: data.order, parent: "paths" })));
   validateSequence(modules.map(({ id, data }) => ({ id, order: data.order, parent: data.path.id })));
@@ -19,6 +20,9 @@ export async function loadCurriculum() {
   }
   for (const lesson of lessons) {
     if (!moduleIds.has(lesson.data.module.id)) throw new Error(`Lesson ${lesson.id} references missing module ${lesson.data.module.id}.`);
+    if (lesson.data.project && !projectsById.has(lesson.data.project.id)) {
+      throw new Error(`Lesson ${lesson.id} references missing project ${lesson.data.project.id}.`);
+    }
   }
   validatePrerequisites(new Map(lessons.map(lesson => [
     lesson.id,

@@ -38,6 +38,7 @@ const lessons = defineCollection({
     summary: required,
     module: reference("modules"),
     priorLessons: z.array(reference("lessons")).default([]),
+    project: reference("projects").optional(),
     order: z.number().int().positive(),
     level: z.enum(["L0", "L1", "L2", "L3", "L4", "L5"]),
     objectives: z.array(required).min(1).max(4),
