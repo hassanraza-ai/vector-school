@@ -1,0 +1,34 @@
+<details class="display-preferences" id="display-preferences" hidden>
+  <summary>Reading preferences</summary>
+  <div>
+    <label for="academy-theme">Color theme</label>
+    <select id="academy-theme">
+      <option value="system">Use device setting</option>
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+      <option value="contrast">High contrast</option>
+    </select>
+    <label class="inline-control"><input type="checkbox" id="academy-spacing" /> Increase text spacing</label>
+  </div>
+</details>
+<script>
+  const preferences = document.querySelector<HTMLElement>("#display-preferences");
+  const theme = document.querySelector<HTMLSelectElement>("#academy-theme");
+  const spacing = document.querySelector<HTMLInputElement>("#academy-spacing");
+  const root = document.documentElement;
+
+  if (preferences && theme && spacing) {
+    theme.value = root.dataset.theme ?? "system";
+    spacing.checked = root.dataset.spacing === "loose";
+    preferences.hidden = false;
+
+    theme.addEventListener("change", () => {
+      root.dataset.theme = theme.value;
+      try { localStorage.setItem("vector-school.academy.theme", theme.value); } catch {}
+    });
+    spacing.addEventListener("change", () => {
+      root.dataset.spacing = spacing.checked ? "loose" : "normal";
+      try { localStorage.setItem("vector-school.academy.spacing", root.dataset.spacing); } catch {}
+    });
+  }
+</script>

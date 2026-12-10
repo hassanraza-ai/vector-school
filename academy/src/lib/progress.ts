@@ -97,12 +97,16 @@ export function saveLegacyBackup(backup: LegacyBackup) {
   return updateStored(legacyKey, readLegacyValue, current => addLegacyBackup(current, backup));
 }
 
-export async function resetProgress(): Promise<void> {
+export async function resetProgress(key = progressKey): Promise<void> {
   const db = await openDatabase();
   return new Promise((resolve, reject) => {
     const transaction = db.transaction(storeName, "readwrite");
     transaction.onabort = () => reject(transaction.error ?? new Error("Progress could not be reset."));
     transaction.oncomplete = () => resolve();
-    transaction.objectStore(storeName).delete(progressKey);
+    transaction.objectStore(storeName).delete(key);
   });
+}
+
+export function clearLegacyArchive() {
+  return resetProgress(legacyKey);
 }

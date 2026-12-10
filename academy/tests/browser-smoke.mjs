@@ -112,7 +112,7 @@ try {
 
   await beginner.getByRole("link", { name: "Next · Who is missing from the data?" }).click();
   await beginner.getByRole("heading", { name: "Who is missing from the data?" }).waitFor();
-  await beginner.getByRole("link", { name: "What counts as AI?", exact: true }).waitFor();
+  await beginner.locator("article").getByRole("link", { name: "What counts as AI?", exact: true }).waitFor();
   await beginner.getByText("Recall to do · Application to do.", { exact: false }).waitFor();
   await beginner.getByLabel("A transit survey covers weekday mornings", { exact: false }).fill("Weekend riders may be missing.");
   await beginner.getByRole("button", { name: "Save prediction" }).click();
@@ -204,6 +204,31 @@ try {
   await beginner.getByRole("link", { name: "Download starter material" }).waitFor();
   await foundations.close();
   console.log("Foundations route, accessible labs, responsible tool practice, and capstone handoff passed.");
+
+  const desktop = await browser.newContext({ viewport: { width: 1300, height: 850 }, colorScheme: "light" });
+  desktop.setDefaultTimeout(10000);
+  const reader = await desktop.newPage();
+  await reader.goto(lesson);
+  await reader.getByRole("button", { name: "Focus mode" }).click();
+  assert.equal(await reader.getByRole("button", { name: "Focus mode" }).getAttribute("aria-pressed"), "true");
+  assert.equal(await reader.locator("#lesson-outline").isVisible(), false);
+  await reader.getByRole("button", { name: "Focus mode" }).click();
+  assert.equal(await reader.locator("#lesson-outline").isVisible(), true);
+
+  await reader.getByText("Reading preferences", { exact: true }).click();
+  await reader.getByLabel("Color theme", { exact: true }).selectOption("dark");
+  await reader.getByLabel("Increase text spacing", { exact: true }).check();
+  assert.equal(await reader.locator("html").getAttribute("data-theme"), "dark");
+  await reader.reload();
+  assert.equal(await reader.locator("html").getAttribute("data-theme"), "dark");
+  assert.equal(await reader.locator("html").getAttribute("data-spacing"), "loose");
+  await reader.addScriptTag({ path: require.resolve("axe-core") });
+  const darkContrast = await reader.evaluate(() => window.axe.run({ runOnly: ["color-contrast"] }));
+  assert.deepEqual(darkContrast.violations.map(({ id }) => id), [], "dark theme contrast");
+  await reader.getByText("Reading preferences", { exact: true }).click();
+  await reader.getByLabel("Color theme", { exact: true }).selectOption("contrast");
+  assert.equal(await reader.locator("html").getAttribute("data-theme"), "contrast");
+  await desktop.close();
 
   const context = await browser.newContext({ viewport: { width: 320, height: 800 }, reducedMotion: "reduce" });
   context.setDefaultTimeout(10000);
@@ -303,6 +328,14 @@ try {
   }));
   assert.deepEqual(violations.map(({ id, impact }) => ({ id, impact })), [], "automated lesson accessibility");
 
+  await page.getByRole("link", { name: "Notes", exact: true }).click();
+  const notes = page.getByLabel("Notes for this lesson");
+  await notes.fill("Compare the two runs at the same start and momentum.");
+  await page.getByRole("button", { name: "Save notes" }).click();
+  await page.getByText("Notes saved in this browser.", { exact: true }).waitFor();
+  await page.reload();
+  await notes.scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => document.querySelector("#private-lesson-notes")?.value === "Compare the two runs at the same start and momentum.");
   await page.goto(home);
   assert.equal(await page.getByRole("link", { name: "Resume your lesson" }).getAttribute("href"), `${base}lessons/gradient-descent/#reflection`);
   await page.getByRole("link", { name: "My progress", exact: true }).click();
@@ -311,6 +344,7 @@ try {
   const download = await downloadPromise;
   const backup = await readFile(await download.path());
   assert.equal(JSON.parse(backup).lessons["gradient-descent"].attempts.length, 3);
+  assert.equal(JSON.parse(backup).lessons["gradient-descent"].notes, "Compare the two runs at the same start and momentum.");
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   await context.setOffline(true);
   await page.goto(lesson);
@@ -352,6 +386,13 @@ try {
   await restored.getByRole("listitem").filter({ hasText: "Imported · 2 lessons · 1 project" })
     .getByRole("button", { name: "Download original backup" }).click();
   assert.deepEqual(JSON.parse(await readFile(await (await archivedDownload).path())), importedOriginal);
+  assert.equal(await restored.evaluate(() => localStorage.getItem("vector-school.progress.v1")), original.toString("utf8"));
+
+  await restored.getByRole("button", { name: "Remove archived copies…" }).click();
+  await restored.getByRole("button", { name: "Clear archived copies" }).click();
+  await restored.getByText("Archived backup copies cleared from the academy.", { exact: true }).waitFor();
+  await restored.reload();
+  assert.equal(await restored.getByRole("button", { name: "Download original backup" }).count(), 0);
   assert.equal(await restored.evaluate(() => localStorage.getItem("vector-school.progress.v1")), original.toString("utf8"));
 
   await restored.getByRole("link", { name: "Diagnose gradient descent" }).click();

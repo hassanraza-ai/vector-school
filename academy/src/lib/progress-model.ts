@@ -9,6 +9,7 @@ export type LessonProgress = {
   attempts: Attempt[];
   prediction: string;
   reflection: string;
+  notes?: string;
   lastSection: string;
   lastAccessed: string;
   reviewDue?: string;
@@ -53,6 +54,7 @@ function isLesson(value: unknown): value is LessonProgress {
     Array.isArray(value.attempts) && value.attempts.every(isAttempt) &&
     typeof value.prediction === "string" && value.prediction.length <= 1000 &&
     typeof value.reflection === "string" && value.reflection.length <= 1000 &&
+    (value.notes === undefined || typeof value.notes === "string" && value.notes.length <= 4000) &&
     typeof value.lastAccessed === "string" && (value.lastAccessed === "" || isoDate.test(value.lastAccessed)) &&
     typeof value.lastSection === "string" && (value.lastSection === "" || slug.test(value.lastSection)) &&
     (value.reviewDue === undefined || typeof value.reviewDue === "string" && dueDate.test(value.reviewDue));
@@ -82,6 +84,7 @@ function mergeLesson(current: LessonProgress, incoming: LessonProgress): LessonP
     lastSection: latest.lastSection,
     prediction: current.prediction || incoming.prediction,
     reflection: current.reflection || incoming.reflection,
+    notes: current.notes || incoming.notes,
     attempts: [...attempts.values()].sort((a, b) => a.at.localeCompare(b.at)),
     reviewDue,
   };

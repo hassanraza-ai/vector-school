@@ -1,5 +1,5 @@
 import { useEffect, useState, type ChangeEvent } from "react";
-import { readLegacyBackups, readProgress, resetProgress, saveLegacyBackup, writeProgress } from "../lib/progress";
+import { clearLegacyArchive, readLegacyBackups, readProgress, resetProgress, saveLegacyBackup, writeProgress } from "../lib/progress";
 import { emptyProgress, mergeProgress, parseProgress, type GuestProgress } from "../lib/progress-model";
 import { isLegacyProgress, legacyBackup, originalProgressKey, type LegacyBackup } from "../lib/legacy-progress";
 
@@ -23,6 +23,7 @@ export default function ProgressTools({ destinations }: Props) {
   const [status, setStatus] = useState("");
   const [ready, setReady] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [confirmArchiveReset, setConfirmArchiveReset] = useState(false);
   const [busy, setBusy] = useState(false);
   const records = Object.entries(data.lessons)
     .filter(([id]) => Object.hasOwn(destinations, id))
@@ -46,6 +47,7 @@ export default function ProgressTools({ destinations }: Props) {
       try {
         const saved = await readLegacyBackups();
         if (active) setArchives(saved);
+        if (window.localStorage.getItem("vector-school.academy.skip-original-copy") === "1") return;
         const original = window.localStorage.getItem(originalProgressKey);
         if (original) {
           const copied = await saveLegacyBackup(legacyBackup(JSON.parse(original), "browser"));
@@ -88,6 +90,21 @@ export default function ProgressTools({ destinations }: Props) {
       setStatus("Backup imported. Existing notes were preserved.");
     } catch (error) {
       setStatus(error instanceof SyntaxError ? "The file is not valid JSON." : error instanceof Error ? error.message : "Could not import this backup.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function clearArchive() {
+    setBusy(true);
+    try {
+      window.localStorage.setItem("vector-school.academy.skip-original-copy", "1");
+      await clearLegacyArchive();
+      setArchives([]);
+      setConfirmArchiveReset(false);
+      setArchiveStatus("Archived backup copies cleared from the academy.");
+    } catch {
+      setArchiveStatus("Could not clear the archive.");
     } finally {
       setBusy(false);
     }
@@ -147,6 +164,14 @@ export default function ProgressTools({ destinations }: Props) {
             </li>
           ))}
         </ul>
+        {archives.length > 0 && (
+          confirmArchiveReset ? (
+            <div className="button-row">
+              <button type="button" onClick={() => void clearArchive()} disabled={busy}>Clear archived copies</button>
+              <button type="button" onClick={() => setConfirmArchiveReset(false)} disabled={busy}>Cancel archive removal</button>
+            </div>
+          ) : <button type="button" onClick={() => setConfirmArchiveReset(true)} disabled={busy}>Remove archived copies…</button>
+        )}
         <p role="status">{archiveStatus}</p>
       </section>
       <section className="card progress-card">

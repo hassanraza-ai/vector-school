@@ -1,4 +1,5 @@
 ---
+import DisplayPreferences from "./DisplayPreferences.astro";
 import { academyUrl } from "../lib/routes";
 import "../styles/global.css";
 
@@ -19,6 +20,14 @@ const offlineWorker = import.meta.env.PROD ? `${home}service-worker.js` : "";
     <meta name="description" content={description} />
     <meta name="theme-color" content="#f6f5ef" />
     <title>{title} · Vector School</title>
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem("vector-school.academy.theme");
+        const spacing = localStorage.getItem("vector-school.academy.spacing");
+        if (["light", "dark", "contrast"].includes(theme)) document.documentElement.dataset.theme = theme;
+        if (spacing === "loose") document.documentElement.dataset.spacing = spacing;
+      } catch {}
+    </script>
     {offlineWorker && (
       <>
         <link rel="manifest" href={`${home}app.webmanifest`} />
@@ -51,7 +60,9 @@ const offlineWorker = import.meta.env.PROD ? `${home}service-worker.js` : "";
     </main>
     <footer class="container site-footer">
       <a href={academyUrl("sources")}>Sources and corrections</a>
+      <a href={academyUrl("privacy")}>Privacy and progress</a>
       <a href="https://github.com/hassanraza-ai/vector-school">Vector School on GitHub</a>
+      <DisplayPreferences />
     </footer>
     <script>
       document.addEventListener("keydown", event => {

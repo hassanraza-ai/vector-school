@@ -1,6 +1,7 @@
 ---
 import { getCollection, getEntry, render } from "astro:content";
 import Layout from "../../components/Layout.astro";
+import LessonNotes from "../../components/LessonNotes";
 import { academyUrl } from "../../lib/routes";
 import { glossary } from "../../lib/glossary";
 import { assessments } from "../../lib/module-assessments";
@@ -42,7 +43,22 @@ const terms = data.concepts.flatMap(id => Object.hasOwn(glossary, id) ? [{ id, .
     <a href={academyUrl(`modules/${module.id}`)}>{module.data.title}</a>
     <span aria-current="page">{data.title}</span>
   </nav>
-  <article class="lesson" data-pagefind-body>
+  <button id="lesson-focus-toggle" type="button" aria-pressed="false" hidden>Focus mode</button>
+  <div class="lesson-layout">
+    <aside class="lesson-outline" id="lesson-outline" aria-labelledby="outline-title">
+      <h2 id="outline-title">Path outline</h2>
+      {pathModules.map(entry => (
+        <details open={entry.id === module.id}>
+          <summary>{entry.data.title}</summary>
+          <ol>
+            {sequence.filter(candidate => candidate.data.module.id === entry.id).map(candidate => (
+              <li><a href={academyUrl(`lessons/${candidate.id}`)} aria-current={candidate.id === lesson.id ? "page" : undefined}>{candidate.data.title}</a></li>
+            ))}
+          </ol>
+        </details>
+      ))}
+    </aside>
+    <article class="lesson" data-pagefind-body>
     <header class="intro">
       <p class="label">{module.data.title} · {data.estimatedMinutes} min</p>
       <h1 data-pagefind-meta="title">{data.title}</h1>
@@ -60,7 +76,7 @@ const terms = data.concepts.flatMap(id => Object.hasOwn(glossary, id) ? [{ id, .
     </section>
     <Content />
     {terms.length > 0 && (
-      <section class="references" aria-labelledby="terms-title">
+      <section class="references" id="lesson-terms" aria-labelledby="terms-title">
         <h2 id="terms-title">Lesson vocabulary</h2>
         {terms.map(term => (
           <details>
@@ -72,18 +88,44 @@ const terms = data.concepts.flatMap(id => Object.hasOwn(glossary, id) ? [{ id, .
         ))}
       </section>
     )}
-    <section class="references">
+    <section class="references" id="lesson-references">
       <h2>References</h2>
       <ul>{data.sources.map(source => <li>{source.use} <a href={source.url}>{source.title}</a></li>)}</ul>
       {data.status === "reviewed" ? <p>Reviewed {data.lastReviewed} by {data.reviewers.join(", ")}.</p> : <p>Preview lesson awaiting independent review.</p>}
       <a href={correction.href}>Report a lesson correction</a>
     </section>
-    <nav class="lesson-navigation" aria-label="Lesson navigation">
+    <nav id="lesson-next" class="lesson-navigation" aria-label="Lesson navigation">
       {previous && <a href={academyUrl(`lessons/${previous.id}`)}>Previous · {previous.data.title}</a>}
       {next && <a href={academyUrl(`lessons/${next.id}`)}>Next · {next.data.title}</a>}
       {Object.hasOwn(assessments, module.id) && next?.data.module.id !== module.id && <a href={`${academyUrl(`modules/${module.id}`)}#mastery-check`}>Take the module check</a>}
       {project && <a class="button" href={academyUrl(`projects/${project.id}`)}>Open capstone brief</a>}
       <a href={academyUrl(`modules/${module.id}`)}>Return to {module.data.title.toLowerCase()}</a>
     </nav>
-  </article>
+    </article>
+    <aside class="lesson-toolbox" id="lesson-notes" aria-labelledby="tools-title">
+      <h2 id="tools-title">Your lesson</h2>
+      <nav aria-label="Jump to lesson resources">
+        <a href="#practice">Practice</a>
+        {terms.length > 0 && <a href="#lesson-terms">Lesson vocabulary</a>}
+        <a href="#lesson-references">References</a>
+      </nav>
+      <LessonNotes id={lesson.id} client:visible />
+    </aside>
+  </div>
+  <nav class="lesson-mobile" aria-label="Quick lesson navigation">
+    <a href="#lesson-outline">Outline</a>
+    <a href="#lesson-notes">Notes</a>
+    {next ? <a href={academyUrl(`lessons/${next.id}`)}>Next</a> : <a href="#lesson-next">What’s next</a>}
+  </nav>
+  <script>
+    const toggle = document.querySelector<HTMLButtonElement>("#lesson-focus-toggle");
+    const layout = document.querySelector(".lesson-layout");
+    if (toggle && layout) {
+      toggle.hidden = false;
+      toggle.addEventListener("click", () => {
+        const active = layout.classList.toggle("lesson-focus");
+        toggle.setAttribute("aria-pressed", String(active));
+      });
+    }
+  </script>
 </Layout>
