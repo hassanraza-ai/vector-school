@@ -14,7 +14,8 @@
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
     "test:browser": "node tests/browser-smoke.mjs",
     "package:preview": "node scripts/package-preview.mjs",
-    "test:budgets": "node scripts/check-budgets.mjs"
+    "test:budgets": "node scripts/check-budgets.mjs",
+    "test:performance": "node tests/mobile-performance.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "8.1.6",

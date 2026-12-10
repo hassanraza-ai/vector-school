@@ -1,4 +1,4 @@
-import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
 const source = resolve("..");
@@ -14,5 +14,6 @@ if (process.env.ACADEMY_BASE_PATH && process.env.ACADEMY_BASE_PATH !== "/vector-
   throw new Error("Build with the default academy base path before packaging the combined preview.");
 }
 await cp("dist", resolve(output, "academy"), { recursive: true });
+await copyFile("dist/404.html", resolve(output, "404.html"));
 await writeFile(resolve(output, ".nojekyll"), "");
 console.log("Combined preview staged at .preview/vector-school/");

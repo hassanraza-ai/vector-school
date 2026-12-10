@@ -1,43 +1,14 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { createServer } from "node:http";
 import { createRequire } from "node:module";
-import { resolve, sep } from "node:path";
 import { chromium } from "playwright";
 
+import { base, school, servePreview } from "./preview-server.mjs";
+
 const require = createRequire(import.meta.url);
-const preview = resolve(".preview");
-const school = "/vector-school/";
-const base = "/vector-school/academy/";
-const contentTypes = {
-  html: "text/html", js: "text/javascript", css: "text/css", svg: "image/svg+xml",
-  csv: "text/csv", md: "text/markdown", py: "text/plain", txt: "text/plain", webmanifest: "application/manifest+json", wasm: "application/wasm",
-};
 const fixture = new URL("fixtures/vector-school-progress-v1.json", import.meta.url);
-
-const server = createServer(async (request, response) => {
-  const url = new URL(request.url, "http://localhost");
-  if (!url.pathname.startsWith(school)) {
-    response.writeHead(404).end();
-    return;
-  }
-
-  const path = resolve(preview, url.pathname.slice(1) + (url.pathname.endsWith("/") ? "index.html" : ""));
-  if (!path.startsWith(preview + sep)) {
-    response.writeHead(404).end();
-    return;
-  }
-  try {
-    const body = await readFile(path);
-    const extension = path.split(".").at(-1);
-    response.writeHead(200, { "Content-Type": contentTypes[extension] || "application/octet-stream" }).end(body);
-  } catch {
-    response.writeHead(404).end();
-  }
-});
-
-await new Promise(resolveListening => server.listen(0, "127.0.0.1", resolveListening));
-const home = `http://127.0.0.1:${server.address().port}${base}`;
+const preview = await servePreview();
+const home = preview.home;
 const lesson = new URL("lessons/gradient-descent/", home).href;
 
 let browser;
@@ -69,6 +40,9 @@ try {
   const staticContext = await browser.newContext({ javaScriptEnabled: false });
   staticContext.setDefaultTimeout(10000);
   const staticPage = await staticContext.newPage();
+  const missing = await staticPage.goto(new URL("lessons/no-such-lesson/", home).href);
+  assert.equal(missing.status(), 404);
+  await staticPage.getByRole("heading", { name: "Page unavailable" }).waitFor();
   await staticPage.goto(lesson);
   await staticPage.getByRole("heading", { name: "Diagnose gradient descent" }).waitFor();
   await staticPage.getByText("Use the table and example without running the lab").click();
@@ -486,5 +460,5 @@ try {
   console.log("Static reading, 320px reflow, 2D and 3D equivalence, WebGL fallback, mastery, review, accessibility, resume, and both backup formats passed.");
 } finally {
   await browser?.close();
-  await new Promise((resolveClosing, reject) => server.close(error => error ? reject(error) : resolveClosing()));
+  await preview.close();
 }

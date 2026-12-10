@@ -1,0 +1,48 @@
+import { readFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import { resolve, sep } from "node:path";
+
+export const school = "/vector-school/";
+export const base = school + "academy/";
+const contentTypes = {
+  html: "text/html", js: "text/javascript", css: "text/css", svg: "image/svg+xml",
+  csv: "text/csv", md: "text/markdown", py: "text/plain", txt: "text/plain",
+  webmanifest: "application/manifest+json", wasm: "application/wasm",
+};
+
+export async function servePreview(directory = ".preview") {
+  const preview = resolve(directory);
+  const server = createServer(async (request, response) => {
+    const url = new URL(request.url, "http://localhost");
+    const suffix = url.pathname.endsWith("/") ? "index.html" : "";
+    const file = resolve(preview, url.pathname.slice(1) + suffix);
+    if (!url.pathname.startsWith(school) || !file.startsWith(preview + sep)) {
+      response.writeHead(404).end();
+      return;
+    }
+
+    try {
+      const body = await readFile(file);
+      const extension = file.split(".").at(-1);
+      response.writeHead(200, { "Content-Type": contentTypes[extension] || "application/octet-stream" }).end(body);
+    } catch {
+      if (url.pathname.startsWith(base) && request.headers["sec-fetch-mode"] === "navigate") {
+        try {
+          const page = await readFile(resolve(preview, base.slice(1), "404.html"));
+          response.writeHead(404, { "Content-Type": contentTypes.html }).end(page);
+          return;
+        } catch {}
+      }
+      response.writeHead(404).end();
+    }
+  });
+
+  await new Promise((resolveListening, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", resolveListening);
+  });
+  return {
+    home: `http://127.0.0.1:${server.address().port}${base}`,
+    close: () => new Promise((resolveClosing, reject) => server.close(error => error ? reject(error) : resolveClosing())),
+  };
+}
