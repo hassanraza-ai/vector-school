@@ -5,6 +5,7 @@ import Layout from "../../components/Layout.astro";
 import ProjectAssessment from "../../components/ProjectAssessment";
 import { rubricLevels } from "../../lib/progress-model";
 import { academyUrl } from "../../lib/routes";
+import { academyIssue } from "../../lib/issues";
 
 export async function getStaticPaths() {
   const { projects } = await loadCurriculum();
@@ -20,9 +21,12 @@ const path = await getEntry(data.path);
 if (!path) throw new Error(`Missing path for project ${project.id}`);
 const { Content } = await render(project);
 const criteria = data.rubric.map(row => ({ id: row.id, label: row.criterion }));
-const submission = new URL("https://github.com/hassanraza-ai/vector-school/issues/new");
-submission.searchParams.set("template", "academy-project.yml");
-submission.searchParams.set("title", `Academy project · ${data.title}`);
+const submission = academyIssue(
+  "project",
+  `Academy project · ${data.title}`,
+  { project: data.title },
+  `## Capstone\n${data.title}\n\n## Public repository or write-up\n\n## Evidence and limits\n\n## Optional showcase\nContact me here about featuring this work? No\n`,
+);
 ---
 <Layout title={data.title} description={data.summary}>
   <nav class="crumbs" aria-label="Breadcrumb">
@@ -55,7 +59,7 @@ submission.searchParams.set("title", `Academy project · ${data.title}`);
     <section class="lesson references">
       <h2>Share your project</h2>
       <p>Sharing is optional. If you choose to post, link a repository or public write-up with your evaluation evidence and limitations. Keep private work and personal data out of the public issue.</p>
-      <a href={submission.href}>Open the GitHub submission form</a>
+      <a href={submission}>Open the GitHub submission form</a>
     </section>
   </article>
 </Layout>

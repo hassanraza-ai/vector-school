@@ -325,7 +325,10 @@ try {
   const capstoneExport = beginner.waitForEvent("download");
   await beginner.getByRole("button", { name: "Download self-assessment" }).click();
   assert.equal(JSON.parse(await readFile(await (await capstoneExport).path())).levels.scope, "proficient");
-  assert.match(await beginner.getByRole("link", { name: "Open the GitHub submission form" }).getAttribute("href"), /template=academy-project.yml/);
+  const capstoneIssue = new URL(await beginner.getByRole("link", { name: "Open the GitHub submission form" }).getAttribute("href"));
+  assert.equal(capstoneIssue.pathname, "/hassanraza-ai/vector-school/issues/new");
+  assert.match(capstoneIssue.searchParams.get("body"), /Contact me here about featuring this work\? No/);
+  assert.ok(!capstoneIssue.href.includes("My+draft"), "Private capstone notes stay out of the draft issue");
   await beginner.goto(new URL("modules/ml-evaluation/#mastery-check", home).href);
   const mlCheck = beginner.locator("#mastery-check");
   for (const answer of [
@@ -442,6 +445,8 @@ try {
   assert.equal(await page.getByRole("link", { name: "Start AI Foundations", exact: true }).getAttribute("href"), `${base}lessons/what-counts-as-ai/`);
   await page.getByRole("link", { name: "Try Gradient Descent", exact: true }).click();
   await page.getByRole("heading", { name: "Diagnose gradient descent" }).waitFor();
+  const correction = new URL(await page.getByRole("link", { name: "Report a lesson correction" }).getAttribute("href"));
+  assert.match(correction.searchParams.get("body"), /Diagnose gradient descent \(gradient-descent\)\nVersion \d+\.\d+\.\d+/);
   const reflow = await page.evaluate(() => ({
     page: document.documentElement.scrollWidth,
     viewport: innerWidth,

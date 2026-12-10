@@ -2,9 +2,14 @@
 import { getCollection } from "astro:content";
 import Layout from "../components/Layout.astro";
 import { academyUrl } from "../lib/routes";
+import { academyIssue } from "../lib/issues";
 
 const paths = (await getCollection("paths")).sort((a, b) => a.data.order - b.data.order);
 const lessons = await getCollection("lessons");
+const correction = academyIssue(
+  "content", "Academy content correction", {},
+  "## Page and version\n\n## What should we review?\n\n## Reference or evidence\n",
+);
 ---
 <Layout title="Sources and corrections" description="See the curriculum references and report mistakes in the learning material.">
   <header class="intro">
@@ -34,7 +39,7 @@ const lessons = await getCollection("lessons");
     <section class="glossary-term">
       <h2>Report a correction</h2>
       <p>Tell us which lesson or page you were using, what you expected, and which evidence would help us review it.</p>
-      <a href="https://github.com/hassanraza-ai/vector-school/issues/new?template=academy-content.yml">Open a content issue on GitHub</a>
+      <a href={correction}>Open a content issue on GitHub</a>
     </section>
   </article>
 </Layout>
