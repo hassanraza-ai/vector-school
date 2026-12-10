@@ -406,6 +406,13 @@ try {
   await step.focus();
   await step.press("Enter");
   await page.getByText("Step 1 · x 1 · y 0 · loss 1", { exact: true }).waitFor();
+  const fullscreen = page.getByRole("button", { name: "Open lab full screen" });
+  await fullscreen.press("Enter");
+  await page.waitForFunction(() => document.fullscreenElement?.classList.contains("lab"));
+  await page.getByText("Step 1 · x 1 · y 0 · loss 1", { exact: true }).waitFor();
+  await page.getByRole("button", { name: "Exit full screen", exact: true }).click();
+  await page.waitForFunction(() => !document.fullscreenElement && document.activeElement?.textContent === "Open lab full screen");
+  await page.getByText("Step 1 · x 1 · y 0 · loss 1", { exact: true }).waitFor();
   const rate = page.getByLabel("Learning rate", { exact: true });
   await rate.focus();
   await rate.press("End");

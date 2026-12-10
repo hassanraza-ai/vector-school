@@ -1,4 +1,5 @@
 import { lazy, useId, useState } from "react";
+import LabFrame from "./LabFrame";
 import LabViewport from "./LabViewport";
 import LessonPractice from "./LessonPractice";
 import { filterImage, filteredPatch, image, kernels, type KernelId } from "../lib/convolution";
@@ -32,7 +33,7 @@ function ConvolutionLab() {
   }
 
   return (
-    <div className="card lab">
+    <LabFrame>
       <p>At output row 1, column 2, predict the sum from the left–right filter. Choose the top–bottom filter and compare the result at the same location.</p>
       <div className="lab-controls">
         <div>
@@ -111,7 +112,7 @@ function ConvolutionLab() {
           <tfoot><tr><th scope="row" colSpan={3}>Sum</th><td>{patch.response}</td></tr></tfoot>
         </table>
       </div>
-    </div>
+    </LabFrame>
   );
 }
 

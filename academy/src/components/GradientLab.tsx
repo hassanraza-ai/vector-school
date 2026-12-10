@@ -1,5 +1,6 @@
 import { lazy, useEffect, useId, useState } from "react";
 import GradientPlot from "./GradientPlot";
+import LabFrame from "./LabFrame";
 import LabViewport from "./LabViewport";
 import {
   atRunLimit,
@@ -52,7 +53,7 @@ export default function GradientLab() {
   }, [playing, stopped, current, surface, rate, momentum, slow]);
 
   return (
-    <div className="card lab">
+    <LabFrame>
       <p>Start in the convex bowl. Predict whether the loss will fall when you step at 0.25. Then change only the learning rate to 1.25 and compare the first two steps.</p>
       <div className="lab-controls lab-primary">
         <div>
@@ -126,6 +127,6 @@ export default function GradientLab() {
         </table>
       </div>
       <p>Try the saddle at (0, 0) and at (0, 0.1). Explain why the first run stays put and the second can find a lower loss. On the bowl, compare the second update with momentum set to 0 and 0.5.</p>
-    </div>
+    </LabFrame>
   );
 }

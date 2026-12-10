@@ -1,4 +1,5 @@
 import { lazy, useId, useState } from "react";
+import LabFrame from "./LabFrame";
 import LabViewport from "./LabViewport";
 import LessonPractice from "./LessonPractice";
 import { networkEvidence } from "../lib/foundations-questions";
@@ -28,7 +29,7 @@ function NetworkLab() {
   }
 
   return (
-    <div className="card lab">
+    <LabFrame>
       <p>Keep the inputs at 1 and 2. Predict the score after switching from ReLU to linear. Then disconnect the second hidden unit and explain what its connection contributed.</p>
       <div>
         <div className="lab-controls">
@@ -77,7 +78,7 @@ function NetworkLab() {
           </tbody>
         </table>
       </div>
-    </div>
+    </LabFrame>
   );
 }
 

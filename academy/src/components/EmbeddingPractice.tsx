@@ -1,4 +1,5 @@
 import { lazy, useId, useState } from "react";
+import LabFrame from "./LabFrame";
 import LabViewport from "./LabViewport";
 import LessonPractice from "./LessonPractice";
 import { examples, compareExamples, type EmbeddingId } from "../lib/embeddings";
@@ -20,7 +21,7 @@ function EmbeddingLab() {
   }
 
   return (
-    <div className="card lab">
+    <LabFrame>
       <p>With Bus delay selected, predict which title is closest. Compare the 2D positions with the distances across all four dimensions.</p>
       <div className="lab-controls lab-primary">
         <div>
@@ -70,7 +71,7 @@ function EmbeddingLab() {
           ))}</tbody>
         </table>
       </div>
-    </div>
+    </LabFrame>
   );
 }
 

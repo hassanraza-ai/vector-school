@@ -1,4 +1,5 @@
 import { lazy, useId, useState } from "react";
+import LabFrame from "./LabFrame";
 import LabViewport from "./LabViewport";
 import LessonPractice from "./LessonPractice";
 import { attend, combineValues, queries, type QueryId } from "../lib/attention";
@@ -19,7 +20,7 @@ function AttentionLab() {
   }
 
   return (
-    <div className="card lab">
+    <LabFrame>
       <p>Keep the later token masked. Switch from Money context to River context and compare the weights for “money” and “river.” Then restore Money context and see what allowing “loan” changes.</p>
       <div className="lab-controls lab-primary">
         <div>
@@ -72,7 +73,7 @@ function AttentionLab() {
         </table>
       </div>
       <p className="muted">Weights are rounded for display. In a model, each value would usually be a vector. We use a single number to make the weighted sum visible.</p>
-    </div>
+    </LabFrame>
   );
 }
 

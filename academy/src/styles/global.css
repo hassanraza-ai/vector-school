@@ -71,6 +71,10 @@ button:disabled, select:disabled { opacity: 0.65; cursor: default; }
 select, textarea { min-width: 0; max-width: 100%; background: var(--paper); color: var(--ink); }
 textarea { display: block; width: 100%; min-height: 5rem; border: 1px solid var(--muted); border-radius: 0.35rem; padding: 0.6rem; margin-top: 0.35rem; resize: vertical; }
 .lab { margin-block: 1rem; }
+.lab-screen-controls { margin-block-end: 0.6rem; }
+.lab:fullscreen { margin: 0; width: 100%; height: 100%; border: 0; border-radius: 0; overflow: auto; background: var(--paper); }
+.lab:fullscreen .lab-frame-content { max-width: 64rem; margin-inline: auto; }
+.lab:fullscreen .lab-screen-controls { position: sticky; top: 0; z-index: 1; background: var(--paper); padding-block: 0.25rem; }
 .lab-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; margin-block: 1rem; }
 .lab-controls > div, .confidence, .file-control { min-width: 0; display: grid; gap: 0.25rem; align-items: start; }
 .inline-control { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; }
