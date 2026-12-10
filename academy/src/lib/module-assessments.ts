@@ -1,8 +1,13 @@
-import type { ModuleAssessment } from "./module-assessment";
+import type { Question } from "../components/KnowledgeCheck";
+import type { ModuleAssessment, ModuleQuestion } from "./module-assessment";
 import { aiSystems, samplingGaps } from "./foundations-questions";
 import { baselineEvidence, leakageEvidence } from "./ml-questions";
 import { pipelineEvidence, thresholdEvidence, validationEvidence } from "./ml-evaluation-questions";
 import { auditEvidence, safePromptEvidence, stakeholderEvidence, verificationEvidence } from "./responsible-questions";
+
+function withReview(question: Question, topic: string, lesson: string): ModuleQuestion {
+  return { ...question, review: { topic, lesson } };
+}
 
 export const assessments: Record<string, ModuleAssessment> = {
   "ai-use-case-audit": {
@@ -10,18 +15,18 @@ export const assessments: Record<string, ModuleAssessment> = {
     threshold: 0.8,
     forms: [
       [
-        aiSystems.retrievalQuestions[0],
-        safePromptEvidence.retrievalQuestions[0],
-        verificationEvidence.retrievalQuestions[0],
-        stakeholderEvidence.retrievalQuestions[0],
-        auditEvidence.retrievalQuestions[0],
+        withReview(aiSystems.retrievalQuestions[0], "How AI learns from examples", "what-counts-as-ai"),
+        withReview(safePromptEvidence.retrievalQuestions[0], "Privacy in prompts", "safe-prompting"),
+        withReview(verificationEvidence.retrievalQuestions[0], "Claim verification", "verify-generated-claims"),
+        withReview(stakeholderEvidence.retrievalQuestions[0], "Ownership of mitigations", "ai-risk-decisions"),
+        withReview(auditEvidence.retrievalQuestions[0], "Comparing against a baseline", "audit-an-ai-use-case"),
       ],
       [
-        samplingGaps.retrievalQuestions[1],
-        safePromptEvidence.retrievalQuestions[1],
-        verificationEvidence.retrievalQuestions[1],
-        stakeholderEvidence.retrievalQuestions[1],
-        auditEvidence.retrievalQuestions[1],
+        withReview(samplingGaps.retrievalQuestions[1], "Gaps in a sample", "sampling-gaps"),
+        withReview(safePromptEvidence.retrievalQuestions[1], "Privacy in prompts", "safe-prompting"),
+        withReview(verificationEvidence.retrievalQuestions[1], "Claim verification", "verify-generated-claims"),
+        withReview(stakeholderEvidence.retrievalQuestions[1], "Ownership of mitigations", "ai-risk-decisions"),
+        withReview(auditEvidence.retrievalQuestions[1], "Evidence for a recommendation", "audit-an-ai-use-case"),
       ],
     ],
     application: [
@@ -62,18 +67,18 @@ export const assessments: Record<string, ModuleAssessment> = {
     threshold: 0.8,
     forms: [
       [
-        baselineEvidence.retrievalQuestions[0],
-        leakageEvidence.retrievalQuestions[0],
-        validationEvidence.retrievalQuestions[0],
-        thresholdEvidence.retrievalQuestions[0],
-        pipelineEvidence.retrievalQuestions[0],
+        withReview(baselineEvidence.retrievalQuestions[0], "Mean absolute error", "frame-a-prediction"),
+        withReview(leakageEvidence.retrievalQuestions[0], "Data leakage", "prevent-data-leakage"),
+        withReview(validationEvidence.retrievalQuestions[0], "Grouped validation", "estimate-generalization"),
+        withReview(thresholdEvidence.retrievalQuestions[0], "Thresholds and error costs", "evaluate-classifier"),
+        withReview(pipelineEvidence.retrievalQuestions[0], "Preprocessing inside a pipeline", "build-a-pipeline"),
       ],
       [
-        baselineEvidence.retrievalQuestions[1],
-        leakageEvidence.retrievalQuestions[1],
-        validationEvidence.retrievalQuestions[1],
-        thresholdEvidence.retrievalQuestions[1],
-        pipelineEvidence.retrievalQuestions[1],
+        withReview(baselineEvidence.retrievalQuestions[1], "Baselines", "frame-a-prediction"),
+        withReview(leakageEvidence.retrievalQuestions[1], "Data leakage", "prevent-data-leakage"),
+        withReview(validationEvidence.retrievalQuestions[1], "Grouped validation", "estimate-generalization"),
+        withReview(thresholdEvidence.retrievalQuestions[1], "Thresholds and error costs", "evaluate-classifier"),
+        withReview(pipelineEvidence.retrievalQuestions[1], "Preprocessing inside a pipeline", "build-a-pipeline"),
       ],
     ],
     application: [

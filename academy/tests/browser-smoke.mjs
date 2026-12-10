@@ -261,9 +261,13 @@ try {
   ]) await moduleCheck.getByLabel(answer, { exact: true }).check();
   await moduleCheck.getByRole("button", { name: "Score recall" }).click();
   await moduleCheck.getByText("Recall score: 4 of 5.", { exact: true }).waitFor();
+  assert.equal(await moduleCheck.getByRole("link", { name: "Ownership of mitigations" }).getAttribute("href"), `${base}lessons/ai-risk-decisions/#retrieval`);
+  await beginner.waitForFunction(() => document.activeElement?.textContent === "Recall score: 4 of 5.");
   await moduleCheck.getByText("Recall passed · Application to do.", { exact: false }).waitFor();
   await moduleCheck.getByRole("button", { name: "Try a different set" }).click();
   await moduleCheck.getByText("Will collecting more answers in the same weekday time window", { exact: false }).waitFor();
+  await beginner.waitForFunction(() => document.activeElement?.tagName === "LEGEND");
+  assert.equal(await moduleCheck.getByRole("link", { name: "Ownership of mitigations" }).count(), 0);
   await moduleCheck.getByLabel("Pilot a limited routine FAQ", { exact: false }).check();
   await moduleCheck.getByRole("button", { name: "Check my answer" }).click();
   await moduleCheck.getByText("Module mastery earned.", { exact: false }).waitFor();
@@ -285,6 +289,21 @@ try {
   await beginner.getByRole("button", { name: "Download self-assessment" }).click();
   assert.equal(JSON.parse(await readFile(await (await capstoneExport).path())).levels.scope, "proficient");
   assert.match(await beginner.getByRole("link", { name: "Open the GitHub submission form" }).getAttribute("href"), /template=academy-project.yml/);
+  await beginner.goto(new URL("modules/ml-evaluation/#mastery-check", home).href);
+  const mlCheck = beginner.locator("#mastery-check");
+  for (const answer of [
+    "Minutes.",
+    "Preprocessing can never change predictions.",
+    "To avoid evaluating related examples in both fit and validation.",
+    "The fraction of flagged cases that are positive.",
+    "Parameters such as the training median and known category columns.",
+  ]) await mlCheck.getByLabel(answer, { exact: true }).check();
+  await mlCheck.getByRole("button", { name: "Score recall" }).click();
+  assert.equal(await mlCheck.getByRole("link", { name: "Data leakage", exact: true }).getAttribute("href"), `${base}lessons/prevent-data-leakage/#retrieval`);
+  await mlCheck.getByText("Recall passed · Application to do.", { exact: false }).waitFor();
+  await mlCheck.getByLabel("Reserve future batches", { exact: false }).check();
+  await mlCheck.getByRole("button", { name: "Check my answer" }).click();
+  await mlCheck.getByText("Module mastery earned.", { exact: false }).waitFor();
   await foundations.close();
   console.log("Foundations route, accessible labs, responsible tool practice, and capstone handoff passed.");
 

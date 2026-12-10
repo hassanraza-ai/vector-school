@@ -1,8 +1,9 @@
-import { useEffect, useState, type SubmitEvent } from "react";
+import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import KnowledgeCheck from "./KnowledgeCheck";
-import { earnedModuleMastery, scoreModuleForm, type ModuleAssessment } from "../lib/module-assessment";
+import { earnedModuleMastery, scoreModuleForm, topicsToReview, type ModuleAssessment } from "../lib/module-assessment";
 import { emptyLesson, type Attempt } from "../lib/progress-model";
 import { isProgressTemporary, readProgress, writeProgress } from "../lib/progress";
+import { academyUrl } from "../lib/routes";
 
 export default function ModuleMastery({ assessment }: { assessment: ModuleAssessment }) {
   const { id, forms, application, threshold } = assessment;
@@ -13,7 +14,17 @@ export default function ModuleMastery({ assessment }: { assessment: ModuleAssess
   const [status, setStatus] = useState("");
   const [ready, setReady] = useState(false);
   const questions = forms[form];
+  const review = score === undefined ? [] : topicsToReview(questions, answers);
   const { recall, application: applied, mastered } = earnedModuleMastery(assessment, attempts);
+  const firstPrompt = useRef<HTMLLegendElement>(null);
+  const scoreSummary = useRef<HTMLParagraphElement>(null);
+  const moveFocus = useRef(false);
+
+  useEffect(() => {
+    if (!moveFocus.current) return;
+    (score === undefined ? firstPrompt.current : scoreSummary.current)?.focus();
+    moveFocus.current = false;
+  }, [form, score]);
 
   useEffect(() => {
     let active = true;
@@ -56,6 +67,7 @@ export default function ModuleMastery({ assessment }: { assessment: ModuleAssess
     event.preventDefault();
     if (score !== undefined || !ready || questions.some(question => answers[question.id] === undefined)) return;
     const result = scoreModuleForm(questions, answers);
+    moveFocus.current = true;
     setScore(result);
     void record({
       itemId: `${id}-form-${form + 1}`,
@@ -65,6 +77,7 @@ export default function ModuleMastery({ assessment }: { assessment: ModuleAssess
   }
 
   function retry() {
+    moveFocus.current = true;
     setForm((form + 1) % forms.length);
     setAnswers({});
     setScore(undefined);
@@ -75,9 +88,10 @@ export default function ModuleMastery({ assessment }: { assessment: ModuleAssess
       <h2 id="module-mastery-title">Module mastery check</h2>
       <p>Get at least {Math.ceil(questions.length * threshold)} of {questions.length} recall questions right and pass the separate application check. You can continue to the project at any time.</p>
       <form className="knowledge-check module-questions" onSubmit={submit}>
-        {questions.map(question => (
+        {questions.map((question, index) => (
           <fieldset className="card" key={question.id}>
-            <legend>{question.prompt}</legend>
+            <legend ref={index === 0 ? firstPrompt : null} tabIndex={index === 0 ? -1 : undefined}>{question.prompt}</legend>
+            <p className="label">{question.review.topic}</p>
             {question.options.map((option, index) => (
               <label className="answer-choice" key={option}>
                 <input
@@ -98,10 +112,18 @@ export default function ModuleMastery({ assessment }: { assessment: ModuleAssess
             {score !== undefined && <p>{question.feedback[Number(answers[question.id])]}</p>}
           </fieldset>
         ))}
+        <p ref={scoreSummary} role="status" tabIndex={-1}>{score === undefined ? "" : `Recall score: ${score} of ${questions.length}.`}</p>
+        {review.length > 0 && (
+          <div>
+            <h3>Review before you retry</h3>
+            <ul>{review.map(({ topic, lesson }) => (
+              <li key={topic}><a href={`${academyUrl(`lessons/${lesson}`)}#retrieval`}>{topic}</a></li>
+            ))}</ul>
+          </div>
+        )}
         <div className="button-row">
           {score === undefined ? <button type="submit" disabled={!ready}>Score recall</button> : <button type="button" onClick={retry}>Try a different set</button>}
         </div>
-        <p role="status">{score === undefined ? "" : `Recall score: ${score} of ${questions.length}.`}</p>
       </form>
       <h3>Apply your judgment</h3>
       <KnowledgeCheck questions={application} onAttempt={attempt => void record(attempt)} />

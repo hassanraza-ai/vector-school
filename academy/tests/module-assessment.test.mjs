@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { earnedModuleMastery, scoreModuleForm } from "../src/lib/module-assessment.ts";
+import { earnedModuleMastery, scoreModuleForm, topicsToReview, validateModuleAssessment } from "../src/lib/module-assessment.ts";
 
 const forms = [[{ id: "q1", correct: 1 }, { id: "q2", correct: 0 }]];
 const assessment = { id: "module-check", forms, application: [{ id: "app" }], threshold: 0.8 };
@@ -18,4 +18,27 @@ test("module mastery requires both recall and independent application evidence",
   assert.equal(earnedModuleMastery(assessment, [application]).mastered, false);
   assert.equal(earnedModuleMastery(assessment, [recall, attempt("app", false)]).mastered, false);
   assert.equal(earnedModuleMastery(assessment, [recall, application]).mastered, true);
+});
+
+test("review feedback links answered mistakes to the concept without duplicating it", () => {
+  const review = { topic: "Leakage", lesson: "prevent-data-leakage" };
+  const items = [
+    { id: "q1", correct: 0, review },
+    { id: "q2", correct: 1, review },
+    { id: "q3", correct: 1, review: { topic: "Baselines", lesson: "frame-a-prediction" } },
+    { id: "q4", correct: 1, review: { topic: "Thresholds", lesson: "evaluate-classifier" } },
+  ];
+  assert.deepEqual(topicsToReview(items, { q1: "1", q2: "0", q3: "1" }), [review]);
+});
+
+test("module assessment review links must exist in the path and items need feedback", () => {
+  const item = { id: "first", prompt: "Which example leaks?", options: ["A", "B"], correct: 1, feedback: ["Explain A.", "Explain B."] };
+  const review = { topic: "Leakage", lesson: "prevent-data-leakage" };
+  const check = {
+    id: "assessment", threshold: 0.8, forms: [[{ ...item, review }], [{ ...item, id: "second", review }]],
+    application: [{ ...item, id: "application" }],
+  };
+  assert.doesNotThrow(() => validateModuleAssessment(check, new Set([review.lesson])));
+  assert.throws(() => validateModuleAssessment(check, new Set()), /review lesson in its path/);
+  assert.throws(() => validateModuleAssessment({ ...check, application: [{ ...item, feedback: [] }] }, new Set([review.lesson])), /invalid or duplicate/);
 });
