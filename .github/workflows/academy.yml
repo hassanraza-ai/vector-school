@@ -2,10 +2,10 @@ name: Academy preview and release
 on:
   workflow_dispatch:
   pull_request:
-    paths: ['academy/**', '.github/workflows/academy.yml']
+    paths: ['academy/**', '.github/workflows/academy.yml', '*.js', '*.html', '*.css', 'brand.svg', 'docs/**', 'LICENSE']
   push:
     branches: [main, 'codex/ai-academy-revamp']
-    paths: ['academy/**', '.github/workflows/academy.yml']
+    paths: ['academy/**', '.github/workflows/academy.yml', '*.js', '*.html', '*.css', 'brand.svg', 'docs/**', 'LICENSE']
 
 permissions:
   contents: read
