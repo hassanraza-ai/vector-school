@@ -1,4 +1,4 @@
-import { useId, useState, type SubmitEvent } from "react";
+import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
 import type { Attempt } from "../lib/progress-model";
 
 export type Question = {
@@ -20,12 +20,22 @@ export default function KnowledgeCheck({ questions, onAttempt }: Props) {
   const [answer, setAnswer] = useState("");
   const [confidence, setConfidence] = useState("");
   const [checked, setChecked] = useState(false);
+  const pendingFocus = useRef<"prompt" | "retry" | null>(null);
+  const prompt = useRef<HTMLLegendElement>(null);
+  const retryButton = useRef<HTMLButtonElement>(null);
   const question = questions[index];
   const correct = Number(answer) === question.correct;
+
+  useEffect(() => {
+    if (pendingFocus.current === "prompt") prompt.current?.focus();
+    if (pendingFocus.current === "retry") retryButton.current?.focus();
+    pendingFocus.current = null;
+  }, [checked, index]);
 
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (checked || answer === "") return;
+    pendingFocus.current = "retry";
     setChecked(true);
     onAttempt({
       itemId: question.id,
@@ -36,6 +46,7 @@ export default function KnowledgeCheck({ questions, onAttempt }: Props) {
   }
 
   function retry() {
+    pendingFocus.current = "prompt";
     setIndex((index + 1) % questions.length);
     setAnswer("");
     setConfidence("");
@@ -45,7 +56,7 @@ export default function KnowledgeCheck({ questions, onAttempt }: Props) {
   return (
     <form className="card knowledge-check" onSubmit={submit}>
       <fieldset>
-        <legend>{question.prompt}</legend>
+        <legend ref={prompt} tabIndex={-1}>{question.prompt}</legend>
         {question.options.map((option, optionIndex) => (
           <label className="answer-choice" key={option}>
             <input
@@ -71,7 +82,7 @@ export default function KnowledgeCheck({ questions, onAttempt }: Props) {
         </select>
       </div>
       <div className="button-row">
-        {checked ? <button type="button" onClick={retry}>Try a similar question</button> : (
+        {checked ? <button ref={retryButton} type="button" onClick={retry}>{questions.length > 1 ? "Try a similar question" : "Try again"}</button> : (
           <button type="submit" disabled={answer === ""}>Check my answer</button>
         )}
       </div>

@@ -127,7 +127,7 @@ export function mergeProgress(current: GuestProgress, incoming: GuestProgress): 
   }
   const projects = { ...incoming.projects, ...current.projects };
   for (const [id, incomingDraft] of Object.entries(incoming.projects ?? {})) {
-    const currentDraft = current.projects?.[id];
+    const currentDraft = current.projects && Object.hasOwn(current.projects, id) ? current.projects[id] : undefined;
     if (currentDraft) {
       projects[id] = {
         levels: { ...incomingDraft.levels, ...currentDraft.levels },

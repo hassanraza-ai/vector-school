@@ -356,7 +356,10 @@ try {
   await recall.getByLabel("These steps increased the loss.").check();
   await recall.getByRole("button", { name: "Check my answer" }).click();
   await recall.getByText("Both changes are decreases.", { exact: false }).waitFor();
-  await recall.getByRole("button", { name: "Try a similar question" }).click();
+  const retryRecall = recall.getByRole("button", { name: "Try a similar question" });
+  await page.waitForFunction(() => document.activeElement?.textContent === "Try a similar question");
+  await retryRecall.press("Enter");
+  await page.waitForFunction(() => document.activeElement?.tagName === "LEGEND");
   await recall.getByRole("radio", { name: "1.5", exact: true }).check();
   await recall.getByRole("button", { name: "Check my answer" }).click();
   await page.getByText("Pass both checks to earn lesson mastery.", { exact: false }).waitFor();
