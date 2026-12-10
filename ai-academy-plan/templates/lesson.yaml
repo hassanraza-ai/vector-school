@@ -1,0 +1,32 @@
+id: gradient-descent
+title: "Gradient Descent: Rolling Downhill"
+path: machine-learning-engineer
+module: optimization-basics
+level: L2
+prerequisites:
+  - calculus-derivatives
+  - loss-functions
+objectives:
+  - Explain how gradient descent updates parameters
+  - Choose a learning rate and diagnose divergence
+  - Compare batch, stochastic, and mini-batch updates
+estimatedMinutes: 25
+concepts:
+  - gradient
+  - learning-rate
+  - convergence
+  - momentum
+interactive3d: gradient-descent-landscape
+quiz: gradient-descent-quiz
+project: null
+sources:
+  - title: "Deep Learning, Ch. 4"
+    url: "https://www.deeplearningbook.org/"
+lastReviewed: 2026-12-10
+reviewers:
+  - name: "..."
+accessibility:
+  hasTranscript: true
+  has2dFallback: true
+  keyboardSupport: true
+version: 0.1.0

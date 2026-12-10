@@ -1,0 +1,24 @@
+id: concept-001
+lesson: lesson-id
+type: multiple-choice # multiple-choice | multi-select | numeric | ordering | matching | short-response
+concept: concept-tag
+difficulty: 2 # 1-4
+prompt: "Question text."
+options:
+  a: "Option A"
+  b: "Option B"
+  c: "Option C"
+  d: "Option D"
+answer: b
+explanation: "Why B is correct."
+distractorRationale:
+  a: "Why A is a common misconception."
+  c: "Why C is wrong."
+  d: "Why D is wrong."
+source: "Lesson section or external source"
+accessibility:
+  screenReaderPrompt: "Optional clarified prompt"
+review:
+  author: "..."
+  reviewer: "..."
+  lastReviewed: 2026-12-10

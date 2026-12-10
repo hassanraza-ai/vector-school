@@ -1,0 +1,190 @@
+# 14 — Appendices
+
+## A. Lesson template
+
+```md
+# Lesson title
+
+**Level:** L2 · **Time:** 25 min · **Prerequisites:** links
+
+## You will be able to
+- Objective 1
+- Objective 2
+
+## Quick check
+1. Retrieval question
+2. Retrieval question
+
+## Why this matters
+Concrete problem or misconception.
+
+## Concept
+Short explanation, diagram, or 3D lab.
+
+## Interactive: [Lab name]
+Predict → Manipulate → Observe → Explain.
+
+## Worked example
+Fully guided example.
+
+## Practice
+Faded guidance.
+
+## Retrieval check
+Quiz with explanations.
+
+## Common mistakes
+- Mistake → correction.
+
+## Reflect
+Explain in your own words: ...
+
+## Next
+Link to next lesson.
+```
+
+## B. 3D lab specification template
+
+```md
+Name:
+Learning objective:
+Misconception targeted:
+Prerequisites:
+Scene:
+Controls:
+Variables and ranges:
+Success condition:
+Explanation prompts:
+Numeric readouts:
+2D fallback:
+Accessibility notes:
+Performance budget:
+Analytics events:
+Author:
+Reviewers:
+```
+
+## C. Quiz item template
+
+```yaml
+id: concept-001
+lesson: lesson-id
+type: multiple-choice
+concept: concept-tag
+difficulty: 2
+prompt: "..."
+options:
+  a: "..."
+  b: "..."
+  c: "..."
+  d: "..."
+answer: b
+explanation: "..."
+distractorRationale:
+  a: "..."
+  c: "..."
+  d: "..."
+source: "..."
+```
+
+## D. Path Finder questions
+
+1. What excites you most?
+2. Python comfort?
+3. Math comfort?
+4. Hours per week?
+5. Goal?
+6. Domain interest?
+7. Guided vs open exploration?
+8. Build, analyze, deploy, or lead?
+
+## E. KPI definitions
+
+| KPI | Definition |
+|---|---|
+| Activation | Completes first lesson + quiz |
+| Lesson completion | Reaches end of lesson |
+| Module mastery | Passes module check at threshold |
+| 7-day return | Returns within 7 days |
+| 30-day return | Returns within 30 days |
+| Project submission | Submits at least one project |
+| Review adherence | Completes due reviews |
+| Calibration | Confidence matches correctness |
+| Efficacy | Pre/post gain and delayed retention |
+| Accessibility | Critical axe violations = 0 |
+| Performance | LCP < 2.5s mid-tier mobile |
+
+## F. Glossary seed
+
+- Activation function
+- Attention
+- Baseline
+- Batch
+- Bias (statistical and social)
+- Calibration
+- Checkpoint
+- Classification
+- Clustering
+- CNN
+- Cross-validation
+- Data leakage
+- Embedding
+- Epoch
+- Evaluation
+- Feature
+- Fine-tuning
+- Gradient
+- Hallucination
+- Inference
+- LLM
+- Loss
+- MLOps
+- Overfitting
+- Precision / recall
+- Prompt
+- RAG
+- Regularization
+- Reinforcement learning
+- Transformer
+- Underfitting
+- Validation set
+- Vector database
+
+## G. Source register starter
+
+```yaml
+- id: source-roadmap-ai-ml
+  title: roadmap.sh AI/ML Roadmap
+  url: https://roadmap.sh/ai
+  type: roadmap
+  usedFor: [machine-learning-engineer]
+  license: "Verify before reuse"
+  accessDate: 2026-12-10
+  nextReview: 2027-03-10
+```
+
+## H. Selected references
+
+- Roediger, H. L., & Karpicke, J. D. (2006). Test-enhanced learning.
+- Cepeda, N. J., et al. (2006). Distributed practice in verbal recall tasks.
+- Dunlosky, J., et al. (2013). Improving students’ learning with effective learning techniques.
+- Sweller, J. (1988). Cognitive load during problem solving.
+- Sweller, J., & Cooper, G. A. (1985). The use of worked examples as a substitute for problem solving.
+- Mayer, R. E. (2009, 2021). Multimedia learning.
+- Bjork, R. A., & Bjork, E. L. (2011). Making things hard on yourself, but in a good way.
+- Ericsson, K. A., et al. (1993). The role of deliberate practice in the acquisition of expert performance.
+- Hattie, J., & Timperley, H. (2007). The power of feedback.
+- Fiorella, L., & Mayer, R. E. (2016). Learning as a generative activity.
+- Deci, E. L., & Ryan, R. M. (2000). Self-determination theory.
+- Locke, E. A., & Latham, G. P. (2002). Building a practically useful theory of goal setting.
+- W3C (2023). Web Content Accessibility Guidelines 2.2.
+
+## I. Decision log
+
+| Date | Decision | Rationale |
+|---|---|---|
+| 2026-12-10 | Static-first on GitHub Pages | Free, simple, portable |
+| 2026-12-10 | Astro + React islands | Content-first performance |
+| 2026-12-10 | 2 launch paths | Depth over breadth |
+| 2026-12-10 | 3D only for spatial concepts | Avoid decoration and performance cost |
+| 2026-12-10 | Evidence-informed, measured | Avoid overclaiming |
