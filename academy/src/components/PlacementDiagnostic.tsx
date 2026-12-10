@@ -1,0 +1,82 @@
+import { useEffect, useRef, useState } from "react";
+import KnowledgeCheck from "./KnowledgeCheck";
+import { difficultyLabel, nextDiagnosticItem, placementResult, type DiagnosticGroup, type DiagnosticResponse } from "../lib/diagnostic";
+import { academyUrl } from "../lib/routes";
+
+interface Props {
+  groups: DiagnosticGroup[];
+  modules: Record<string, string>;
+}
+
+export default function PlacementDiagnostic({ groups, modules }: Props) {
+  const [started, setStarted] = useState(false);
+  const [run, setRun] = useState(0);
+  const [responses, setResponses] = useState<DiagnosticResponse[]>([]);
+  const [answer, setAnswer] = useState<DiagnosticResponse>();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const total = groups.reduce((sum, group) => sum + group.count, 0);
+  const current = started ? nextDiagnosticItem(groups, responses, run) : undefined;
+  const result = started && !current ? placementResult(groups, responses) : undefined;
+
+  useEffect(() => {
+    if (started) heading.current?.focus();
+  }, [started, responses.length, run]);
+
+  function advance() {
+    if (!answer) return;
+    setResponses([...responses, answer]);
+    setAnswer(undefined);
+  }
+
+  function retake() {
+    setResponses([]);
+    setAnswer(undefined);
+    setRun(run + 1);
+  }
+
+  return (
+    <div className="lesson" data-pagefind-ignore>
+      {!started && (
+        <button type="button" onClick={() => setStarted(true)}>Start the {total}-question diagnostic</button>
+      )}
+      {current && (
+        <section aria-labelledby="placement-step">
+          <h2 ref={heading} tabIndex={-1} id="placement-step">Question {responses.length + 1} of {total}</h2>
+          <p className="muted">Difficulty · {difficultyLabel[current.difficulty]}</p>
+          <KnowledgeCheck
+            key={current.id}
+            questions={[current]}
+            concept={current.concept}
+            singleAttempt
+            onAttempt={attempt => setAnswer({ id: attempt.itemId, correct: attempt.correct })}
+          />
+          {answer && (
+            <div className="button-row">
+              <button type="button" onClick={advance}>{responses.length + 1 === total ? "Show my placement" : "Next question"}</button>
+            </div>
+          )}
+        </section>
+      )}
+      {result && (
+        <section aria-labelledby="placement-result">
+          <h2 ref={heading} tabIndex={-1} id="placement-result">Your suggested starting module</h2>
+          {result.suggestedModule && (
+            <p><a className="button" href={academyUrl(`modules/${result.suggestedModule}`)}>{modules[result.suggestedModule]}</a></p>
+          )}
+          <p>The suggestion starts at the first module with fewer than 80% correct in this check. If you reach that score in every module, it suggests the final module.</p>
+          <h3>Topics to revisit</h3>
+          {result.evidence.map(({ module, correct, count, gaps }) => (
+            <section className="card progress-card" key={module}>
+              <h4>{modules[module]}</h4>
+              <p>{correct} of {count} questions correct.</p>
+              {gaps.length > 0 && <ul>{gaps.map(({ concept, lesson }) => (
+                <li key={concept}><a href={academyUrl(`lessons/${lesson}`)}>{concept}</a></li>
+              ))}</ul>}
+            </section>
+          ))}
+          <div className="button-row"><button type="button" onClick={retake}>Retake the diagnostic</button></div>
+        </section>
+      )}
+    </div>
+  );
+}

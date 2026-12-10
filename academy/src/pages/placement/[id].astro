@@ -1,0 +1,43 @@
+---
+import Layout from "../../components/Layout.astro";
+import PlacementDiagnostic from "../../components/PlacementDiagnostic";
+import { loadCurriculum } from "../../lib/curriculum";
+import { diagnosticBank } from "../../lib/diagnostic-bank";
+import { validateDiagnostic } from "../../lib/diagnostic";
+import { academyUrl } from "../../lib/routes";
+
+export async function getStaticPaths() {
+  const { paths, modules, lessons } = await loadCurriculum();
+  return Object.entries(diagnosticBank).map(([id, groups]) => {
+    const path = paths.find(entry => entry.id === id);
+    if (!path) throw new Error(`Placement diagnostic ${id} needs a path.`);
+    const pathModules = modules.filter(entry => entry.data.path.id === id).sort((a, b) => a.data.order - b.data.order);
+    validateDiagnostic(id, groups, new Map(pathModules.map(module => [
+      module.id,
+      new Set(lessons.filter(lesson => lesson.data.module.id === module.id).map(lesson => lesson.id)),
+    ])));
+    return {
+      params: { id },
+      props: { path, groups, modules: Object.fromEntries(pathModules.map(({ id: moduleId, data }) => [moduleId, data.title])) },
+    };
+  });
+}
+
+const { path, groups, modules } = Astro.props;
+const destination = academyUrl(`paths/${path.id}`);
+---
+<Layout title={`Placement · ${path.data.title}`} description="Find a starting module and identify topics to revisit.">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href={academyUrl("paths")}>Learning paths</a>
+    <a href={destination}>{path.data.title}</a>
+    <span aria-current="page">Placement diagnostic</span>
+  </nav>
+  <header class="intro">
+    <p class="label">{path.data.title}</p>
+    <h1>Find your starting module</h1>
+    <p class="lead">Try a 20-question diagnostic that adjusts difficulty as you answer. You’ll get a suggested starting module and links to review topics you missed.</p>
+    <p>This check is optional and untimed. Answers stay on this page and have no effect on your lesson or module mastery.</p>
+    <p><a href={destination}>Skip placement and open the path</a></p>
+  </header>
+  <PlacementDiagnostic groups={groups} modules={modules} client:load />
+</Layout>

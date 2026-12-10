@@ -13,9 +13,10 @@ interface Props {
   questions: Question[];
   onAttempt: (attempt: Attempt) => void;
   singleAttempt?: boolean;
+  concept?: string;
 }
 
-export default function KnowledgeCheck({ questions, onAttempt, singleAttempt = false }: Props) {
+export default function KnowledgeCheck({ questions, onAttempt, singleAttempt = false, concept }: Props) {
   const confidenceId = useId();
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState("");
@@ -60,6 +61,7 @@ export default function KnowledgeCheck({ questions, onAttempt, singleAttempt = f
     <form className="card knowledge-check" onSubmit={submit}>
       <fieldset>
         <legend ref={prompt} tabIndex={-1}>{question.prompt}</legend>
+        {concept && <p className="label">{concept}</p>}
         {question.options.map((option, optionIndex) => (
           <label className="answer-choice" key={option}>
             <input

@@ -789,6 +789,45 @@ try {
   await queuePage.getByRole("heading", { name: "What counts as AI?", exact: true }).waitFor();
   await reviewContext.close();
 
+  const placementContext = await browser.newContext({ viewport: { width: 320, height: 800 } });
+  placementContext.setDefaultTimeout(10000);
+  const placement = await placementContext.newPage();
+  await placement.goto(new URL("paths/ai-foundations/", home).href);
+  await placement.getByRole("link", { name: "Take the placement diagnostic" }).click();
+  const skip = placement.getByRole("link", { name: "Skip placement and open the path" });
+  await skip.click();
+  assert.equal(new URL(placement.url()).pathname, `${base}paths/ai-foundations/`);
+  await placement.getByRole("link", { name: "Take the placement diagnostic" }).click();
+  await placement.getByRole("button", { name: "Start the 20-question diagnostic" }).click();
+  await placement.getByText("Difficulty · Intermediate", { exact: true }).waitFor();
+  const firstQuestion = await placement.locator(".knowledge-check legend").innerText();
+  await placement.getByRole("radio", { name: "It uses a threshold.", exact: true }).check();
+  await placement.getByRole("button", { name: "Check my answer" }).click();
+  await placement.getByText("Review this idea.", { exact: false }).waitFor();
+  await placement.getByRole("button", { name: "Next question" }).press("Enter");
+  await placement.getByText("Difficulty · Foundational", { exact: true }).waitFor();
+  await placement.waitForFunction(() => document.activeElement?.textContent === "Question 2 of 20");
+  for (let step = 2; step <= 20; step++) {
+    await placement.getByRole("heading", { name: `Question ${step} of 20`, exact: true }).waitFor();
+    await placement.getByRole("radio").first().check();
+    await placement.getByRole("button", { name: "Check my answer" }).click();
+    await placement.getByRole("button", { name: step === 20 ? "Show my placement" : "Next question" }).click();
+  }
+  await placement.getByRole("link", { name: "AI literacy and evidence", exact: true }).waitFor();
+  await placement.getByRole("link", { name: "Learned and written rules", exact: true }).waitFor();
+  assert.ok(await placement.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Placement fits at 320 px");
+  await placement.getByRole("button", { name: "Retake the diagnostic" }).click();
+  assert.notEqual(await placement.locator(".knowledge-check legend").innerText(), firstQuestion);
+  await placement.goto(new URL("placement/machine-learning-engineer/", home).href);
+  await placement.getByRole("button", { name: "Start the 20-question diagnostic" }).click();
+  await placement.getByRole("radio", { name: "Parse numeric strings and represent unknown as missing using a documented rule.", exact: true }).check();
+  await placement.getByRole("button", { name: "Check my answer" }).click();
+  await placement.getByRole("button", { name: "Next question" }).click();
+  await placement.getByText("Difficulty · Applied", { exact: true }).waitFor();
+  await placement.goto(new URL("progress/", home).href);
+  await placement.getByText("Your saved lessons will appear here.", { exact: true }).waitFor();
+  await placementContext.close();
+
   console.log("Static reading, 320px reflow, 2D and 3D equivalence, WebGL fallback, mastery, review, accessibility, resume, and both backup formats passed.");
 } finally {
   await browser?.close();
