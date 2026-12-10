@@ -5,6 +5,7 @@ const databaseName = "vector-school.academy";
 const storeName = "progress";
 const progressKey = "guest";
 const legacyKey = "original-school-backups";
+export const progressChange = "academy-progress-change";
 
 let database: Promise<IDBDatabase> | undefined;
 
@@ -85,8 +86,10 @@ export function readProgress() {
   return readStored(progressKey, readGuestValue);
 }
 
-export function writeProgress(update: (previous: GuestProgress) => GuestProgress) {
-  return updateStored(progressKey, readGuestValue, update);
+export async function writeProgress(update: (previous: GuestProgress) => GuestProgress) {
+  const written = await updateStored(progressKey, readGuestValue, update);
+  window.dispatchEvent(new Event(progressChange));
+  return written;
 }
 
 export function readLegacyBackups() {

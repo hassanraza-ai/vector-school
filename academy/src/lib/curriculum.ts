@@ -39,7 +39,7 @@ export async function loadCurriculum() {
     if (new Set(criteria).size !== criteria.length) throw new Error(`Project ${project.id} uses a rubric ID more than once.`);
   }
 
-  if (process.env.ACADEMY_RELEASE_BUILD === "1") {
+  if (import.meta.env.ACADEMY_RELEASE_BUILD === "1") {
     const awaitingReview = lessons.filter(lesson => lesson.data.status !== "reviewed").map(lesson => lesson.id);
     if (awaitingReview.length) throw new Error(`Release lessons awaiting review: ${awaitingReview.join(", ")}.`);
   }

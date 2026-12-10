@@ -1,6 +1,7 @@
 ---
 import { loadCurriculum } from "../../lib/curriculum";
 import Layout from "../../components/Layout.astro";
+import StatusBadge from "../../components/StatusBadge.astro";
 import { academyUrl } from "../../lib/routes";
 
 export async function getStaticPaths() {
@@ -56,7 +57,7 @@ const minutes = modules.flatMap(module => module.lessons).reduce((total, lesson)
           <h3><a href={academyUrl(`modules/${module.id}`)}>{module.data.title}</a></h3>
           <p>{module.data.summary}</p>
           <ul>{module.lessons.map(({ id, data: lesson }) => (
-            <li><a href={academyUrl(`lessons/${id}`)}>{lesson.title}</a> <span class="muted">· {lesson.estimatedMinutes} min</span></li>
+            <li><a href={academyUrl(`lessons/${id}`)}>{lesson.title}</a> <span class="muted">· {lesson.estimatedMinutes} min</span> <StatusBadge id={id} /></li>
           ))}</ul>
         </section>
       ))}

@@ -1,6 +1,7 @@
 ---
 import { getCollection, getEntry, render } from "astro:content";
 import Layout from "../../components/Layout.astro";
+import StatusBadge from "../../components/StatusBadge.astro";
 import LessonNotes from "../../components/LessonNotes";
 import { academyUrl } from "../../lib/routes";
 import { glossary } from "../../lib/glossary";
@@ -55,7 +56,7 @@ const terms = data.concepts.flatMap(id => Object.hasOwn(glossary, id) ? [{ id, .
           <summary>{entry.data.title}</summary>
           <ol>
             {sequence.filter(candidate => candidate.data.module.id === entry.id).map(candidate => (
-              <li><a href={academyUrl(`lessons/${candidate.id}`)} aria-current={candidate.id === lesson.id ? "page" : undefined}>{candidate.data.title}</a></li>
+              <li><a href={academyUrl(`lessons/${candidate.id}`)} aria-current={candidate.id === lesson.id ? "page" : undefined}>{candidate.data.title}</a><StatusBadge id={candidate.id} /></li>
             ))}
           </ol>
         </details>

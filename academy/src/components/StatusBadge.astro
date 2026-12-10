@@ -1,0 +1,27 @@
+---
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+---
+<span class="progress-state" data-progress-lesson={id}></span>
+<script>
+  import { progressChange, readProgress } from "../lib/progress";
+
+  async function showLessonStates() {
+    const badges = document.querySelectorAll<HTMLElement>("[data-progress-lesson]");
+    try {
+      const progress = await readProgress();
+      for (const badge of badges) {
+        const lesson = progress.lessons[badge.dataset.progressLesson ?? ""];
+        badge.textContent = lesson?.reviewDue ? "Mastered" : lesson ? "In progress" : "Not started";
+      }
+    } catch {
+      for (const badge of badges) badge.textContent = "";
+    }
+  }
+
+  void showLessonStates();
+  window.addEventListener(progressChange, showLessonStates);
+  window.addEventListener("pageshow", event => { if (event.persisted) void showLessonStates(); });
+</script>

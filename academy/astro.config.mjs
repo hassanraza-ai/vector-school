@@ -8,5 +8,10 @@ export default defineConfig({
   base: process.env.ACADEMY_BASE_PATH || "/vector-school/academy",
   trailingSlash: "always",
   integrations: [mdx(), react()],
-  vite: { plugins: [tailwindcss()] },
+  vite: {
+    plugins: [tailwindcss()],
+    define: {
+      "import.meta.env.ACADEMY_RELEASE_BUILD": JSON.stringify(process.env.ACADEMY_RELEASE_BUILD ?? ""),
+    },
+  },
 });

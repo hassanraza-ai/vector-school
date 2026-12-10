@@ -1,6 +1,7 @@
 ---
 import { getCollection, getEntry } from "astro:content";
 import Layout from "../../components/Layout.astro";
+import StatusBadge from "../../components/StatusBadge.astro";
 import ModuleMastery from "../../components/ModuleMastery";
 import { assessments } from "../../lib/module-assessments";
 import { academyUrl } from "../../lib/routes";
@@ -39,7 +40,7 @@ const minutes = lessons.reduce((total, lesson) => total + lesson.data.estimatedM
     <ol>
       {lessons.map(({ id, data }) => (
         <li>
-          <a href={academyUrl(`lessons/${id}`)}>{data.title}</a> <span class="muted">· {data.estimatedMinutes} min</span>
+          <a href={academyUrl(`lessons/${id}`)}>{data.title}</a> <span class="muted">· {data.estimatedMinutes} min</span> <StatusBadge id={id} />
           <p>{data.summary}</p>
         </li>
       ))}

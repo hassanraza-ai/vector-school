@@ -21,5 +21,5 @@ export default function StartLesson({ lessonIds, previewId }: Props) {
   }, [lessonIds]);
 
   const url = academyUrl(`lessons/${resume?.id ?? previewId}`);
-  return <a className="button" href={resume ? `${url}#${resume.section}` : url}>{resume ? "Resume your lesson" : "Try the preview lesson"}</a>;
+  return <a className="button" href={resume ? `${url}#${resume.section}` : url}>{resume ? "Resume your lesson" : "Start AI Foundations"}</a>;
 }

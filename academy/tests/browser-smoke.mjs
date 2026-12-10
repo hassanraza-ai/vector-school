@@ -307,7 +307,8 @@ try {
   }
 
   await page.goto(home);
-  await page.getByRole("link", { name: "Try the preview lesson" }).click();
+  assert.equal(await page.getByRole("link", { name: "Start AI Foundations", exact: true }).getAttribute("href"), `${base}lessons/what-counts-as-ai/`);
+  await page.getByRole("link", { name: "Try Gradient Descent", exact: true }).click();
   await page.getByRole("heading", { name: "Diagnose gradient descent" }).waitFor();
   const reflow = await page.evaluate(() => ({
     page: document.documentElement.scrollWidth,
@@ -365,6 +366,7 @@ try {
   await application.getByRole("button", { name: "Check my answer" }).click();
   await page.getByText("Lesson mastery earned.", { exact: false }).waitFor();
   await page.getByText("First review due", { exact: false }).waitFor();
+  await page.locator("#lesson-outline").getByText("Mastered", { exact: true }).waitFor();
   assert.equal(await page.locator("#review").getByRole("button", { name: "Check my answer" }).count(), 0);
 
   const reflection = page.getByLabel("Why did the large-rate run behave differently?", { exact: false });
