@@ -1,0 +1,67 @@
+---
+title: Compare a tree ensemble to a baseline
+summary: Compare fold results with shared validation batches and justify further work on the ensemble.
+module: ml-model-choices
+order: 1
+level: L2
+priorLessons: [build-a-pipeline]
+objectives:
+  - Compare a random forest and a simple model on identical grouped folds and explain the added complexity.
+prerequisites: []
+concepts: [ensemble, baseline, cross-validation]
+estimatedMinutes: 20
+sources:
+  - title: Ensemble methods, scikit-learn
+    url: https://scikit-learn.org/stable/modules/ensemble.html
+    use: Describes random forests and variation among component trees.
+version: 0.1.0
+status: preview
+---
+
+import LessonPractice from "../../components/LessonPractice";
+import { ensembleEvidence } from "../../lib/ml-evaluation-questions";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>What makes a score from a new fold comparable to a baseline score?</summary>
+  <p>Evaluate both methods on the same cases and with the same scoring rule.</p>
+</details>
+
+<details>
+  <summary>Can a single high accuracy tell you whether failures concentrate on a machine?</summary>
+  <p>No. Breakdown by machine or by batch can expose a reliability gap.</p>
+</details>
+
+## Why this matters
+
+A tree ensemble can model nonlinear interactions at the cost of added complexity. Check that it improves the actual decision before adopting it.
+
+## Read the evidence
+
+A random forest combines predictions from several diversified decision trees. Keep folds, target, and scoring identical when comparing it with the logistic baseline. Tune using development evidence and record the settings before the reserved test.
+
+## Work through a decision
+
+Suppose the baseline scores 0.75, 0.72 and 0.73. The forest scores 0.82, 0.69 and 0.74. The forest’s mean is a little higher, with a worse weakest fold. Inspect that fold and consider the cost of the targeted mistakes before deciding.
+
+<a href={`${academyUrl()}starters/python/inspection_models.py`} download>Download the exercise</a> · <a href={`${academyUrl()}starters/python/requirements.txt`} download>Download requirements.txt</a> · <a href={`${academyUrl()}starters/synthetic-inspection.csv`} download>Download the synthetic data</a>
+
+```sh
+python -m pip install -r requirements.txt
+python inspection_models.py ensemble synthetic-inspection.csv
+```
+
+The command reports three scores per model using the same batches and balanced accuracy. Split differences are held fixed.
+
+<LessonPractice
+  client:load
+  lessonId="compare-tree-ensemble"
+  practiceTitle="Try the exercise on inspection data"
+  predictionPrompt="What result would you expect before running this comparison? State the reason for your prediction."
+  reflectionPrompt="Does the ensemble earn its complexity? Name one result or operating constraint that would change your answer."
+  {...ensembleEvidence}
+>
+  <p>Compare the printed fold scores. Identify the fold with the largest disagreement. Explain a hypothesis and how you would examine its errors without tuning on the final test.</p>
+</LessonPractice>

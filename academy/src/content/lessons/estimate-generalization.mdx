@@ -1,0 +1,67 @@
+---
+title: Estimate generalization
+summary: Compare errors across grouped folds and explain why the split serves the intended prediction.
+module: ml-evaluation
+order: 1
+level: L2
+priorLessons: [gradient-descent]
+objectives:
+  - Choose grouped validation for dependent observations and interpret variation between folds.
+prerequisites: []
+concepts: [cross-validation, generalization, data-leakage]
+estimatedMinutes: 20
+sources:
+  - title: Cross-validation, scikit-learn
+    url: https://scikit-learn.org/stable/modules/cross_validation.html
+    use: Explains validation strategies for grouped and dependent observations.
+version: 0.1.0
+status: preview
+---
+
+import LessonPractice from "../../components/LessonPractice";
+import { validationEvidence } from "../../lib/ml-evaluation-questions";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>Photographs of one part are stored together. What could go wrong if they are split independently?</summary>
+  <p>Similar views of the same part can cross the training and validation boundary.</p>
+</details>
+
+<details>
+  <summary>With six development batches and three equal folds, how many batches are validated in each fold?</summary>
+  <p>Two batches per validation fold. The model trains on the other four.</p>
+</details>
+
+## Why this matters
+
+A single split can flatter or punish a model because of the cases it happens to contain. Use several defined splits to see how results change.
+
+## Read the evidence
+
+GroupKFold keeps each batch together. Every fold fits preprocessing and the classifier using only its training batches. A validation fold estimates how that pipeline behaves on held-out batches, under conditions represented in the development data.
+
+## Work through a decision
+
+Suppose three fold scores are 0.8, 0.6 and 0.7. Their mean is 0.7 and the range is 0.6–0.8. Inspect why the low fold differed before deciding how much of the difference reflects data or model behavior. Grouped validation protects group boundaries, while a forward-in-time split is the appropriate design when later time itself is the challenge.
+
+<a href={`${academyUrl()}starters/python/inspection_models.py`} download>Download the exercise</a> · <a href={`${academyUrl()}starters/python/requirements.txt`} download>Download requirements.txt</a> · <a href={`${academyUrl()}starters/synthetic-inspection.csv`} download>Download the synthetic data</a>
+
+```sh
+python -m pip install -r requirements.txt
+python inspection_models.py folds synthetic-inspection.csv
+```
+
+The command prints the held-out batch IDs, three balanced-accuracy scores, their mean, and their range. Batches 7 and 8 remain reserved.
+
+<LessonPractice
+  client:load
+  lessonId="estimate-generalization"
+  practiceTitle="Try the exercise on inspection data"
+  predictionPrompt="What result would you expect before running this comparison? State the reason for your prediction."
+  reflectionPrompt="Which fold would you inspect first, and what would make an ordered split more appropriate?"
+  {...validationEvidence}
+>
+  <p>Record each held-out batch and calculate the mean and range of the scores. Compare the grouped approach with random row splits. Do the two methods answer the same question?</p>
+</LessonPractice>

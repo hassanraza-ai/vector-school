@@ -72,7 +72,13 @@ try {
   await staticPage.getByRole("link", { name: "Next · Frame a prediction problem" }).click();
   await staticPage.getByRole("link", { name: "Next · Prevent data leakage" }).click();
   await staticPage.getByRole("link", { name: "Next · Fit a first supervised model" }).click();
-  await staticPage.getByRole("link", { name: "Next · Diagnose gradient descent" }).waitFor();
+  await staticPage.getByRole("link", { name: "Next · Diagnose gradient descent" }).click();
+  await staticPage.getByRole("link", { name: "Next · Estimate generalization" }).click();
+  await staticPage.getByRole("link", { name: "Next · Evaluate a classifier" }).click();
+  await staticPage.getByRole("link", { name: "Next · Build a leak-resistant feature pipeline" }).click();
+  await staticPage.getByRole("link", { name: "Next · Compare a tree ensemble to a baseline" }).click();
+  await staticPage.getByRole("link", { name: "Next · Evaluate a clustering result" }).click();
+  await staticPage.getByRole("heading", { name: "Evaluate a clustering result", exact: true }).waitFor();
 
   await staticPage.goto(new URL("glossary/", home).href);
   const loss = staticPage.locator("#loss");

@@ -1,5 +1,7 @@
 import type { ModuleAssessment } from "./module-assessment";
 import { aiSystems, samplingGaps } from "./foundations-questions";
+import { baselineEvidence, leakageEvidence } from "./ml-questions";
+import { pipelineEvidence, thresholdEvidence, validationEvidence } from "./ml-evaluation-questions";
 import { auditEvidence, safePromptEvidence, stakeholderEvidence, verificationEvidence } from "./responsible-questions";
 
 export const assessments: Record<string, ModuleAssessment> = {
@@ -51,6 +53,58 @@ export const assessments: Record<string, ModuleAssessment> = {
           "Walk-in patrons are missing from the test. Their questions or access needs may differ.",
           "This fills an evidence gap, introduces a baseline, and checks what happens when a request needs staff.",
           "More responses from the original group leave the new group’s experience uncertain.",
+        ],
+      },
+    ],
+  },
+  "ml-evaluation": {
+    id: "module-check-ml-evaluation",
+    threshold: 0.8,
+    forms: [
+      [
+        baselineEvidence.retrievalQuestions[0],
+        leakageEvidence.retrievalQuestions[0],
+        validationEvidence.retrievalQuestions[0],
+        thresholdEvidence.retrievalQuestions[0],
+        pipelineEvidence.retrievalQuestions[0],
+      ],
+      [
+        baselineEvidence.retrievalQuestions[1],
+        leakageEvidence.retrievalQuestions[1],
+        validationEvidence.retrievalQuestions[1],
+        thresholdEvidence.retrievalQuestions[1],
+        pipelineEvidence.retrievalQuestions[1],
+      ],
+    ],
+    application: [
+      {
+        id: "ml-module-application-1",
+        prompt: "A warehouse uses a random row split for parts that share batches. It imputed missing readings before splitting and tuned a threshold on test accuracy. Which revised process gives the most credible comparison?",
+        options: [
+          "Reserve future batches, fit imputation inside grouped development folds, and choose the threshold using recall and capacity there.",
+          "Keep the split and select the threshold from the held-out batch that gives the best accuracy.",
+          "Fit preprocessing on all rows and hide the batch IDs in the final report.",
+        ],
+        correct: 0,
+        feedback: [
+          "Keep the deployment boundary, learn preprocessing inside the folds, and assess the settled threshold on the reserved cases.",
+          "Using the held-out batch to tune removes its independence.",
+          "Fitting on all rows introduces held-out information and reporting less cannot repair it.",
+        ],
+      },
+      {
+        id: "ml-module-application-2",
+        prompt: "A model flags 12 parts and catches 9 positives. The team can review 8. How can it decide whether a stricter rule is feasible?",
+        options: [
+          "Use the accepted model’s accuracy as the new review capacity.",
+          "Compare recall and review counts from stricter thresholds on grouped development predictions, then freeze a policy for the final test.",
+          "Choose an arbitrary stricter threshold and inspect only alerts, with no measurement of misses.",
+        ],
+        correct: 1,
+        feedback: [
+          "Operational capacity and model accuracy measure different things.",
+          "The development comparison shows the trade-off and preserves the test for estimating the chosen policy.",
+          "Reviewing only alerts can miss false negatives and does not establish recall.",
         ],
       },
     ],

@@ -221,4 +221,34 @@ export const glossary = {
     example: "Absolute errors of 1 and 3 produce a mean absolute error of 2.",
     related: ["supervised-learning", "loss"],
   },
+  "cross-validation": {
+    name: "Cross-validation",
+    definition: "Repeated fitting and scoring on held-out folds of the development data.",
+    example: "Hold out separate batches in each fold while fitting on the remaining batches.",
+    related: ["generalization", "data-leakage"],
+  },
+  precision: {
+    name: "Precision",
+    definition: "The fraction of predicted positive cases that really are positive.",
+    example: "Nine real defects from twelve flagged parts give precision 0.75.",
+    related: ["recall", "false-negative"],
+  },
+  pipeline: {
+    name: "Pipeline",
+    definition: "A sequence of preprocessing and model steps that are fitted and applied consistently.",
+    example: "Learn the training median, encode the machine name, and fit the classifier in one pipeline.",
+    related: ["inference", "data-leakage"],
+  },
+  ensemble: {
+    name: "Ensemble",
+    definition: "A model that combines outputs from multiple individual models.",
+    example: "A random forest averages the predictions of many trees.",
+    related: ["supervised-learning", "baseline"],
+  },
+  clustering: {
+    name: "Clustering",
+    definition: "Grouping observations by similarities in their input features.",
+    example: "Group scaled vibration and temperature readings without using inspection outcomes.",
+    related: ["projection", "euclidean-distance"],
+  },
 } as const;

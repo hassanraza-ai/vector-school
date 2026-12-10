@@ -1,0 +1,67 @@
+---
+title: Evaluate a clustering result
+summary: Compare two clustering settings and document a stability or interpretation limitation.
+module: ml-model-choices
+order: 2
+level: L2
+priorLessons: [compare-tree-ensemble]
+objectives:
+  - Compare two clustering settings and explain what evidence would support using a resulting group.
+prerequisites: []
+concepts: [clustering, baseline, data-provenance]
+estimatedMinutes: 20
+sources:
+  - title: Clustering, scikit-learn
+    url: https://scikit-learn.org/stable/modules/clustering.html
+    use: Describes K-means and evaluation of cluster structure.
+version: 0.1.0
+status: preview
+---
+
+import LessonPractice from "../../components/LessonPractice";
+import { clusteringEvidence } from "../../lib/ml-evaluation-questions";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>Do you need inspection labels for k-means to group the measurements?</summary>
+  <p>No. It groups observations by their input coordinates.</p>
+</details>
+
+<details>
+  <summary>Temperature ranges over dozens of units while vibration varies by a few units. Why might a common scale matter?</summary>
+  <p>With distance-based clustering, a larger numeric scale can dominate the comparison.</p>
+</details>
+
+## Why this matters
+
+A cluster can suggest a pattern worth investigating. Decide whether it is stable and relevant before assigning it a meaning or a policy.
+
+## Read the evidence
+
+K-means groups points around k centers in numerical feature space. You choose k and how to scale the features. Compare group sizes, characteristics, and a measure such as silhouette score. A higher silhouette describes better separation under the chosen representation. It does not establish that a group has causal or operational meaning.
+
+## Work through a decision
+
+Two clusters may divide the data into larger high-vibration and low-vibration groups. With three clusters, the high-vibration group might split by temperature. Check whether the split persists with another seed or an independent batch before naming a new type.
+
+<a href={`${academyUrl()}starters/python/inspection_models.py`} download>Download the exercise</a> · <a href={`${academyUrl()}starters/python/requirements.txt`} download>Download requirements.txt</a> · <a href={`${academyUrl()}starters/synthetic-inspection.csv`} download>Download the synthetic data</a>
+
+```sh
+python -m pip install -r requirements.txt
+python inspection_models.py clusters synthetic-inspection.csv
+```
+
+The command reports sorted group sizes and silhouette for k = 2 and k = 3 on the same scaled inputs. Inspection labels are excluded.
+
+<LessonPractice
+  client:load
+  lessonId="evaluate-clusters"
+  practiceTitle="Try the exercise on inspection data"
+  predictionPrompt="What result would you expect before running this comparison? State the reason for your prediction."
+  reflectionPrompt="What feature seems to drive the groups? What would you test before acting on the cluster names?"
+  {...clusteringEvidence}
+>
+  <p>Run the two settings in the starter. Compare the sorted cluster sizes and separation score. Then change the random seed and compare the scores and whether the smallest group survives.</p>
+</LessonPractice>

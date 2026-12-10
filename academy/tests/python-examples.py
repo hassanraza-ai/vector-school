@@ -10,7 +10,7 @@ PYTHON = STARTERS / "python"
 
 
 class PublishedPythonExamples(unittest.TestCase):
-    def assert_output(self, example, output, *arguments):
+    def run_example(self, example, *arguments):
         completed = subprocess.run(
             [sys.executable, str(PYTHON / example), *map(str, arguments)],
             capture_output=True,
@@ -18,7 +18,10 @@ class PublishedPythonExamples(unittest.TestCase):
             check=True,
             timeout=15,
         )
-        self.assertEqual(completed.stdout.strip(), output)
+        return completed.stdout.strip()
+
+    def assert_output(self, example, output, *arguments):
+        self.assertEqual(self.run_example(example, *arguments), output)
 
     def test_preparing_data(self):
         self.assert_output("prepare_readings.py", "A01, A03, B02\nRemoved rows: 3")
@@ -41,6 +44,21 @@ class PublishedPythonExamples(unittest.TestCase):
 
     def test_fitting_the_regression(self):
         self.assert_output("fit_baseline.py", "Model: 1.0 + 2.0 × x\nBaseline MAE: 6.0\nModel MAE: 1.0")
+
+
+    def test_inspection_model_workflows(self):
+        expected = {
+            "folds": ["Fold 3 held-out batches:", "Logistic regression:"],
+            "thresholds": ["Threshold 0.25:", "Threshold 0.50:", "Threshold 0.75:"],
+            "pipeline": ["Transformed fields: 4", "Predictions for one missing reading on an unseen machine: 1"],
+            "ensemble": ["Logistic regression:", "Random forest:"],
+            "clusters": ["Clusters 2:", "Clusters 3:"],
+        }
+        for exercise, fragments in expected.items():
+            with self.subTest(exercise=exercise):
+                output = self.run_example("inspection_models.py", exercise, STARTERS / "synthetic-inspection.csv")
+                for fragment in fragments:
+                    self.assertIn(fragment, output)
 
 
 if __name__ == "__main__":

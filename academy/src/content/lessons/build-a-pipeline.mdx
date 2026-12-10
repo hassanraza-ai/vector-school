@@ -1,0 +1,67 @@
+---
+title: Build a leak-resistant feature pipeline
+summary: Fit transformations on training data and apply the same pipeline to a new record.
+module: ml-evaluation
+order: 3
+level: L2
+priorLessons: [evaluate-classifier]
+objectives:
+  - Build and verify a single prediction pipeline that handles missing numeric values and an unseen category.
+prerequisites: []
+concepts: [pipeline, data-leakage, inference]
+estimatedMinutes: 20
+sources:
+  - title: Pipelines and composite estimators, scikit-learn
+    url: https://scikit-learn.org/stable/modules/compose.html
+    use: Documents column-wise and sequential transformations.
+version: 0.1.0
+status: preview
+---
+
+import LessonPractice from "../../components/LessonPractice";
+import { pipelineEvidence } from "../../lib/ml-evaluation-questions";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>Which examples should determine a median used to fill missing inputs?</summary>
+  <p>Fit the median on examples available to the training step.</p>
+</details>
+
+<details>
+  <summary>A different machine appears during inference. May you silently retrain the encoder on that record?</summary>
+  <p>Use the fitted encoder’s defined unknown-category behavior. Retraining is a separate change.</p>
+</details>
+
+## Why this matters
+
+A model can train and fail to reproduce its behavior at serving time if preprocessing lives outside the saved pipeline.
+
+## Read the evidence
+
+A ColumnTransformer applies different steps to numeric and categorical inputs. The example learns numeric medians and scaling parameters on training rows, encodes known machine names, and then fits a classifier. The validation or inference record uses exactly those fitted transformations.
+
+## Work through a decision
+
+If training medians are [50, 2], an absent temperature becomes 50 before scaling. An unseen machine C can be represented by zeros in the existing machine columns. This permits inference while preserving the need to inspect the frequency and error implications of unknown values.
+
+<a href={`${academyUrl()}starters/python/inspection_models.py`} download>Download the exercise</a> · <a href={`${academyUrl()}starters/python/requirements.txt`} download>Download requirements.txt</a> · <a href={`${academyUrl()}starters/synthetic-inspection.csv`} download>Download the synthetic data</a>
+
+```sh
+python -m pip install -r requirements.txt
+python inspection_models.py pipeline synthetic-inspection.csv
+```
+
+The command prints the training medians, four transformed fields, and one prediction with missing temperature and an unseen machine.
+
+<LessonPractice
+  client:load
+  lessonId="build-a-pipeline"
+  practiceTitle="Try the exercise on inspection data"
+  predictionPrompt="What result would you expect before running this comparison? State the reason for your prediction."
+  reflectionPrompt="How did you verify that the missing value was handled with a statistic learned only from training?"
+  {...pipelineEvidence}
+>
+  <p>Read the printed training medians and transformed column count. Try an unseen category together with a missing value. Compare the output shape with one fully observed record after applying the same preprocessor.</p>
+</LessonPractice>

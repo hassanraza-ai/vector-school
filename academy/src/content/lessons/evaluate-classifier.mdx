@@ -1,0 +1,67 @@
+---
+title: Evaluate a classifier
+summary: Compare precision, recall, and review capacity at different decision thresholds.
+module: ml-evaluation
+order: 2
+level: L2
+priorLessons: [estimate-generalization]
+objectives:
+  - Select a threshold based on validation evidence and describe a trade-off in the errors.
+prerequisites: []
+concepts: [precision, recall, false-negative]
+estimatedMinutes: 20
+sources:
+  - title: Tuning the decision threshold, scikit-learn
+    url: https://scikit-learn.org/stable/modules/classification_threshold.html
+    use: Explains thresholds and using a separate evaluation to tune them.
+version: 0.1.0
+status: preview
+---
+
+import LessonPractice from "../../components/LessonPractice";
+import { thresholdEvidence } from "../../lib/ml-evaluation-questions";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>A reviewer flags 10 cases and finds 6 actual positives. What is precision?</summary>
+  <p>Six of ten flagged cases are positive. Precision is 0.6.</p>
+</details>
+
+<details>
+  <summary>The dataset has eight actual positives and you flag six of them. What is recall?</summary>
+  <p>Recall is six divided by eight, or 0.75.</p>
+</details>
+
+## Why this matters
+
+The same model can support different operating points. The decision threshold affects how many cases are reviewed and how many problems escape.
+
+## Read the evidence
+
+Use the score produced before a case was seen by its fold’s model. A stricter threshold usually flags fewer cases and can miss more positives. Compare the count and error trade-off using development folds, then evaluate the selected decision once on reserved data. Ranking is distinct from calibration, which checks whether scores behave like probabilities.
+
+## Work through a decision
+
+Two cutoffs yield 8 and 15 alerts. Both catch six positives, while the team can check at most ten. On these scores the first cutoff fits capacity and catches the same positives. Look for batches or machines where that conclusion changes.
+
+<a href={`${academyUrl()}starters/python/inspection_models.py`} download>Download the exercise</a> · <a href={`${academyUrl()}starters/python/requirements.txt`} download>Download requirements.txt</a> · <a href={`${academyUrl()}starters/synthetic-inspection.csv`} download>Download the synthetic data</a>
+
+```sh
+python -m pip install -r requirements.txt
+python inspection_models.py thresholds synthetic-inspection.csv
+```
+
+The command prints review counts, precision, and recall from out-of-fold scores. Interpret them alongside the cost of missed inspections.
+
+<LessonPractice
+  client:load
+  lessonId="evaluate-classifier"
+  practiceTitle="Try the exercise on inspection data"
+  predictionPrompt="What result would you expect before running this comparison? State the reason for your prediction."
+  reflectionPrompt="What did the chosen threshold trade off, and what failure slice would you investigate?"
+  {...thresholdEvidence}
+>
+  <p>Compare thresholds 0.25, 0.50, and 0.75. Choose one under a capacity of 12 alerts in the development batch and report what it misses. If none fits both your capacity and recall target, say what changed decision you would try.</p>
+</LessonPractice>
