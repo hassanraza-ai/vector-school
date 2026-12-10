@@ -130,3 +130,6 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 .weight-map > div { display: grid; grid-template-columns: 3.4rem minmax(1rem, 1fr) 4.2rem; align-items: center; gap: 0.45rem; margin-block: 0.35rem; }
 .weight-track { height: 1.15rem; background: #e5ece4; border-radius: 0.25rem; overflow: hidden; }
 .weight-track > span { display: block; height: 100%; background: var(--accent); }
+#mastery-check { scroll-margin-top: 1rem; margin-block-start: 2rem; }
+.module-questions fieldset { margin-block: 0.75rem; min-width: 0; }
+.module-questions legend { max-width: 95%; background: var(--canvas); padding-inline: 0.3rem; }

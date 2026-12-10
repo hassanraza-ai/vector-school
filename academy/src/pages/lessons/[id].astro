@@ -3,6 +3,7 @@ import { getCollection, getEntry, render } from "astro:content";
 import Layout from "../../components/Layout.astro";
 import { academyUrl } from "../../lib/routes";
 import { glossary } from "../../lib/glossary";
+import { assessments } from "../../lib/module-assessments";
 
 export async function getStaticPaths() {
   return (await getCollection("lessons")).map(lesson => ({
@@ -80,6 +81,7 @@ const terms = data.concepts.flatMap(id => Object.hasOwn(glossary, id) ? [{ id, .
     <nav class="lesson-navigation" aria-label="Lesson navigation">
       {previous && <a href={academyUrl(`lessons/${previous.id}`)}>Previous · {previous.data.title}</a>}
       {next && <a href={academyUrl(`lessons/${next.id}`)}>Next · {next.data.title}</a>}
+      {project && Object.hasOwn(assessments, module.id) && <a href={`${academyUrl(`modules/${module.id}`)}#mastery-check`}>Take the module check</a>}
       {project && <a class="button" href={academyUrl(`projects/${project.id}`)}>Open capstone brief</a>}
       <a href={academyUrl(`modules/${module.id}`)}>Return to {module.data.title.toLowerCase()}</a>
     </nav>

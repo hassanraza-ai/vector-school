@@ -2,10 +2,9 @@ import { useEffect, useState, type ChangeEvent } from "react";
 import { readLegacyBackups, readProgress, resetProgress, saveLegacyBackup, writeProgress } from "../lib/progress";
 import { emptyProgress, mergeProgress, parseProgress, type GuestProgress } from "../lib/progress-model";
 import { isLegacyProgress, legacyBackup, originalProgressKey, type LegacyBackup } from "../lib/legacy-progress";
-import { academyUrl } from "../lib/routes";
 
 interface Props {
-  lessonTitles: Record<string, string>;
+  destinations: Record<string, { title: string; url: string }>;
 }
 
 function downloadJson(json: string, filename: string) {
@@ -17,7 +16,7 @@ function downloadJson(json: string, filename: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export default function ProgressTools({ lessonTitles }: Props) {
+export default function ProgressTools({ destinations }: Props) {
   const [data, setData] = useState(emptyProgress);
   const [archives, setArchives] = useState<LegacyBackup[]>([]);
   const [archiveStatus, setArchiveStatus] = useState("");
@@ -26,7 +25,7 @@ export default function ProgressTools({ lessonTitles }: Props) {
   const [confirmReset, setConfirmReset] = useState(false);
   const [busy, setBusy] = useState(false);
   const records = Object.entries(data.lessons)
-    .filter(([id]) => Object.hasOwn(lessonTitles, id))
+    .filter(([id]) => Object.hasOwn(destinations, id))
     .sort(([, a], [, b]) => b.lastAccessed.localeCompare(a.lastAccessed));
 
   useEffect(() => {
@@ -116,7 +115,7 @@ export default function ProgressTools({ lessonTitles }: Props) {
         <ul>
           {records.map(([id, lesson]) => (
             <li key={id}>
-              <a href={`${academyUrl(`lessons/${id}`)}${lesson.lastSection ? `#${lesson.lastSection}` : ""}`}>{lessonTitles[id]}</a>
+              <a href={`${destinations[id].url}${lesson.lastSection ? `#${lesson.lastSection}` : ""}`}>{destinations[id].title}</a>
               {lesson.reviewDue && <span> · First review due {lesson.reviewDue}</span>}
             </li>
           ))}

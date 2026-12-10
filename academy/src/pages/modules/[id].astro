@@ -1,6 +1,8 @@
 ---
 import { getCollection, getEntry } from "astro:content";
 import Layout from "../../components/Layout.astro";
+import ModuleMastery from "../../components/ModuleMastery";
+import { assessments } from "../../lib/module-assessments";
 import { academyUrl } from "../../lib/routes";
 
 export async function getStaticPaths() {
@@ -17,6 +19,7 @@ export async function getStaticPaths() {
 
 const { module, lessons } = Astro.props;
 const path = await getEntry(module.data.path);
+const assessment = Object.hasOwn(assessments, module.id) ? assessments[module.id] : undefined;
 if (!path) throw new Error(`Missing path for ${module.id}`);
 const minutes = lessons.reduce((total, lesson) => total + lesson.data.estimatedMinutes, 0);
 ---
@@ -42,4 +45,5 @@ const minutes = lessons.reduce((total, lesson) => total + lesson.data.estimatedM
       ))}
     </ol>
   </section>
+  {assessment && <ModuleMastery assessment={assessment} client:load />}
 </Layout>

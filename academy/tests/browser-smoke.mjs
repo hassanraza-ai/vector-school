@@ -159,6 +159,27 @@ try {
   await beginner.getByRole("link", { name: "Next · Decide who bears the risk" }).click();
   await beginner.getByRole("heading", { name: "Choose who owns the intervention", exact: true }).waitFor();
   await beginner.getByRole("link", { name: "Next · Audit an AI use case" }).click();
+  const capstoneLesson = beginner.url();
+  await beginner.getByRole("link", { name: "Take the module check" }).click();
+  const moduleCheck = beginner.locator("#mastery-check");
+  for (const answer of [
+    "Its prediction rule was fitted using examples.",
+    "Only the task and necessary constraints, with placeholders for private details.",
+    "That notice leaves the claim unverified.",
+    "It says the tool will be helpful.",
+    "It shows what the proposed tool must improve on.",
+  ]) await moduleCheck.getByLabel(answer, { exact: true }).check();
+  await moduleCheck.getByRole("button", { name: "Score recall" }).click();
+  await moduleCheck.getByText("Recall score: 4 of 5.", { exact: true }).waitFor();
+  await moduleCheck.getByText("Recall passed · Application to do.", { exact: false }).waitFor();
+  await moduleCheck.getByRole("button", { name: "Try a different set" }).click();
+  await moduleCheck.getByText("Will collecting more answers in the same weekday time window", { exact: false }).waitFor();
+  await moduleCheck.getByLabel("Pilot a limited routine FAQ", { exact: false }).check();
+  await moduleCheck.getByRole("button", { name: "Check my answer" }).click();
+  await moduleCheck.getByText("Module mastery earned.", { exact: false }).waitFor();
+  await beginner.reload();
+  await moduleCheck.getByText("Module mastery earned.", { exact: false }).waitFor();
+  await beginner.goto(capstoneLesson);
   await beginner.getByRole("link", { name: "Open capstone brief" }).click();
   await beginner.getByRole("link", { name: "Download starter material" }).waitFor();
   await foundations.close();

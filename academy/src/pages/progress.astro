@@ -2,14 +2,21 @@
 import { getCollection } from "astro:content";
 import Layout from "../components/Layout.astro";
 import ProgressTools from "../components/ProgressTools";
-const lessons = await getCollection("lessons");
-const lessonTitles = Object.fromEntries(lessons.map(({ id, data }) => [id, data.title]));
+import { academyUrl } from "../lib/routes";
+import { assessments } from "../lib/module-assessments";
+const [lessons, modules] = await Promise.all([getCollection("lessons"), getCollection("modules")]);
+const destinations = Object.fromEntries([
+  ...lessons.map(({ id, data }) => [id, { title: data.title, url: academyUrl(`lessons/${id}`) }] as const),
+  ...modules.flatMap(({ id, data }) => Object.hasOwn(assessments, id) ? [
+    [assessments[id].id, { title: `${data.title} module check`, url: academyUrl(`modules/${id}`) }] as const,
+  ] : []),
+]);
 ---
 <Layout title="My progress" description="Resume a lesson or back up the work saved in this browser.">
   <header class="intro">
     <h1>My progress</h1>
   </header>
   <div class="lesson">
-    <ProgressTools lessonTitles={lessonTitles} client:load />
+    <ProgressTools destinations={destinations} client:load />
   </div>
 </Layout>
