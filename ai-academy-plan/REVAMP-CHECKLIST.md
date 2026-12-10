@@ -6,6 +6,12 @@ The revamp should give a first-time learner a clear route into AI, help them exp
 
 [Scope and syllabus](#phase-0--validate-the-scope-and-design-the-learning) · [MVP build](#phase-1--deliver-the-two-launch-paths) · [Expansion](#phase-2--expand-paths-and-make-review-a-habit) · [Personalization](#phase-3--add-optional-personalization-and-community) · [Long-term curriculum](#phase-4--complete-the-curriculum-and-sustain-it) · [Draft coverage](#draft-coverage)
 
+## Preview evidence
+
+The branch has 24 authored preview lessons, five interactive labs, two module checks, and both capstone previews with starter files. Guest progress, offline quiz use, reading controls, legible lab alternatives, and original-school backups are covered by automated checks. The combined artifact exercises the old school alongside the academy at the intended subpath. [Preview build, test results, and artifact](https://github.com/hassanraza-ai/vector-school/actions/runs/48566675904)
+
+The paired pilot forms and an aggregate reporting script are ready for facilitators. CI reports throttled Chromium measurements. Independent content review, the external learner pilot, physical-device and screen-reader acceptance, and the production Pages cutover remain open. [Pilot protocol](../academy/PILOT.md) · [Combined preview instructions](../academy/README.md#preview-the-combined-site)
+
 ## Phase 0 — Validate the scope and design the learning
 
 ### Decisions to record before implementation
@@ -80,7 +86,7 @@ Each row stands for a reviewed 10–25 minute lesson and its observable evidence
 - [ ] Map current content to launch objectives before porting it. Inspect the descent, activation/XOR, convolution/edge, attention/masking, and vector or similarity activities for reusable calculations, explanations, data, and test cases.
 - [x] Capture representative fixtures for the current `vector-school.progress.v1` format and JSON export. Cover completion, last lesson and tab, lab controls and predictions, review dates, project notes, edited workshop code, and verified checks. [Synthetic version 1 fixture](../academy/tests/fixtures/vector-school-progress-v1.json) · Commit `cf9a03f`.
 - [x] Define exactly which legacy achievements have equivalent new outcomes. Retain legacy work and progress records when new evidence is required for a mastery claim. Give learners a way to see or export unmatched history. [Migration policy and fixture](../academy/LEGACY-MIGRATION.md) · Original completions remain historical evidence. New mastery uses the academy checks.
-- [ ] Decide where and how the legacy app or archive is served, including base paths and workshop runner dependencies. Document rollback to the last usable Pages artifact and recovery of a saved backup.
+- [x] Decide where and how the legacy app or archive is served, including base paths and workshop runner dependencies. Document rollback to the last usable Pages artifact and recovery of a saved backup. [Combined preview and legacy browser checks](https://github.com/hassanraza-ai/vector-school/actions/runs/48566675904) · [Cutover and rollback plan](../academy/LEGACY-MIGRATION.md#prepare-and-verify-the-cutover).
 - [ ] **Phase 0 exit.** Confirm the syllabus, schema, path overview outcomes, drafted vertical slice, five briefs, reviewer coverage, source audit, migration plan, and recorded decisions.
 
 [Current school and backup format](../README.md) · [Current routes and storage](../app.js) · [Existing lesson and lab code](../labs.js) · [Existing 3D models](../models.js)
@@ -155,7 +161,7 @@ Build the minimum static platform, then prove one complete lesson before scaling
 
 - [ ] For each lab, justify the use of 3D with a spatial, structural, or dynamic objective. Identify what manipulation reveals, the targeted misconception, prerequisites, a transfer question, and an acceptable 2D formulation.
 - [ ] Complete the lab spec before building the scene. Specify variables and ranges, defaults and reset, scene and labeling, prediction, observation, numerical output, explanation, success condition, accessibility controls, quality tiers, analytics events, and reviewers.
-- [ ] Build the lab sequence as **predict → manipulate → observe → explain → check**. Change one experimental variable at a time. Provide annotated axes and labels, causal prompts, reset and step or slower playback where relevant, and a brief guide to the scene.
+- [x] Build the lab sequence as **predict → manipulate → observe → explain → check**. Change one experimental variable at a time. Provide annotated axes and labels, causal prompts, reset and step or slower playback where relevant, and a brief guide to the scene. [Foundations and lab flow](https://github.com/hassanraza-ai/vector-school/actions/runs/48559828143).
 - [ ] Use React Three Fiber, Three.js, and drei with a lazy-loaded lab registry. Prefer simple primitives and shared math/output state. Reserve layout space and show a poster and objective while loading. Start 3D on explicit intent after the text is usable.
 - [ ] Frame on demand or pause off-screen. Provide low/medium/high quality settings, cap device pixel ratio at 1.5–2, and optimize geometry and images. Use instancing and compression where the scene warrants it. Verify scene performance and fallback on low-end Android and iOS Safari.
 - [ ] Provide 2D controls with equivalent variables and outputs, a dynamic table or text summary, keyboard instructions, touch controls, a meaningful screen-reader description, reduced motion, and a skip route to equivalent application and assessment. Include transcripts for narration.
@@ -183,7 +189,7 @@ Build the minimum static platform, then prove one complete lesson before scaling
 
 - [ ] Publish the **AI use-case audit**. Include a concrete use case, evidence checklist, starter audit template, example findings, and milestones for capability and limitation, verification, stakeholder impact, privacy, risk mitigation, and a defensible recommendation.
 - [ ] Publish the **ML service** project. Include a small licensed or synthetic dataset, starter repository, baseline, held-out evaluation, leakage checks, error analysis, preprocessing pipeline, reproducible environment, inference interface, tests, monitoring, and rollback.
-- [ ] Give both projects a real-world brief, requirements, starter materials, evaluation procedure, optional extension, reflection, and rubric with observable criteria at emerging, developing, proficient, and exemplary levels.
+- [x] Give both projects a real-world brief, requirements, starter materials, evaluation procedure, optional extension, reflection, and rubric with observable criteria at emerging, developing, proficient, and exemplary levels. [Project previews](../academy/PROJECT-BRIEFS.md) · [Packaged project browser and Python checks](https://github.com/hassanraza-ai/vector-school/actions/runs/48561580929).
 - [ ] Specify deliverables for portfolio use. Include a README with problem, approach, results, limitations and next steps, reproducible evidence, and a demo or accessible write-up. Run both starter projects from a clean environment.
 - [ ] Provide private self-assessment and a learner-initiated GitHub submission template with guidance on safe sharing. Make showcase participation optional. Preserve a way to complete the curriculum as a guest.
 - [ ] Use self-contained practice and small, CPU-sized datasets. Load Monaco or the chosen editor only when invoked. Where Python runs in the page, use a lazy Pyodide worker with pinned packages, bounded execution, clear output/error/reset states, and an external notebook option.
@@ -207,12 +213,12 @@ Build the minimum static platform, then prove one complete lesson before scaling
 
 ### 9. Publish sources, policies, and contributor workflows
 
-- [ ] Add the launch source lineage. For Foundations, start with Elements of AI, Google AI Essentials, and AI for Everyone. For ML Engineer, start with roadmap.sh, Made With ML, and Full Stack Deep Learning. Tie each entry to the objectives or lessons it informs.
+- [x] Add the launch source lineage. For Foundations, start with Elements of AI, Google AI Essentials, and AI for Everyone. For ML Engineer, start with roadmap.sh, Made With ML, and Full Stack Deep Learning. Tie each entry to the objectives or lessons it informs. [Source and attribution register](../academy/SOURCES.md) · Both path overviews and lesson citations are present in the preview.
 - [ ] Maintain a public source register and an Our Sources page. Record source ID, title, URL, type, use, license, access date, reviewer and next review. Distinguish linked references, original material, and adapted material. Cite at the point of use.
 - [ ] Verify rights for code, excerpts, diagrams, artwork, media, and datasets. Record dataset provenance, license, privacy constraints, and necessary attribution. Record the decision on licensing new text and code alongside the current MIT grant.
 - [ ] Publish correction guidance with an issue link on each lesson. Include relevant content or version context in the issue template. Define who triages, corrects, reviews, updates dates, and records changes in the public changelog.
 - [ ] Add contributor guidance for local development, schemas, style, license and review expectations, accessibility, and code of conduct. Provide templates for content errors, links, accessibility, outdated lessons, new lessons, lab bugs, and translation proposals.
-- [ ] Publish a privacy policy that reflects actual storage, analytics, external links or embeds, consent choices, data retention, export, and deletion. Use synthetic or suitable public data, review sensitive examples, and contextualize documented harms.
+- [x] Publish a privacy policy that reflects actual storage, analytics, external links or embeds, consent choices, data retention, export, and deletion. Use synthetic or suitable public data, review sensitive examples, and contextualize documented harms. [Preview policy](../academy/src/pages/privacy.astro) · [Paired scores and local deletion verified](https://github.com/hassanraza-ai/vector-school/actions/runs/48566198957).
 - [ ] Frame the school as free, open, evidence-informed education. Tell learners what the assessments and future certificates establish, that the school confers no accreditation or job guarantee, and how to verify AI outputs before relying on them.
 - [ ] Confirm the pilot and launch audience policy and current data and licensing obligations before publication. The MVP targets learners aged 13 and over. Review applicable privacy and accessibility requirements with the responsible owner before enabling accounts or features for minors.
 - [ ] Prepare the basic GitHub Issues and Discussions workflow with moderation, reporting, and privacy guidelines before public launch. Confirm that a maintainer can handle content corrections and community reports.
