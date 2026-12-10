@@ -536,6 +536,11 @@ try {
   await notesTrigger.click();
   const notesSheet = page.getByRole("dialog", { name: "Your lesson" });
   await notesSheet.waitFor();
+  await notesSheet.getByRole("link", { name: "Review due", exact: false }).waitFor();
+  const notesViolations = await notesSheet.evaluate(async element => (await window.axe.run(element, {
+    runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
+  })).violations.map(({ id, impact }) => ({ id, impact })));
+  assert.deepEqual(notesViolations, [], "automated accessibility for the open mobile notes sheet");
   const notes = page.getByLabel("Notes for this lesson");
   await notes.fill("Compare the two runs at the same start and momentum.");
   await page.getByRole("button", { name: "Save notes" }).click();

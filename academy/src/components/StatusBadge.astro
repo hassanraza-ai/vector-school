@@ -7,6 +7,7 @@ const { id } = Astro.props;
 <span class="progress-state" data-progress-lesson={id}></span>
 <script>
   import { progressChange, readProgress } from "../lib/progress";
+  import { calendarDay, pendingReview } from "../lib/progress-model";
 
   async function showLessonStates() {
     const badges = document.querySelectorAll<HTMLElement>("[data-progress-lesson]");
@@ -15,6 +16,12 @@ const { id } = Astro.props;
       for (const badge of badges) {
         const lesson = progress.lessons[badge.dataset.progressLesson ?? ""];
         badge.textContent = lesson?.reviewDue ? "Mastered" : lesson ? "In progress" : "Not started";
+      }
+      for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-lesson-review]")) {
+        const lesson = progress.lessons[link.dataset.lessonReview ?? ""];
+        const due = lesson && pendingReview(lesson);
+        link.hidden = !due;
+        if (due) link.textContent = due <= calendarDay() ? "Review is due" : `Review due ${due}`;
       }
     } catch {
       for (const badge of badges) badge.textContent = "";
