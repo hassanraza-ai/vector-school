@@ -23,6 +23,7 @@ Run the build before testing search or offline access. Set `ACADEMY_RELEASE_BUIL
 - Use the [Gradient Descent example](src/content/lessons/gradient-descent.mdx) for the MDX and section structure. The lesson filename becomes its public ID. Use unique order numbers within each module.
 - Link existing prerequisite lessons through `priorLessons`. Describe any background the learner needs and include a quick check they can answer.
 - Give each question plausible alternatives and feedback that explains the choices. Keep transfer evidence separate from recall.
+- Give every recall, application, and review item its own stable ID. The static build checks that each stage has a question, choices are distinct, and each answer choice has feedback. Module recall forms also require equal lengths and links to review lessons in the same path.
 - Give each interactive a keyboard path, output that can be read as data or text, and an alternative that preserves the same learning and assessment. Verify mobile reflow and reduced-motion behavior.
 - Cite first-party sources and note how they informed the lesson. Original examples, graphics, and starter materials should have a clear license and provenance.
 - Use preview status during development. Record a version, reviewers, and review date after accuracy, teaching quality, and accessibility have been reviewed.

@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode, type SubmitEvent } from "react";
 import KnowledgeCheck, { type Question } from "./KnowledgeCheck";
+import { validateQuestions } from "../lib/assessment-validation";
 import { calendarDay, emptyLesson, nextReview, type Attempt, type LessonProgress } from "../lib/progress-model";
 import { isProgressTemporary, readProgress, writeProgress } from "../lib/progress";
 
@@ -28,6 +29,13 @@ export default function LessonPractice({
   reviewQuestions,
   children,
 }: Props) {
+  if (import.meta.env.SSR) {
+    validateQuestions(`Lesson ${lessonId}`, {
+      retrieval: retrievalQuestions,
+      application: transferQuestions,
+      review: reviewQuestions,
+    });
+  }
   const [lesson, setLesson] = useState(emptyLesson);
   const [prediction, setPrediction] = useState("");
   const [reflection, setReflection] = useState("");

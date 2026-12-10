@@ -1,4 +1,5 @@
 import type { Question } from "../components/KnowledgeCheck";
+import { validateQuestions } from "./assessment-validation.ts";
 import type { Attempt } from "./progress-model";
 
 export type ModuleQuestion = Question & { review: { topic: string; lesson: string } };
@@ -35,15 +36,7 @@ export function validateModuleAssessment(assessment: ModuleAssessment, lessonIds
       throw new Error(`Module question ${question.id} must link to a review lesson in its path.`);
     }
   }
-  const itemIds = new Set();
-  for (const question of [...recall, ...application]) {
-    if (itemIds.has(question.id) || !question.prompt.trim() || question.options.length < 2 ||
-      !question.options[question.correct]?.trim() || question.options.some(option => !option.trim()) ||
-      question.feedback.length !== question.options.length || question.feedback.some(text => !text.trim())) {
-      throw new Error(`Module assessment ${id} has an invalid or duplicate item ${question.id}.`);
-    }
-    itemIds.add(question.id);
-  }
+  validateQuestions(`Module assessment ${id}`, { recall, application });
 }
 
 export function earnedModuleMastery(assessment: ModuleAssessment, attempts: Attempt[]) {

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { earnedModuleMastery, scoreModuleForm, topicsToReview, validateModuleAssessment } from "../src/lib/module-assessment.ts";
+import { validateQuestions } from "../src/lib/assessment-validation.ts";
 
 const forms = [[{ id: "q1", correct: 1 }, { id: "q2", correct: 0 }]];
 const assessment = { id: "module-check", forms, application: [{ id: "app" }], threshold: 0.8 };
@@ -41,4 +42,11 @@ test("module assessment review links must exist in the path and items need feedb
   assert.doesNotThrow(() => validateModuleAssessment(check, new Set([review.lesson])));
   assert.throws(() => validateModuleAssessment(check, new Set()), /review lesson in its path/);
   assert.throws(() => validateModuleAssessment({ ...check, application: [{ ...item, feedback: [] }] }, new Set([review.lesson])), /invalid or duplicate/);
+});
+
+test("recall, application, and review need distinct, complete questions", () => {
+  const item = { id: "review-1", prompt: "Which example leaks?", options: ["A", "B"], correct: 1, feedback: ["Explain A.", "Explain B."] };
+  assert.throws(() => validateQuestions("Lesson", { review: [] }), /needs at least one review question/);
+  assert.throws(() => validateQuestions("Lesson", { recall: [item], review: [item] }), /duplicate review question/);
+  assert.throws(() => validateQuestions("Lesson", { review: [{ ...item, correct: 2 }] }), /invalid or duplicate review question/);
 });
