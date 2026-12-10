@@ -166,8 +166,13 @@ try {
   assert.equal(await lessonResult.getAttribute("href"), `${base}lessons/gradient-descent/`);
   assert.ok(requests.every(url => !url.includes("objective")), "search terms stay in the browser");
   await searchInput.fill("zxqnonexistentconcept");
-  await searchInput.press("Enter");
-  await page.getByText("No matching lessons, glossary entries, or projects.", { exact: false }).waitFor();
+  await page.getByRole("search").getByRole("button", { name: "Search", exact: true }).click();
+  try {
+    await page.getByText("No matching lessons, glossary entries, or projects.", { exact: false }).waitFor();
+  } catch (error) {
+    console.error("Search status:", await page.getByRole("status").textContent());
+    throw error;
+  }
 
   await page.goto(home);
   await page.getByRole("link", { name: "Try the preview lesson" }).click();
