@@ -74,7 +74,9 @@ test("project assessment backups preserve saved local evidence and reject invali
 test("a legacy review answer seeds the first new interval", () => {
   const record = { ...emptyLesson(), reviewDue: "2026-12-11" };
   const answered = { itemId: "gradient-review-1", correct: true, at: new Date(2026, 11, 11, 12).toISOString() };
-  assert.equal(pendingReview({ ...record, attempts: [answered] }), "2026-12-14");
+  const wrong = { ...answered, correct: false, at: new Date(2026, 11, 11, 11).toISOString() };
+  assert.equal(pendingReview({ ...record, attempts: [wrong] }), "2026-12-11");
+  assert.equal(pendingReview({ ...record, attempts: [wrong, answered] }), "2026-12-14");
 });
 
 test("correct reviews use the fixed intervals and missed reviews return tomorrow", () => {

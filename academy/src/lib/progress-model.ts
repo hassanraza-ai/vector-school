@@ -49,7 +49,7 @@ export function reviewSchedule(lesson: LessonProgress) {
   let stage = 0;
   let reviewedOn: string | undefined;
   let count = 0;
-  const reviews = lesson.attempts.filter(attempt => attempt.reviewDay || /-review-\d+$/.test(attempt.itemId))
+  const reviews = lesson.attempts.filter(attempt => attempt.reviewDay || (attempt.correct && /-review-\d+$/.test(attempt.itemId)))
     .sort((a, b) => a.at.localeCompare(b.at));
 
   for (const attempt of reviews) {
