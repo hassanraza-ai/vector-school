@@ -2,9 +2,9 @@
 import { getCollection } from "astro:content";
 import Layout from "../components/Layout.astro";
 import { legacyComparisons } from "../lib/legacy-links";
-import { academyUrl } from "../lib/routes";
+import { academyUrl, originalSchoolUrl } from "../lib/routes";
 
-const original = academyUrl().replace(/[^/]+/$/, "") || "/";
+const original = originalSchoolUrl();
 const lessons = new Map((await getCollection("lessons")).map(({ id, data }) => [id, data.title]));
 const comparisons = legacyComparisons.map(entry => {
   const title = lessons.get(entry.academy);

@@ -2,7 +2,7 @@
 import DisplayPreferences from "./DisplayPreferences.astro";
 import ResumeLesson from "./ResumeLesson.astro";
 import TemporaryProgress from "./TemporaryProgress.astro";
-import { academyUrl } from "../lib/routes";
+import { academyUrl, originalSchoolUrl } from "../lib/routes";
 import "../styles/global.css";
 
 interface Props {
@@ -54,7 +54,7 @@ const offlineWorker = import.meta.env.PROD ? `${home}service-worker.js` : "";
           <a id="academy-search" href={academyUrl("search")} aria-keyshortcuts="Control+K Meta+K" title="Search with Ctrl+K or Command+K">Search</a>
           <a href={academyUrl("progress")}>My progress</a>
           <ResumeLesson resumeLabel="Resume" />
-          <a href={home.replace(/[^/]+\/$/, "") || "/"}>Original school</a>
+          <a href={originalSchoolUrl()}>Original school</a>
         </nav>
       </div>
     </header>
