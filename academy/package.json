@@ -11,7 +11,7 @@
     "check": "astro check --minimumFailingSeverity warning",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "node --test --test-concurrency=1 src/lib/*.test.ts"
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "8.2.0",

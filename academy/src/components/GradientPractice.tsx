@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type SubmitEvent } from "react";
 import GradientLab from "./GradientLab";
 import KnowledgeCheck from "./KnowledgeCheck";
 import { retrievalQuestions, reviewQuestions, transferQuestions } from "../lib/gradient-questions";
@@ -69,7 +69,7 @@ export default function GradientPractice() {
     void save(section, old => ({ ...old, attempts: [...old.attempts, attempt] }));
   }
 
-  function saveText(event: FormEvent<HTMLFormElement>, section: string, field: "prediction" | "reflection", value: string) {
+  function saveText(event: SubmitEvent<HTMLFormElement>, section: string, field: "prediction" | "reflection", value: string) {
     event.preventDefault();
     void save(section, previous => ({ ...previous, [field]: value.trim() }));
   }

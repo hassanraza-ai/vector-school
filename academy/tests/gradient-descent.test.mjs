@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { atRunLimit, nextStep, startRun, surfaces } from "./gradient-descent.ts";
+import { atRunLimit, nextStep, startRun, surfaces } from "../src/lib/gradient-descent.ts";
 
 test("the stable rate improves the worked example and the large rate diverges", () => {
   const start = startRun("bowl", "example");

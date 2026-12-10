@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import type { Attempt } from "../lib/progress-model";
 
 export type Question = {
@@ -22,7 +22,7 @@ export default function KnowledgeCheck({ questions, onAttempt }: Props) {
   const question = questions[index];
   const correct = Number(answer) === question.correct;
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (checked || answer === "") return;
     setChecked(true);

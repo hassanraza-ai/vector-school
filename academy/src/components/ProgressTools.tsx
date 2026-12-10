@@ -1,14 +1,26 @@
 import { useEffect, useState, type ChangeEvent } from "react";
-import { readProgress, resetProgress, writeProgress } from "../lib/progress";
+import { readLegacyBackups, readProgress, resetProgress, saveLegacyBackup, writeProgress } from "../lib/progress";
 import { emptyProgress, mergeProgress, parseProgress, type GuestProgress } from "../lib/progress-model";
+import { isLegacyProgress, legacyBackup, originalProgressKey, type LegacyBackup } from "../lib/legacy-progress";
 import { academyUrl } from "../lib/routes";
 
 interface Props {
   lessonTitles: Record<string, string>;
 }
 
+function downloadJson(json: string, filename: string) {
+  const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export default function ProgressTools({ lessonTitles }: Props) {
   const [data, setData] = useState(emptyProgress);
+  const [archives, setArchives] = useState<LegacyBackup[]>([]);
+  const [archiveStatus, setArchiveStatus] = useState("");
   const [status, setStatus] = useState("");
   const [ready, setReady] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -29,15 +41,29 @@ export default function ProgressTools({ lessonTitles }: Props) {
     return () => { active = false; };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    async function loadArchives() {
+      try {
+        const saved = await readLegacyBackups();
+        if (active) setArchives(saved);
+        const original = window.localStorage.getItem(originalProgressKey);
+        if (original) {
+          const copied = await saveLegacyBackup(legacyBackup(JSON.parse(original), "browser"));
+          if (active) setArchives(copied);
+        }
+      } catch {
+        if (active) setArchiveStatus("Could not copy an original school backup from this browser. You can import a saved file.");
+      }
+    }
+    void loadArchives();
+    return () => { active = false; };
+  }, []);
+
   async function exportBackup() {
     try {
       const current = await readProgress();
-      const url = URL.createObjectURL(new Blob([JSON.stringify(current, null, 2)], { type: "application/json" }));
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "vector-school-academy-progress.json";
-      link.click();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      downloadJson(JSON.stringify(current, null, 2), "vector-school-academy-progress.json");
       setStatus("Backup downloaded.");
     } catch {
       setStatus("Could not read browser storage to export a backup.");
@@ -51,7 +77,13 @@ export default function ProgressTools({ lessonTitles }: Props) {
     setBusy(true);
     try {
       if (file.size > 2_000_000) throw new Error("Choose a backup smaller than 2 MB.");
-      const incoming: GuestProgress = parseProgress(JSON.parse(await file.text()));
+      const raw: unknown = JSON.parse(await file.text());
+      if (isLegacyProgress(raw)) {
+        setArchives(await saveLegacyBackup(legacyBackup(raw, "file")));
+        setArchiveStatus("Original school backup archived. Download it here to use it again in the original school.");
+        return;
+      }
+      const incoming: GuestProgress = parseProgress(raw);
       const merged = await writeProgress(current => mergeProgress(current, incoming));
       setData(merged);
       setStatus("Backup imported. Existing notes were preserved.");
@@ -97,13 +129,30 @@ export default function ProgressTools({ lessonTitles }: Props) {
           <button type="button" onClick={() => void exportBackup()} disabled={!ready || busy}>Export progress</button>
         </div>
         <label className="file-control">
-          Import an academy backup
+          Import a Vector School backup
           <input type="file" accept=".json,application/json" onChange={event => void importBackup(event)} disabled={!ready || busy} />
         </label>
       </section>
       <section className="card progress-card">
-        <h2>Clear preview progress</h2>
-        <p>This clears the progress saved by the academy preview on this device. Your original school progress is stored separately.</p>
+        <h2>Original school backups</h2>
+        <p>Keep a copy of your original lesson history and workshop drafts. Use these files with My Progress in the original school.</p>
+        {archives.length === 0 && <p>Your original school backups will appear here.</p>}
+        <ul>
+          {archives.map(archive => (
+            <li key={archive.json}>
+              <p>{archive.source === "browser" ? "From this browser" : "Imported"} · {archive.lessons} lessons · {archive.projects} projects</p>
+              <button
+                type="button"
+                onClick={() => downloadJson(archive.json, `vector-school-progress-${archive.savedAt.slice(0, 10)}.json`)}
+              >Download original backup</button>
+            </li>
+          ))}
+        </ul>
+        <p role="status">{archiveStatus}</p>
+      </section>
+      <section className="card progress-card">
+        <h2>Clear new lesson progress</h2>
+        <p>This deletes your academy lesson attempts and notes from this browser.</p>
         {confirmReset ? (
           <div className="button-row">
             <button type="button" onClick={() => void clear()} disabled={busy}>Clear academy progress</button>

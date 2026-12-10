@@ -41,13 +41,13 @@ const lessons = defineCollection({
     prerequisites: z.array(required),
     concepts: z.array(slug).min(1),
     estimatedMinutes: z.number().int().min(10).max(25),
-    sources: z.array(z.object({ title: required, url: z.string().url() })).min(1),
+    sources: z.array(z.object({ title: required, url: z.url() })).min(1),
     version: z.string().regex(/^\d+\.\d+\.\d+$/),
   }).and(z.discriminatedUnion("status", [
     z.object({ status: z.literal("preview") }),
     z.object({
       status: z.literal("reviewed"),
-      lastReviewed: z.string().date(),
+      lastReviewed: z.iso.date(),
       reviewers: z.array(required).min(1),
     }),
   ])),

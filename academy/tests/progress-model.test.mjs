@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { emptyLesson, mergeProgress, nextReview, parseProgress } from "./progress-model.ts";
+import { emptyLesson, mergeProgress, nextReview, parseProgress } from "../src/lib/progress-model.ts";
 
 test("the first review is due on the next local calendar day", () => {
   assert.equal(nextReview(new Date(2026, 11, 31, 23, 45)), "2027-01-01");
