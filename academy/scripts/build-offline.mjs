@@ -1,0 +1,32 @@
+import { createHash } from "node:crypto";
+import { copyFile, readdir, readFile, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
+
+const output = resolve("dist");
+const shellFiles = ["index.html", "404.html", "app.webmanifest", "icon.svg"];
+
+await copyFile("../brand.svg", resolve(output, "icon.svg"));
+const bundledFiles = await readdir(resolve(output, "_astro"));
+const readingAssets = bundledFiles
+  .filter(file => /\.(css|js)$/.test(file) && !file.startsWith("GradientScene."))
+  .map(file => `_astro/${file}`);
+const lessonRoutes = (await readdir(resolve(output, "lessons"), { withFileTypes: true }))
+  .filter(entry => entry.isDirectory())
+  .map(entry => `lessons/${entry.name}/index.html`);
+const files = [...shellFiles, ...readingAssets, ...lessonRoutes].sort();
+const version = createHash("sha256");
+
+for (const file of files) {
+  version.update(file);
+  version.update(await readFile(resolve(output, file)));
+}
+
+const worker = await readFile("scripts/offline-worker.js", "utf8");
+version.update(worker);
+const routes = files.map(file => file === "index.html" ? "./" : file.replace(/\/index\.html$/, "/"));
+await writeFile(resolve(output, "service-worker.js"), [
+  `const revision = "${version.digest("hex").slice(0, 16)}";`,
+  `const readingFiles = ${JSON.stringify(routes)};`,
+  worker,
+].join("\n"));
+console.log(`Prepared ${lessonRoutes.length} lesson(s) and their text and quiz assets for offline use.`);

@@ -8,6 +8,7 @@ interface Props {
 }
 const { title, description } = Astro.props;
 const home = academyUrl();
+const offlineWorker = import.meta.env.PROD ? `${home}service-worker.js` : "";
 ---
 
 <!doctype html>
@@ -18,6 +19,17 @@ const home = academyUrl();
     <meta name="description" content={description} />
     <meta name="theme-color" content="#f6f5ef" />
     <title>{title} · Vector School</title>
+    {offlineWorker && (
+      <>
+        <link rel="manifest" href={`${home}app.webmanifest`} />
+        <link rel="icon" href={`${home}icon.svg`} type="image/svg+xml" />
+        <script define:vars={{ offlineWorker }}>
+          window.addEventListener("load", () => {
+            if ("serviceWorker" in navigator) navigator.serviceWorker.register(offlineWorker).catch(() => {});
+          });
+        </script>
+      </>
+    )}
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>

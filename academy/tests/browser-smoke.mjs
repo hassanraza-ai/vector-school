@@ -10,7 +10,7 @@ const dist = resolve("dist");
 const base = "/vector-school/academy/";
 const contentTypes = {
   html: "text/html", js: "text/javascript", css: "text/css", svg: "image/svg+xml",
-  csv: "text/csv", md: "text/markdown",
+  csv: "text/csv", md: "text/markdown", webmanifest: "application/manifest+json",
 };
 const fixture = new URL("fixtures/vector-school-progress-v1.json", import.meta.url);
 
@@ -149,6 +149,14 @@ try {
   const download = await downloadPromise;
   const backup = await readFile(await download.path());
   assert.equal(JSON.parse(backup).lessons["gradient-descent"].attempts.length, 3);
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+  await context.setOffline(true);
+  await page.goto(lesson);
+  await page.getByRole("heading", { name: "Diagnose gradient descent" }).waitFor();
+  await page.getByLabel("These steps reduced the loss.").check();
+  await page.locator("#retrieval").getByRole("button", { name: "Check my answer" }).click();
+  await page.getByText("Each measured loss is lower.", { exact: false }).waitFor();
+  await context.setOffline(false);
   assert.deepEqual(browserErrors, []);
   await context.close();
   console.log("Recall, application, accessibility, and backup export passed.");

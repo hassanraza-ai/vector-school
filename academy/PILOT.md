@@ -1,6 +1,6 @@
 # Gradient Descent preview pilot
 
-Run a short lab usability check with 3–5 learners before scaling lesson and scene production. Use a verified preview build from GitHub Actions. Include at least one learner who prefers 2D or keyboard input and at least one who is comfortable with introductory machine learning. The preview has one reviewed-by-CI lesson, independent instructional and technical review still needs to be recorded.
+Run a short lab usability check with 3–5 learners before scaling lesson and scene production. Use a verified preview build from GitHub Actions. Include at least one learner who prefers 2D or keyboard input and at least one who is comfortable with introductory machine learning. The preview has one lesson with automated build and browser checks. Record independent instructional and technical review before release.
 
 ## Tasks
 
