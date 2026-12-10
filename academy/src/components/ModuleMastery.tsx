@@ -16,13 +16,13 @@ export default function ModuleMastery({ assessment }: { assessment: ModuleAssess
   const questions = forms[form];
   const review = score === undefined ? [] : topicsToReview(questions, answers);
   const { recall, application: applied, mastered } = earnedModuleMastery(assessment, attempts);
-  const firstPrompt = useRef<HTMLLegendElement>(null);
+  const firstAnswer = useRef<HTMLInputElement>(null);
   const scoreSummary = useRef<HTMLParagraphElement>(null);
   const moveFocus = useRef(false);
 
   useEffect(() => {
     if (!moveFocus.current) return;
-    (score === undefined ? firstPrompt.current : scoreSummary.current)?.focus();
+    (score === undefined ? firstAnswer.current : scoreSummary.current)?.focus();
     moveFocus.current = false;
   }, [form, score]);
 
@@ -88,17 +88,18 @@ export default function ModuleMastery({ assessment }: { assessment: ModuleAssess
       <h2 id="module-mastery-title">Module mastery check</h2>
       <p>Get at least {Math.ceil(questions.length * threshold)} of {questions.length} recall questions right and pass the separate application check. You can continue to the project at any time.</p>
       <form className="knowledge-check module-questions" onSubmit={submit}>
-        {questions.map((question, index) => (
+        {questions.map((question, questionIndex) => (
           <fieldset className="card" key={question.id}>
-            <legend ref={index === 0 ? firstPrompt : null} tabIndex={index === 0 ? -1 : undefined}>{question.prompt}</legend>
+            <legend>{question.prompt}</legend>
             <p className="label">{question.review.topic}</p>
-            {question.options.map((option, index) => (
+            {question.options.map((option, optionIndex) => (
               <label className="answer-choice" key={option}>
                 <input
+                  ref={questionIndex === 0 && optionIndex === 0 ? firstAnswer : null}
                   type="radio"
                   name={question.id}
-                  value={index}
-                  checked={answers[question.id] === String(index)}
+                  value={optionIndex}
+                  checked={answers[question.id] === String(optionIndex)}
                   onChange={event => {
                     const value = event.currentTarget.value;
                     setAnswers(current => ({ ...current, [question.id]: value }));

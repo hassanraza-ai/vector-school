@@ -303,7 +303,7 @@ try {
   await moduleCheck.getByText("Recall passed · Application to do.", { exact: false }).waitFor();
   await moduleCheck.getByRole("button", { name: "Try a different set" }).click();
   await moduleCheck.getByText("Will collecting more answers in the same weekday time window", { exact: false }).waitFor();
-  await beginner.waitForFunction(() => document.activeElement?.tagName === "LEGEND");
+  await beginner.waitForFunction(() => document.activeElement === document.querySelector("#mastery-check input[type=radio]"));
   assert.equal(await moduleCheck.getByRole("link", { name: "Ownership of mitigations" }).count(), 0);
   await moduleCheck.getByLabel("Pilot a limited routine FAQ", { exact: false }).check();
   await moduleCheck.getByRole("button", { name: "Check my answer" }).click();
