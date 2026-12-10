@@ -365,6 +365,7 @@ try {
   await application.getByRole("button", { name: "Check my answer" }).click();
   await page.getByText("Lesson mastery earned.", { exact: false }).waitFor();
   await page.getByText("First review due", { exact: false }).waitFor();
+  assert.equal(await page.locator("#review").getByRole("button", { name: "Check my answer" }).count(), 0);
 
   const reflection = page.getByLabel("Why did the large-rate run behave differently?", { exact: false });
   await reflection.fill("The larger update crosses the valley and moves farther away.");
@@ -456,6 +457,18 @@ try {
   await fallbackStep.focus();
   await fallbackStep.press("Enter");
   await restored.getByText("Step 1 · x 1 · y 0 · loss 1", { exact: true }).waitFor();
+  const reviewDay = new Date();
+  reviewDay.setDate(reviewDay.getDate() + 2);
+  await restored.clock.setFixedTime(reviewDay);
+  await restored.goto(new URL("progress/", home).href);
+  await restored.getByRole("link", { name: "Review Diagnose gradient descent" }).click();
+  const review = restored.locator("#review");
+  await review.getByLabel("The large updates can overshoot useful positions.").check();
+  await review.getByRole("button", { name: "Check my answer" }).click();
+  await review.getByText("First review complete.", { exact: true }).waitFor();
+  await restored.goto(new URL("progress/", home).href);
+  assert.equal(await restored.getByRole("heading", { name: "Reviews due", exact: true }).count(), 0);
+
   for (const [id, table] of [
     ["forward-pass", "Forward pass readout"],
     ["convolution", "Filter calculation at the selected output"],

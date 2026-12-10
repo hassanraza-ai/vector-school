@@ -1,7 +1,7 @@
 import { useEffect, useState, type ChangeEvent } from "react";
 import { clearLegacyArchive, readLegacyBackups, readProgress, resetProgress, saveLegacyBackup, writeProgress } from "../lib/progress";
 import { downloadJson } from "../lib/download";
-import { emptyProgress, mergeProgress, parseProgress, type GuestProgress } from "../lib/progress-model";
+import { calendarDay, emptyProgress, mergeProgress, parseProgress, pendingReview, type GuestProgress } from "../lib/progress-model";
 import { isLegacyProgress, legacyBackup, originalProgressKey, type LegacyBackup } from "../lib/legacy-progress";
 
 interface Props {
@@ -20,6 +20,11 @@ export default function ProgressTools({ destinations }: Props) {
   const records = Object.entries(data.lessons)
     .filter(([id]) => Object.hasOwn(destinations, id))
     .sort(([, a], [, b]) => b.lastAccessed.localeCompare(a.lastAccessed));
+
+  const due = records.flatMap(([id, lesson]) => {
+    const day = pendingReview(lesson);
+    return day && day <= calendarDay() ? [{ id, day }] : [];
+  }).sort((a, b) => a.day.localeCompare(b.day));
 
   useEffect(() => {
     let active = true;
@@ -125,11 +130,19 @@ export default function ProgressTools({ destinations }: Props) {
           {records.map(([id, lesson]) => (
             <li key={id}>
               <a href={`${destinations[id].url}${lesson.lastSection ? `#${lesson.lastSection}` : ""}`}>{destinations[id].title}</a>
-              {lesson.reviewDue && <span> · First review due {lesson.reviewDue}</span>}
+              {pendingReview(lesson) && <span> · First review due {lesson.reviewDue}</span>}
             </li>
           ))}
         </ul>
       </section>
+      {due.length > 0 && (
+        <section className="card progress-card">
+          <h2>Reviews due</h2>
+          <ul>{due.map(({ id, day }) => (
+            <li key={id}><a href={`${destinations[id].url}#review`}>Review {destinations[id].title}</a> · <time dateTime={day}>{day}</time></li>
+          ))}</ul>
+        </section>
+      )}
       <section className="card progress-card">
         <h2>Back up your work</h2>
         <p>Progress is stored in this browser. Use a backup to move academy progress to another browser or device.</p>

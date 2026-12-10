@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { emptyLesson, mergeProgress, nextReview, parseProgress } from "../src/lib/progress-model.ts";
+import { emptyLesson, mergeProgress, nextReview, parseProgress, pendingReview } from "../src/lib/progress-model.ts";
 
 test("the first review is due on the next local calendar day", () => {
   assert.equal(nextReview(new Date(2026, 11, 31, 23, 45)), "2027-01-01");
@@ -45,4 +45,12 @@ test("project assessment backups preserve saved local evidence and reject invali
   assert.throws(() => parseProgress({ ...incoming, projects: {
     "ai-use-case-audit": { levels: { scope: "complete" }, reflection: "", updatedAt },
   } }), /invalid rubric level/);
+});
+
+
+test("a first review stays due until a correct review attempt", () => {
+  const record = { ...emptyLesson(), reviewDue: "2026-12-11" };
+  const wrong = { itemId: "gradient-review-1", correct: false, at: "2026-12-11T18:00:00.000Z" };
+  assert.equal(pendingReview({ ...record, attempts: [wrong] }), "2026-12-11");
+  assert.equal(pendingReview({ ...record, attempts: [wrong, { ...wrong, correct: true }] }), undefined);
 });

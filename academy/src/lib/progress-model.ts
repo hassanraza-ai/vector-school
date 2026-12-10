@@ -28,12 +28,21 @@ export function emptyLesson(): LessonProgress {
   return { attempts: [], prediction: "", reflection: "", lastSection: "", lastAccessed: "" };
 }
 
+export function calendarDay(date = new Date()) {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
 export function nextReview(now = new Date()) {
   const due = new Date(now);
   due.setDate(due.getDate() + 1);
-  const month = String(due.getMonth() + 1).padStart(2, "0");
-  const day = String(due.getDate()).padStart(2, "0");
-  return `${due.getFullYear()}-${month}-${day}`;
+  return calendarDay(due);
+}
+
+export function pendingReview(lesson: LessonProgress) {
+  if (!lesson.reviewDue || lesson.attempts.some(attempt => attempt.correct && /-review-\d+$/.test(attempt.itemId))) return undefined;
+  return lesson.reviewDue;
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {

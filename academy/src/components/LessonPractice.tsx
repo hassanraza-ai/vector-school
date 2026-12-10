@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode, type SubmitEvent } from "react";
 import KnowledgeCheck, { type Question } from "./KnowledgeCheck";
-import { emptyLesson, nextReview, type Attempt, type LessonProgress } from "../lib/progress-model";
+import { calendarDay, emptyLesson, nextReview, type Attempt, type LessonProgress } from "../lib/progress-model";
 import { readProgress, writeProgress } from "../lib/progress";
 
 interface Props {
@@ -36,6 +36,7 @@ export default function LessonPractice({
   const recallPassed = passedAny(lesson, retrievalQuestions);
   const transferPassed = passedAny(lesson, transferQuestions);
   const reviewed = passedAny(lesson, reviewQuestions);
+  const reviewReady = Boolean(lesson.reviewDue && lesson.reviewDue <= calendarDay());
 
   useEffect(() => {
     let active = true;
@@ -129,7 +130,8 @@ export default function LessonPractice({
           {reviewed ? <p>First review complete.</p> : (
             <>
               <p>First review due <time dateTime={lesson.reviewDue}>{lesson.reviewDue}</time>.</p>
-              <KnowledgeCheck questions={reviewQuestions} onAttempt={attempt => rememberAttempt("review", attempt)} />
+              {reviewReady ? <KnowledgeCheck questions={reviewQuestions} onAttempt={attempt => rememberAttempt("review", attempt)} /> :
+                <p>Come back on the due date to retrieve the idea after a break.</p>}
             </>
           )}
         </section>
