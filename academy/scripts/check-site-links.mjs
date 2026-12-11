@@ -1,8 +1,8 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import { base as pathPrefix, previewDirectory } from "./site-paths.mjs";
 
-const root = resolve(".preview");
-const pathPrefix = "/vector-school/academy/";
+const root = resolve(previewDirectory);
 const academy = join(root, pathPrefix.slice(1));
 const host = "https://preview.invalid";
 

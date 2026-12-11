@@ -20,7 +20,7 @@ pnpm build
 pnpm preview
 ```
 
-The build emits static files in `dist/`. Set `ACADEMY_BASE_PATH` before building to mount the preview at another path. GitHub Actions verifies this package on the revamp branch. The live deployment still uses the school at the repository root.
+The build emits static files in `dist/`. Set `ACADEMY_BASE_PATH` before building to mount the preview at another path. Use the same value when packaging or testing the preview. GitHub Actions verifies this package on the revamp branch. The live deployment still uses the school at the repository root.
 
 ## Edit the curriculum
 
@@ -67,6 +67,7 @@ python3 -m http.server 4321 --bind 127.0.0.1 --directory .preview
 
 Open [the academy on the combined server](http://127.0.0.1:4321/vector-school/academy/) or [the pilot checks](http://127.0.0.1:4321/vector-school/academy/pilot/). For an extracted CI artifact, use its extraction directory instead of `.preview`.
 
+For a fork hosted under `/my-school/`, use `ACADEMY_BASE_PATH=/my-school/academy`. For a site hosted at the root of a custom domain, use `ACADEMY_BASE_PATH=/academy`. The combined package serves the original school one directory above the academy. Packaging at the root rebuilds the generated `.preview/` directory.
 
 The CI performance artifact records three cold Chromium LCP and CLS samples per route at a 390 px mobile viewport, 4× CPU slowdown, and a 1.6 Mbps connection with 150 ms latency. It also records one cold opt-in sample per 3D lab. That sample measures time from opening the view to a sized canvas, and counts uncompressed JavaScript fetched by the local server after the click. `pnpm test:budgets` records the separate gzip bundle totals. Run `pnpm test:performance` after packaging to repeat the emulation. Use a physical mid-tier phone and iOS Safari for release acceptance.
 

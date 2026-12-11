@@ -1,16 +1,16 @@
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { resolve, sep } from "node:path";
+import { base, school, previewDirectory } from "../scripts/site-paths.mjs";
 
-export const school = "/vector-school/";
-export const base = school + "academy/";
+export { base, school };
 const contentTypes = {
   html: "text/html", js: "text/javascript", css: "text/css", svg: "image/svg+xml",
   csv: "text/csv", md: "text/markdown", py: "text/plain", txt: "text/plain",
   webmanifest: "application/manifest+json", wasm: "application/wasm", woff2: "font/woff2",
 };
 
-export async function servePreview(directory = ".preview") {
+export async function servePreview(directory = previewDirectory) {
   const preview = resolve(directory);
   let responsive = true;
   const server = createServer(async (request, response) => {

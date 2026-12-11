@@ -2,10 +2,11 @@ import { defineConfig } from "astro/config";
 import mdx from "@astrojs/mdx";
 import react from "@astrojs/react";
 import tailwindcss from "@tailwindcss/vite";
+import { base } from "./scripts/site-paths.mjs";
 
 export default defineConfig({
   output: "static",
-  base: process.env.ACADEMY_BASE_PATH || "/vector-school/academy",
+  base,
   trailingSlash: "always",
   integrations: [mdx(), react()],
   vite: {

@@ -19,6 +19,7 @@ jobs:
     if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
     env:
       ACADEMY_RELEASE_BUILD: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+      ACADEMY_BASE_PATH: ${{ vars.ACADEMY_BASE_PATH }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     defaults:
@@ -47,7 +48,8 @@ jobs:
           OMP_NUM_THREADS: '1'
       - run: python tests/pilot-report.py
       - run: pnpm test:budgets
-      - run: pnpm package:preview
+      - id: package
+        run: pnpm package:preview
       - run: pnpm test:links
       - run: pnpm exec playwright install chromium
       - name: Check Chromium system dependencies
@@ -87,7 +89,16 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-pages-artifact@v4
         with:
-          path: academy/.preview/vector-school
+          path: ${{ steps.package.outputs.pages_directory }}
+      - name: Verify custom-domain paths
+        if: github.event_name != 'workflow_dispatch'
+        env:
+          ACADEMY_BASE_PATH: /academy/
+        run: |
+          pnpm build
+          pnpm package:preview
+          pnpm test:links
+          node tests/base-path.mjs
 
   deploy:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
