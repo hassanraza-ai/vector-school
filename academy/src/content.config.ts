@@ -1,9 +1,15 @@
 import { defineCollection, reference } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { isSourceId, type SourceId } from "./lib/source-register";
 
 const required = z.string().trim().min(1);
-const citation = z.object({ title: required, url: z.url({ protocol: /^https$/ }), use: required });
+const citation = z.object({
+  id: z.custom<SourceId>(value => typeof value === "string" && isSourceId(value), "Register the source ID first."),
+  use: required,
+});
+const citations = z.array(citation).min(1)
+  .refine(entries => new Set(entries.map(entry => entry.id)).size === entries.length, "Cite each source once per page.");
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 
 const paths = defineCollection({
@@ -18,7 +24,7 @@ const paths = defineCollection({
     capstone: required,
     evidence: z.array(required).min(1),
     beyondPreview: required,
-    sources: z.array(citation).min(1),
+    sources: citations,
     order: z.number().int().positive(),
   }),
 });
@@ -47,7 +53,7 @@ const lessons = defineCollection({
     prerequisites: z.array(required),
     concepts: z.array(slug).min(1),
     estimatedMinutes: z.number().int().min(10).max(25),
-    sources: z.array(citation).min(1),
+    sources: citations,
     version: z.string().regex(/^\d+\.\d+\.\d+$/),
   }).and(z.discriminatedUnion("status", [
     z.object({ status: z.literal("preview") }),

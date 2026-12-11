@@ -1,6 +1,6 @@
 # Source and attribution register
 
-The preview uses these sources as linked references for sequencing and verifying concepts. The Sources and corrections page and each path or lesson show what the individual sources inform. Review the linked material and establish reuse rights before adapting any third-party content.
+The preview uses these sources as linked references for sequencing and verifying concepts. The [source register](src/lib/source-register.ts) records each exact URL and the date it was reached. The public Sources and corrections page renders each entry, its review status, and every path and lesson that cites it. The table below records review cycles by source family.
 
 | Source | Use in the academy | Treatment | Review cycle |
 |---|---|---|---|
@@ -27,4 +27,6 @@ The academy embeds the original Atkinson Hyperlegible regular and bold WOFF2 fil
 | ML Engineer datasets and code | The inspection readings and outcomes are synthetic fixtures. Keep them fictional and distribute them with the project’s original starter code under the MIT license. Link documentation and external notebooks at the source. Confirm license and attribution before copying a notebook. |
 | Legacy code and artwork | Keep the original Vector School copyright and MIT notice in the combined artifact. Continue linking to third-party textbooks. Obtain redistribution rights before bundling any textbook page or screenshot. |
 
-Independent review names and dates belong on the reviewed content records. Keep source and reuse status current whenever material changes. For external media, preserve its license, attribution, procurement date, and any redistribution constraints in the source record before shipping it.
+When adding a citation, reuse the existing source ID or add one permanent ID for the new URL. Put the ID and a note about what the source informed in the path or lesson frontmatter. Update the access date after reaching the URL and schedule its next review using the cycle above. An access check confirms a URL responds. Record the reviewer and date after they verify the material supports its cited use. Keep the lesson’s own review record up to date as well.
+
+Record explicit reuse rights before adapting any linked reference. For external media, preserve its license, attribution, procurement date, and any redistribution constraints in the source record before shipping it.

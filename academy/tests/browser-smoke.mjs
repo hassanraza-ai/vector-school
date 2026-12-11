@@ -68,6 +68,15 @@ try {
   await staticPage.getByText("The next position is the current position minus the learning rate", { exact: false }).waitFor();
   await staticPage.getByText("Use the table and example without running the lab").click();
   await staticPage.getByText("Starting at (2, 0) on the convex bowl", { exact: false }).waitFor();
+  await staticPage.getByRole("link", { name: "Source record for Deep Learning, Chapter 4, Numerical Computation" }).click();
+  assert.equal(new URL(staticPage.url()).hash, "#source-deep-learning-numerical-computation");
+  const sourceRecord = staticPage.locator("#source-deep-learning-numerical-computation");
+  assert.equal(await sourceRecord.getByRole("link", { name: "Deep Learning, Chapter 4, Numerical Computation" }).getAttribute("href"),
+    "https://www.deeplearningbook.org/contents/numerical.html");
+  assert.equal(await sourceRecord.locator("time").count(), 2);
+  await sourceRecord.getByText("Where it’s used", { exact: true }).press("Enter");
+  await sourceRecord.getByRole("link", { name: "Diagnose gradient descent" }).click();
+  assert.equal(new URL(staticPage.url()).hash, "#lesson-references");
   for (const [path, title, starter] of [
     ["ai-use-case-audit", "Audit an AI use case", "ai-use-case-audit.md"],
     ["ml-service", "Build and evaluate a small ML service", "synthetic-inspection.csv"],

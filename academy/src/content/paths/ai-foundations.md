@@ -15,13 +15,10 @@ evidence:
 beyondPreview: Later additions will cover more probability, model limitations, and social impacts.
 order: 1
 sources:
-  - title: Elements of AI
-    url: https://www.elementsofai.com/
+  - id: elements-of-ai
     use: Introductory terminology and exercises for learners without a coding background.
-  - title: Google AI Essentials
-    url: https://grow.google/ai-essentials/
+  - id: google-ai-essentials
     use: Prompting and responsible use of AI tools in day-to-day tasks.
-  - title: AI for Everyone
-    url: https://www.deeplearning.ai/courses/ai-for-everyone
+  - id: ai-for-everyone
     use: Evaluate what an AI use case can achieve and how it affects people.
 ---

@@ -3,9 +3,21 @@ import { getCollection } from "astro:content";
 import Layout from "../components/Layout.astro";
 import { academyUrl } from "../lib/routes";
 import { academyIssue } from "../lib/issues";
+import { getSource, isSourceId, sourceRegister, type SourceId } from "../lib/source-register";
 
 const paths = (await getCollection("paths")).sort((a, b) => a.data.order - b.data.order);
 const lessons = await getCollection("lessons");
+const usages = new Map<SourceId, { title: string; href: string; use: string }[]>();
+for (const { id, collection, data } of [...paths, ...lessons]) {
+  const href = collection === "paths" ? `#${id}` : `${academyUrl(`lessons/${id}`)}#lesson-references`;
+  for (const citation of data.sources) {
+    const entries = usages.get(citation.id) ?? [];
+    entries.push({ title: data.title, href, use: citation.use });
+    usages.set(citation.id, entries);
+  }
+}
+const sources = Object.keys(sourceRegister).filter(isSourceId)
+  .sort((a, b) => getSource(a).title.localeCompare(getSource(b).title));
 const correction = academyIssue(
   "content", "Academy content correction", {},
   "## Page and version\n\n## What should we review?\n\n## Reference or evidence\n",
@@ -20,22 +32,36 @@ const correction = academyIssue(
     <h2>What the assessments show</h2>
     <p>Vector School is free, open education. Its lessons draw on published references and ask you to explain your reasoning and apply it to a new case. A passed check records evidence against the stated objective. A future certificate would summarize verified learning and project evidence. Accredited qualifications and employment guarantees are outside the school’s scope.</p>
     <p>Before relying on an AI-generated answer, identify the claims that matter, check them against an independent source, and record what remains uncertain. <a href={academyUrl("lessons/verify-generated-claims")}>Practice verifying a generated claim</a>.</p>
-    <p>Original school materials are available under the repository’s <a href="https://github.com/hassanraza-ai/vector-school/blob/main/LICENSE">MIT license</a>. Linked references retain their publishers’ terms.</p>
     <h2>Path references</h2>
     {paths.map(({ id, data }) => (
       <section id={id} class="glossary-term">
         <h3><a href={academyUrl(`paths/${id}`)}>{data.title}</a></h3>
-        <ul>{data.sources.map(source => <li>{source.use} <a href={source.url}>{source.title}</a></li>)}</ul>
+        <ul>{data.sources.map(({ id, use }) => <li>{use} <a href={`#source-${id}`}>{getSource(id).title}</a></li>)}</ul>
       </section>
     ))}
-    <h2>Lesson references</h2>
-    {lessons.map(({ id, data }) => (
-      <section class="glossary-term">
-        <h3><a href={academyUrl(`lessons/${id}`)}>{data.title}</a></h3>
-        <ul>{data.sources.map(source => <li>{source.use} <a href={source.url}>{source.title}</a></li>)}</ul>
-        {data.status === "reviewed" ? <p>Reviewed {data.lastReviewed} by {data.reviewers.join(", ")}.</p> : <p>Preview lesson awaiting independent review.</p>}
-      </section>
-    ))}
+    <h2>Linked references</h2>
+    <p>Independent reviewers check whether each source supports its cited use. The next review dates track recurring checks.</p>
+    {sources.map(id => {
+      const source = getSource(id);
+      return (
+        <section class="glossary-term" id={`source-${id}`}>
+          <h3><a href={source.url}>{source.title}</a></h3>
+          <p>{source.type} · Source ID <code>{id}</code></p>
+          <p>Reuse terms: {source.license ?? "Publisher terms apply. Linked for reference."}</p>
+          <p>Link checked <time datetime={source.accessed}>{source.accessed}</time> · Next recurring check <time datetime={source.nextReview}>{source.nextReview}</time></p>
+          <p>{source.review ? `Reviewed by ${source.review.reviewer} on ${source.review.date}.` : "Independent review pending."}</p>
+          <details>
+            <summary>Where it’s used</summary>
+            <ul>{usages.get(id)?.map(({ title, href, use }) => <li><a href={href}>{title}</a> — {use}</li>)}</ul>
+          </details>
+        </section>
+      );
+    })}
+    <section class="glossary-term">
+      <h2>Original and third-party materials</h2>
+      <p>The academy’s examples, exercises, assessments, and synthetic inspection data are original school materials under the repository’s <a href="https://github.com/hassanraza-ai/vector-school/blob/main/LICENSE">MIT license</a>.</p>
+      <p>The academy ships the unmodified Atkinson Hyperlegible font with its <a href={academyUrl("licenses/atkinson-hyperlegible.txt")}>SIL Open Font License 1.1</a>. The preview uses linked references and contains no adapted course material.</p>
+    </section>
     <section class="glossary-term">
       <h2>Report a correction</h2>
       <p>Tell us which lesson or page you were using, what you expected, and which evidence would help us review it.</p>

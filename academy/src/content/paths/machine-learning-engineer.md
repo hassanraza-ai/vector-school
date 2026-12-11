@@ -17,13 +17,10 @@ evidence:
 beyondPreview: Later additions will cover calibration, tuning, dimensionality reduction, anomaly detection, and deployment in more depth.
 order: 2
 sources:
-  - title: AI and Data Scientist Roadmap
-    url: https://roadmap.sh/ai-data-scientist
+  - id: ai-data-scientist-roadmap
     use: Sequence programming, data preparation, and classical ML skills.
-  - title: Made With ML
-    url: https://madewithml.com/
+  - id: made-with-ml
     use: Define measurable evaluation, reproducibility, and serving outcomes.
-  - title: Full Stack Deep Learning
-    url: https://fullstackdeeplearning.com/
+  - id: full-stack-deep-learning
     use: Connect model work with testing, deployment, and monitoring.
 ---

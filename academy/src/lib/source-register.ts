@@ -1,0 +1,176 @@
+type LinkedSource = {
+  title: string;
+  url: string;
+  type: "Course" | "Roadmap" | "Documentation" | "Book chapter" | "Research paper" | "Framework";
+  accessed: string;
+  nextReview: string;
+  license?: string;
+  review?: { reviewer: string; date: string };
+};
+
+export const sourceRegister = {
+  "elements-of-ai": {
+    title: "Elements of AI",
+    url: "https://www.elementsofai.com/",
+    type: "Course",
+    accessed: "2026-12-11",
+    nextReview: "2027-12-11",
+  },
+  "elements-of-ai-course": {
+    title: "Elements of AI course",
+    url: "https://course.elementsofai.com/",
+    type: "Course",
+    accessed: "2026-12-11",
+    nextReview: "2027-12-11",
+  },
+  "google-ai-essentials": {
+    title: "Google AI Essentials",
+    url: "https://grow.google/ai-essentials/",
+    type: "Course",
+    accessed: "2026-12-11",
+    nextReview: "2027-03-11",
+  },
+  "ai-for-everyone": {
+    title: "AI for Everyone",
+    url: "https://www.deeplearning.ai/courses/ai-for-everyone",
+    type: "Course",
+    accessed: "2026-12-11",
+    nextReview: "2027-06-11",
+  },
+  "ai-data-scientist-roadmap": {
+    title: "AI and Data Scientist Roadmap",
+    url: "https://roadmap.sh/ai-data-scientist",
+    type: "Roadmap",
+    accessed: "2026-12-11",
+    nextReview: "2027-06-11",
+  },
+  "made-with-ml": {
+    title: "Made With ML",
+    url: "https://madewithml.com/",
+    type: "Course",
+    accessed: "2026-12-11",
+    nextReview: "2027-06-11",
+  },
+  "full-stack-deep-learning": {
+    title: "Full Stack Deep Learning",
+    url: "https://fullstackdeeplearning.com/",
+    type: "Course",
+    accessed: "2026-12-11",
+    nextReview: "2027-06-11",
+  },
+  "google-ml-dividing-datasets": {
+    title: "Machine Learning Crash Course, Dividing Datasets",
+    url: "https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets",
+    type: "Course",
+    accessed: "2026-12-11",
+    nextReview: "2027-12-11",
+  },
+  "google-ml-embedding-space": {
+    title: "Machine Learning Crash Course, Embedding Space",
+    url: "https://developers.google.com/machine-learning/crash-course/embeddings/embedding-space",
+    type: "Course",
+    accessed: "2026-12-11",
+    nextReview: "2027-12-11",
+  },
+  "google-ml-generalization": {
+    title: "Machine Learning Crash Course, Generalization",
+    url: "https://developers.google.com/machine-learning/crash-course/overfitting/generalization",
+    type: "Course",
+    accessed: "2026-12-11",
+    nextReview: "2027-12-11",
+  },
+  "deep-learning-numerical-computation": {
+    title: "Deep Learning, Chapter 4, Numerical Computation",
+    url: "https://www.deeplearningbook.org/contents/numerical.html",
+    type: "Book chapter",
+    accessed: "2026-12-11",
+    nextReview: "2028-12-11",
+  },
+  "deep-learning-feedforward-networks": {
+    title: "Deep Learning, Chapter 6, Deep Feedforward Networks",
+    url: "https://www.deeplearningbook.org/contents/mlp.html",
+    type: "Book chapter",
+    accessed: "2026-12-11",
+    nextReview: "2028-12-11",
+  },
+  "deep-learning-convolutional-networks": {
+    title: "Deep Learning, Chapter 9, Convolutional Networks",
+    url: "https://www.deeplearningbook.org/contents/convnets.html",
+    type: "Book chapter",
+    accessed: "2026-12-11",
+    nextReview: "2028-12-11",
+  },
+  "attention-is-all-you-need": {
+    title: "Attention Is All You Need",
+    url: "https://arxiv.org/abs/1706.03762",
+    type: "Research paper",
+    accessed: "2026-12-11",
+    nextReview: "2028-12-11",
+  },
+  "pandas-tabular-data": {
+    title: "pandas, Reading and writing tabular data",
+    url: "https://pandas.pydata.org/docs/getting_started/intro_tutorials/02_read_write.html",
+    type: "Documentation",
+    accessed: "2026-12-11",
+    nextReview: "2027-06-11",
+  },
+  "scikit-learn-classification-threshold": {
+    title: "Tuning the decision threshold, scikit-learn",
+    url: "https://scikit-learn.org/stable/modules/classification_threshold.html",
+    type: "Documentation",
+    accessed: "2026-12-11",
+    nextReview: "2027-06-11",
+  },
+  "scikit-learn-clustering": {
+    title: "Clustering, scikit-learn",
+    url: "https://scikit-learn.org/stable/modules/clustering.html",
+    type: "Documentation",
+    accessed: "2026-12-11",
+    nextReview: "2027-06-11",
+  },
+  "scikit-learn-cross-validation": {
+    title: "Cross-validation, scikit-learn",
+    url: "https://scikit-learn.org/stable/modules/cross_validation.html",
+    type: "Documentation",
+    accessed: "2026-12-11",
+    nextReview: "2027-06-11",
+  },
+  "scikit-learn-ensemble": {
+    title: "Ensemble methods, scikit-learn",
+    url: "https://scikit-learn.org/stable/modules/ensemble.html",
+    type: "Documentation",
+    accessed: "2026-12-11",
+    nextReview: "2027-06-11",
+  },
+  "scikit-learn-pipelines": {
+    title: "Pipelines and composite estimators, scikit-learn",
+    url: "https://scikit-learn.org/stable/modules/compose.html",
+    type: "Documentation",
+    accessed: "2026-12-11",
+    nextReview: "2027-06-11",
+  },
+  "scikit-learn-pitfalls": {
+    title: "scikit-learn, Common pitfalls and recommended practices",
+    url: "https://scikit-learn.org/stable/common_pitfalls.html",
+    type: "Documentation",
+    accessed: "2026-12-11",
+    nextReview: "2027-06-11",
+  },
+  "nist-ai-risk-management-framework": {
+    title: "NIST AI Risk Management Framework",
+    url: "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
+    type: "Framework",
+    accessed: "2026-12-11",
+    nextReview: "2027-06-11",
+  },
+} satisfies Record<string, LinkedSource>;
+
+export type SourceId = keyof typeof sourceRegister;
+
+export function isSourceId(id: string): id is SourceId {
+  return Object.hasOwn(sourceRegister, id);
+}
+
+export function getSource(id: SourceId): LinkedSource {
+  return sourceRegister[id];
+}

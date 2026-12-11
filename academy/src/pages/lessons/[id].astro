@@ -9,6 +9,7 @@ import { glossary } from "../../lib/glossary";
 import { assessments } from "../../lib/module-assessments";
 import { academyIssue } from "../../lib/issues";
 import { objectiveEvidence } from "../../lib/objective-evidence";
+import { getSource } from "../../lib/source-register";
 
 export async function getStaticPaths() {
   return (await getCollection("lessons")).map(lesson => ({
@@ -118,7 +119,10 @@ const evidenceProjects = new Map((await getCollection("projects", entry => entry
     )}
     <section class="references" id="lesson-references">
       <h2>References</h2>
-      <ul>{data.sources.map(source => <li>{source.use} <a href={source.url}>{source.title}</a></li>)}</ul>
+      <ul>{data.sources.map(({ id, use }) => {
+        const source = getSource(id);
+        return <li>{use} <a href={source.url}>{source.title}</a> · <a href={`${academyUrl("sources")}#source-${id}`} aria-label={`Source record for ${source.title}`}>Source record</a></li>;
+      })}</ul>
       {data.status === "reviewed" ? <p>Reviewed {data.lastReviewed} by {data.reviewers.join(", ")}.</p> : <p>Preview lesson awaiting independent review.</p>}
       <a href={correction}>Report a lesson correction</a>
     </section>
