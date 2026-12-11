@@ -17,6 +17,7 @@ version: 0.1.0
 status: preview
 ---
 
+import SourceCitation from "../../components/SourceCitation.astro";
 import NetworkPractice from "../../components/NetworkPractice";
 
 ## Quick check
@@ -37,7 +38,7 @@ Changing an input can affect an intermediate calculation without changing the fi
 
 ## Trace a signal through the layers
 
-A **forward pass** computes a network’s output by moving from its inputs through its intermediate layers. Each hidden unit first adds weighted inputs. An **activation function** then transforms that raw sum. The next layer receives the transformed values.
+A **forward pass** computes a network’s output by moving from its inputs through its intermediate layers. Each hidden unit first adds weighted inputs. An **activation function** then transforms that raw sum. The next layer receives the transformed values. <SourceCitation id="deep-learning-feedforward-networks" label="Deep Learning, chapter 6" />
 
 In this small network, one unit adds the two input values and another subtracts the second from the first. **ReLU** passes positive values through and maps negative values to zero. A linear activation keeps the raw value. The output layer computes a score from the hidden activations.
 

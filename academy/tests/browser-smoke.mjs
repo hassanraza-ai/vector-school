@@ -76,7 +76,10 @@ try {
   assert.equal(await sourceRecord.locator("time").count(), 2);
   await sourceRecord.getByText("Where it’s used", { exact: true }).press("Enter");
   await sourceRecord.getByRole("link", { name: "Diagnose gradient descent" }).click();
-  assert.equal(new URL(staticPage.url()).hash, "#lesson-references");
+  assert.equal(new URL(staticPage.url()).hash, "#cite-deep-learning-numerical-computation");
+  const inlineCitation = staticPage.getByRole("link", { name: "Deep Learning, §4.3", exact: true });
+  assert.equal(await inlineCitation.getAttribute("href"), "https://www.deeplearningbook.org/contents/numerical.html");
+  assert.match(await inlineCitation.locator("xpath=ancestor::p").textContent(), /The multiplier is the learning rate/);
   for (const [path, title, starter] of [
     ["ai-use-case-audit", "Audit an AI use case", "ai-use-case-audit.md"],
     ["ml-service", "Build and evaluate a small ML service", "synthetic-inspection.csv"],

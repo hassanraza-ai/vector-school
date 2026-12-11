@@ -11,14 +11,15 @@ prerequisites: []
 concepts: [machine-learning, training, inference, generalization]
 estimatedMinutes: 20
 sources:
-  - id: google-ml-dividing-datasets
-    use: Clarifies how training and held-out test sets serve different decisions.
   - id: google-ml-generalization
     use: Background on measuring performance on unseen examples.
+  - id: google-ml-dividing-datasets
+    use: Clarifies how training and held-out test sets serve different decisions.
 version: 0.1.0
 status: preview
 ---
 
+import SourceCitation from "../../components/SourceCitation.astro";
 import ClassifierPractice from "../../components/ClassifierPractice";
 
 ## Quick check
@@ -43,7 +44,7 @@ A **classifier** predicts a category. In this exercise the categories are inspec
 
 During **inference**, the model applies its saved rule to an input. It makes a prediction without needing the real inspection label. The label matters afterward when you score the prediction.
 
-**Generalization** means a model continues to perform well on relevant new examples. A **held-out test set** contains cases kept out of fitting and model selection. Once test cases guide changes, use fresh cases for the next independent check.
+**Generalization** means a model continues to perform well on relevant new examples. <SourceCitation id="google-ml-generalization" label="Google on generalization" /> A **held-out test set** contains cases kept out of fitting and model selection. <SourceCitation id="google-ml-dividing-datasets" label="Google on dividing datasets" /> Once test cases guide changes, use fresh cases for the next independent check.
 
 ## Work through a smaller example
 

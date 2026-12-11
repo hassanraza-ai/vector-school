@@ -12,12 +12,13 @@ prerequisites: []
 concepts: [baseline, input-contract, monitoring, rollback]
 estimatedMinutes: 20
 sources:
-  - id: made-with-ml
-    use: Guides the combination of evaluation, testing, deployment, and monitoring.
+  - id: made-with-ml-evaluation
+    use: Demonstrates evaluating a model on important slices.
 version: 0.1.1
 status: preview
 ---
 
+import SourceCitation from "../../components/SourceCitation.astro";
 import LessonPractice from "../../components/LessonPractice";
 import { serviceCapstoneEvidence } from "../../lib/ml-deployment-questions";
 import { academyUrl } from "../../lib/routes";
@@ -40,7 +41,7 @@ A working endpoint is one part of the capstone. Evidence from the evaluation and
 
 ## Assemble the evidence
 
-Freeze a baseline, a fit, and a threshold selected on development evidence. Compare them on the reserved set and report the failures you observe, including important slices. Record assumptions and constraints. Demonstrate a valid and invalid request, and include a procedure to stop or roll back a problematic release.
+Freeze a baseline, a fit, and a threshold selected on development evidence. Compare them on the reserved set and report the failures you observe, including important slices. <SourceCitation id="made-with-ml-evaluation" label="Made With ML on slice-based evaluation" /> Record assumptions and constraints. Demonstrate a valid and invalid request, and include a procedure to stop or roll back a problematic release.
 
 The code fitting the pipeline and the interface serving it should use the same feature names and transformations. Explain which context the evaluation represents and what remains unknown.
 

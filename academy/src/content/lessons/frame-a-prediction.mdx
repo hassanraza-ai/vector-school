@@ -11,12 +11,13 @@ prerequisites: []
 concepts: [baseline, recall, false-negative]
 estimatedMinutes: 20
 sources:
-  - id: made-with-ml
-    use: Links product framing to model and evaluation decisions.
+  - id: made-with-ml-product-design
+    use: Frames objectives, alternatives, and constraints before modeling.
 version: 0.1.0
 status: preview
 ---
 
+import SourceCitation from "../../components/SourceCitation.astro";
 import LessonPractice from "../../components/LessonPractice";
 import { framingEvidence } from "../../lib/ml-questions";
 import { academyUrl } from "../../lib/routes";
@@ -39,7 +40,7 @@ A team wants to inspect risky parts before packaging. Its model can achieve high
 
 ## Describe the decision
 
-Write the unit of prediction, when inputs are available, what the target represents, what action follows, and the cost of each error. A **false negative** occurs when the model misses an item that needs inspection. A **false positive** uses capacity on a part that does not need it.
+Write the unit of prediction, when inputs are available, what the target represents, what action follows, and the cost of each error. <SourceCitation id="made-with-ml-product-design" label="Made With ML on product design" /> A **false negative** occurs when the model misses an item that needs inspection. A **false positive** uses capacity on a part that does not need it.
 
 A **baseline** makes it possible to ask whether the model improves the current process. **Recall** is the share of actual positives flagged. If capacity is capped, report how many cases the rule flags as well. You can also define a simple cost and revisit it when the assumptions change.
 

@@ -17,6 +17,7 @@ version: 0.1.0
 status: preview
 ---
 
+import SourceCitation from "../../components/SourceCitation.astro";
 import LessonPractice from "../../components/LessonPractice";
 import { ensembleEvidence } from "../../lib/ml-evaluation-questions";
 import { academyUrl } from "../../lib/routes";
@@ -39,7 +40,7 @@ A tree ensemble can model nonlinear interactions at the cost of added complexity
 
 ## Read the evidence
 
-A random forest combines predictions from several diversified decision trees. Keep folds, target, and scoring identical when comparing it with the logistic baseline. Tune using development evidence and record the settings before the reserved test.
+A random forest combines predictions from several diversified decision trees. <SourceCitation id="scikit-learn-ensemble" label="scikit-learn on random forests" /> Keep folds, target, and scoring identical when comparing it with the logistic baseline. Tune using development evidence and record the settings before the reserved test.
 
 ## Work through a decision
 

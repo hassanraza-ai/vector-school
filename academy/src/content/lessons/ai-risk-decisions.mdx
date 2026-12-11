@@ -11,14 +11,13 @@ prerequisites: []
 concepts: [stakeholder, mitigation]
 estimatedMinutes: 20
 sources:
-  - id: ai-for-everyone
-    use: Introduces opportunities, limits, and social impacts of using AI.
   - id: nist-ai-risk-management-framework
     use: Guides the connection between context, affected groups, observed effects, and actions throughout a system’s use.
 version: 0.1.1
 status: preview
 ---
 
+import SourceCitation from "../../components/SourceCitation.astro";
 import LessonPractice from "../../components/LessonPractice";
 import { stakeholderEvidence } from "../../lib/responsible-questions";
 
@@ -42,7 +41,7 @@ An AI tool can save time for staff and create new burdens for people who need he
 
 A **stakeholder** is a person or group affected by the decision. Include people who maintain the tool and people whose requests it handles. For each likely failure, name the affected group, the possible consequence, what you know, and what remains uncertain.
 
-A **mitigation** reduces the chance or impact of a failure. Assign someone who can actually intervene. State how to check the mitigation and what outcome would make the team pause.
+A **mitigation** reduces the chance or impact of a failure. Assign someone who can actually intervene. State how to check the mitigation and what outcome would make the team pause. <SourceCitation id="nist-ai-risk-management-framework" label="NIST AI RMF, Map and Manage" />
 
 ## Compare benefits and costs across groups
 

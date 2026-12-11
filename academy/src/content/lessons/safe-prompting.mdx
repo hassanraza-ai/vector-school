@@ -13,10 +13,13 @@ estimatedMinutes: 15
 sources:
   - id: google-ai-essentials
     use: Introduces clear prompts and responsible use of AI tools.
+  - id: google-use-ai-responsibly
+    use: Covers privacy and security risks of using AI tools.
 version: 0.1.0
 status: preview
 ---
 
+import SourceCitation from "../../components/SourceCitation.astro";
 import LessonPractice from "../../components/LessonPractice";
 import { safePromptEvidence } from "../../lib/responsible-questions";
 
@@ -38,7 +41,7 @@ You want a clear appointment reminder. Sending an entire client record is unnece
 
 ## Describe the job and its boundaries
 
-A **prompt** is the request and context you give an AI tool. Specify the task, audience, constraints, and a checkable output. Use placeholders or fabricated examples when authentic records are unnecessary. Check data handling requirements before using real records in any tool.
+A **prompt** is the request and context you give an AI tool. Specify the task, audience, constraints, and a checkable output. <SourceCitation id="google-ai-essentials" label="Google AI Essentials on prompting" /> Use placeholders or fabricated examples when authentic records are unnecessary. Check data handling requirements before using real records in any tool. <SourceCitation id="google-use-ai-responsibly" label="Google on privacy and responsible AI" />
 
 The tool can invent details even when the prompt is clear. Before you send the draft, verify that it follows the stated facts, contains no invented policies, and leaves the placeholders for an authorized person to fill.
 

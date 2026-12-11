@@ -17,6 +17,7 @@ version: 0.1.0
 status: preview
 ---
 
+import SourceCitation from "../../components/SourceCitation.astro";
 import LessonPractice from "../../components/LessonPractice";
 import { pipelineEvidence } from "../../lib/ml-evaluation-questions";
 import { academyUrl } from "../../lib/routes";
@@ -39,7 +40,7 @@ A model can train and fail to reproduce its behavior at serving time if preproce
 
 ## Read the evidence
 
-A ColumnTransformer applies different steps to numeric and categorical inputs. The example learns numeric medians and scaling parameters on training rows, encodes known machine names, and then fits a classifier. The validation or inference record uses exactly those fitted transformations.
+A ColumnTransformer applies different steps to numeric and categorical inputs. <SourceCitation id="scikit-learn-pipelines" label="scikit-learn on column-wise transformations" /> The example learns numeric medians and scaling parameters on training rows, encodes known machine names, and then fits a classifier. The validation or inference record uses exactly those fitted transformations.
 
 ## Work through a decision
 

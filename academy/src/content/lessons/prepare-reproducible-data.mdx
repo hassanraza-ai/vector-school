@@ -11,14 +11,15 @@ prerequisites:
 concepts: [sample, data-provenance]
 estimatedMinutes: 20
 sources:
+  - id: made-with-ml-versioning
+    use: Explains retaining and versioning data for reproducibility.
   - id: pandas-tabular-data
     use: Reference for reading CSV data into a table.
-  - id: made-with-ml
-    use: Background on data preparation and reproducible ML workflows.
 version: 0.1.0
 status: preview
 ---
 
+import SourceCitation from "../../components/SourceCitation.astro";
 import LessonPractice from "../../components/LessonPractice";
 import { preparationEvidence } from "../../lib/ml-questions";
 import { academyUrl } from "../../lib/routes";
@@ -43,13 +44,13 @@ A dataset that looks clean in one editor can parse differently on another machin
 
 ## Separate validity from input convenience
 
-Keep the raw file and record its provenance. Parse measurements into explicit numeric types. Mark blanks and invalid readings before choosing how to handle them. In this exercise, a reading marked missing, unparseable, infinite, or below zero is excluded. Exact duplicate rows are removed. Preserve distinct observations when their timestamps or device names happen to match.
+Keep the raw file and record its provenance. <SourceCitation id="made-with-ml-versioning" label="Made With ML on versioning data" /> Parse measurements into explicit numeric types. Mark blanks and invalid readings before choosing how to handle them. In this exercise, a reading marked missing, unparseable, infinite, or below zero is excluded. Exact duplicate rows are removed. Preserve distinct observations when their timestamps or device names happen to match.
 
 Dropping examples can distort coverage. Count what you removed and investigate whether removals concentrate on a device or batch. For learned preprocessing such as imputation, fit the rule after you define the split.
 
 ## Work through an example
 
-Use pandas to read a synthetic CSV and parse numeric strings. Use NumPy to build a validity mask. The downloadable script exposes the transformation as a function you can run on another input.
+Use pandas to read a synthetic CSV and parse numeric strings. <SourceCitation id="pandas-tabular-data" label="pandas on reading CSV files" /> Use NumPy to build a validity mask. The downloadable script exposes the transformation as a function you can run on another input.
 
 <a href={`${academyUrl()}starters/python/prepare_readings.py`} download>Download prepare_readings.py</a> · <a href={`${academyUrl()}starters/python/requirements.txt`} download>Download requirements.txt</a>
 

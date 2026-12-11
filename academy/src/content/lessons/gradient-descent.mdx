@@ -21,6 +21,7 @@ version: 0.1.0
 status: preview
 ---
 
+import SourceCitation from "../../components/SourceCitation.astro";
 import GradientPractice from "../../components/GradientPractice";
 import EquationDetails from "../../components/EquationDetails.astro";
 
@@ -42,7 +43,7 @@ Suppose a model's training loss goes from 1 to 4 to 16, even though each update 
 
 ## Follow the slope
 
-Imagine the two parameters of a model as coordinates on a map. At each point the height is the loss. The gradient points toward the steepest local increase. Gradient descent subtracts a multiple of that gradient. The multiplier is the **learning rate**.
+Imagine the two parameters of a model as coordinates on a map. At each point the height is the loss. The gradient points toward the steepest local increase. Gradient descent subtracts a multiple of that gradient. The multiplier is the **learning rate**. <SourceCitation id="deep-learning-numerical-computation" label="Deep Learning, §4.3" />
 
 A small update can take a long time to reach a low-loss region. An update that crosses to the other side of a valley can still be useful if loss falls. When the crossings grow and loss rises, the steps are diverging. Check the trajectory and the numbers together.
 

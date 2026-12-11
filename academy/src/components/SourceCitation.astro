@@ -1,0 +1,16 @@
+---
+import { getSource, type SourceId } from "../lib/source-register";
+
+interface Props {
+  id: SourceId;
+  label: string;
+}
+
+const { id, label } = Astro.props;
+const source = getSource(id);
+---
+<span class="source-citation">(<a id={`cite-${id}`} href={source.url}>{label}</a>)</span>
+
+<style>
+  .source-citation a { scroll-margin-top: 4rem; }
+</style>

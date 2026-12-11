@@ -17,6 +17,7 @@ version: 0.1.0
 status: preview
 ---
 
+import SourceCitation from "../../components/SourceCitation.astro";
 import EmbeddingPractice from "../../components/EmbeddingPractice";
 
 ## Quick check
@@ -37,7 +38,7 @@ A search tool may find two documents close together because their numerical repr
 
 ## Represent and compare items
 
-An **embedding** is a vector of numbers that represents an item such as a sentence or image. A model learns representations useful for its training task. A chosen comparison rule, such as straight-line distance, measures how near two vectors are. This lesson uses hand-built four-number vectors as a transparent example.
+An **embedding** is a vector of numbers that represents an item such as a sentence or image. A model learns representations useful for its training task. A chosen comparison rule, such as straight-line distance, measures how near two vectors are. <SourceCitation id="google-ml-embedding-space" label="Google on embedding space" /> This lesson uses hand-built four-number vectors as a transparent example.
 
 A **projection** displays fewer dimensions. In the lab, the 2D view keeps the first two coordinates and the 3D scene keeps the first three. Those views help you see structure while hiding differences along the omitted coordinates. Use the full-distance table to resolve a misleading overlap.
 

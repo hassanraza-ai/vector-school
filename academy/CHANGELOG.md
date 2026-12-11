@@ -9,3 +9,4 @@
 - Added Path Finder, optional placement diagnostics for both paths, offline practice, and a spaced-review queue.
 - Added lesson progress states based on submitted checks, with separate completion and mastery evidence and remaining workload on path and module pages.
 - Added an original-school guide with links to existing bookmarks and related academy lessons.
+- Added claim-level citations to all launch lessons and direct links back to the cited passage from the public source register.

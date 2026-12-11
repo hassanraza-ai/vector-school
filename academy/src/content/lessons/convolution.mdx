@@ -17,6 +17,7 @@ version: 0.1.0
 status: preview
 ---
 
+import SourceCitation from "../../components/SourceCitation.astro";
 import ConvolutionPractice from "../../components/ConvolutionPractice";
 
 ## Quick check
@@ -39,7 +40,7 @@ A visual inspection tool needs evidence of an edge at many possible positions. A
 
 A **kernel** is a small grid of weights. At one position, multiply each covered pixel by the weight directly above it. Add the products to get the response at that position. Slide the same weights to another position to create a map of responses. Deep learning libraries commonly call this operation convolution even when the kernel is applied without flipping it.
 
-**Stride** says how many cells the window moves between positions. A stride of two reaches fewer positions than a stride of one. **Padding** adds values outside the original border so the filter can be evaluated farther out. The lab uses zeros for those values.
+**Stride** says how many cells the window moves between positions. A stride of two reaches fewer positions than a stride of one. **Padding** adds values outside the original border so the filter can be evaluated farther out. <SourceCitation id="deep-learning-convolutional-networks" label="Deep Learning on convolution, stride, and padding" /> The lab uses zeros for those values.
 
 ## Work through a patch
 

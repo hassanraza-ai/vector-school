@@ -9,8 +9,8 @@ const paths = (await getCollection("paths")).sort((a, b) => a.data.order - b.dat
 const lessons = await getCollection("lessons");
 const usages = new Map<SourceId, { title: string; href: string; use: string }[]>();
 for (const { id, collection, data } of [...paths, ...lessons]) {
-  const href = collection === "paths" ? `#${id}` : `${academyUrl(`lessons/${id}`)}#lesson-references`;
   for (const citation of data.sources) {
+    const href = collection === "paths" ? `#${id}` : `${academyUrl(`lessons/${id}`)}#cite-${citation.id}`;
     const entries = usages.get(citation.id) ?? [];
     entries.push({ title: data.title, href, use: citation.use });
     usages.set(citation.id, entries);

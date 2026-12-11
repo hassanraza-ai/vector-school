@@ -11,12 +11,13 @@ prerequisites: []
 concepts: [verification, hallucination]
 estimatedMinutes: 15
 sources:
-  - id: google-ai-essentials
-    use: Context for evaluating outputs and using AI tools responsibly.
+  - id: google-ai-hallucination
+    use: Defines hallucination in factual generative output.
 version: 0.1.0
 status: preview
 ---
 
+import SourceCitation from "../../components/SourceCitation.astro";
 import LessonPractice from "../../components/LessonPractice";
 import { verificationEvidence } from "../../lib/responsible-questions";
 
@@ -40,7 +41,7 @@ An incorrect opening time can send someone to a closed building. A plausible-see
 
 Break the response into specific claims. Identify a source that can answer each claim, usually the original policy, announcement, dataset, or report. Check its date, scope, and wording. Record the source and whether it supports, contradicts, or fails to address the claim.
 
-A **hallucination** is generated content that sounds plausible but lacks factual support. If you cannot verify something, mark it as uncertain. If reliable evidence contradicts it, correct the claim and record the reason.
+A **hallucination** is generated content that sounds plausible but makes a factual error. <SourceCitation id="google-ai-hallucination" label="Google’s definition of hallucination" /> If you cannot verify something, mark it as uncertain. If reliable evidence contradicts it, correct the claim and record the reason.
 
 ## Work through an example
 

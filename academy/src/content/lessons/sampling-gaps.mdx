@@ -11,12 +11,13 @@ prerequisites: []
 concepts: [sample, target-population, sampling-bias]
 estimatedMinutes: 15
 sources:
-  - id: elements-of-ai-course
-    use: Context for how data influences AI predictions.
+  - id: google-ml-selection-bias
+    use: Explains selection and coverage biases in datasets.
 version: 0.1.0
 status: preview
 ---
 
+import SourceCitation from "../../components/SourceCitation.astro";
 import LessonPractice from "../../components/LessonPractice";
 import { samplingGaps } from "../../lib/foundations-questions";
 
@@ -40,7 +41,7 @@ A city has limited money for shelter repairs. It must choose which bus stops to 
 
 A **target population** is the group a claim should describe. A **sample** is the group that provided evidence. Start by writing both down and checking times, locations, devices, and access requirements.
 
-**Sampling bias** can arise when the method systematically underrepresents part of the target. The missing group might have a different experience. State the uncertainty clearly and collect more relevant observations before broadening the claim.
+**Selection bias** can arise when the method systematically underrepresents part of the target. <SourceCitation id="google-ml-selection-bias" label="Google on selection bias" /> The missing group might have a different experience. State the uncertainty clearly and collect more relevant observations before broadening the claim.
 
 ## Work through an example
 

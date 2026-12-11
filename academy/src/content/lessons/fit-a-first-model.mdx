@@ -11,12 +11,13 @@ prerequisites: []
 concepts: [supervised-learning, baseline, mean-absolute-error]
 estimatedMinutes: 20
 sources:
-  - id: made-with-ml
-    use: Background on fitting and evaluating simple regression models.
+  - id: scikit-learn-linear-regression
+    use: Defines ordinary least-squares regression.
 version: 0.1.0
 status: preview
 ---
 
+import SourceCitation from "../../components/SourceCitation.astro";
 import LessonPractice from "../../components/LessonPractice";
 import { baselineEvidence } from "../../lib/ml-questions";
 import { academyUrl } from "../../lib/routes";
@@ -41,7 +42,7 @@ A simple model gives you a reproducible starting point. If a more complicated mo
 
 **Supervised learning** fits a model from inputs paired with target values. Regression predicts a quantity. Classification predicts a category or a score you can turn into a category.
 
-A linear regression predicts a number using an intercept plus a slope times the input. The worked code fits these coefficients by minimizing squared training errors. Compare it with a constant equal to the training median. To score both models, compute **mean absolute error** on the same held-out cases.
+A linear regression predicts a number using an intercept plus a slope times the input. The worked code fits these coefficients by minimizing squared training errors. <SourceCitation id="scikit-learn-linear-regression" label="scikit-learn on least-squares regression" /> Compare it with a constant equal to the training median. To score both models, compute **mean absolute error** on the same held-out cases.
 
 ## Work through a comparison
 

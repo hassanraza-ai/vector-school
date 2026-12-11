@@ -17,6 +17,10 @@ test("every path and lesson points to registered sources with an explanation", (
         assert.ok(isSourceId(id), `${file} cites unknown source ${id}`);
         used.add(id);
       }
+      if (collection === "lessons") {
+        const inline = [...text.matchAll(/\S +<SourceCitation id="([^"]+)" label="[^"]+" \/>/g)].map(match => match[1]);
+        assert.deepEqual(inline.sort(), ids.sort(), `${file} needs one inline citation per registered source`);
+      }
     }
   }
   assert.deepEqual(used, new Set(Object.keys(sourceRegister)));

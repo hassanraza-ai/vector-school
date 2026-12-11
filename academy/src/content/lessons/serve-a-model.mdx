@@ -11,12 +11,13 @@ prerequisites: []
 concepts: [inference, input-contract, pipeline]
 estimatedMinutes: 25
 sources:
-  - id: made-with-ml
-    use: Connects model pipelines to serving and testing.
+  - id: made-with-ml-serving
+    use: Explains online inference as an interface to a fitted model.
 version: 0.1.0
 status: preview
 ---
 
+import SourceCitation from "../../components/SourceCitation.astro";
 import LessonPractice from "../../components/LessonPractice";
 import { serviceEvidence } from "../../lib/ml-deployment-questions";
 import { academyUrl } from "../../lib/routes";
@@ -35,7 +36,7 @@ import { academyUrl } from "../../lib/routes";
 
 ## Why this matters
 
-A reproducible prediction in a notebook needs an interface other people and software can use. The interface should make invalid inputs visible and record which model generated each prediction.
+A prediction service exposes a fitted model through an interface other people and software can use. <SourceCitation id="made-with-ml-serving" label="Made With ML on online inference" /> The interface should make invalid inputs visible and record which model generated each prediction.
 
 ## Define what the service accepts
 

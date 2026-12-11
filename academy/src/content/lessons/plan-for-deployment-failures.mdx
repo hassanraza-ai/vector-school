@@ -11,12 +11,13 @@ prerequisites: []
 concepts: [monitoring, drift, rollback]
 estimatedMinutes: 20
 sources:
-  - id: full-stack-deep-learning
-    use: Connects deployment, monitoring, and ongoing model maintenance.
+  - id: fsdl-deployment-monitoring
+    use: Explains monitoring changes in inputs and observed model performance.
 version: 0.1.0
 status: preview
 ---
 
+import SourceCitation from "../../components/SourceCitation.astro";
 import LessonPractice from "../../components/LessonPractice";
 import { monitoringEvidence } from "../../lib/ml-deployment-questions";
 import { academyUrl } from "../../lib/routes";
@@ -39,7 +40,7 @@ A service can return 200 responses while its inputs and outcomes change. A runbo
 
 ## Choose a trigger and response
 
-**Drift** is a change in the data or the relationship between measurements and outcomes. Input change is an investigation signal. It does not by itself prove that errors rose. Once labels arrive, compare delayed errors to your agreed standard. Record version, duration, denominators, and affected users. Avoid retaining request bodies when aggregate signal counts suffice.
+**Drift** is a change in the data or the relationship between measurements and outcomes. Input change is an investigation signal. It does not by itself prove that errors rose. Once labels arrive, compare delayed errors to your agreed standard. <SourceCitation id="fsdl-deployment-monitoring" label="Full Stack Deep Learning on monitoring" /> Record version, duration, denominators, and affected users. Avoid retaining request bodies when aggregate signal counts suffice.
 
 A response can include pausing automation, switching to a previous verified model, or returning to human review. Rehearse the change with a test request and confirm who owns recovery.
 

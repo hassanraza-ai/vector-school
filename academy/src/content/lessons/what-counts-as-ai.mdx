@@ -12,12 +12,13 @@ estimatedMinutes: 15
 sources:
   - id: elements-of-ai-course
     use: Background on AI terminology and the relationship between AI and machine learning.
-  - id: ai-for-everyone
-    use: Context for recognizing practical AI applications and their limits.
+  - id: google-ml-generalization
+    use: Defines generalization as performance on relevant unseen examples.
 version: 0.1.0
 status: preview
 ---
 
+import SourceCitation from "../../components/SourceCitation.astro";
 import LessonPractice from "../../components/LessonPractice";
 import { aiSystems } from "../../lib/foundations-questions";
 
@@ -43,7 +44,7 @@ A vendor says its software uses AI to route service requests. Before judging the
 
 **Machine learning** fits a model or decision rule from examples or feedback. The fitted pattern then produces answers for new inputs. One product can combine learned parts and ordinary rules.
 
-**Deep learning** is a branch of machine learning that uses neural networks with multiple processing layers. Layers learn successive representations of the input. A trained model can still make mistakes, especially outside the conditions represented in training and evaluation.
+**Deep learning** is a branch of machine learning that uses neural networks with multiple processing layers. Layers learn successive representations of the input. <SourceCitation id="elements-of-ai-course" label="Elements of AI on related fields" /> A trained model can still make mistakes, especially outside the conditions represented in training and evaluation. <SourceCitation id="google-ml-generalization" label="Google on generalization" />
 
 ## Work through an example
 

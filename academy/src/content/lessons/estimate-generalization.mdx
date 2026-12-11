@@ -17,6 +17,7 @@ version: 0.1.0
 status: preview
 ---
 
+import SourceCitation from "../../components/SourceCitation.astro";
 import LessonPractice from "../../components/LessonPractice";
 import { validationEvidence } from "../../lib/ml-evaluation-questions";
 import { academyUrl } from "../../lib/routes";
@@ -39,7 +40,7 @@ A single split can flatter or punish a model because of the cases it happens to 
 
 ## Read the evidence
 
-GroupKFold keeps each batch together. Every fold fits preprocessing and the classifier using only its training batches. A validation fold estimates how that pipeline behaves on held-out batches, under conditions represented in the development data.
+GroupKFold keeps each batch together. <SourceCitation id="scikit-learn-cross-validation" label="scikit-learn on grouped cross-validation" /> Every fold fits preprocessing and the classifier using only its training batches. A validation fold estimates how that pipeline behaves on held-out batches, under conditions represented in the development data.
 
 ## Work through a decision
 

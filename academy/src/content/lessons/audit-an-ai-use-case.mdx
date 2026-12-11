@@ -18,6 +18,7 @@ version: 0.1.0
 status: preview
 ---
 
+import SourceCitation from "../../components/SourceCitation.astro";
 import LessonPractice from "../../components/LessonPractice";
 import { auditEvidence } from "../../lib/responsible-questions";
 
@@ -38,6 +39,8 @@ import { auditEvidence } from "../../lib/responsible-questions";
 A reviewer has to decide whether to pilot a tool, limit its scope, or keep the current process. Give them enough evidence to evaluate your reasoning.
 
 ## Build a short audit
+
+Start by scoping a project around a realistic capability and a use it can support. <SourceCitation id="ai-for-everyone" label="AI for Everyone on scoping AI projects" />
 
 1. State the intended use and the **baseline**, such as a policy page or staff response.
 2. Collect representative questions, including ambiguous cases and situations that require escalation.

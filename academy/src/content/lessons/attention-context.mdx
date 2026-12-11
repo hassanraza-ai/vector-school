@@ -17,6 +17,7 @@ version: 0.1.0
 status: preview
 ---
 
+import SourceCitation from "../../components/SourceCitation.astro";
 import AttentionPractice from "../../components/AttentionPractice";
 import EquationDetails from "../../components/EquationDetails.astro";
 
@@ -40,7 +41,7 @@ import EquationDetails from "../../components/EquationDetails.astro";
 
 A **query** is a learned vector used to compare with contexts. A **key** is a vector the query is compared with at another position or its own position. A **value** is the information that position can contribute. The model converts the allowed comparison scores into nonnegative weights that add to one, then combines values using those weights.
 
-An **attention mask** excludes particular positions. For example, a model predicting the next token is usually prevented from reading later tokens. Masking also redistributes the weight among the allowed positions. In this lab the vectors and scalar values are hand-set so you can inspect the calculation. Trained models have more dimensions and layers.
+An **attention mask** excludes particular positions. For example, a model predicting the next token is usually prevented from reading later tokens. Masking also redistributes the weight among the allowed positions. <SourceCitation id="attention-is-all-you-need" label="Vaswani et al., §3.2.1" /> In this lab the vectors and scalar values are hand-set so you can inspect the calculation. Trained models have more dimensions and layers.
 
 ## Follow one weighted sum
 
