@@ -13,7 +13,7 @@ estimatedMinutes: 20
 sources:
   - id: scikit-learn-pipelines
     use: Documents column-wise and sequential transformations.
-version: 0.1.0
+version: 0.1.1
 status: preview
 ---
 
@@ -42,9 +42,20 @@ A model can train and fail to reproduce its behavior at serving time if preproce
 
 A ColumnTransformer applies different steps to numeric and categorical inputs. <SourceCitation id="scikit-learn-pipelines" label="scikit-learn on column-wise transformations" /> The example learns numeric medians and scaling parameters on training rows, encodes known machine names, and then fits a classifier. The validation or inference record uses exactly those fitted transformations.
 
+It can seem harmless to recompute preprocessing on the latest batch because it contains no outcome labels. That still changes the inputs the fitted model sees and lets held-out data influence the evaluation. Reuse the fitted transformations for every prediction.
+
 ## Work through a decision
 
-If training medians are [50, 2], an absent temperature becomes 50 before scaling. An unseen machine C can be represented by zeros in the existing machine columns. This permits inference while preserving the need to inspect the frequency and error implications of unknown values.
+Suppose the fitted pipeline learned a median temperature of 50, a median vibration of 2, and two machine columns in order A, B. A machine C record arrives with temperature missing and vibration 3. Fill temperature with 50, keep vibration at 3, and scale those two values with the training parameters. With the encoder set to ignore unknown categories, C produces zeros in the two machine columns. The classifier still receives four input values. Keep track of unknown categories when checking whether the pipeline works on future data.
+
+### Fill in a second record
+
+Now the record is for machine B, temperature is 55, and vibration is missing. Temperature stays at 55 before scaling. Which value fills vibration, and what do the machine columns contain?
+
+<details>
+  <summary>Check the transformed inputs</summary>
+  <p>Fill vibration with 2 before scaling. Machine A is 0 and machine B is 1. The fitted pipeline still produces four values. Neither the missing input nor a known machine changes the number of columns.</p>
+</details>
 
 <a href={`${academyUrl()}starters/python/inspection_models.py`} download>Download the exercise</a> · <a href={`${academyUrl()}starters/python/requirements.txt`} download>Download requirements.txt</a> · <a href={`${academyUrl()}starters/synthetic-inspection.csv`} download>Download the synthetic data</a>
 

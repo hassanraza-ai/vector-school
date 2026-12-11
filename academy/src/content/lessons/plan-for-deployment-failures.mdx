@@ -13,7 +13,7 @@ estimatedMinutes: 20
 sources:
   - id: fsdl-deployment-monitoring
     use: Explains monitoring changes in inputs and observed model performance.
-version: 0.1.0
+version: 0.1.1
 status: preview
 ---
 
@@ -46,7 +46,16 @@ A response can include pausing automation, switching to a previous verified mode
 
 ## Work through an alert
 
-In one fictional window, nine of sixty requests lack a measurement. The example reports that missing readings exceeded its 10% trigger. In a later case, five verified errors exceed the limit of three. The example prompts the operator to return to manual review.
+The rule checks verified errors first. In a fictional window with 1 verified error and 9 of 60 requests missing a measurement, 1 is below the error limit of 3. The missing-reading rate is 15%, which exceeds the 10% trigger. Investigate the input change. If there are 5 verified errors in the next window, the error limit is exceeded. Pause automation and return to manual inspection even if the missing-reading rate also exceeds its trigger.
+
+### Decide what the next shift should do
+
+The next window has 7 missing readings out of 60 and exactly 3 confirmed errors. The rule pauses for **more than** 3 errors. Work out the missing-reading rate and decide what the shift lead should do first.
+
+<details>
+  <summary>Check the recommendation</summary>
+  <p>Seven out of sixty is about 11.7%. Investigate the increase in missing readings because it exceeds 10%. The confirmed error count equals the limit, so this rule does not trigger the return to manual inspection.</p>
+</details>
 
 <a href={`${academyUrl()}starters/python/monitor_inspection.py`} download>Download the monitoring exercise</a>
 

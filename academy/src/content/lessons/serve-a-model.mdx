@@ -13,7 +13,7 @@ estimatedMinutes: 25
 sources:
   - id: made-with-ml-serving
     use: Explains online inference as an interface to a fitted model.
-version: 0.1.0
+version: 0.1.1
 status: preview
 ---
 
@@ -40,7 +40,7 @@ A prediction service exposes a fitted model through an interface other people an
 
 ## Define what the service accepts
 
-The local example accepts a machine name, temperature, and vibration. The caller gets a score, review decision, threshold, and model version. Invalid, missing, or out-of-range measurements receive a 400 response. The training script can demonstrate imputation in the pipeline, while this endpoint deliberately requires observed measurements for its decision.
+The local example accepts a machine name, temperature, and vibration. The caller gets a score, review decision, threshold, and model version. Invalid, missing, or out-of-range measurements receive a 400 response. The training script demonstrates imputation, but this endpoint requires all three inputs. Only the service contract determines what a caller can send.
 
 ## Work through a request
 
@@ -67,7 +67,16 @@ Expected response for the supplied data.
 {"score": 0.21355, "flag_for_review": false, "threshold": 0.5, "model_version": "inspection-preview-1"}
 ```
 
-The complete request returns a numerical score, a Boolean decision, the threshold, and the model version. A request missing vibration receives a JSON error and status 400. Stop the local service when you finish.
+First the service validates all three fields. Then the fitted model scores the record. The threshold converts that score into a decision. Here 0.21355 is below 0.5, so the service returns `false` for review. A request missing vibration fails validation and returns a JSON error with status 400 before the model scores it.
+
+### Predict the response after a threshold change
+
+Restart the service with `--threshold 0.20` and repeat the original complete request. The input and fitted model are the same, so the expected score is still 0.21355. Which response fields change? Stop the local service when you finish.
+
+<details>
+  <summary>Check the service response</summary>
+  <p>The threshold is now 0.2 and the review decision changes to true because the score is above it. The score and model version stay the same. A missing field still produces a 400.</p>
+</details>
 
 <LessonPractice
   client:load
