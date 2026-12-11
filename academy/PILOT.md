@@ -25,10 +25,23 @@ After independent review, recruit ten external learners across both launch audie
 ### Facilitate and report the pilot
 
 1. Assign an anonymous participant code in the facilitator’s roster and explain the voluntary download and sharing step. Record invitation count, completion, and consent separately from the score files.
-2. Have the learner choose their path, submit the pre-check, complete the three linked lessons, and return in the same browser for the post-check. Observe one application task per learner. Record whether they passed the evidence standard, device category, barriers, and intent to continue.
+2. Have the learner choose their path, submit the pre-check, complete the three linked lessons, and return in the same browser for the post-check. Use the transfer task for their path below. Record the outcome, device category, barriers, and intent to continue.
 3. Accept the latest file per participant and path. Replace an earlier export when the learner chooses to share a later one. Store files outside the repository. From the academy directory, run `python scripts/report-pilot.py path-to-score-reports`. Report matched pairs, means before and after, change, and the paired effect size where there is variation and more than one pair. Existing paired files remain readable.
 4. Publish aggregated results. Report attrition from the roster and the limitations of short forms. The report lists matched post-check and delayed scores separately for each window and gives the mean elapsed days. Use the roster to state how many participants had each full follow-up window and how many returned. The downloaded file contains elapsed days only. Keep exact dates and identifiers in the facilitator’s separate records.
 5. Use the definitions below for the facilitator's evidence. Record the observation window and its end date before enrolling learners. Publish the same denominators for comparisons and explain any changes.
+
+### Observe independent application
+
+Use the same prompt and criteria for each learner on a path. Give the prompt after the post-check and before showing the criteria. Accept a spoken, typed, or written explanation. Reading the task aloud, enlarging it, and providing assistive input are access supports. Record a hint that suggests a reasoning step separately. Offer teaching feedback after scoring.
+
+| Path and objective | Prompt for the learner | Evidence required for an independent pass |
+|---|---|---|
+| AI Foundations · [Judge generalization](src/content/lessons/classifier-generalization.mdx) | A recycling sorter learned from 30 labeled photos taken indoors and got 29 of those photos right. It got 9 of 15 previously unseen outdoor photos right. The team wants to use it outdoors. What do the results support, and what would you test before deciding? | Distinguishes the fitting photos from the outdoor test, recognizes six outdoor errors as evidence of weaker performance on that sample, and proposes evaluating an independent labeled set that represents real outdoor conditions. |
+| ML Engineer · [Repair leakage](src/content/lessons/prevent-data-leakage.mdx) | A workshop predicts at intake whether a bicycle repair needs a second visit. It uses the problem category entered at intake and the final labor hours recorded after repair. A bicycle can arrive multiple times, and records for the same bicycle are randomly split between training and test. Deployment is on bicycles the shop has never seen. Which inputs and split would you use, and how would you verify the change? | Retains the intake category, removes final hours from prediction inputs and explains when they become available, and keeps all records for each bicycle on one side of the split with a check for zero shared bicycle IDs. |
+
+Score each criterion before aggregating. Use **independent pass** when the response satisfies every criterion unaided, **assisted** when a content hint was needed to reach the criteria, **incomplete** when criteria were missed, and **unobserved** when there was no usable attempt. Record the observation by participant code and the linked lesson ID. Only an independent pass contributes application evidence, and the weekly north-star count also requires recall evidence for the same objective.
+
+For 5–8 think-aloud sessions, ask learners to explain why they chose their path and show how they find the first lesson. Observe stopping and resuming, finding feedback, and identifying what evidence the next lesson or project needs. Use neutral prompts such as “What did you expect to happen?” Record the route, input or assistive technology, what happened, and whether help was needed. Ask at the end whether they would continue and give them room to explain why. Keep quotes private unless participants agree to publication.
 
 ### What counts as progress
 
