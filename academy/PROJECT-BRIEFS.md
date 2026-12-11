@@ -12,6 +12,8 @@ The [analytics study starter](starter-projects/analytics-study/README.md) provid
 
 Train a small image classifier for a constrained inspection task using a licensed sample dataset. Start with a simple baseline and a fixed split. Change one training choice at a time and document whether the change improves held-out results. Deliver a runnable training entry point, metrics, a small set of inspected failures, and a model card. Score split integrity, reproducibility, evidence of improvement, and usefulness of the limitations. Provide a CPU-sized version of the exercise.
 
+The [CPU-sized deep model starter](starter-projects/deep-model-evaluation/README.md) generates small images in separate batches and gives learners a deterministic, interpretable baseline to improve upon.
+
 ## Evaluated AI application
 
 Prototype a reference question-answering feature over an openly licensed or fictional policy corpus. Build an evaluation set that includes answerable, missing-evidence, and escalation cases. Compare with a direct search baseline and report source support, error types, response latency, and operating cost assumptions. Deliver a runnable demo, public test cases, and a short pilot decision. Score corpus provenance, test coverage, correctness of citations, and how the tool handles unsupported answers.

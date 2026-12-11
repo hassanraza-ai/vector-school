@@ -82,6 +82,34 @@ class PublishedPythonExamples(unittest.TestCase):
         output = self.run_example("split_inspection.py", STARTERS / "synthetic-inspection.csv")
         self.assert_published_output("prevent-data-leakage", output)
 
+    def test_analytics_starter_reproduces_notebook_comparisons(self):
+        directory = ACADEMY / "starter-projects" / "analytics-study"
+        notebook = json.loads((directory / "bus-reliability.ipynb").read_text(encoding="utf-8"))
+        [cell] = [cell for cell in notebook["cells"] if cell["cell_type"] == "code"]
+        output = subprocess.check_output(
+            [sys.executable, "-B", "-c", "".join(cell["source"])], cwd=directory, text=True, timeout=15,
+        )
+        self.assertEqual(output, "".join(cell["outputs"][0]["text"]))
+        changed = self.run_example("summarize_arrivals.py", "arrivals.csv", "--late-minutes", "8", directory=directory)
+        self.assertIn("A | evening | current | 4 | 4 | 2 | 0 | 50.0%", changed)
+
+    def test_deep_model_starter_holds_out_whole_batches(self):
+        directory = ACADEMY / "starter-projects" / "deep-model-evaluation"
+        batches = set()
+        with TemporaryDirectory() as folder:
+            for split, count in (("train", 128), ("validation", 32), ("held-out", 48)):
+                path = Path(folder) / f"{split}.json"
+                output = self.run_example("stripe_inspection.py", "--split", split, "--output", path, directory=directory)
+                rows = json.loads(path.read_text(encoding="utf-8"))
+                self.assertEqual(len(rows), count)
+                self.assertEqual(len({row["sample"] for row in rows}), count)
+                self.assertTrue(all(len(row["pixels"]) == 64 for row in rows))
+                split_batches = {row["batch"] for row in rows}
+                self.assertFalse(batches & split_batches)
+                batches.update(split_batches)
+        self.assertIn("all: 45/48 correct", output)
+        self.assertIn("low-contrast: 13/16 correct", output)
+
     def test_fitting_the_regression(self):
         self.assert_published_output("fit-a-first-model", self.run_example("fit_baseline.py"))
 
