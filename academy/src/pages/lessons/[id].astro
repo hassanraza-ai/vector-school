@@ -47,6 +47,7 @@ const terms = data.concepts.flatMap(id => Object.hasOwn(glossary, id) ? [{ id, .
 const evidence = objectiveEvidence[lesson.id];
 const bank = practiceBank[lesson.id];
 const multiObjective = evidence.length > 1;
+const labItems = data.lab && (multiObjective ? [data.lab.transferItem] : bank.transferQuestions.map(item => item.id));
 const evidenceProjects = new Map((await getCollection("projects", entry => entry.data.path.id === path.id)).map(entry => [entry.id, entry]));
 ---
 <Layout title={data.title} description={data.summary}>
@@ -76,7 +77,7 @@ const evidenceProjects = new Map((await getCollection("projects", entry => entry
         </details>
       ))}
     </aside>
-    <article class="lesson" data-pagefind-body data-study-lesson={lesson.id} data-study-path={path.id}>
+    <article class="lesson" data-pagefind-body data-study-lesson={lesson.id} data-study-path={path.id} data-study-lab-items={labItems?.join(",")}>
     <header class="intro">
       <p class="label">{module.data.title} · {data.estimatedMinutes} min</p>
       <h1 data-pagefind-meta="title">{data.title}</h1>

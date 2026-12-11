@@ -4,7 +4,7 @@ import { validateModuleAssessment } from "./module-assessment";
 import { assessments } from "./module-assessments";
 import { objectiveEvidence, validateObjectiveEvidence } from "./objective-evidence";
 import { practiceBank } from "./practice-bank";
-import { validateQuestions } from "./assessment-validation";
+import { validateQuestions, validateUniqueAssessmentIds } from "./assessment-validation";
 
 export function lessonsInPath(pathId: string, modules: CollectionEntry<"modules">[], lessons: CollectionEntry<"lessons">[]) {
   return modules.filter(module => module.data.path.id === pathId)
@@ -21,6 +21,7 @@ export async function loadCurriculum() {
     getCollection("projects"),
   ]);
   const pathIds = new Set(paths.map(path => path.id));
+  const lessonIds = new Set(lessons.map(lesson => lesson.id));
   const projectsById = new Map(projects.map(project => [project.id, project]));
   const modulesById = new Map(modules.map(module => [module.id, module]));
   const criteriaByPath = new Map<string, Map<string, Set<string>>>();
@@ -65,6 +66,8 @@ export async function loadCurriculum() {
     }
   }
   if (Object.keys(objectiveEvidence).length !== lessons.length) throw new Error("The evidence register contains an unpublished lesson.");
+  const unpublishedBank = Object.keys(practiceBank).find(id => !lessonIds.has(id));
+  if (unpublishedBank) throw new Error(`The practice bank ${unpublishedBank} belongs to an unpublished lesson.`);
   const prerequisites = new Map(lessons.map(lesson => [
     lesson.id,
     lesson.data.priorLessons.map(reference => reference.id),
@@ -91,6 +94,20 @@ export async function loadCurriculum() {
       }
     }
   }
+  validateUniqueAssessmentIds([
+    ...lessons.map(({ id }) => ({
+      owner: `lesson ${id}`,
+      ids: [id, ...Object.values(practiceBank[id]).flat().map(question => question.id)],
+    })),
+    ...Object.entries(assessments).map(([id, assessment]) => ({
+      owner: `module check ${id}`,
+      ids: [
+        assessment.id,
+        ...assessment.forms.map((_, index) => `${assessment.id}-form-${index + 1}`),
+        ...[...assessment.forms.flat(), ...assessment.application].map(question => question.id),
+      ],
+    })),
+  ]);
 
   for (const project of projects) {
     if (!pathIds.has(project.data.path.id)) throw new Error(`Project ${project.id} references missing path ${project.data.path.id}.`);

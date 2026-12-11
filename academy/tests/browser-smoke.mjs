@@ -1084,6 +1084,7 @@ try {
   const objectiveContext = await browser.newContext();
   try {
     const objectivePage = await objectiveContext.newPage();
+    await objectivePage.addInitScript(() => localStorage.setItem("vector-school.academy.study-consent", "enabled"));
     const evidence = objectivePage.locator("#lesson-evidence");
     const saddle = evidence.locator("#objective-recognize-a-saddle");
     await objectivePage.goto(lesson);
@@ -1108,6 +1109,16 @@ try {
     await objectivePage.reload();
     await evidence.getByText("What counts as evidence", { exact: true }).click();
     await saddle.getByText("Recall evidence recorded · Application evidence recorded.", { exact: true }).waitFor();
+    const studyEvents = () => objectivePage.evaluate(() => JSON.parse(localStorage.getItem("vector-school.academy.study-counts") ?? "[]")
+      .map(row => row.event));
+    const before = await studyEvents();
+    assert.ok(before.some(event => event.name === "quiz_attempted" && event.itemId === "gradient-transfer-2" && event.correct));
+    assert.ok(!before.some(event => event.name === "lab_application_attempted"), "the saddle item is not the designated lab transfer");
+    await divergence.getByRole("link", { name: "Check application", exact: true }).click();
+    await applicationQuestion.getByLabel("Start from the same parameters with a smaller rate and compare losses.", { exact: true }).check();
+    await applicationQuestion.getByRole("button", { name: "Check my answer" }).click();
+    await applicationQuestion.getByText(/^Correct\./).waitFor();
+    assert.ok((await studyEvents()).some(event => event.name === "lab_application_attempted" && event.success));
   } finally {
     await objectiveContext.close();
   }

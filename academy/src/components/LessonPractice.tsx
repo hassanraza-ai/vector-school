@@ -102,7 +102,10 @@ export default function LessonPractice({
   function rememberAttempt(section: "retrieval" | "application", attempt: Attempt) {
     recordStudyEvent({ name: "quiz_attempted", quizId: lessonId, itemId: attempt.itemId, correct: attempt.correct, confidence: attempt.confidence ?? 0 });
     if (section === "application" && isStudyLab(lessonId)) {
-      recordStudyEvent({ name: "lab_application_attempted", labId: lessonId, success: attempt.correct });
+      const labItems = document.querySelector<HTMLElement>("[data-study-lab-items]")?.dataset.studyLabItems?.split(",");
+      if (labItems?.includes(attempt.itemId)) {
+        recordStudyEvent({ name: "lab_application_attempted", labId: lessonId, success: attempt.correct });
+      }
     }
     void save(section, old => ({ ...old, attempts: [...old.attempts, attempt] }));
   }

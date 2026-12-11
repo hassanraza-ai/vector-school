@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { answerKey, gradeAnswer, parseNumericAnswer } from "../src/lib/assessment-item.ts";
-import { validateQuestions } from "../src/lib/assessment-validation.ts";
+import { validateQuestions, validateUniqueAssessmentIds } from "../src/lib/assessment-validation.ts";
 
 const position = {
   id: "gradient-transfer-3", format: "number", prompt: "Where does the update land?", concept: "Step size",
@@ -27,4 +27,12 @@ test("the build rejects incomplete numeric grading rules", () => {
     { ...position, expected: Infinity },
     { ...position, explanation: "" },
   ]) assert.throws(() => validateQuestions("Optimizer", { application: [broken] }), /invalid or duplicate/);
+});
+
+test("published assessments cannot reuse an ID from another lesson or check", () => {
+  const lesson = { owner: "lesson framing", ids: ["framing", "framing-recall-1"] };
+  assert.doesNotThrow(() => validateUniqueAssessmentIds([lesson, { owner: "lesson leakage", ids: ["leakage-recall-1"] }]));
+  assert.throws(() => validateUniqueAssessmentIds([
+    lesson, { owner: "module check evaluation", ids: ["framing-recall-1"] },
+  ]), /framing-recall-1 is used by lesson framing and module check evaluation/);
 });

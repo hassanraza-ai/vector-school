@@ -1,5 +1,16 @@
 import type { Question } from "./assessment-item";
 
+export function validateUniqueAssessmentIds(records: Iterable<{ owner: string; ids: string[] }>) {
+  const owners = new Map<string, string>();
+  for (const { owner, ids } of records) {
+    for (const id of ids) {
+      const previous = owners.get(id);
+      if (previous) throw new Error(`Assessment ID ${id} is used by ${previous} and ${owner}.`);
+      owners.set(id, owner);
+    }
+  }
+}
+
 export function validateQuestions(owner: string, groups: Record<string, Question[]>) {
   const itemIds = new Set<string>();
   for (const [name, questions] of Object.entries(groups)) {
