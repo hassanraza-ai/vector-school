@@ -61,6 +61,16 @@ The evaluation script trains on the earlier batches and scores the selected thre
 python evaluate_capstone.py synthetic-inspection.csv --threshold 0.5
 ```
 
+Expected output for the supplied data.
+
+```text
+Training rows: 72 · held-out rows: 24
+Never flag baseline: TP 0, FP 0, TN 16, FN 8, precision 0.000, recall 0.000
+Fixed model policy: TP 3, FP 0, TN 16, FN 5, precision 1.000, recall 0.375
+Machine A: TP 0, FP 0, TN 9, FN 3, precision 0.000, recall 0.000
+Machine B: TP 3, FP 0, TN 7, FN 2, precision 1.000, recall 0.600
+```
+
 Run it after downloading the model pipeline and dataset from the project materials. Report the threshold you chose using development evidence. Do not tune from the reserved results. If you revise the model after reviewing those results, collect a fresh evaluation set.
 
 <LessonPractice

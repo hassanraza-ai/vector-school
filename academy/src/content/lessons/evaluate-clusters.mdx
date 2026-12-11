@@ -53,6 +53,13 @@ python -m pip install -r requirements.txt
 python inspection_models.py clusters synthetic-inspection.csv
 ```
 
+Expected output for the supplied data.
+
+```text
+Clusters 2: sorted sizes [27, 45], silhouette 0.326
+Clusters 3: sorted sizes [18, 23, 31], silhouette 0.344
+```
+
 The command reports sorted group sizes and silhouette for k = 2 and k = 3 on the same scaled inputs. Inspection labels are excluded.
 
 <LessonPractice

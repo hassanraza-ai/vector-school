@@ -46,7 +46,12 @@ GitHub Actions checks the frozen build, unit tests, and a Chromium learner flow.
 
 The Gradient Descent preview is ready for the [prototype pilot](PILOT.md). The curriculum and project previews require independent review before release.
 
-The ML Engineer preview includes runnable Python exercises. From the academy directory, install `public/starters/python/requirements.txt` in a Python 3.13 environment and run `python tests/python-examples.py` to verify their published results.
+The ML Engineer preview includes runnable Python exercises. From the academy directory, install the pinned packages in `public/starters/python/requirements.txt` in a Python 3.13 environment. The Python tests compare the actual command output with the expected output blocks in the lesson. Build the starter archive first to run the same checks as CI, including the tests shipped in the ZIP.
+
+```sh
+pnpm build
+ACADEMY_CAPSTONE_ARCHIVE=dist/starters/ml-service-starter.zip python tests/python-examples.py
+```
 
 
 ## Preview the combined site

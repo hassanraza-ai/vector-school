@@ -53,6 +53,14 @@ python -m pip install -r requirements.txt
 python inspection_models.py thresholds synthetic-inspection.csv
 ```
 
+Expected output for the supplied data.
+
+```text
+Threshold 0.25: flags 20, precision 0.500, recall 0.769
+Threshold 0.50: flags 8, precision 0.875, recall 0.538
+Threshold 0.75: flags 2, precision 1.000, recall 0.154
+```
+
 The command prints review counts, precision, and recall from out-of-fold scores. Interpret them alongside the cost of missed inspections.
 
 <LessonPractice

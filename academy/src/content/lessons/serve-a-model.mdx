@@ -61,6 +61,12 @@ curl -sS http://127.0.0.1:8001/predict \
   -d '{"machine":"A","temperature_c":53,"vibration_mm_s":2.4}'
 ```
 
+Expected response for the supplied data.
+
+```text
+{"score": 0.21355, "flag_for_review": false, "threshold": 0.5, "model_version": "inspection-preview-1"}
+```
+
 The complete request returns a numerical score, a Boolean decision, the threshold, and the model version. A request missing vibration receives a JSON error and status 400. Stop the local service when you finish.
 
 <LessonPractice

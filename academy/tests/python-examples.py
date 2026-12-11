@@ -1,6 +1,7 @@
 import json
 import os
 from pathlib import Path
+import re
 from selectors import DefaultSelector, EVENT_READ
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
@@ -15,6 +16,7 @@ from zipfile import ZipFile
 ACADEMY = Path(__file__).resolve().parents[1]
 STARTERS = ACADEMY / "public" / "starters"
 PYTHON = STARTERS / "python"
+LESSONS = ACADEMY / "src" / "content" / "lessons"
 
 
 class PublishedPythonExamples(unittest.TestCase):
@@ -58,54 +60,50 @@ class PublishedPythonExamples(unittest.TestCase):
         )
         return completed.stdout.strip()
 
-    def assert_output(self, example, output, *arguments):
-        self.assertEqual(self.run_example(example, *arguments), output)
+    def assert_published_output(self, lesson, output):
+        text = (LESSONS / f"{lesson}.mdx").read_text(encoding="utf-8")
+        blocks = re.findall(r"^```text\n([\s\S]*?)^```$", text, flags=re.MULTILINE)
+        self.assertEqual(len(blocks), 1, f"Publish one expected output block in {lesson}.")
+        expected = blocks[0].strip()
+        self.assertTrue(expected)
+        self.assertEqual(output, expected)
 
     def test_preparing_data(self):
-        self.assert_output("prepare_readings.py", "A01, A03, B02\nRemoved rows: 3")
+        self.assert_published_output("prepare-reproducible-data", self.run_example("prepare_readings.py"))
 
     def test_evaluating_the_inspection_rules(self):
-        self.assert_output(
-            "frame_inspection.py",
-            "Never flag: accuracy=0.750, recall=0.00, cost=8\n"
-            "Rule: accuracy=0.875, recall=1.00, cost=1",
-        )
+        self.assert_published_output("frame-a-prediction", self.run_example("frame_inspection.py"))
 
     def test_preserving_batch_boundaries(self):
-        self.assert_output(
-            "split_inspection.py",
-            "Training: 72 rows, batches ['1', '2', '3', '4', '5', '6']\n"
-            "Test: 24 rows, batches ['7', '8']\n"
-            "Features: machine, temperature_c, vibration_mm_s",
-            STARTERS / "synthetic-inspection.csv",
-        )
+        output = self.run_example("split_inspection.py", STARTERS / "synthetic-inspection.csv")
+        self.assert_published_output("prevent-data-leakage", output)
 
     def test_fitting_the_regression(self):
-        self.assert_output("fit_baseline.py", "Model: 1.0 + 2.0 × x\nBaseline MAE: 6.0\nModel MAE: 1.0")
+        self.assert_published_output("fit-a-first-model", self.run_example("fit_baseline.py"))
 
 
     def test_inspection_model_workflows(self):
-        expected = {
-            "folds": ["Fold 3 held-out batches:", "Logistic regression:"],
-            "thresholds": ["Threshold 0.25:", "Threshold 0.50:", "Threshold 0.75:"],
-            "pipeline": ["Transformed fields: 4", "Predictions for one missing reading on an unseen machine: 1"],
-            "ensemble": ["Logistic regression:", "Random forest:"],
-            "clusters": ["Clusters 2:", "Clusters 3:"],
+        lessons_by_exercise = {
+            "folds": "estimate-generalization",
+            "thresholds": "evaluate-classifier",
+            "pipeline": "build-a-pipeline",
+            "ensemble": "compare-tree-ensemble",
+            "clusters": "evaluate-clusters",
         }
-        for exercise, fragments in expected.items():
+        for exercise, lesson in lessons_by_exercise.items():
             with self.subTest(exercise=exercise):
                 output = self.run_example("inspection_models.py", exercise, STARTERS / "synthetic-inspection.csv")
-                for fragment in fragments:
-                    self.assertIn(fragment, output)
+                self.assert_published_output(lesson, output)
 
 
     def test_evaluating_the_capstone(self):
-        output = self.run_example("evaluate_capstone.py", "synthetic-inspection.csv", directory=self.capstone)
+        output = self.run_example("evaluate_capstone.py", "synthetic-inspection.csv", "--threshold", "0.5", directory=self.capstone)
         self.assertIn("Training rows: 72 · held-out rows: 24", output)
         self.assertIn("Never flag baseline:", output)
         self.assertIn("Fixed model policy:", output)
         self.assertIn("Machine A:", output)
         self.assertIn("Machine B:", output)
+        self.assert_published_output("build-an-ml-service", output)
 
     def test_starter_input_contract(self):
         if not (self.capstone / "test_service.py").exists():
@@ -118,12 +116,8 @@ class PublishedPythonExamples(unittest.TestCase):
         )
 
     def test_monitoring_response(self):
-        self.assertEqual(
-            self.run_example("monitor_inspection.py", directory=self.capstone),
-            "Baseline window: Continue monitoring\n"
-            "Missing readings: Investigate increased missing measurements\n"
-            "Confirmed incident: Pause automation and return to manual inspection",
-        )
+        output = self.run_example("monitor_inspection.py", directory=self.capstone)
+        self.assert_published_output("plan-for-deployment-failures", output)
 
     def test_running_the_local_service(self):
         with subprocess.Popen(
@@ -147,11 +141,13 @@ class PublishedPythonExamples(unittest.TestCase):
                 payload = {"machine": "A", "temperature_c": 53, "vibration_mm_s": 2.4}
                 request = Request(address + "/predict", data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})
                 with urlopen(request, timeout=5) as response:
-                    score = json.load(response)
+                    output = response.read().decode()
+                    score = json.loads(output)
                     self.assertEqual(response.status, 200)
                     self.assertTrue(0 <= score["score"] <= 1)
                     self.assertIsInstance(score["flag_for_review"], bool)
                     self.assertEqual(score["model_version"], "inspection-preview-1")
+                    self.assert_published_output("serve-a-model", output)
 
                 del payload["vibration_mm_s"]
                 invalid = Request(address + "/predict", data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})

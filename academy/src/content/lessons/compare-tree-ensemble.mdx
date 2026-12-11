@@ -53,6 +53,18 @@ python -m pip install -r requirements.txt
 python inspection_models.py ensemble synthetic-inspection.csv
 ```
 
+Expected output for the supplied data.
+
+```text
+Fold 1 held-out batches: [3, 6]
+Fold 2 held-out batches: [2, 5]
+Fold 3 held-out batches: [1, 4]
+Logistic regression: [1.0, 0.8, 0.574]
+Mean 0.791, min 0.574, max 1.000
+Random forest: [0.81, 0.6, 0.447]
+Mean 0.619, min 0.447, max 0.810
+```
+
 The command reports three scores per model using the same batches and balanced accuracy. Split differences are held fixed.
 
 <LessonPractice
