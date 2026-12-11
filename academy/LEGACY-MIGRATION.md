@@ -14,6 +14,18 @@ The academy’s Original school and lesson guide links to the original catalog, 
 | `attention`, `causal` | Compare normalized attention weights under a changed query or mask. | Original token controls and model examples. |
 | `vectors`, `retrieval` | Compare distances in a representation and distinguish coordinate or similarity evidence from the usefulness of a result. | Original vector operations and document retrieval experiment. |
 
+### Calculation checks for the launch lessons
+
+The original inventory preceded the academy’s first vertical slice. These checks document the calculations each lesson carries forward and the learner evidence that belongs to each version. [Executable comparison](tests/legacy-lab-alignment.test.mjs)
+
+| Original calculation | Academy objective and check |
+|---|---|
+| The original descent applies the gradient of a shallow bowl with two ridges, keeps the coordinates within ±2, and starts at (1.3, −0.85). One update at 0.12 lowers loss. [Original step and clipping](../app.js#L1028) · [Original loss and gradient](../surface.js#L19) | [Calculate an update](src/content/lessons/gradient-descent.mdx) on a simpler convex bowl. From (2, 0), rate 0.25 gives (1, 0) and lowers loss. With the same start and rate 1.25, loss rises. The new saddle and ravine isolate different failure modes. |
+| A weighted sum of −1 becomes 0 under ReLU. The original two-unit XOR example correctly produces 0, 1, 1, 0 when the multiplier is 2. [Single unit](../labs.js#L154) · [XOR](../advanced.js#L365) | [Trace an activation](src/content/lessons/forward-pass.mdx) on a fixed network where a hidden sum of −1 becomes 0 under ReLU and stays −1 with a linear activation. The learner traces its contribution to a score. XOR remains an original-school activity with its own objective. |
+| The original three-row edge filter gives a response of 3 at center column 4. A width-7 input with a width-3 kernel, stride 2, and padding 1 gives four complete windows. [Edges](../labs.js#L184) · [Stride](../advanced.js#L484) | [Calculate a filter response](src/content/lessons/convolution.mdx) using a two-by-two signed filter on the supplied sample. The highlighted boundary cell sums to 2. The width-4 input with a width-2 kernel, stride 2, and padding 1 gives three windows. |
+| Lower temperature concentrates weights on the strongest fixed score. The original causal mask lets query 3 use keys 1–3 and excludes the fourth. [Attention](../labs.js#L256) · [Mask](../advanced.js#L662) | [Explain attention weights](src/content/lessons/attention-context.mdx) with a changed query or mask and fixed values. The weights sum to one, the masked key receives zero, and its return changes the weighted output. |
+| The vector (3, 2) has length about 3.61. The retrieval exercise can reach full passage recall at precision 0.5, a separate task. [Vector geometry](../labs.js#L60) · [Retrieval](../advanced.js#L736) | [Compare vector neighbors](src/content/lessons/embedding-space.mdx) by applying the same Euclidean distance rule to differences across four coordinates. The projected overlap hides a full-distance difference for the bus timetable example. Document retrieval remains in the original school. |
+
 | Original path | Lesson IDs (original order) | Capstone |
 |---|---|---|
 | `#path/foundations` | `agent-policy`, `vectors`, `probability`, `matrix`, `bayes`, `bayes-network`, `expectation`, `decision-utility`, `standardize` | `#project/foundations` |
