@@ -14,7 +14,10 @@ sources:
   - title: AI for Everyone
     url: https://www.deeplearning.ai/courses/ai-for-everyone
     use: Introduces opportunities, limits, and social impacts of using AI.
-version: 0.1.0
+  - title: NIST AI Risk Management Framework
+    url: https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf
+    use: Guides the connection between context, affected groups, observed effects, and actions throughout a system’s use.
+version: 0.1.1
 status: preview
 ---
 
@@ -43,7 +46,18 @@ A **stakeholder** is a person or group affected by the decision. Include people 
 
 A **mitigation** reduces the chance or impact of a failure. Assign someone who can actually intervene. State how to check the mitigation and what outcome would make the team pause.
 
-Depending on the use case, also consider consent and data provenance, accessibility, exposure to misuse, extra labor, resource use, and obligations the organization needs to verify.
+## Compare benefits and costs across groups
+
+Suppose a library tests a policy assistant. It answers 18 of 20 routine questions correctly. Only two questions came from a branch with different rules. The librarian reports that answering routine questions takes less time. Staff still have to maintain the policy references and review exceptions. Those observations support a claim about the test, with uncertainty about the branch and the overall workload.
+
+| Concern | Evidence to ask for before widening the pilot |
+|---|---|
+| Coverage and uncertainty | Compare outcomes by branch and type of request. Report each sample size and test more cases where the rules differ. |
+| Consent, provenance, and misuse | Identify who authorized the source policies and their intended use. Use fictional account data and test whether the assistant redirects requests for private details. |
+| Labor and resource use | Count staff time for corrections and escalations alongside time saved. Compare compute or energy per verified answer if the host can measure it. A smaller request count alone does not establish lower energy use. |
+| Organizational obligations | Identify who will verify the applicable privacy, accessibility, and recordkeeping requirements before using real requests. Record any decisions that still need evidence or review. |
+
+The figures here are invented for the exercise. The pilot design should send a result, sample size, and limitation together to the person making the decision.
 
 ## Work through a risk entry
 
@@ -61,5 +75,10 @@ A library answer tool could give a generic reply to a visitor who needs an acces
   <details>
     <summary>Compare with a sample risk entry</summary>
     <p>Affected group: residents of that neighborhood. Failure: generic answers point to the wrong collection rules. Public works owns a verified neighborhood-specific lookup and a staff escalation route. Pause if the pilot gives an unsupported collection date for a verified test address.</p>
+  </details>
+  <details>
+    <summary>Apply the same reasoning to staffing</summary>
+    <p>In one week the tool saves 40 minutes of routine replies and creates 55 minutes of exception review. Who takes on the extra work? What could you measure in the next week before calling the pilot a time saver?</p>
+    <p>A useful answer identifies who handles exceptions, reports 15 minutes of additional work in this week, and proposes measuring matched request types and volumes over time. It records uncertainty about weeks with different demand.</p>
   </details>
 </LessonPractice>

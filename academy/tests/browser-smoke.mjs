@@ -102,6 +102,8 @@ try {
   await staticPage.getByRole("link", { name: "Next · Serve a model locally" }).click();
   await staticPage.getByRole("link", { name: "Next · Plan for deployment failures" }).click();
   await staticPage.getByRole("link", { name: "Next · Build a small ML service" }).click();
+  await staticPage.getByText("Rehearse a go or pause decision", { exact: true }).click();
+  await staticPage.getByText("assigns the data owner to remove identifiers", { exact: false }).waitFor();
   await staticPage.getByRole("link", { name: "Open capstone brief" }).click();
   await staticPage.getByRole("link", { name: "Local HTTP service" }).waitFor();
 
@@ -303,6 +305,8 @@ try {
   await beginner.getByText("requires advance booking", { exact: false }).first().waitFor();
   await beginner.getByRole("link", { name: "Next · Decide who bears the risk" }).click();
   await beginner.getByRole("heading", { name: "Choose who owns the intervention", exact: true }).waitFor();
+  await beginner.getByText("Apply the same reasoning to staffing", { exact: true }).click();
+  await beginner.getByText("15 minutes of additional work", { exact: false }).waitFor();
   await beginner.getByRole("link", { name: "Next · Audit an AI use case" }).click();
   const capstoneLesson = beginner.url();
   await beginner.getByRole("link", { name: "Take the module check" }).click();

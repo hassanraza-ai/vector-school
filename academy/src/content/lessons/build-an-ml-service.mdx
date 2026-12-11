@@ -15,7 +15,7 @@ sources:
   - title: Made With ML
     url: https://madewithml.com/
     use: Guides the combination of evaluation, testing, deployment, and monitoring.
-version: 0.1.0
+version: 0.1.1
 status: preview
 ---
 
@@ -45,6 +45,12 @@ Freeze a baseline, a fit, and a threshold selected on development evidence. Comp
 
 The code fitting the pipeline and the interface serving it should use the same feature names and transformations. Explain which context the evaluation represents and what remains unknown.
 
+## Decide what the evidence permits
+
+The starter data is synthetic. Its results describe this exercise and do not establish a failure rate for an operating plant. In a real trial, record who collected each field, what permission or policy covers its use, and which fields are available at prediction time. Keep operator identifiers and unrelated production details out of shared data, logs, and demonstrations.
+
+If missed inspections cluster on one machine or shift, report the count and sample size, then check sensor differences and which products enter that slice. Keep manual review available. Ask the inspection lead to identify who would absorb extra alerts and how much capacity they have. Compare the time and resources for the service and manual baseline, including ongoing monitoring and staff review. Have the responsible owner verify applicable safety and privacy requirements before using live data.
+
 ## Work through a capstone report
 
 The evaluation script trains on the earlier batches and scores the selected threshold on the reserved later batches. It prints error counts for the baseline and the candidate, including a breakdown by machine.
@@ -66,4 +72,9 @@ Run it after downloading the model pipeline and dataset from the project materia
   {...serviceCapstoneEvidence}
 >
   <p>Compare the never-flag baseline and model using the held-out cases. Identify one error slice. Explain how the reported evidence changes your pilot decision before using the rubric in the capstone brief.</p>
+  <details>
+    <summary>Rehearse a go or pause decision</summary>
+    <p>The model misses 3 of 10 known positives on one shift and 1 of 40 on another. The service owner also finds that one training column contains operator identifiers. Write a recommendation with a privacy action, a condition for resuming automation, and one limitation of the comparison.</p>
+    <p>A defensible response pauses model-guided inspection, assigns the data owner to remove identifiers and confirm approved fields, and asks the inspection lead to review affected cases manually. Resume only after evaluating a new held-out sample under an agreed error limit. Record that the small group and possible changes in products or sensors leave the source of the gap uncertain.</p>
+  </details>
 </LessonPractice>

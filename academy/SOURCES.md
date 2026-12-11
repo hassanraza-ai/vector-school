@@ -15,6 +15,7 @@ The preview uses these sources as linked references for sequencing and verifying
 | [Attention Is All You Need](https://arxiv.org/abs/1706.03762) | Scaled attention, weighting, and masking | Link to paper | Every two years |
 | [pandas documentation](https://pandas.pydata.org/docs/) | Reading and preparing tabular data | Link to documentation | Six months |
 | [scikit-learn documentation](https://scikit-learn.org/stable/) | Evaluation, thresholds, pipelines, ensemble methods, and clustering | Link to documentation | Six months |
+| [NIST AI Risk Management Framework](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf) | Context, affected groups, measurement, and response in the risk lesson | Link to publisher | Six months |
 
 The repository’s [MIT license](../LICENSE) covers original school material. The preview’s synthetic inspection data, readings, policy card, worked examples, and lab geometry were created for this project. The combined artifact includes the existing school logo under the same license. Its legacy textbooks and course references remain external links. Private textbook files, learner data, credentials, and Git metadata are excluded from the combined build.
 
