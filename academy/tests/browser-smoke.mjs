@@ -786,7 +786,9 @@ try {
   assert.equal(JSON.parse(backup).lessons["gradient-descent"].notes, "Compare the two runs at the same start and momentum.");
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   await context.setOffline(true);
-  await page.goto(lesson);
+  await page.goto(new URL("labs/", home).href);
+  await page.getByRole("heading", { name: "Interactive labs", exact: true }).waitFor();
+  await page.getByRole("link", { name: "Gradient Descent Landscape" }).click();
   await page.getByRole("heading", { name: "Diagnose gradient descent" }).waitFor();
   await page.getByLabel("These steps reduced the loss.").check();
   await page.locator("#retrieval").getByRole("button", { name: "Check my answer" }).click();
