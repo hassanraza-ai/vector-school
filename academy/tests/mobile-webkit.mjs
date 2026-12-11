@@ -63,8 +63,21 @@ try {
   await page.locator("#retrieval").getByRole("radio", { name: "These steps reduced the loss." }).check();
   await page.locator("#retrieval").getByRole("button", { name: "Check my answer" }).tap();
   await page.getByText("Lesson mastery earned.", { exact: false }).waitFor();
+
+  await page.goto(new URL("lessons/evaluate-classifier/", preview.home).href);
+  const precision = page.getByText("Show the precision formula", { exact: true });
+  await precision.tap();
+  const formula = precision.locator("..").locator("math mfrac");
+  await formula.waitFor();
+  assert.equal(await formula.locator("mrow").textContent(), "TP+FP");
+  const exercise = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download the synthetic data" }).tap();
+  const dataset = await exercise;
+  assert.equal(dataset.suggestedFilename(), "synthetic-inspection.csv");
+  assert.match(await readFile(await dataset.path(), "utf8"), /^batch,machine,/);
+
   assert.deepEqual(errors, []);
-  console.log(`WebKit ${browser.version()} · emulated iPhone 13 · local search, mobile reflow, dialog, 2D fallback, progress export, and offline mastery passed.`);
+  console.log(`WebKit ${browser.version()} · emulated iPhone 13 · local search, mobile reflow, dialog, 2D fallback, progress export, offline mastery, and offline exercise passed.`);
 } finally {
   await browser?.close();
   await preview.close();

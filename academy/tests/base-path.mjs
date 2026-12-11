@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
 import { base, school, servePreview } from "./preview-server.mjs";
 
@@ -40,7 +41,29 @@ try {
   await page.getByRole("link", { name: "Gradient Descent Landscape", exact: true }).click();
   await page.getByRole("table", { name: "Optimizer readings", exact: false }).waitFor();
   assert.equal(new URL(page.url()).pathname, `${base}lessons/gradient-descent/`);
-  console.log(`Legacy bookmarks, academy 404, search, and offline lab routes pass at ${base}.`);
+
+  await page.goto(new URL("lessons/evaluate-classifier/", home).href);
+  for (const [label, filename, contents] of [
+    ["Download the exercise", "inspection_models.py", /^def /m],
+    ["Download requirements.txt", "requirements.txt", /^scikit-learn==/m],
+    ["Download the synthetic data", "synthetic-inspection.csv", /^batch,machine,/],
+  ]) {
+    const pending = page.waitForEvent("download");
+    await page.getByRole("link", { name: label, exact: true }).click();
+    const file = await pending;
+    assert.equal(file.suggestedFilename(), filename);
+    assert.match(await readFile(await file.path(), "utf8"), contents);
+  }
+
+  await page.goto(new URL("projects/", home).href);
+  await page.getByRole("link", { name: "Build and evaluate a small ML service" }).click();
+  const projectDownload = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download starter material" }).click();
+  const project = await projectDownload;
+  assert.equal(project.suggestedFilename(), "ml-service-starter.zip");
+  const archive = await readFile(await project.path());
+  assert.equal(archive.subarray(0, 4).toString("hex"), "504b0304");
+  console.log(`Legacy bookmarks, academy 404, search, offline labs, and offline starter downloads pass at ${base}.`);
 } finally {
   await browser?.close();
   await preview.close();

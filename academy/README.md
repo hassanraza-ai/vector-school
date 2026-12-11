@@ -48,6 +48,8 @@ The Gradient Descent preview is ready for the [prototype pilot](PILOT.md). The c
 
 The ML Engineer preview includes runnable Python exercises. From the academy directory, install the pinned packages in `public/starters/python/requirements.txt` in a Python 3.13 environment. The Python tests compare the actual command output with the expected output blocks in the lesson. Build the starter archive first to run the same checks as CI, including the tests shipped in the ZIP.
 
+After an online academy visit and initial caching, the lesson exercises, synthetic data, requirements files, project briefs, and both project starters can be opened or downloaded offline. Install the Python dependencies while connected before running exercises offline.
+
 ```sh
 pnpm build
 ACADEMY_CAPSTONE_ARCHIVE=dist/starters/ml-service-starter.zip python tests/python-examples.py

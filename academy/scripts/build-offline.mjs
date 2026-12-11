@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { copyFile, readdir, readFile, rm, writeFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { relative, resolve, sep } from "node:path";
 
 const output = resolve("dist");
 const shellFiles = ["index.html", "404.html", "app.webmanifest", "icon.svg", "labs/index.html", "changelog/index.html", "review/index.html", "practice/index.html"];
@@ -23,7 +23,13 @@ const readingAssets = bundledFiles
 const lessonRoutes = (await readdir(resolve(output, "lessons"), { withFileTypes: true }))
   .filter(entry => entry.isDirectory())
   .map(entry => `lessons/${entry.name}/index.html`);
-const files = [...shellFiles, ...readingAssets, ...lessonRoutes].sort();
+const projectRoutes = (await readdir(resolve(output, "projects"), { withFileTypes: true }))
+  .filter(entry => entry.isDirectory())
+  .map(entry => `projects/${entry.name}/index.html`);
+const starterFiles = (await readdir(resolve(output, "starters"), { recursive: true, withFileTypes: true }))
+  .filter(entry => entry.isFile() && /\.(csv|md|py|txt|zip)$/.test(entry.name))
+  .map(entry => relative(output, resolve(entry.parentPath, entry.name)).split(sep).join("/"));
+const files = [...shellFiles, ...readingAssets, ...lessonRoutes, "projects/index.html", ...projectRoutes, ...starterFiles].sort();
 const version = createHash("sha256");
 
 for (const file of files) {
@@ -39,4 +45,4 @@ await writeFile(resolve(output, "service-worker.js"), [
   `const readingFiles = ${JSON.stringify(routes)};`,
   worker,
 ].join("\n"));
-console.log(`Prepared ${lessonRoutes.length} lesson(s) and their text and quiz assets for offline use.`);
+console.log(`Prepared ${lessonRoutes.length} lessons, ${projectRoutes.length} projects and ${starterFiles.length} starter files for offline use.`);
