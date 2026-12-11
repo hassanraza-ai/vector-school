@@ -965,11 +965,20 @@ try {
         const canvas = document.querySelector(".lab-scene:not(.lab-scene-loading) canvas");
         return canvas && Math.abs(canvas.width / canvas.clientWidth - 1) < 0.05;
       });
+      const previousWidth = await canvas.evaluate(element => element.width);
+      await labPage.setViewportSize({ width: 480, height: 844 });
+      await labPage.waitForFunction(width => {
+        const canvas = document.querySelector(".lab-scene:not(.lab-scene-loading) canvas");
+        return canvas && canvas.width !== width && Math.abs(canvas.width / canvas.clientWidth - 1) < 0.05;
+      }, previousWidth);
+      await labPage.evaluate(() => localStorage.setItem("vector-school.academy.study-consent", "enabled"));
       await quality.focus();
       await canvas.evaluate(element => element.getContext("webgl2").getExtension("WEBGL_lose_context").loseContext());
       await labPage.getByText("The 3D view could not load.", { exact: false }).waitFor();
       await labPage.waitForFunction(() => document.activeElement?.textContent === "Open the 3D view");
       assert.equal(await readings.innerText(), experiment, "WebGL context loss preserves the current run");
+      assert.ok(await labPage.evaluate(() => JSON.parse(localStorage.getItem("vector-school.academy.study-counts") ?? "[]")
+        .some(row => row.event.name === "fallback_opened" && row.event.reason === "context-lost" && row.event.labId === "gradient-descent")));
       await assertAccessible(labPage, "the 2D fallback and its live announcement");
     }
     await labPage.getByRole("button", { name: reset, exact: true }).press("Enter");

@@ -35,6 +35,7 @@ function EmbeddingLab() {
       <p className="lab-readout" role="status">Closest to {query.label} in four dimensions: {results[0].label}, distance {results[0].fullDistance.toFixed(2)}.</p>
       <LabViewport
         labId="embedding-space"
+        objective="Compare neighbors in the projection with neighbors measured across all four dimensions."
         map={
           <figure>
             <div className="embedding-map" role="img" aria-label="Two-dimensional projection. Bus delay and Bus timetable share a visible position. Exact coordinates and distances follow.">

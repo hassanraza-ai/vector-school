@@ -69,6 +69,7 @@ function ConvolutionLab() {
       <p className="lab-readout" role="status">Response {patch.response} at row {row + 1}, column {column + 1} · {output.length} × {output.length} output</p>
       <LabViewport
         labId="convolution"
+        objective="Predict the response when the same filter moves to a new patch."
         map={
           <div className="filter-grids">
             <div className="lab-table">

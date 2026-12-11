@@ -42,6 +42,7 @@ function AttentionLab() {
       </p>
       <LabViewport
         labId="attention-context"
+        objective="Check how a change in context or masking redistributes the weights."
         map={
           <figure>
             <div className="weight-map">

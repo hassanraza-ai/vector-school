@@ -24,7 +24,7 @@ Experiment fields use labeled native controls. Tab moves between controls. Arrow
 
 ## Performance and review
 
-The scene bundle loads on request. The loading area shows the 2D representation and reserves the 3D viewport size. Low, medium, and high quality cap pixel ratios at 1, 1.25, and 1.5. Scenes render on demand. The shared budgets are 150 KiB gzip for non-3D JavaScript and 500 KiB gzip for the scene bundle. Record actual loading measurements and device profile when collecting pilot evidence.
+The scene bundle loads on request. The loading area shows the experiment goal and the current 2D representation in the reserved 3D viewport. Low, medium, and high quality cap pixel ratios at 1, 1.25, and 1.5. Scenes render on demand. The renderer registers the Three.js objects used by these labs and resizes with the viewport. The shared budgets are 150 KiB gzip for non-3D JavaScript and 500 KiB gzip for the scene bundle. Record actual loading measurements and device profile when collecting pilot evidence.
 
 For the pilot, record whether the learner chose a scene, changed the intended variable, explained the result, completed a transfer item, or needed the fallback. Record the reason for fallback when observable. The preview runs the activity without sending experiment events to a service. Follow the [pilot guide](PILOT.md) for sharing and retention.
 

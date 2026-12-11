@@ -1,12 +1,18 @@
-import { Canvas, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, type ReactNode } from "react";
+import { createRoot, extend, useThree } from "@react-three/fiber";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { labQuality, type LabSceneOptions } from "./LabViewport";
-import { BufferGeometry, Color, Float32BufferAttribute, LineSegments, LineBasicMaterial, PlaneGeometry, Quaternion, Vector3 } from "three";
+import SceneBoundary, { UnavailableScene } from "./SceneBoundary";
+import {
+  AmbientLight, BoxGeometry, BufferGeometry, Color, CylinderGeometry, DirectionalLight, Float32BufferAttribute,
+  GridHelper, Group, LineBasicMaterial, LineSegments, Mesh, MeshStandardMaterial, PlaneGeometry, Quaternion, SphereGeometry, Vector3,
+} from "three";
 import { image, type filteredPatch } from "../lib/convolution";
 import type { attend } from "../lib/attention";
 import { examples, type EmbeddingId } from "../lib/embeddings";
 import type { NetworkReading } from "../lib/forward-pass";
 import { plotLimit, surfaces, type OptimizerStep, type SurfaceId } from "../lib/gradient-descent";
+
+extend({ AmbientLight, BoxGeometry, Color, CylinderGeometry, DirectionalLight, GridHelper, Group, Mesh, MeshStandardMaterial, SphereGeometry });
 
 type Props = LabSceneOptions & { surface: SurfaceId; steps: OptimizerStep[] };
 
@@ -30,22 +36,64 @@ function CameraPosition({ angle, distance }: Pick<Props, "angle" | "distance">) 
 function ContextListener({ onUnavailable }: Pick<LabSceneOptions, "onUnavailable">) {
   const canvas = useThree(state => state.gl.domElement);
   useEffect(() => {
-    canvas.addEventListener("webglcontextlost", onUnavailable);
-    return () => canvas.removeEventListener("webglcontextlost", onUnavailable);
+    const loseContext = () => onUnavailable("context-lost");
+    canvas.addEventListener("webglcontextlost", loseContext);
+    return () => canvas.removeEventListener("webglcontextlost", loseContext);
   }, [canvas, onUnavailable]);
   return null;
 }
 
 function SceneCanvas({ children, angle, distance, quality, onUnavailable }: LabSceneOptions & { children: ReactNode }) {
+  const container = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const root = useRef<ReturnType<typeof createRoot<HTMLCanvasElement>>>(null);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+
+  useEffect(() => {
+    if (!container.current || !canvas.current) return;
+    const element = container.current;
+    const renderer = createRoot(canvas.current);
+    root.current = renderer;
+    const resize = () => {
+      const { clientWidth: width, clientHeight: height } = element;
+      setSize(previous => previous.width === width && previous.height === height ? previous : { width, height });
+    };
+    const observer = new ResizeObserver(resize);
+    observer.observe(element);
+    resize();
+    return () => {
+      observer.disconnect();
+      root.current = null;
+      renderer.unmount();
+    };
+  }, []);
+
+  useEffect(() => {
+    const renderer = root.current;
+    if (!renderer || !size.width || !size.height) return;
+    let active = true;
+    renderer.configure({ size: { ...size, top: 0, left: 0 }, dpr: [1, labQuality[quality]], frameloop: "demand", camera: { fov: 42 } })
+      .then(() => {
+        if (!active) return;
+        renderer.render(
+          <SceneBoundary fallback={<UnavailableScene unavailable={onUnavailable} />}>
+            <ContextListener onUnavailable={onUnavailable} />
+            <color attach="background" args={["#eef2e9"]} />
+            <CameraPosition angle={angle} distance={distance} />
+            <ambientLight intensity={1.75} />
+            <directionalLight position={[1, 5, 3]} intensity={2.25} />
+            {children}
+          </SceneBoundary>,
+        );
+      })
+      .catch(() => { if (active) onUnavailable(); });
+    return () => { active = false; };
+  }, [size, quality, angle, distance, onUnavailable, children]);
+
   return (
-    <Canvas dpr={[1, labQuality[quality]]} frameloop="demand" camera={{ fov: 42 }}>
-      <ContextListener onUnavailable={onUnavailable} />
-      <color attach="background" args={["#eef2e9"]} />
-      <CameraPosition angle={angle} distance={distance} />
-      <ambientLight intensity={1.75} />
-      <directionalLight position={[1, 5, 3]} intensity={2.25} />
-      {children}
-    </Canvas>
+    <div ref={container} className="lab-canvas">
+      <canvas ref={canvas} width={1} height={1} />
+    </div>
   );
 }
 

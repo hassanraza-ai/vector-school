@@ -107,6 +107,7 @@ export default function GradientLab() {
       </details>
       <LabViewport
         labId="gradient-descent"
+        objective="Compare how rate and momentum change the optimizer’s path and loss."
         map={<GradientPlot surface={surface} steps={steps} />}
         scene={camera => <GradientScene surface={surface} steps={steps} {...camera} />}
         description="Height represents loss on a logarithmic scale."

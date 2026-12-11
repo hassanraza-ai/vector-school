@@ -1,20 +1,21 @@
 import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import SceneBoundary, { UnavailableScene } from "./SceneBoundary";
 import { recordStudyEvent } from "../lib/study-log";
-import type { StudyLab } from "../lib/study-events";
+import type { StudyFallbackReason, StudyLab } from "../lib/study-events";
 
 export const labQuality = { low: 1, medium: 1.25, high: 1.5 } as const;
 export type LabQuality = keyof typeof labQuality;
-export type LabSceneOptions = { angle: number; distance: number; quality: LabQuality; onUnavailable: () => void };
+export type LabSceneOptions = { angle: number; distance: number; quality: LabQuality; onUnavailable: (reason?: StudyFallbackReason) => void };
 
 interface Props {
   labId: StudyLab;
   map: ReactNode;
   scene: (options: LabSceneOptions) => ReactNode;
   description: string;
+  objective: string;
 }
 
-export default function LabViewport({ map, scene, description, labId }: Props) {
+export default function LabViewport({ map, scene, description, objective, labId }: Props) {
   const [ready, setReady] = useState(false);
   const [show3d, setShow3d] = useState(false);
   const [sceneError, setSceneError] = useState(false);
@@ -25,7 +26,7 @@ export default function LabViewport({ map, scene, description, labId }: Props) {
   const sceneControls = useRef<HTMLDivElement>(null);
   useEffect(() => { setReady(true); }, []);
 
-  const use2d = useCallback((reason: "unavailable" | "load-failure" = "load-failure") => {
+  const use2d = useCallback((reason: StudyFallbackReason = "load-failure") => {
     if (sceneControls.current?.contains(document.activeElement)) viewButton.current?.focus({ preventScroll: true });
     setShow3d(false);
     setSceneError(true);
@@ -62,7 +63,13 @@ export default function LabViewport({ map, scene, description, labId }: Props) {
       {show3d ? (
         <>
           <SceneBoundary fallback={<UnavailableScene unavailable={use2d} />}>
-            <Suspense fallback={<div className="lab-scene lab-scene-loading"><p role="status">Loading the 3D view. The readings below remain available.</p>{map}</div>}>
+            <Suspense fallback={
+              <div className="lab-scene lab-scene-loading">
+                <p role="status">Loading the 3D view. The readings below remain available.</p>
+                <p>{objective}</p>
+                {map}
+              </div>
+            }>
               {scene({ angle, distance, quality, onUnavailable: use2d })}
             </Suspense>
           </SceneBoundary>

@@ -8,6 +8,8 @@ const named = <const T extends string>(...values: T[]) => (value: unknown): valu
 const lessonSection = named("practice", "retrieval", "application", "reflection", "review");
 export const isStudyLab = named("gradient-descent", "forward-pass", "convolution", "embedding-space", "attention-context");
 export type StudyLab = Accepted<typeof isStudyLab>;
+const fallbackReason = named("unavailable", "load-failure", "context-lost");
+export type StudyFallbackReason = Accepted<typeof fallbackReason>;
 
 const schema = {
   path_selected: { pathId: contentId, source: named("path-page", "path-finder") },
@@ -20,7 +22,7 @@ const schema = {
   interactive_started: { labId: isStudyLab },
   interactive_interaction: { labId: isStudyLab, control: named("view", "step", "reset", "playback", "experiment") },
   lab_application_attempted: { labId: isStudyLab, success: boolean },
-  fallback_opened: { labId: isStudyLab, reason: named("unavailable", "load-failure") },
+  fallback_opened: { labId: isStudyLab, reason: fallbackReason },
   project_started: { projectId: contentId },
   project_self_assessed: { projectId: contentId },
   submission_draft_opened: { projectId: contentId },

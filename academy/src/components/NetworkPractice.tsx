@@ -57,6 +57,7 @@ function NetworkLab() {
       <p className="lab-readout" role="status">Output score {reading.score}</p>
       <LabViewport
         labId="forward-pass"
+        objective="Trace how an input or activation change affects the output."
         map={
           <figure className="network-map">
             <ol>
