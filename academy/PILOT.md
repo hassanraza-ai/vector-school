@@ -21,7 +21,6 @@ For each participant, record mode, device category, unaided completion, initial 
 
 After independent review, recruit ten external learners across both launch audiences and verify that each completes at least three lessons. Use the academy’s `/pilot/` page for three-item matched forms. The page offers a distinct set of three lessons for each audience and keeps scores on the device. Record application work and intent to continue. The two delayed forms cover those same objectives using new examples. Have learners return in the same browser on days 7–13 and 30–37 after the post-check. Report matched scores, counts, accessibility findings, attrition, and limitations. Keep prototype usability findings separate from release efficacy figures.
 
-
 ### Facilitate and report the pilot
 
 1. Assign an anonymous participant code in the facilitator’s roster and explain the voluntary download and sharing step. Record invitation count, completion, and consent separately from the score files.
@@ -104,3 +103,15 @@ The download contains event totals and a count of days with activity. The browse
 Keep one latest study summary per consenting learner in a separate folder from paired scores and facilitator records. From `academy/`, run `node scripts/report-study.mjs path-to-study-summaries`. The report gives attempt and correctness counts by assessment item, hint opens, graphics fallback reasons, and lab application results. Each row counts the summaries that contributed. The report omits filenames and confidence levels. Interpret those counts as descriptive evidence that can include retries and incomplete collection. Use facilitator observations for first-attempt difficulty, common distractors, timing, and interpretation of small samples.
 
 The report also groups the designated recall and application items by lesson objective. It shows each stage’s contributor count and uses `null` when no attempt was shared for a stage. Formal module items include their authored difficulty. These counts describe the shared attempts and can point to objectives that need follow-up during the pilot.
+
+## Gradient Descent presentation comparison
+
+Use the separate `/lab-study/` flow after the independent lab review and keyboard, screen-reader, and physical-device checks. Record the reviewed preview commit, opening date, eligibility and consent process, and the protocol below before recruitment. Keep these records separate from the launch pilot.
+
+- Assign eligible volunteers to start with the 2D map or 3D view. The browser independently draws either arm with equal probability and keeps that assignment. Enroll someone once. Record the assigned mode under a private participant code before the lab. If a participant needs to clear or switch browsers, record that in the roster and retain the original assignment for analysis.
+- Keep the learning task, instructions, parameters, timing, and assessment the same. Start at the same point in the convex bowl, keep momentum at zero, and compare two steps at 0.25 and 1.25. Allow everyone to use 2D, 3D, or the equivalent text and readings at any point. Record actual use and barriers separately.
+- The primary outcome is passing both immediate items on divergence diagnosis and a controlled follow-up. Give the check after the exercise and before discussing the answers. The secondary outcome is passing both new transfer items on days 7–13, with no corrective teaching on those items in the interval.
+- The proposed enrollment stop is the first 40 assignments or 28 calendar days after opening, whichever comes first. Finish the delayed windows for everyone who already completed the immediate check. Stop earlier for a serious access or safety barrier and record the reason. Review aggregated results after collection closes. This is an exploratory comparison.
+- Retain the initial arm for every comparison, including view switches and unavailable 3D. Report observed pass rates with assigned, observed, and missing counts by arm, and publish the mixed-presentation counts and barriers. Show the range of differences when missing outcomes are treated as failures or passes in the two arms. Report inconclusive and negative results as well as positive ones.
+
+Accept one latest voluntarily shared JSON file per participant. Keep reports, participant codes, and any calendar dates outside the repository. Run `node scripts/report-lab-study.mjs path-to-reports --assigned-2d N --assigned-3d N` from the academy directory, substituting the arm totals from the full roster. The summary groups both outcomes by original assignment. Publish aggregates and limitations that protect small groups.

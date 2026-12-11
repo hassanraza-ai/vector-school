@@ -1,5 +1,7 @@
+import { calendarTimestamp, daysSince, sevenDayWindow } from "./calendar-days.ts";
+
 type Item = { prompt: string; options: string[]; correct: number };
-export const followupWindows = { day7: { from: 7, to: 13 }, day30: { from: 30, to: 37 } } as const;
+export const followupWindows = { day7: sevenDayWindow, day30: { from: 30, to: 37 } } as const;
 export type FollowupStage = keyof typeof followupWindows;
 export type PilotStage = "before" | "after" | FollowupStage;
 type Inventory = { title: string; lessons: Array<[id: string, title: string]> } & Record<PilotStage, Item[]>;
@@ -123,16 +125,6 @@ export function readPilotRun(input: unknown): PilotRun {
     }
   }
   return result;
-}
-
-function calendarTimestamp(value: unknown) {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return NaN;
-  const timestamp = Date.parse(value);
-  return Number.isFinite(timestamp) && new Date(timestamp).toISOString().slice(0, 10) === value ? timestamp : NaN;
-}
-
-function daysSince(afterDate: unknown, today: string) {
-  return (calendarTimestamp(today) - calendarTimestamp(afterDate)) / 86400000;
 }
 
 export function pilotFollowups(record: PilotScores | undefined, today: string) {

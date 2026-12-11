@@ -64,6 +64,7 @@ jobs:
           fi
       - run: pnpm test:browser
       - run: node tests/python-browser.mjs
+      - run: node tests/lab-study-browser.mjs
       - run: pnpm test:lighthouse
       - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() }}

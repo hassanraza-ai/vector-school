@@ -1,6 +1,7 @@
 ---
 import Layout from "../components/Layout.astro";
 import PilotChecks from "../components/PilotChecks";
+import { academyUrl } from "../lib/routes";
 ---
 <Layout title="Curriculum pilot" description="Take paired concept checks before and after three preview lessons.">
   <header class="intro">
@@ -10,5 +11,6 @@ import PilotChecks from "../components/PilotChecks";
   <article class="lesson">
     <p>Participation is optional. Return in the same browser for the delayed checks. Your download contains your path, scores, and how many days had passed before each follow-up. If you rate your confidence, it also includes counts of correct and answered questions by confidence level. Your individual answers, name, lesson notes, and other progress stay out of the report.</p>
     <PilotChecks client:load />
+    <p><a href={academyUrl("lab-study")}>Open the separate Gradient Descent presentation study</a>.</p>
   </article>
 </Layout>

@@ -1,0 +1,16 @@
+---
+import Layout from "../components/Layout.astro";
+import LabStudy from "../components/LabStudy";
+import { academyUrl } from "../lib/routes";
+---
+<Layout title="Gradient Descent presentation study" description="Compare two presentations of the same gradient descent exercise.">
+  <header class="intro">
+    <h1>Gradient Descent presentation study</h1>
+    <p class="lead">If a facilitator invited you, use the assigned starting presentation and complete the two short checks.</p>
+  </header>
+  <article class="lesson">
+    <p>Participation is optional. Choose the <a href={academyUrl("lessons/gradient-descent")}>regular lesson</a> if you prefer to study on your own. Return in this browser for the seven-day check.</p>
+    <p>The browser saves your assigned and used presentation, scores, and follow-up timing here. Share the downloaded report with your facilitator only if you choose. The report contains totals and elapsed days. Your individual answers and exact dates stay out of it.</p>
+    <LabStudy client:load />
+  </article>
+</Layout>
