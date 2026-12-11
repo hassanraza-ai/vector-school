@@ -10,7 +10,7 @@ Run the starter with Python 3.13 in this folder. It uses only the standard libra
 python summarize_arrivals.py arrivals.csv
 ```
 
-A row represents one scheduled arrival at the selected stop. The scheduled arrival counts even if the bus has no recorded arrival time. The two weeks use the same route and time-period mix. All records were constructed for this exercise and are covered by the [repository’s MIT license](../../../LICENSE). All times are same-day local clock times. Under the default policy, a recorded arrival is late at five minutes or more after its scheduled time.
+A row represents one scheduled arrival at the selected stop. The scheduled arrival counts even if the bus has no recorded arrival time. The two weeks use the same route and time-period mix. All records were constructed for this exercise under the MIT license. A copy of the license comes with the download. All times are same-day local clock times. Under the default policy, a recorded arrival is late at five minutes or more after its scheduled time.
 
 ## Investigate the evidence
 

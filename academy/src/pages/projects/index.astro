@@ -20,4 +20,21 @@ const { paths, projects } = await loadCurriculum();
       ))
     )}
   </div>
+  <section aria-labelledby="expansion-projects">
+    <h2 id="expansion-projects">Try an upcoming path</h2>
+    <div class="path-grid">
+      <article class="card">
+        <h3>Bus reliability study</h3>
+        <p>Use a Python notebook and SQL to compare fictional routes and account for missing readings.</p>
+        <p>Requires Python 3.13. The included script runs without a notebook.</p>
+        <a href={`${academyUrl()}starters/analytics-study.zip`} download>Download the bus reliability starter</a>
+      </article>
+      <article class="card">
+        <h3>Deep model evaluation</h3>
+        <p>Train a small image classifier on a CPU and compare it with a fixed baseline on reserved inspection batches.</p>
+        <p>Requires Python 3.13 and the included NumPy dependency.</p>
+        <a href={`${academyUrl()}starters/deep-model-evaluation.zip`} download>Download the deep model starter</a>
+      </article>
+    </div>
+  </section>
 </Layout>

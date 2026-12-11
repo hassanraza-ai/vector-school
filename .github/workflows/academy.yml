@@ -48,6 +48,7 @@ jobs:
       - run: python tests/python-examples.py
         env:
           ACADEMY_CAPSTONE_ARCHIVE: dist/starters/ml-service-starter.zip
+          ACADEMY_EXPANSION_STARTERS: dist/starters
           OPENBLAS_NUM_THREADS: '1'
           OMP_NUM_THREADS: '1'
       - run: python tests/pilot-report.py

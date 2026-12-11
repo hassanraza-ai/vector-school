@@ -76,6 +76,19 @@ try {
   assert.equal(dataset.suggestedFilename(), "synthetic-inspection.csv");
   assert.match(await readFile(await dataset.path(), "utf8"), /^batch,machine,/);
 
+  await page.goto(new URL("projects/", preview.home).href);
+  for (const [label, filename] of [
+    ["Download the bus reliability starter", "analytics-study.zip"],
+    ["Download the deep model starter", "deep-model-evaluation.zip"],
+  ]) {
+    const starter = page.waitForEvent("download");
+    await page.getByRole("link", { name: label }).tap();
+    const archive = await starter;
+    assert.equal(archive.suggestedFilename(), filename);
+    const bytes = await readFile(await archive.path());
+    assert.equal(bytes.readUInt32LE(), 0x04034b50, `${filename} is available offline`);
+  }
+
   assert.deepEqual(errors, []);
   console.log(`WebKit ${browser.version()} · emulated iPhone 13 · local search, mobile reflow, dialog, 2D fallback, progress export, offline mastery, and offline exercise passed.`);
 } finally {

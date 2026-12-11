@@ -1,6 +1,6 @@
 # Compare a model with a stripe detector
 
-A fictional inspection station sorts small grayscale images by stripe orientation. Build and evaluate a compact image classifier, then explain whether it improves on a fixed baseline. The generator creates all the images from code under the [repository’s MIT license](../../../LICENSE).
+A fictional inspection station sorts small grayscale images by stripe orientation. Build and evaluate a compact image classifier, then explain whether it improves on a fixed baseline. The generator creates all the images from code under the MIT license. A copy of the license comes with the download.
 
 ```sh
 python stripe_inspection.py --split train --output train.json

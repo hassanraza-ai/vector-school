@@ -27,6 +27,20 @@ class PublishedPythonExamples(unittest.TestCase):
         clean = TemporaryDirectory()
         cls.addClassCleanup(clean.cleanup)
         cls.capstone = Path(clean.name)
+        cls.expansion = ACADEMY / "starter-projects"
+        if packaged_starters := os.environ.get("ACADEMY_EXPANSION_STARTERS"):
+            for name in ("analytics-study", "deep-model-evaluation"):
+                source = cls.expansion / name
+                files = {entry.name: entry for entry in source.iterdir() if entry.is_file()}
+                files["LICENSE"] = ACADEMY.parent / "LICENSE"
+                with ZipFile(Path(packaged_starters) / f"{name}.zip") as bundle:
+                    if sorted(bundle.namelist()) != sorted(f"{name}/{file}" for file in files):
+                        raise ValueError(f"Unexpected files in the {name} archive.")
+                    for filename, original in files.items():
+                        if bundle.read(f"{name}/{filename}") != original.read_bytes():
+                            raise ValueError(f"Packaged {name}/{filename} differs from the source.")
+                    bundle.extractall(clean.name)
+            cls.expansion = Path(clean.name)
         scripts = (
             "evaluate_capstone.py", "inspection_models.py", "inspection_service.py",
             "monitor_inspection.py", "requirements.txt",
@@ -84,7 +98,7 @@ class PublishedPythonExamples(unittest.TestCase):
         self.assert_published_output("prevent-data-leakage", output)
 
     def test_analytics_starter_reproduces_notebook_comparisons(self):
-        directory = ACADEMY / "starter-projects" / "analytics-study"
+        directory = self.expansion / "analytics-study"
         notebook = json.loads((directory / "bus-reliability.ipynb").read_text(encoding="utf-8"))
         [cell] = [cell for cell in notebook["cells"] if cell["cell_type"] == "code"]
         output = subprocess.check_output(
@@ -95,7 +109,7 @@ class PublishedPythonExamples(unittest.TestCase):
         self.assertIn("A | evening | current | 4 | 4 | 2 | 0 | 50.0%", changed)
 
     def test_analytics_join_preserves_missing_arrivals(self):
-        script = ACADEMY / "starter-projects" / "analytics-study" / "join-arrivals.sql"
+        script = self.expansion / "analytics-study" / "join-arrivals.sql"
         with connect(":memory:") as connection:
             connection.executescript(script.read_text(encoding="utf-8"))
             self.assertEqual(connection.execute("SELECT COUNT(*) FROM raw_join").fetchone(), (4,))
@@ -106,7 +120,7 @@ class PublishedPythonExamples(unittest.TestCase):
         self.assertEqual(rows, [("a01", "08:06"), ("a02", None), ("a03", "08:39")])
 
     def test_deep_model_starter_holds_out_whole_batches(self):
-        directory = ACADEMY / "starter-projects" / "deep-model-evaluation"
+        directory = self.expansion / "deep-model-evaluation"
         batches = set()
         with TemporaryDirectory() as folder:
             for split, count in (("train", 128), ("validation", 32), ("held-out", 48)):
@@ -123,7 +137,7 @@ class PublishedPythonExamples(unittest.TestCase):
         self.assertIn("low-contrast: 13/16 correct", output)
 
     def test_deep_model_compares_validation_and_held_out_results(self):
-        directory = ACADEMY / "starter-projects" / "deep-model-evaluation"
+        directory = self.expansion / "deep-model-evaluation"
         validation = self.run_example("train_stripes.py", directory=directory)
         self.assertTrue(validation.startswith("validation,"))
         self.assertIn("all: model 32/32, baseline 32/32", validation)
