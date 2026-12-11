@@ -43,7 +43,7 @@ For launch review, use the lesson as rendered in the combined preview. Identify 
 - Run the supplied code or lab with the documented inputs. For a lab, use the 2D alternative and compare the readings and application evidence. Record what you observed and the device or browser used.
 - Complete the core tasks by keyboard and check readability on mobile. Use the [physical device and assistive technology tasks](README.md#physical-devices-and-assistive-technology) for the release checks that need those devices.
 
-Record a pass or a specific issue for each check on the pull request. Resolve blocking findings before setting the lesson to `reviewed`. Add the independent reviewers and the review date in the lesson frontmatter. See the [curriculum review criteria](../ai-academy-plan/08-content-operations.md#5-qa-checklist).
+Record a pass or a specific issue for each check on the pull request. Resolve blocking findings before setting the lesson to `reviewed`. Add the independent reviewers and use a quoted date in the lesson frontmatter, such as `lastReviewed: "2026-12-11"`. See the [curriculum review criteria](../ai-academy-plan/08-content-operations.md#5-qa-checklist).
 
 | Contribution | What to include |
 |---|---|

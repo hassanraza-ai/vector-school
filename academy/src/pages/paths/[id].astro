@@ -3,6 +3,7 @@ import { loadCurriculum } from "../../lib/curriculum";
 import Layout from "../../components/Layout.astro";
 import ResumeLesson from "../../components/ResumeLesson.astro";
 import StatusBadge from "../../components/StatusBadge.astro";
+import CurriculumReview from "../../components/CurriculumReview.astro";
 import { academyUrl } from "../../lib/routes";
 import { diagnosticBank } from "../../lib/diagnostic-bank";
 
@@ -59,9 +60,10 @@ const minutes = lessons.reduce((total, lesson) => total + lesson.data.estimatedM
       <p><a href={`${academyUrl("sources")}#${id}`}>Sources for this path</a></p>
     </section>
     <section class="card">
-      <h2>Preview curriculum</h2>
+      <h2>Curriculum</h2>
       <p class="muted" data-lesson-time-remaining></p>
       {minutes > 0 ? <p>{minutes} min of available lessons, plus project work.</p> : <p>Lessons are in development.</p>}
+      <CurriculumReview lessons={lessons} />
       {modules.map(module => (
         <section>
           <h3><a href={academyUrl(`modules/${module.id}`)}>{module.data.title}</a></h3>

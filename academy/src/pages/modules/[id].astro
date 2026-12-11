@@ -1,6 +1,7 @@
 ---
 import Layout from "../../components/Layout.astro";
 import StatusBadge from "../../components/StatusBadge.astro";
+import CurriculumReview from "../../components/CurriculumReview.astro";
 import ModuleMastery from "../../components/ModuleMastery";
 import { loadCurriculum } from "../../lib/curriculum";
 import { assessments } from "../../lib/module-assessments";
@@ -49,7 +50,8 @@ const minutes = lessons.reduce((total, lesson) => total + lesson.data.estimatedM
   <header class="intro">
     <h1>{module.data.title}</h1>
     <p class="lead">{module.data.summary}</p>
-    <p>{minutes} min of preview lessons</p>
+    <p>{minutes} min of lessons · {path.data.audience}</p>
+    <CurriculumReview lessons={lessons} />
   </header>
   <section class="card lesson">
     <h2>What you’ll learn</h2>

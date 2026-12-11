@@ -1,0 +1,18 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  lessons: CollectionEntry<"lessons">[];
+}
+
+const { lessons } = Astro.props;
+const reviewDates = lessons.flatMap(({ data }) => data.status === "reviewed" ? [data.lastReviewed] : []).sort();
+const latest = reviewDates.at(-1);
+---
+
+{lessons.length > 0 && (
+  <p class="muted">
+    {reviewDates.length} of {lessons.length} lessons reviewed.
+    {latest && <> Latest lesson review <time datetime={latest}>{latest}</time>.</>}
+  </p>
+)}

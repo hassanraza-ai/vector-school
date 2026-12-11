@@ -175,6 +175,8 @@ try {
   assert.match(await staticPractice.text(), /<noscript><p>Practice sets need JavaScript\./);
   await staticPage.goto(new URL("modules/ml-evaluation/", home).href);
   await staticPage.getByRole("heading", { name: "What you’ll learn", exact: true }).waitFor();
+  await staticPage.getByText("Developers ready to build and evaluate models", { exact: false }).waitFor();
+  await staticPage.getByText(/^\d+ of \d+ lessons reviewed\./).waitFor();
   await staticPage.getByText("Build and verify a single prediction pipeline", { exact: false }).waitFor();
   assert.equal(await staticPage.getByRole("link", { name: "Model fitting and optimization", exact: true }).getAttribute("href"),
     `${base}modules/optimization/`);
@@ -184,6 +186,11 @@ try {
   assert.equal(await staticPage.getByRole("link", { name: "Cross-validation, scikit-learn", exact: true }).getAttribute("href"),
     `${base}sources/#source-scikit-learn-cross-validation`);
   await staticPage.goto(new URL("paths/machine-learning-engineer/", home).href);
+  await staticPage.getByRole("heading", { name: "Curriculum", exact: true }).waitFor();
+  const reviewSummary = staticPage.getByText(/^\d+ of \d+ lessons reviewed\./);
+  const [reviewed, total] = (await reviewSummary.textContent()).match(/\d+/g).slice(0, 2).map(Number);
+  assert.ok(reviewed <= total && total > 0);
+  assert.equal(await reviewSummary.locator("time").count(), Number(reviewed > 0));
   await staticPage.getByText("20–40 hours of project work", { exact: false }).waitFor();
   await staticPage.getByRole("link", { name: "Check and refresh your Python and statistics" }).click();
   await staticPage.getByRole("heading", { name: "Python and statistics readiness" }).waitFor();
