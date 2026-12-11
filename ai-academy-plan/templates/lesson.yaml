@@ -20,8 +20,8 @@ interactive3d: gradient-descent-landscape
 quiz: gradient-descent-quiz
 project: null
 sources:
-  - title: "Deep Learning, Ch. 4"
-    url: "https://www.deeplearningbook.org/"
+  - id: deep-learning-numerical-computation
+    use: Numerical optimization and how update size affects convergence.
 lastReviewed: 2026-12-10
 reviewers:
   - name: "..."

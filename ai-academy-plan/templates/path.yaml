@@ -23,9 +23,12 @@ modules:
 hours: 150-200
 capstone: ml-service-capstone
 sources:
-  - source-roadmap-ai-ml
-  - source-made-with-ml
-  - source-full-stack-dl
+  - id: ai-data-scientist-roadmap
+    use: The sequence from data preparation to model evaluation.
+  - id: made-with-ml
+    use: Reproducible experiments, testing, and model serving.
+  - id: full-stack-deep-learning
+    use: Deployment, monitoring, and operational testing.
 lastReviewed: 2026-12-10
 reviewers:
   - name: "..."
