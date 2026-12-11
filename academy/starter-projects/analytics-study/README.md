@@ -19,6 +19,30 @@ A row represents one scheduled arrival at the selected stop. The scheduled arriv
 3. Chart the route-by-period counts or rates. Label the threshold and denominator and include a short text summary. For the group you would investigate, show the range of late rates if all missing records were on time or all were late.
 4. Write a one-page memo recommending an investigation. Distinguish a gap in recording from evidence of late arrivals. Name one additional data source and explain what observation could change your recommendation.
 
+## Join schedules and observations
+
+The SQL exercise uses three scheduled arrivals from an alternate recording scenario. One has a corrected reading, one has no reading, and one has a single reading. Before running the queries, predict the row count and observed count for each join.
+
+```sh
+python -m sqlite3 :memory:
+```
+
+Paste the SQL in [join-arrivals.sql](join-arrivals.sql), then run the same count against both views.
+
+```sql
+SELECT COUNT(*) AS rows, COUNT(DISTINCT arrival_id) AS scheduled,
+       COUNT(recorded) AS observed
+FROM raw_join;
+
+SELECT COUNT(*) AS rows, COUNT(DISTINCT arrival_id) AS scheduled,
+       COUNT(recorded) AS observed
+FROM one_row_per_arrival;
+```
+
+The raw join yields four rows, three scheduled arrivals, and three observed rows. The corrected join yields three rows, three scheduled arrivals, and two observed rows. The case assumes that the highest reading ID is the newest correction. `ROW_NUMBER()` ranks readings within each arrival, and the left join keeps the schedule with no reading. [SQLite window functions](https://sqlite.org/windowfunctions.html#built_in_window_functions)
+
+Add another correction for `a03` and check that only its recorded time changes. Then move `position = 1` from the join condition into a `WHERE` clause. Explain which scheduled arrival disappears and how that would bias a missing-data rate.
+
 ## Worked scoring example
 
 In the current week on Route A in the morning, one of three recorded arrivals is late and one of four scheduled arrivals is missing. The observed late rate is 33.3%. The all-scheduled rate could range from 25% to 50% under the two extremes for the missing arrival. Check the two-week results and compare the other groups before choosing an investigation.

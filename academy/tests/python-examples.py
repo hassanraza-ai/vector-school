@@ -9,6 +9,7 @@ from urllib.request import Request, urlopen
 import subprocess
 import sys
 from shutil import copyfile
+from sqlite3 import connect
 from tempfile import TemporaryDirectory
 import unittest
 from zipfile import ZipFile
@@ -93,6 +94,17 @@ class PublishedPythonExamples(unittest.TestCase):
         changed = self.run_example("summarize_arrivals.py", "arrivals.csv", "--late-minutes", "8", directory=directory)
         self.assertIn("A | evening | current | 4 | 4 | 2 | 0 | 50.0%", changed)
 
+    def test_analytics_join_preserves_missing_arrivals(self):
+        script = ACADEMY / "starter-projects" / "analytics-study" / "join-arrivals.sql"
+        with connect(":memory:") as connection:
+            connection.executescript(script.read_text(encoding="utf-8"))
+            self.assertEqual(connection.execute("SELECT COUNT(*) FROM raw_join").fetchone(), (4,))
+            connection.execute("INSERT INTO observations VALUES (4, 'a03', '08:39')")
+            rows = connection.execute(
+                "SELECT arrival_id, recorded FROM one_row_per_arrival ORDER BY arrival_id",
+            ).fetchall()
+        self.assertEqual(rows, [("a01", "08:06"), ("a02", None), ("a03", "08:39")])
+
     def test_deep_model_starter_holds_out_whole_batches(self):
         directory = ACADEMY / "starter-projects" / "deep-model-evaluation"
         batches = set()
@@ -109,6 +121,20 @@ class PublishedPythonExamples(unittest.TestCase):
                 batches.update(split_batches)
         self.assertIn("all: 45/48 correct", output)
         self.assertIn("low-contrast: 13/16 correct", output)
+
+    def test_deep_model_compares_validation_and_held_out_results(self):
+        directory = ACADEMY / "starter-projects" / "deep-model-evaluation"
+        validation = self.run_example("train_stripes.py", directory=directory)
+        self.assertTrue(validation.startswith("validation,"))
+        self.assertIn("all: model 32/32, baseline 32/32", validation)
+        self.assertNotIn("low-contrast", validation)
+
+        held_out = self.run_example("train_stripes.py", "--held-out", directory=directory)
+        self.assertTrue(held_out.startswith("held-out,"))
+        self.assertIn("all: model 47/48, baseline 45/48", held_out)
+        self.assertIn("low-contrast: model 15/16, baseline 13/16", held_out)
+        self.assertIn("expected horizontal, model horizontal, baseline vertical", held_out)
+        self.assertIn("expected vertical, model horizontal, baseline vertical", held_out)
 
     def test_fitting_the_regression(self):
         self.assert_published_output("fit-a-first-model", self.run_example("fit_baseline.py"))

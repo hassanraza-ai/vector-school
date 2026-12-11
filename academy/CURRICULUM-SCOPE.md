@@ -34,7 +34,7 @@ This working sequence is for analysts and beginners who can read a table and rea
 | Module | Learner evidence | Failure to investigate |
 |---|---|---|
 | Python and data cleaning | Rerun a cleaning rule on another file and account for each changed row. | Treating missing arrivals as on time or collapsing distinct records. |
-| SQL and joining records | Join schedules with observations and prove that the result has one row per scheduled arrival. | Inflating counts by joining on incomplete keys. |
+| SQL and joining records | [Join schedules with observations](starter-projects/analytics-study/README.md#join-schedules-and-observations) and prove that the result has one row per scheduled arrival. | Counting duplicate readings as scheduled arrivals or dropping arrivals with no reading. |
 | Statistics and sampling | Report observed rates alongside counts and a range for missing outcomes. | Extrapolating from one well-instrumented route to the full network. |
 | Visualization and communication | Compare the same route and time groups with labels, a text equivalent, and a brief recommendation. | A misleading axis, an unstated denominator, or a change hidden by pooling groups. |
 | Experiments and prediction | Propose a credible comparison for a schedule change, then evaluate a simple predictor on reserved days against a stated baseline. | Learning from future data or attributing a difference to the schedule without checking other changes. |

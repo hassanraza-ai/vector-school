@@ -10,9 +10,9 @@ The [analytics study starter](starter-projects/analytics-study/README.md) provid
 
 ## Deep model evaluation
 
-Train a small image classifier for a constrained inspection task using a licensed sample dataset. Start with a simple baseline and a fixed split. Change one training choice at a time and document whether the change improves held-out results. Deliver a runnable training entry point, metrics, a small set of inspected failures, and a model card. Score split integrity, reproducibility, evidence of improvement, and usefulness of the limitations. Provide a CPU-sized version of the exercise.
+Train a small image classifier for a constrained inspection task using a licensed sample dataset. Start with a simple baseline and a fixed split. Change one training choice at a time on validation data. Freeze the model, then compare it with the baseline on the reserved data. Deliver a runnable training entry point, metrics, a small set of inspected failures, and a model card. Score split integrity, reproducibility, quality of the comparison, and usefulness of the limitations. Provide a CPU-sized version of the exercise.
 
-The [CPU-sized deep model starter](starter-projects/deep-model-evaluation/README.md) generates small images in separate batches and gives learners a deterministic, interpretable baseline to improve upon.
+The [CPU-sized deep model starter](starter-projects/deep-model-evaluation/README.md) generates small images in separate batches, trains a small network, and gives learners paired baseline results, sample-level errors, and a worked scoring example.
 
 ## Evaluated AI application
 
