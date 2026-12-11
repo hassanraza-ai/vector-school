@@ -15,7 +15,7 @@ sources:
     use: Background on measuring performance on unseen examples.
   - id: google-ml-dividing-datasets
     use: Clarifies how training and held-out test sets serve different decisions.
-version: 0.1.0
+version: 0.1.1
 status: preview
 ---
 
@@ -51,5 +51,14 @@ During **inference**, the model applies its saved rule to an input. It makes a p
 Suppose all pieces below 50 mm in your training sample failed and the rest passed. You fit a rule that predicts pass from 50 mm upward.
 
 A new 51 mm part arrives. The rule predicts pass. Its physical inspection later returns fail. Write down both outcomes. The prediction records what the model inferred, and the inspection supplies the reference outcome. This failure gives you a reason to look for missing measurements, shifts in production, or unreliable labels. The failure alone cannot tell you which explanation is right.
+
+### Compare the next two inspections
+
+The rule still predicts pass for any piece at least 50 mm long. A new 48 mm piece passes physical inspection. A new 52 mm piece also passes. The rule predicts fail for the 48 mm piece. What does it predict for the 52 mm piece, and how many predictions agree with inspection?
+
+<details>
+  <summary>Check the two predictions</summary>
+  <p>The 52 mm piece is predicted to pass. One of the two predictions agrees with inspection. Even a perfect fit to the training sample can miss on new cases. A larger independent collection would give a better estimate of how often this happens.</p>
+</details>
 
 <ClassifierPractice client:load />

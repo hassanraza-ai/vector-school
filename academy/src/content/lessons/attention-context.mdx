@@ -18,7 +18,7 @@ lab:
 sources:
   - id: attention-is-all-you-need
     use: Defines scaled dot-product attention and masking.
-version: 0.1.0
+version: 0.1.1
 status: preview
 ---
 
@@ -58,5 +58,14 @@ A high weight describes this part of the calculation. Treating it as a complete 
   <mi>y</mi><mo>=</mo><msub><mi>w</mi><mn>1</mn></msub><mo>×</mo><msub><mi>v</mi><mn>1</mn></msub>
   <mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><mo>×</mo><msub><mi>v</mi><mn>2</mn></msub>
 </EquationDetails>
+
+### Finish the sum after a mask
+
+Three positions have values 8, 4, and 12 and weights 0.50, 0.25, and 0.25. The first is excluded. The two remaining positions had equal weight, so each now gets 0.50. Find their weighted contributions and add them.
+
+<details>
+  <summary>Check the new weighted sum</summary>
+  <p>The remaining contributions are 0.50 × 4 = 2 and 0.50 × 12 = 6. The output is 8. The excluded position contributes zero, and the remaining weights still sum to one.</p>
+</details>
 
 <AttentionPractice client:load />

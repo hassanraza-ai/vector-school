@@ -18,7 +18,7 @@ lab:
 sources:
   - id: google-ml-embedding-space
     use: Background on vector representations and comparing neighboring items.
-version: 0.1.0
+version: 0.1.1
 status: preview
 ---
 
@@ -52,5 +52,14 @@ A **projection** displays fewer dimensions. In the lab, the 2D view keeps the fi
 Two vectors are [1, 2, 0, 4] and [1, 2, 0, 1]. The first three numbers match. A 3D projection of those dimensions puts the items at the same position. The full distance is 3 because that is the difference in their fourth component.
 
 A separate item [1, 2, 1, 4] looks farther away in that plot. Its full distance is only 1. The nearest point depends on which dimensions you use.
+
+### Choose a neighbor from the full vectors
+
+Use [0, 1, 0, 2] as the query. The candidates are [0, 1, 0, 0] and [0, 2, 0, 2]. The first candidate overlaps the query when plotted on the first three dimensions. For each candidate, find the one coordinate that differs from the query. Which candidate has the shorter full Euclidean distance?
+
+<details>
+  <summary>Check the two distances</summary>
+  <p>The first candidate differs by 2 in the fourth coordinate. The second differs by 1 in the second coordinate. The full distances are 2 and 1, so the second candidate is closer.</p>
+</details>
 
 <EmbeddingPractice client:load />

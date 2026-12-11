@@ -18,7 +18,7 @@ lab:
 sources:
   - id: deep-learning-convolutional-networks
     use: Explains local filters, stride, padding, and layer outputs.
-version: 0.1.0
+version: 0.1.1
 status: preview
 ---
 
@@ -50,5 +50,14 @@ A **kernel** is a small grid of weights. At one position, multiply each covered 
 ## Work through a patch
 
 Suppose the top row of a two-by-two patch is [1, 1] and the bottom row is [0, 0]. A filter with weights [1, 1] on the top and [−1, −1] on the bottom gives 1 + 1 + 0 + 0 = 2. This positive value indicates the top is brighter. If the two rows swap, the same weights give −2. If the two rows are equally bright, the two contributions cancel.
+
+### Finish the calculation for a new patch
+
+Keep the filter weights. The top row is [2, 1] and contributes 3. The bottom row is [3, 1]. Calculate its contribution and add the two results. Which row has the larger total brightness?
+
+<details>
+  <summary>Check the filter response</summary>
+  <p>The bottom row contributes −4. The response is 3 − 4 = −1. The negative result means the bottom row has the larger brightness total for this patch and filter.</p>
+</details>
 
 <ConvolutionPractice client:load />

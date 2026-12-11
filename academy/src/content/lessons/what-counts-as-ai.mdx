@@ -14,7 +14,7 @@ sources:
     use: Background on AI terminology and the relationship between AI and machine learning.
   - id: google-ml-generalization
     use: Defines generalization as performance on relevant unseen examples.
-version: 0.1.0
+version: 0.1.1
 status: preview
 ---
 
@@ -57,6 +57,15 @@ A support tool reads requests and suggests a department. The team compares three
 | A many-layer neural network is trained using the same labels. | A multilayer network learns parameters from examples. | The tool uses deep learning, which is also machine learning. |
 
 Each tool can suggest the same department. Ask how the system arrived at that suggestion and how its behavior was tested.
+
+### Classify the part that learned
+
+A help desk fits a decision tree to labeled messages. When the tree’s score is below 0.6, a developer’s rule sends the message to a person. Which part learned from data? What would you need to see before calling it deep learning?
+
+<details>
+  <summary>Check which part learned</summary>
+  <p>The fitted tree learned from examples. The cutoff is a rule supplied by a person. Evidence of deep learning would include a trained neural network with multiple layers.</p>
+</details>
 
 <LessonPractice
   client:load
