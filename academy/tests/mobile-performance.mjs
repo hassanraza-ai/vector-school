@@ -12,6 +12,7 @@ const profile = {
   downstreamKbps: 1600,
   upstreamKbps: 750,
   samples: 3,
+  captureMs: 3000,
 };
 
 const preview = await servePreview(process.env.ACADEMY_PREVIEW_DIR);
@@ -62,8 +63,11 @@ try {
             }
           }).observe({ type: "layout-shift", buffered: true });
         });
-        await page.goto(new URL(route, preview.home).href, { waitUntil: "networkidle" });
-        await page.waitForFunction(() => window.academyPerformance.lcpMs > 0);
+        const response = await page.goto(new URL(route, preview.home).href);
+        assert.ok(response?.ok(), `Missing performance route: ${route || "/"}`);
+        await page.waitForFunction(captureMs =>
+          performance.now() >= captureMs && document.fonts.status === "loaded" && window.academyPerformance.lcpMs > 0,
+        profile.captureMs);
         const { lcpMs, shifts } = await page.evaluate(() => window.academyPerformance);
         let cls = 0;
         let windowStart = 0;
@@ -88,7 +92,8 @@ try {
   for (const id of labRoutes) {
     const route = `lessons/${id}/`;
     labs.push(await coldMobile(async page => {
-      await page.goto(new URL(`${route}#practice`, preview.home).href, { waitUntil: "networkidle" });
+      const response = await page.goto(new URL(`${route}#practice`, preview.home).href, { waitUntil: "domcontentloaded" });
+      assert.ok(response?.ok(), `Missing lab performance route: ${route}`);
       const open = page.getByRole("button", { name: "Open the 3D view" });
       await open.evaluate(button => button.addEventListener("click", () => performance.mark("open-3d"), { once: true }));
       const scripts = [];
