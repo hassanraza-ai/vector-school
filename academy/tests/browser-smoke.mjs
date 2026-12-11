@@ -42,6 +42,22 @@ try {
   await legacy.locator("#project-code").waitFor();
   await legacy.getByRole("button", { name: "Check this step", exact: true }).click();
   await legacy.locator("#workshop-output .workshop-result summary").first().waitFor();
+  const editor = legacy.locator("#project-code");
+  const starter = await editor.inputValue();
+  assert.equal(await editor.getAttribute("maxlength"), "20000");
+  await editor.fill("while (true) {}");
+  await legacy.getByRole("button", { name: "Check this step", exact: true }).click();
+  const runner = legacy.locator('iframe[title="Isolated JavaScript runner"]');
+  assert.equal(await runner.getAttribute("sandbox"), "allow-scripts");
+  await legacy.getByText("Time limit reached.", { exact: false }).waitFor();
+  await runner.waitFor({ state: "detached" });
+  assert.equal(await editor.inputValue(), "while (true) {}");
+  await editor.fill(`console.log("<b>workshop-fixture</b>");\n${starter}`);
+  await legacy.getByRole("button", { name: "Check this step", exact: true }).click();
+  await legacy.getByText("Console output", { exact: true }).click();
+  await legacy.getByText('"<b>workshop-fixture</b>"', { exact: true }).waitFor();
+  assert.equal(await legacy.locator("#workshop-output b").count(), 0);
+  await editor.fill(starter);
   await legacy.goto(home);
   await legacy.getByRole("link", { name: "Original school", exact: true }).click();
   assert.equal(new URL(legacy.url()).pathname, school);
@@ -60,7 +76,7 @@ try {
   assert.equal(new URL(legacy.url()).hash, "#lesson/search/checkpoint");
   await legacy.getByRole("heading", { name: "Recall and apply", exact: true }).waitFor();
   await legacyContext.close();
-  console.log("Combined preview preserved legacy hash links and the workshop runner.");
+  console.log("Combined preview preserved legacy hash links, workshop isolation, and recovery after timeout.");
 
   const staticContext = await browser.newContext({ javaScriptEnabled: false });
   staticContext.setDefaultTimeout(10000);
