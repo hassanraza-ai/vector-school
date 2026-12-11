@@ -82,6 +82,38 @@ class PilotReportTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("successes ≤ observed ≤ eligible", result.stderr)
 
+    def test_participation_reports_attrition_and_keeps_retention_scores_distinct(self):
+        report = {"version": 2, "path": "foundations", "before": 1, "after": 2, "possible": 3,
+                  "followups": {"day7": {"score": 2, "elapsedDays": 7}}}
+        tallies = {"foundations": {"participation": {
+            "enrollment": {"invited": 6, "started": 5, "completed": 4},
+            "application": {"independent_pass": 2, "assisted": 1, "incomplete": 0, "unobserved": 1},
+            "intent": {"yes": 2, "no": 0, "undecided": 1, "unobserved": 1},
+            "retention": {"day7": {"eligible": 3, "completed": 2}, "day30": {"eligible": 0, "completed": 0}},
+        }}}
+        result = self.run_report([report], tallies)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        participation = json.loads(result.stdout)["foundations"]["participation"]
+        self.assertEqual(participation["enrollment"]["did_not_complete"], 1)
+        self.assertEqual(participation["application"]["total"], 4)
+        self.assertEqual(participation["intent"]["total"], 4)
+        self.assertEqual(participation["retention"]["day7"], {
+            "eligible": 3, "completed": 2, "missing": 1, "matched_scores": 1,
+        })
+        self.assertEqual(participation["retention"]["day30"]["matched_scores"], 0)
+
+    def test_participation_rejects_an_inconsistent_roster_or_personal_fields(self):
+        for participation, message in (
+            ({"enrollment": {"invited": 2, "started": 1, "completed": 2}}, "Enrollment needs"),
+            ({"retention": {"day7": {"eligible": 2, "completed": 3}}}, "completed ≤ eligible"),
+            ({"intent": {"yes": 1, "no": 0, "undecided": 0, "unobserved": 0, "name": "private"}}, "Intent to continue needs"),
+        ):
+            with self.subTest(participation=participation):
+                result = self.run_report([], {"foundations": {"participation": participation}})
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(message, result.stderr)
+                self.assertNotIn("private", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

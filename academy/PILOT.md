@@ -71,6 +71,12 @@ Add `--tallies facilitator-tally.json` to the report command to include the aggr
 ```json
 {
   "foundations": {
+    "participation": {
+      "enrollment": { "invited": 7, "started": 5, "completed": 4 },
+      "application": { "independent_pass": 2, "assisted": 1, "incomplete": 0, "unobserved": 1 },
+      "intent": { "yes": 2, "no": 0, "undecided": 1, "unobserved": 1 },
+      "retention": { "day7": { "eligible": 3, "completed": 2 } }
+    },
     "metrics": {
       "activation": { "successes": 3, "observed": 5, "eligible": 5 },
       "return_7_day": { "successes": 2, "observed": 3, "eligible": 5 }
@@ -84,6 +90,8 @@ Add `--tallies facilitator-tally.json` to the report command to include the aggr
 ```
 
 The example uses fictional counts. Use `activation`, `lesson_completion`, `module_mastery`, `return_7_day`, `return_30_day`, `project_submission`, and `review_adherence` for the metrics above. Calibration compares first attempts on equivalent early and later sets by confidence level and reports the counts beside accuracy. Use levels 1–3 for “I’m guessing,” “Somewhat sure,” and “Very sure.” Assess whether the pattern improved in light of the sample sizes.
+
+For the enrollment tally, count learners who completed the three lessons and post-check before counting their optional matched score files. Use `unobserved` when a learner had no usable response for application or intent. For delayed retention, enter the number with a full opportunity to complete the form and the number among them who completed it. The report separately shows shared matched scores, which can include an early submission from a learner whose window is still open. Report barriers and planned corrections alongside the totals without identifying learners.
 
 ### Optional study counts
 

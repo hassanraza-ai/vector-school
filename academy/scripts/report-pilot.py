@@ -132,17 +132,62 @@ def tally_calibration(forms):
     return output
 
 
+def tally_counts(counts, keys, label):
+    if not isinstance(counts, dict) or counts.keys() != set(keys) or any(
+        type(counts[key]) is not int or counts[key] < 0 for key in keys
+    ):
+        raise ValueError(f"{label} needs nonnegative integer counts for {', '.join(keys)}.")
+    return counts
+
+
+def tally_participation(data, scores):
+    sections = {"enrollment", "application", "intent", "retention"}
+    if not isinstance(data, dict) or not data.keys() <= sections:
+        raise ValueError("Use enrollment, application, intent, and retention counts for participation.")
+    result = {}
+    if "enrollment" in data:
+        enrollment = tally_counts(data["enrollment"], ("invited", "started", "completed"), "Enrollment")
+        invited, started, completed = (enrollment[key] for key in ("invited", "started", "completed"))
+        if not scores["matched_pairs"] <= completed <= started <= invited:
+            raise ValueError("Enrollment needs matched pairs ≤ completed ≤ started ≤ invited.")
+        result["enrollment"] = {**enrollment, "did_not_start": invited - started, "did_not_complete": started - completed}
+    if "application" in data:
+        keys = ("independent_pass", "assisted", "incomplete", "unobserved")
+        application = tally_counts(data["application"], keys, "Application")
+        result["application"] = {**application, "total": sum(application.values())}
+    if "intent" in data:
+        keys = ("yes", "no", "undecided", "unobserved")
+        intent = tally_counts(data["intent"], keys, "Intent to continue")
+        result["intent"] = {**intent, "total": sum(intent.values())}
+    if "retention" in data:
+        retention = data["retention"]
+        if not isinstance(retention, dict) or not retention.keys() <= FOLLOWUP_WINDOWS.keys():
+            raise ValueError("Retention tallies must use the 7- and 30-day windows.")
+        result["retention"] = {}
+        for window, counts in retention.items():
+            tally_counts(counts, ("eligible", "completed"), f"{window} retention")
+            eligible, completed = (counts[key] for key in ("eligible", "completed"))
+            matched = scores.get("followups", {}).get(window, {}).get("matched_post_and_delayed", 0)
+            # An open window may have early submissions outside the cohort of fully observed windows.
+            if completed > eligible:
+                raise ValueError(f"{window} retention needs completed ≤ eligible.")
+            result["retention"][window] = {**counts, "missing": eligible - completed, "matched_scores": matched}
+    return result
+
+
 def read_tallies(document):
     if not isinstance(document, dict) or not document.keys() <= PATHS:
         raise ValueError("Use the two pilot path IDs in the facilitator tally.")
     output = {}
     for path, data in document.items():
-        if not isinstance(data, dict) or not data.keys() <= {"metrics", "calibration"}:
-            raise ValueError(f"{path} tally accepts metrics and calibration only.")
+        if not isinstance(data, dict) or not data.keys() <= {"metrics", "calibration", "participation"}:
+            raise ValueError(f"{path} tally accepts metrics, calibration, and participation.")
         output[path] = {
             "metrics": tally_metrics(data.get("metrics", {})),
             "calibration": tally_calibration(data.get("calibration", {})),
         }
+        if "participation" in data:
+            output[path]["participation"] = data["participation"]
     return output
 
 
@@ -166,12 +211,14 @@ def main():
     if options.tallies:
         try:
             tallies = read_tallies(json.loads(options.tallies.read_text()))
+            for path in sorted(summary.keys() | tallies.keys()):
+                scores = summary.setdefault(path, {"matched_pairs": 0})
+                tally = tallies.get(path, {"metrics": tally_metrics({}), "calibration": {}})
+                if "participation" in tally:
+                    tally["participation"] = tally_participation(tally["participation"], scores)
+                scores.update(tally)
         except (OSError, ValueError) as error:
             parser.error(f"Invalid facilitator tally: {error}")
-        for path in sorted(summary.keys() | tallies.keys()):
-            summary.setdefault(path, {"matched_pairs": 0}).update(
-                tallies.get(path, {"metrics": tally_metrics({}), "calibration": {}}),
-            )
     print(json.dumps(summary, indent=2))
 
 
