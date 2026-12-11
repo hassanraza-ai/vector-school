@@ -32,6 +32,15 @@ Run the build before testing search or offline access. Set `ACADEMY_RELEASE_BUIL
 
 Use the correction link on a lesson and include the version, the issue, and the evidence. Keep learner notes, project code, and private data out of public reports. For a lesson pull request, include the objective, evidence of transfer, applicable fallback checks, and a short summary of what changed.
 
+| Contribution | What to include |
+|---|---|
+| Content error, outdated lesson, or broken link | Lesson and version, affected claim or URL, and a primary source or replacement. |
+| Accessibility or lab problem | The task you were trying, device and browser, 2D or 3D mode, and the point where progress stopped. Include assistive technology when relevant. |
+| New lesson, lab, or translation | Path and module or locale, expected learning outcome, practice and assessment, source and license, and a proposed reviewer. |
+| Optional project showcase | A public artifact with reproducible evidence and limitations, and permission to contact you about featuring it. |
+
+The forms live under [.github/ISSUE_TEMPLATE](../.github/ISSUE_TEMPLATE). Follow the [community standards](../CODE_OF_CONDUCT.md) and use the private reporting route described there when a report concerns personal data or harmful conduct.
+
 ## Handle a correction
 
 The maintainer acknowledges the issue, checks it against the relevant source, and routes technical or instructional corrections to the relevant reviewer. Link the issue in the fixing pull request. Update the lesson version and review record when the correction passes review. Use a changelog entry for changes that affect an exercise, recorded learning evidence, or a prerequisite.
