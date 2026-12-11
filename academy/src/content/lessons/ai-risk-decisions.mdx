@@ -13,7 +13,7 @@ estimatedMinutes: 20
 sources:
   - id: nist-ai-risk-management-framework
     use: Guides the connection between context, affected groups, observed effects, and actions throughout a system’s use.
-version: 0.1.1
+version: 0.1.2
 status: preview
 ---
 
@@ -59,6 +59,15 @@ The figures here are invented for the exercise. The pilot design should send a r
 ## Work through a risk entry
 
 A library answer tool could give a generic reply to a visitor who needs an accessibility arrangement. That person may make an unnecessary trip. A proposed mitigation routes individual arrangements to staff and gives a working contact method. The service lead owns the check. Before the pilot, test representative accessibility questions and pause if a supported escalation case is answered with a fabricated arrangement.
+
+### Add an owner and a pause rule
+
+A scheduling tool proposes shifts at venues it assumes have a step-free entrance. Workers assigned to the wrong venue may be unable to reach their shift. The proposed mitigation sends unverified venue records to the scheduling team. Who should own the check? What result would make them pause the pilot?
+
+<details>
+  <summary>Check the intervention</summary>
+  <p>The scheduling lead can own the venue check and have staff verify unresolved records. Test with records whose accessibility details are missing. Pause if the tool treats any unverified entrance as confirmed and assigns a worker who needs step-free access.</p>
+</details>
 
 <LessonPractice
   client:load

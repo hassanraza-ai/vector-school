@@ -13,7 +13,7 @@ estimatedMinutes: 20
 sources:
   - id: scikit-learn-linear-regression
     use: Defines ordinary least-squares regression.
-version: 0.1.0
+version: 0.1.1
 status: preview
 ---
 
@@ -60,6 +60,15 @@ Model: 1.0 + 2.0 × x
 Baseline MAE: 6.0
 Model MAE: 1.0
 ```
+
+### Compare another pair without refitting
+
+Keep the fitted line and the median baseline. On two different cases the line predicts 9 and 15, the baseline predicts 6 twice, and the observed values are 8 and 12. The line’s first error is 1. Calculate the other errors and compare the mean absolute error.
+
+<details>
+  <summary>Check the two mean errors</summary>
+  <p>The line’s errors are 1 and 3 for a mean of 2. The baseline’s errors are 2 and 6 for a mean of 4. The line is closer on this pair. A deployment decision needs evaluation across the inputs it is expected to handle.</p>
+</details>
 
 <LessonPractice
   client:load

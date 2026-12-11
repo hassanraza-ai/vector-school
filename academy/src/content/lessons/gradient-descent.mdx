@@ -22,7 +22,7 @@ lab:
 sources:
   - id: deep-learning-numerical-computation
     use: Background on gradient-based optimization and stationary points.
-version: 0.1.0
+version: 0.1.1
 status: preview
 ---
 
@@ -67,5 +67,14 @@ With learning rate 1.25, the next position is `2 − 1.25 × 4 = −3`. The step
 **Momentum** carries part of the previous update into the next. After the first worked-example update, the position is 1 and the previous change was −1. With rate 0.25 and momentum 0.5, the new change is −0.5 from the current gradient and −0.5 from momentum. The optimizer reaches 0. Without momentum it reaches 0.5. In other landscapes, carried motion can make overshooting worse.
 
 A flat slope deserves a second check in a landscape with several directions. At a **saddle**, moving away along one direction can reduce loss while moving along another can increase it. Near a local minimum, neither direction immediately offers a lower value.
+
+### Finish an update at a different rate
+
+Use the same loss and restart at `x = 2`, with derivative 4 and momentum off. A learning rate of 0.75 makes the update subtract 3. Calculate the new location and loss. Did crossing zero increase or decrease the loss?
+
+<details>
+  <summary>Check the location and loss</summary>
+  <p>The update reaches −1, with a loss of 1. It crosses zero and still improves on the starting loss of 4. Check subsequent losses to distinguish a shrinking oscillation from an unstable run.</p>
+</details>
 
 <GradientPractice client:load />

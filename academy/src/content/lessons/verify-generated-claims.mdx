@@ -13,7 +13,7 @@ estimatedMinutes: 15
 sources:
   - id: google-ai-hallucination
     use: Defines hallucination in factual generative output.
-version: 0.1.0
+version: 0.1.1
 status: preview
 ---
 
@@ -48,6 +48,15 @@ A **hallucination** is generated content that sounds plausible but makes a factu
 A generated reply says a fictional library opens at 9 a.m. every day. Its official schedule says weekday opening is 9 a.m., Saturday opening is 10 a.m., and Sunday is closed.
 
 The weekday part is supported. “Every day” is contradicted by Saturday and Sunday. A corrected reply gives the three schedules and cites the official schedule. A separate claim about holiday hours would need its own evidence.
+
+### Correct one claim and leave another open
+
+A generated answer says a fictional city pool closes at 9 p.m. on Fridays and rents towels. The pool’s current schedule gives a Friday closing time of 7 p.m. and lists no towel policy. Correct the closing time, then say what you can verify about towels from that schedule.
+
+<details>
+  <summary>Check the revised answer</summary>
+  <p>The current pool schedule gives 7 p.m. as the Friday closing time. The schedule provides no evidence about towel rental. Check the pool’s service information or ask the pool before making that claim.</p>
+</details>
 
 <LessonPractice
   client:load

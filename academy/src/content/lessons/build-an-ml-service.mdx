@@ -14,7 +14,7 @@ estimatedMinutes: 20
 sources:
   - id: made-with-ml-evaluation
     use: Demonstrates evaluating a model on important slices.
-version: 0.1.1
+version: 0.1.2
 status: preview
 ---
 
@@ -72,6 +72,15 @@ Machine B: TP 3, FP 0, TN 7, FN 2, precision 1.000, recall 0.600
 ```
 
 Run it after downloading the model pipeline and dataset from the project materials. Report the threshold you chose using development evidence. Do not tune from the reserved results. If you revise the model after reviewing those results, collect a fresh evaluation set.
+
+### Find the missing piece of a release decision
+
+A classmate shows the command and the held-out results above, including the per-machine breakdown. Their endpoint returns the expected fields for a valid request. They propose using the tool on both machines. Use the Machine A result to identify one reason to delay, then name a missing test and a fallback to record.
+
+<details>
+  <summary>Check the release evidence</summary>
+  <p>The fixed policy missed all three held-out positives on Machine A, so the report does not support replacing its current inspection process. Test an incomplete request and check that the service returns an actionable error without a decision. Keep manual inspection available and name who can switch to it.</p>
+</details>
 
 <LessonPractice
   client:load

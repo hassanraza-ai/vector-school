@@ -78,6 +78,11 @@ try {
   await staticPage.locator("math msub").first().waitFor();
   assert.equal(await staticPage.locator("math").evaluate(element => element.namespaceURI), "http://www.w3.org/1998/Math/MathML");
   await staticPage.getByText("The next position is the current position minus the learning rate", { exact: false }).waitFor();
+  const guidedAnswer = staticPage.getByText("Check the location and loss", { exact: true });
+  const guidedDetails = guidedAnswer.locator("..");
+  assert.equal(await guidedDetails.getAttribute("open"), null);
+  await guidedAnswer.press("Enter");
+  await guidedDetails.getByText("The update reaches −1, with a loss of 1.", { exact: false }).waitFor();
   await staticPage.getByText("Use the table and example without running the lab").click();
   await staticPage.getByText("Starting at (2, 0) on the convex bowl", { exact: false }).waitFor();
   await staticPage.getByRole("link", { name: "Source record for Deep Learning, Chapter 4, Numerical Computation" }).click();
@@ -317,6 +322,7 @@ try {
   await beginner.getByRole("button", { name: "Reset classifier" }).click();
   assert.equal(await testBatch.isDisabled(), true);
   await beginner.getByRole("link", { name: "Next · How layers change an output" }).click();
+  await beginner.locator("astro-island:not([ssr])").filter({ has: beginner.locator("#lesson-lab") }).waitFor();
   await beginner.getByText("Output score 3", { exact: true }).waitFor();
   const hiddenActivation = beginner.getByLabel("Hidden activation", { exact: true });
   await hiddenActivation.selectOption("linear");
@@ -329,6 +335,7 @@ try {
   await beginner.getByRole("button", { name: "Use the 2D map" }).click();
   await beginner.getByText("h₂ disconnected", { exact: false }).waitFor();
   await beginner.getByRole("link", { name: "Next · How a filter finds a pattern" }).click();
+  await beginner.locator("astro-island:not([ssr])").filter({ has: beginner.locator("#lesson-lab") }).waitFor();
   await beginner.getByText("Response 2 at row 1, column 2", { exact: false }).waitFor();
   await beginner.getByLabel("Filter", { exact: true }).selectOption("rows");
   await beginner.getByText("Response 0 at row 1, column 2", { exact: false }).waitFor();
@@ -350,6 +357,7 @@ try {
   await beginner.getByText("Compare with a sample rewrite").click();
   await beginner.getByText("Draft a friendly return reminder", { exact: false }).waitFor();
   await beginner.getByRole("link", { name: "Next · How attention weighs context" }).click();
+  await beginner.locator("astro-island:not([ssr])").filter({ has: beginner.locator("#lesson-lab") }).waitFor();
   await beginner.getByText("Largest weight: money", { exact: false }).waitFor();
   await beginner.getByLabel("Query context", { exact: true }).selectOption("water");
   await beginner.getByText("Largest weight: river", { exact: false }).waitFor();

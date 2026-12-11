@@ -14,7 +14,7 @@ estimatedMinutes: 20
 sources:
   - id: ai-for-everyone
     use: Context for evaluating realistic AI projects and their likely effects.
-version: 0.1.0
+version: 0.1.1
 status: preview
 ---
 
@@ -51,6 +51,15 @@ Start by scoping a project around a realistic capability and a use it can suppor
 ## Work through a decision
 
 A fictional visitor information tool correctly answers four opening-hours questions and invents an exception for a visitor needing assistance. The four successes support a narrow scheduling trial. The exception case supports a separate safeguard. A reviewer could recommend a small trial for general information after adding a staff escalation route and confirming that exception cases consistently reach it.
+
+### Narrow the next pilot
+
+A tool answers six of six routine class-location questions accurately, then sends a student with a last-minute room change to the old room. Retain the staff process as the comparison. What scope would you test next, and what would make you stop?
+
+<details>
+  <summary>Check the pilot recommendation</summary>
+  <p>Test verified room locations in a small trial. Route last-minute changes to staff and count both correct replies and staff time. Pause if the tool again presents an out-of-date room as confirmed. Six correct replies leave performance on other classes uncertain.</p>
+</details>
 
 <LessonPractice
   client:load

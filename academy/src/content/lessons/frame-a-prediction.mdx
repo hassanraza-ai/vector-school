@@ -13,7 +13,7 @@ estimatedMinutes: 20
 sources:
   - id: made-with-ml-product-design
     use: Frames objectives, alternatives, and constraints before modeling.
-version: 0.1.0
+version: 0.1.1
 status: preview
 ---
 
@@ -58,6 +58,15 @@ python frame_inspection.py
 Never flag: accuracy=0.750, recall=0.00, cost=8
 Rule: accuracy=0.875, recall=1.00, cost=1
 ```
+
+### Choose a baseline under a capacity limit
+
+A different shift sees ten parts and three need inspection. A rule flags two of those positives and one other part. The “never flag” baseline has zero recall and costs 12 units under the same costs as above. The shift can review three flags. Fill in the rule’s recall and cost, then decide whether it can be compared with the baseline within capacity.
+
+<details>
+  <summary>Check the recall and cost</summary>
+  <p>The rule catches two of three positives. One miss costs 4 units and one false alert costs 1, for a total of 5. Its three flags fit the review capacity. Compare on additional shifts before adopting the rule.</p>
+</details>
 
 <LessonPractice
   client:load

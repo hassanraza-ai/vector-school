@@ -15,7 +15,7 @@ sources:
     use: Introduces clear prompts and responsible use of AI tools.
   - id: google-use-ai-responsibly
     use: Covers privacy and security risks of using AI tools.
-version: 0.1.0
+version: 0.1.1
 status: preview
 ---
 
@@ -52,6 +52,15 @@ The tool can invent details even when the prompt is clear. Before you send the d
 **Rewritten request:** “Draft a short appointment reminder for a general audience. Use [date], [time], and [reply channel] as placeholders. Say how to request a change through the stated reply channel. Use plain language and omit cancellation fees.”
 
 **Check:** The output has all three placeholders, contains a way to request a change, and introduces no claim about a fee.
+
+### Leave out the details a draft does not need
+
+A museum needs a generic reminder about a school visit. Staff will fill in [visit date] and [arrival time] later. The draft request includes student names and phone numbers. Which fields would you send, and what would you check before using the result?
+
+<details>
+  <summary>Check the instructions for the draft</summary>
+  <p>Request a generic school-visit reminder with the two placeholders. Omit student names and phone numbers. Check that the draft keeps both placeholders and gives only instructions the museum has confirmed.</p>
+</details>
 
 <LessonPractice
   client:load

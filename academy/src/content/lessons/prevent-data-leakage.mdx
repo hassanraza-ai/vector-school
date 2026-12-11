@@ -13,7 +13,7 @@ estimatedMinutes: 20
 sources:
   - id: scikit-learn-pitfalls
     use: Describes inconsistent preprocessing and preventing leakage.
-version: 0.1.0
+version: 0.1.1
 status: preview
 ---
 
@@ -59,6 +59,15 @@ Training: 72 rows, batches ['1', '2', '3', '4', '5', '6']
 Test: 24 rows, batches ['7', '8']
 Features: machine, temperature_c, vibration_mm_s
 ```
+
+### Repair the split and one input
+
+The next trial predicts whether a part needs manual inspection. Each part is photographed twice before inspection, and an inspector records a disposition after the decision. Temperature is available before the decision. Which input would you exclude? What would you check after splitting the photographs from development batches?
+
+<details>
+  <summary>Check the information boundary</summary>
+  <p>Exclude the later disposition from prediction inputs. Keep pre-inspection temperature and eligible photographs. Group both photographs of each part together and check that no part ID appears on both sides.</p>
+</details>
 
 <LessonPractice
   client:load
