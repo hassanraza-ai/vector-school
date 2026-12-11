@@ -873,6 +873,43 @@ try {
   await labContext.close();
   console.log("All five labs passed reset and view-independent transfer checks. Rendering quality and live context loss passed.");
 
+  const masteryEvidence = [];
+  for (const view of ["2D", "3D"]) {
+    const fresh = await browser.newContext({ reducedMotion: "reduce" });
+    try {
+      const learner = await fresh.newPage();
+      await learner.clock.setFixedTime(new Date("2026-12-15T12:00:00"));
+      await learner.goto(lesson);
+      const open3D = learner.getByRole("button", { name: "Open the 3D view" }).and(learner.locator("button:enabled"));
+      await open3D.waitFor();
+      if (view === "3D") {
+        await open3D.press("Enter");
+        await learner.locator(".lab-scene:not(.lab-scene-loading) canvas").waitFor();
+      }
+      await learner.getByRole("button", { name: "Step optimizer" }).press("Enter");
+      await learner.getByText("Step 1 · x 1 · y 0 · loss 1", { exact: true }).waitFor();
+      await learner.getByText("Recall to do · Application to do.", { exact: false }).waitFor();
+
+      for (const [section, response] of [
+        ["retrieval", "These steps reduced the loss."],
+        ["application", "Start from the same parameters with a smaller rate and compare losses."],
+      ]) {
+        const check = learner.locator(`#${section}`);
+        await check.getByRole("radio", { name: response, exact: true }).check();
+        await check.getByRole("button", { name: "Check my answer" }).press("Enter");
+        await check.getByText(/^Correct\./).waitFor();
+      }
+      await learner.getByText("Lesson mastery earned.", { exact: false }).waitFor();
+      await learner.goto(new URL("progress/", home).href);
+      const download = learner.waitForEvent("download");
+      await learner.getByRole("button", { name: "Export progress" }).click();
+      masteryEvidence.push(JSON.parse(await readFile(await (await download).path())).lessons["gradient-descent"]);
+    } finally {
+      await fresh.close();
+    }
+  }
+  assert.deepEqual(masteryEvidence[0], masteryEvidence[1], "Independent 2D and 3D sessions record equivalent lesson mastery and next review.");
+
   const numericContext = await browser.newContext();
   const numeric = await numericContext.newPage();
   await numeric.goto(new URL("#application", lesson).href);
