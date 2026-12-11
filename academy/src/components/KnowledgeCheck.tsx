@@ -18,6 +18,7 @@ interface Props {
 
 export default function KnowledgeCheck({ questions, onAttempt, singleAttempt = false, concept }: Props) {
   const confidenceId = useId();
+  const [ready, setReady] = useState(false);
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState("");
   const [confidence, setConfidence] = useState("");
@@ -28,6 +29,8 @@ export default function KnowledgeCheck({ questions, onAttempt, singleAttempt = f
   const feedback = useRef<HTMLParagraphElement>(null);
   const question = questions[index];
   const correct = Number(answer) === question.correct;
+
+  useEffect(() => { setReady(true); }, []);
 
   useEffect(() => {
     if (pendingFocus.current === "prompt") prompt.current?.focus();
@@ -59,7 +62,7 @@ export default function KnowledgeCheck({ questions, onAttempt, singleAttempt = f
 
   return (
     <form className="card knowledge-check" onSubmit={submit}>
-      <fieldset>
+      <fieldset disabled={!ready}>
         <legend ref={prompt} tabIndex={-1}>{question.prompt}</legend>
         {concept && <p className="label">{concept}</p>}
         {question.options.map((option, optionIndex) => (
@@ -79,7 +82,7 @@ export default function KnowledgeCheck({ questions, onAttempt, singleAttempt = f
       </fieldset>
       <div className="confidence">
         <label htmlFor={confidenceId}>Confidence (optional)</label>
-        <select id={confidenceId} value={confidence} onChange={event => setConfidence(event.currentTarget.value)} disabled={checked}>
+        <select id={confidenceId} value={confidence} onChange={event => setConfidence(event.currentTarget.value)} disabled={!ready || checked}>
           <option value="">Choose confidence</option>
           <option value="1">I’m guessing</option>
           <option value="2">Somewhat sure</option>
@@ -87,7 +90,7 @@ export default function KnowledgeCheck({ questions, onAttempt, singleAttempt = f
         </select>
       </div>
       <div className="button-row">
-        {!checked && <button type="submit" disabled={answer === ""}>Check my answer</button>}
+        {!checked && <button type="submit" disabled={!ready || answer === ""}>Check my answer</button>}
         {checked && !singleAttempt && <button ref={retryButton} type="button" onClick={retry}>{questions.length > 1 ? "Try a similar question" : "Try again"}</button>}
       </div>
       <p ref={feedback} role="status" tabIndex={singleAttempt ? -1 : undefined}>
