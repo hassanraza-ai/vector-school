@@ -20,6 +20,10 @@ Open `inspection-evaluation.ipynb` in Jupyter to work through the saved evaluati
 
 Open `http://127.0.0.1:8001/health` while the service runs. The `/predict` route accepts JSON with `machine`, `temperature_c`, and `vibration_mm_s`. It returns the score, review decision, threshold, and model version. Stop the service with Ctrl+C.
 
+## Rehearse manual review
+
+After the simulated confirmed incident, stop the model server and restart with `python inspection_service.py --manual-review`. The health route returns `manual_review`. Prediction requests return HTTP 503 and ask the caller to send the part to manual inspection. Record the trigger and confirm that pending cases have a human owner. Resume the normal server once the designated reviewer accepts an evaluation on fresh batches.
+
 ## Turn this folder into your capstone
 
 You can start a local repository with `git init`. Record your decision and error costs, the split, results on the reserved batches, and what the analysis leaves uncertain. Extend the tests with one failure that matters to your operating conditions. Write a runbook that names a monitoring signal, who responds, and when to return to a previous verified policy or manual review. Add a brief demo or accessible write-up.

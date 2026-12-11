@@ -5,16 +5,13 @@ import math
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-import pandas as pd
-
-from inspection_models import FEATURES, TARGET, data_parts, make_classifier
-
-
 MODEL_VERSION = "inspection-preview-1"
 MAX_BODY = 2048
 
 
 def prediction_input(data):
+    from inspection_models import FEATURES
+
     if not isinstance(data, dict) or set(data) != set(FEATURES):
         raise ValueError("Send machine, temperature_c, and vibration_mm_s.")
     machine = data["machine"]
@@ -28,6 +25,8 @@ def prediction_input(data):
 
 
 def make_handler(model, threshold):
+    manual_review = model is None
+
     class InspectionHandler(BaseHTTPRequestHandler):
         def reply(self, code, payload):
             body = json.dumps(payload).encode("utf-8")
@@ -39,13 +38,22 @@ def make_handler(model, threshold):
 
         def do_GET(self):
             if self.path == "/health":
-                self.reply(HTTPStatus.OK, {"status": "ready", "model_version": MODEL_VERSION})
+                if manual_review:
+                    self.reply(HTTPStatus.OK, {"status": "manual_review"})
+                else:
+                    self.reply(HTTPStatus.OK, {"status": "ready", "model_version": MODEL_VERSION})
             else:
                 self.reply(HTTPStatus.NOT_FOUND, {"error": "Unknown route."})
 
         def do_POST(self):
             if self.path != "/predict":
                 self.reply(HTTPStatus.NOT_FOUND, {"error": "Unknown route."})
+                return
+            if manual_review:
+                self.reply(HTTPStatus.SERVICE_UNAVAILABLE, {
+                    "status": "manual_review",
+                    "message": "Send this part to the manual inspection queue.",
+                })
                 return
             try:
                 size = int(self.headers.get("Content-Length", "0"))
@@ -56,7 +64,9 @@ def make_handler(model, threshold):
             except (ValueError, UnicodeDecodeError) as error:
                 self.reply(HTTPStatus.BAD_REQUEST, {"error": str(error)})
                 return
-            inputs = pd.DataFrame([features], columns=FEATURES)
+            import pandas as pd
+
+            inputs = pd.DataFrame([features])
             score = float(model.predict_proba(inputs)[0, 1])
             self.reply(HTTPStatus.OK, {
                 "score": round(score, 5),
@@ -70,14 +80,21 @@ def make_handler(model, threshold):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("csv")
+    parser.add_argument("csv", nargs="?")
     parser.add_argument("--port", type=int, default=8001)
     parser.add_argument("--threshold", type=float, default=0.5)
+    parser.add_argument("--manual-review", action="store_true", help="Pause model predictions and direct cases to staff.")
     args = parser.parse_args()
     if not 0 <= args.threshold <= 1:
         parser.error("threshold must be between zero and one")
-    training, _ = data_parts(args.csv)
-    model = make_classifier().fit(training[FEATURES], training[TARGET])
+    model = None
+    if not args.manual_review:
+        if not args.csv:
+            parser.error("supply the training CSV or start with --manual-review")
+        from inspection_models import FEATURES, TARGET, data_parts, make_classifier
+
+        training, _ = data_parts(args.csv)
+        model = make_classifier().fit(training[FEATURES], training[TARGET])
     with HTTPServer(("127.0.0.1", args.port), make_handler(model, args.threshold)) as server:
         print(f"Listening on http://127.0.0.1:{server.server_port}", flush=True)
         server.serve_forever()

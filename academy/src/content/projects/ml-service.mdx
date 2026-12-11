@@ -101,6 +101,18 @@ The evaluation should list 72 training rows, 24 held-out rows, a baseline, a fix
 4. Serve predictions locally. Document the input schema for measurements, how to run the service, what its output means, and what happens on missing or invalid input.
 5. Test at least one valid request and one invalid request. Specify a model-health signal, a threshold for investigation, and how to roll back to the prior model or manual review.
 
+### Rehearse the fallback
+
+The monitoring exercise reports five confirmed errors against a limit of three. Acting as the on-duty inspection lead, stop the model server with Ctrl+C and run the fallback from the same folder.
+
+```sh
+python inspection_service.py --manual-review
+```
+
+Open `http://127.0.0.1:8001/health` and confirm that the status is `manual_review`. Repeat the valid prediction request from the <a href={academyUrl("lessons/serve-a-model")}>service lesson</a>. The endpoint returns HTTP 503 with instructions to route the part to staff. Record that the response includes no score. This exercise uses a local demonstration queue handoff.
+
+In your runbook, name the person who switches modes and records pending cases. Specify what fresh evidence they need to resume model-guided inspection. Demonstrate the restart and the normal health and prediction responses only after the reviewer accepts that evidence.
+
 ## Submit your evidence
 
 Produce a repository with a reproducible environment, test command, evaluation report, README, and a short demo or accessible write-up. In the README, state the inspection decision, your approach and split, the results relative to the baseline, the largest limitation, and what you would verify next. Include the commands a reader needs to reproduce the results and a link to the runbook.

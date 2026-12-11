@@ -1,3 +1,4 @@
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
@@ -162,9 +163,10 @@ class PublishedPythonExamples(unittest.TestCase):
         output = self.run_example("monitor_inspection.py", directory=self.capstone)
         self.assert_published_output("plan-for-deployment-failures", output)
 
-    def test_running_the_local_service(self):
+    @contextmanager
+    def serve_capstone(self, *arguments):
         with subprocess.Popen(
-            [sys.executable, "-B", "inspection_service.py", "synthetic-inspection.csv", "--port", "0"],
+            [sys.executable, "-B", "inspection_service.py", *arguments, "--port", "0"],
             cwd=self.capstone,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
@@ -176,32 +178,48 @@ class PublishedPythonExamples(unittest.TestCase):
                     self.assertTrue(selector.select(timeout=15), "The local service did not start.")
                 announcement = server.stdout.readline().strip()
                 self.assertTrue(announcement.startswith("Listening on http://127.0.0.1:"), announcement)
-                address = announcement.removeprefix("Listening on ")
-
-                with urlopen(address + "/health", timeout=5) as response:
-                    self.assertEqual(json.load(response)["status"], "ready")
-
-                payload = {"machine": "A", "temperature_c": 53, "vibration_mm_s": 2.4}
-                request = Request(address + "/predict", data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})
-                with urlopen(request, timeout=5) as response:
-                    output = response.read().decode()
-                    score = json.loads(output)
-                    self.assertEqual(response.status, 200)
-                    self.assertTrue(0 <= score["score"] <= 1)
-                    self.assertIsInstance(score["flag_for_review"], bool)
-                    self.assertEqual(score["model_version"], "inspection-preview-1")
-                    self.assert_published_output("serve-a-model", output)
-
-                del payload["vibration_mm_s"]
-                invalid = Request(address + "/predict", data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})
-                with self.assertRaises(HTTPError) as error:
-                    urlopen(invalid, timeout=5)
-                with error.exception as response:
-                    self.assertEqual(response.code, 400)
-                    self.assertIn("vibration_mm_s", json.load(response)["error"])
+                yield announcement.removeprefix("Listening on ")
             finally:
                 server.terminate()
                 server.wait(timeout=10)
+
+    def test_running_the_local_service(self):
+        payload = {"machine": "A", "temperature_c": 53, "vibration_mm_s": 2.4}
+        headers = {"Content-Type": "application/json"}
+        with self.serve_capstone("synthetic-inspection.csv") as address:
+            with urlopen(address + "/health", timeout=5) as response:
+                self.assertEqual(json.load(response)["status"], "ready")
+            request = Request(address + "/predict", data=json.dumps(payload).encode(), headers=headers)
+            with urlopen(request, timeout=5) as response:
+                output = response.read().decode()
+                score = json.loads(output)
+                self.assertEqual(response.status, 200)
+                self.assertTrue(0 <= score["score"] <= 1)
+                self.assertIsInstance(score["flag_for_review"], bool)
+                self.assertEqual(score["model_version"], "inspection-preview-1")
+                self.assert_published_output("serve-a-model", output)
+
+            invalid = Request(address + "/predict", data=b'{"machine":"A","temperature_c":53}', headers=headers)
+            with self.assertRaises(HTTPError) as error:
+                urlopen(invalid, timeout=5)
+            with error.exception as response:
+                self.assertEqual(response.code, 400)
+                self.assertIn("vibration_mm_s", json.load(response)["error"])
+
+    def test_manual_review_works_without_the_model_or_dataset(self):
+        payload = {"machine": "A", "temperature_c": 53, "vibration_mm_s": 2.4}
+        with self.serve_capstone("--manual-review", "missing-input.csv") as address:
+            with urlopen(address + "/health", timeout=5) as response:
+                self.assertEqual(json.load(response), {"status": "manual_review"})
+            request = Request(address + "/predict", data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})
+            with self.assertRaises(HTTPError) as error:
+                urlopen(request, timeout=5)
+            with error.exception as response:
+                self.assertEqual(response.code, 503)
+                self.assertEqual(json.load(response), {
+                    "status": "manual_review",
+                    "message": "Send this part to the manual inspection queue.",
+                })
 
 
 if __name__ == "__main__":
