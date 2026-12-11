@@ -188,3 +188,6 @@ source: "..."
 | 2026-12-10 | 2 launch paths | Depth over breadth |
 | 2026-12-10 | 3D only for spatial concepts | Avoid decoration and performance cost |
 | 2026-12-10 | Evidence-informed, measured | Avoid overclaiming |
+| 2026-12-11 | Preserve the original school and add the academy under `/academy/` beneath the site base | Keep existing lesson bookmarks and guest records reachable during the preview and eventual cutover |
+| 2026-12-11 | Use native MathML disclosures and give each equation a plain-language explanation in the preview | Equations and their symbol definitions remain available with JavaScript disabled. Screen-reader acceptance is part of release review. |
+| 2026-12-11 | Cache authored project briefs and the small Python, data, and capstone downloads | An initial academy visit supplies the practice materials for later offline use. Python dependencies are installed separately. |
