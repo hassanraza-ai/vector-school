@@ -70,11 +70,31 @@ const readingPreferences = `
       <DisplayPreferences />
     </footer>
     <script>
+      import { downloadFile, downloadLink } from "../lib/download";
       import { academyUrl } from "../lib/routes";
 
       if (import.meta.env.PROD && "serviceWorker" in navigator) {
         window.addEventListener("load", () => {
           navigator.serviceWorker.register(`${academyUrl()}service-worker.js`).catch(() => {});
+        });
+
+        const starters = new URL(`${academyUrl()}starters/`, location.href).href;
+        document.addEventListener("click", async event => {
+          if (!navigator.serviceWorker.controller || event.defaultPrevented || event.button !== 0 ||
+              event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || !(event.target instanceof Element)) return;
+          const link = event.target.closest<HTMLAnchorElement>("a[download]");
+          if (!link?.href.startsWith(starters)) return;
+
+          // WebKit can bypass the service worker for native download requests.
+          event.preventDefault();
+          const filename = link.download || new URL(link.href).pathname.split("/").pop()!;
+          try {
+            const response = await fetch(link.href);
+            if (!response.ok) throw new Error("Starter file is unavailable.");
+            downloadFile(await response.blob(), filename);
+          } catch {
+            downloadLink(link.href, filename);
+          }
         });
       }
 
