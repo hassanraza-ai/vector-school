@@ -414,24 +414,53 @@ try {
   await reader.getByText("Reading preferences", { exact: true }).click();
   await reader.getByLabel("Color theme", { exact: true }).selectOption("dark");
   await reader.getByLabel("Increase text spacing", { exact: true }).check();
+  await reader.getByLabel("Lesson reading font", { exact: true }).selectOption("serif");
+  await reader.getByLabel("Text size", { exact: true }).selectOption("200");
   assert.equal(await reader.locator("html").getAttribute("data-theme"), "dark");
   await reader.reload();
   assert.equal(await reader.locator("html").getAttribute("data-theme"), "dark");
   assert.equal(await reader.locator("html").getAttribute("data-spacing"), "loose");
+  assert.equal(await reader.locator("html").getAttribute("data-reading-face"), "serif");
+  assert.equal(await reader.locator("html").getAttribute("data-reading-size"), "200");
+  assert.match(await reader.locator(".lesson-layout article").evaluate(element => getComputedStyle(element).fontFamily), /Georgia/);
+  assert.equal(await reader.locator("html").evaluate(element => getComputedStyle(element).fontSize), "34px");
+  await reader.setViewportSize({ width: 640, height: 850 });
+  assert.ok(await reader.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "lesson remains usable at double text size");
+  await reader.getByRole("button", { name: "Step optimizer" }).press("Enter");
+  await reader.getByText("Step 1 · x 1 · y 0 · loss 1", { exact: true }).waitFor();
   await reader.addScriptTag({ path: require.resolve("axe-core") });
   const darkContrast = await reader.evaluate(() => window.axe.run({ runOnly: ["color-contrast"] }));
   assert.deepEqual(darkContrast.violations.map(({ id }) => id), [], "dark theme contrast");
   await reader.getByText("Reading preferences", { exact: true }).click();
   await reader.getByLabel("Color theme", { exact: true }).selectOption("contrast");
+  await reader.getByLabel("Text size", { exact: true }).selectOption("100");
+  await reader.getByLabel("Lesson reading font", { exact: true }).selectOption("sans");
+  await reader.setViewportSize({ width: 1300, height: 850 });
   assert.equal(await reader.locator("html").getAttribute("data-theme"), "contrast");
-  for (const route of ["", "paths/ai-foundations/", "projects/ai-use-case-audit/", "progress/", "pilot/", "sources/", "search/"]) {
+  for (const route of [
+    "", "paths/ai-foundations/", "modules/ai-use-case-audit/", "projects/ai-use-case-audit/",
+    "projects/ml-service/", "progress/", "pilot/", "sources/", "glossary/", "search/", "practice/", "review/",
+  ]) {
     await reader.goto(new URL(route, home).href);
     await reader.addScriptTag({ path: require.resolve("axe-core") });
+    if (route === "progress/") await reader.getByRole("button", { name: "Reset progress…" }).click();
     const violations = await reader.evaluate(async () => (await window.axe.run({
       runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
     })).violations.map(({ id, impact }) => ({ id, impact })));
     assert.deepEqual(violations, [], `automated accessibility on ${route || "home"}`);
   }
+  await reader.goto(home);
+  await reader.keyboard.press("Tab");
+  assert.equal(await reader.locator(".skip-link").evaluate(element =>
+    document.activeElement === element && element.matches(":focus-visible")), true);
+  await reader.keyboard.press("Enter");
+  assert.equal(await reader.locator("main").evaluate(element => document.activeElement === element), true);
+  await reader.getByText("Reading preferences", { exact: true }).click();
+  await reader.getByLabel("Color theme", { exact: true }).selectOption("system");
+  await reader.emulateMedia({ colorScheme: "dark" });
+  assert.equal(await reader.locator("html").evaluate(element => getComputedStyle(element).colorScheme), "dark");
+  await reader.reload();
+  assert.equal(await reader.locator("html").evaluate(element => getComputedStyle(element).colorScheme), "dark");
   await desktop.close();
 
   const context = await browser.newContext({ viewport: { width: 320, height: 800 }, reducedMotion: "reduce" });
@@ -473,6 +502,11 @@ try {
     }).slice(0, 12),
   }));
   assert.ok(reflow.page <= reflow.viewport, `lesson fits at 320px: ${JSON.stringify(reflow)}`);
+  for (const name of ["Outline", "Notes", "Next"]) {
+    const control = page.getByRole("navigation", { name: "Quick lesson navigation" }).getByRole("link", { name, exact: true });
+    const bounds = await control.boundingBox();
+    assert.ok(bounds.width >= 44 && bounds.height >= 44, `${name} has a 44 px touch target`);
+  }
 
   const prediction = page.getByLabel("What do you expect a much larger learning rate to do", { exact: false });
   await prediction.fill("Cross the valley and increase the loss.");

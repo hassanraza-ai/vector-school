@@ -9,17 +9,33 @@
       <option value="contrast">High contrast</option>
     </select>
     <label class="inline-control"><input type="checkbox" id="academy-spacing" /> Increase text spacing</label>
+    <label for="academy-reading-face">Lesson reading font</label>
+    <select id="academy-reading-face">
+      <option value="sans">Atkinson Hyperlegible</option>
+      <option value="serif">Georgia</option>
+    </select>
+    <label for="academy-reading-size">Text size</label>
+    <select id="academy-reading-size">
+      <option value="100">100%</option>
+      <option value="125">125%</option>
+      <option value="150">150%</option>
+      <option value="200">200%</option>
+    </select>
   </div>
 </details>
 <script>
   const preferences = document.querySelector<HTMLElement>("#display-preferences");
   const theme = document.querySelector<HTMLSelectElement>("#academy-theme");
   const spacing = document.querySelector<HTMLInputElement>("#academy-spacing");
+  const face = document.querySelector<HTMLSelectElement>("#academy-reading-face");
+  const size = document.querySelector<HTMLSelectElement>("#academy-reading-size");
   const root = document.documentElement;
 
-  if (preferences && theme && spacing) {
+  if (preferences && theme && spacing && face && size) {
     theme.value = root.dataset.theme ?? "system";
     spacing.checked = root.dataset.spacing === "loose";
+    face.value = root.dataset.readingFace ?? "sans";
+    size.value = root.dataset.readingSize ?? "100";
     preferences.hidden = false;
 
     theme.addEventListener("change", () => {
@@ -29,6 +45,14 @@
     spacing.addEventListener("change", () => {
       root.dataset.spacing = spacing.checked ? "loose" : "normal";
       try { localStorage.setItem("vector-school.academy.spacing", root.dataset.spacing); } catch {}
+    });
+    face.addEventListener("change", () => {
+      root.dataset.readingFace = face.value;
+      try { localStorage.setItem("vector-school.academy.reading-face", face.value); } catch {}
+    });
+    size.addEventListener("change", () => {
+      root.dataset.readingSize = size.value;
+      try { localStorage.setItem("vector-school.academy.reading-size", size.value); } catch {}
     });
   }
 </script>

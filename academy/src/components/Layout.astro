@@ -26,8 +26,12 @@ const offlineWorker = import.meta.env.PROD ? `${home}service-worker.js` : "";
       try {
         const theme = localStorage.getItem("vector-school.academy.theme");
         const spacing = localStorage.getItem("vector-school.academy.spacing");
+        const face = localStorage.getItem("vector-school.academy.reading-face");
+        const size = localStorage.getItem("vector-school.academy.reading-size");
         if (["light", "dark", "contrast"].includes(theme)) document.documentElement.dataset.theme = theme;
         if (spacing === "loose") document.documentElement.dataset.spacing = spacing;
+        if (face === "serif") document.documentElement.dataset.readingFace = face;
+        if (["125", "150", "200"].includes(size)) document.documentElement.dataset.readingSize = size;
       } catch {}
     </script>
     {offlineWorker && (

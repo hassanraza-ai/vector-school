@@ -8,7 +8,7 @@ const shellFiles = ["index.html", "404.html", "app.webmanifest", "icon.svg", "re
 await copyFile("../brand.svg", resolve(output, "icon.svg"));
 const bundledFiles = await readdir(resolve(output, "_astro"));
 const readingAssets = bundledFiles
-  .filter(file => /\.(css|js)$/.test(file) && !file.startsWith("LabScenes."))
+  .filter(file => /\.(css|js|woff2)$/.test(file) && !file.startsWith("LabScenes."))
   .map(file => `_astro/${file}`);
 const lessonRoutes = (await readdir(resolve(output, "lessons"), { withFileTypes: true }))
   .filter(entry => entry.isDirectory())

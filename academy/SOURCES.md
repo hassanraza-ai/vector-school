@@ -18,6 +18,8 @@ The preview uses these sources as linked references for sequencing and verifying
 
 The repository’s [MIT license](../LICENSE) covers original school material. The preview’s synthetic inspection data, readings, policy card, worked examples, and lab geometry were created for this project. The combined artifact includes the existing school logo under the same license. Its legacy textbooks and course references remain external links. Private textbook files, learner data, credentials, and Git metadata are excluded from the combined build.
 
+The academy embeds the original Atkinson Hyperlegible regular and bold WOFF2 files from the Braille Institute’s font repository. They are shipped with their SIL Open Font License 1.1 notice. [Upstream font revision](https://github.com/googlefonts/atkinson-hyperlegible/tree/1cb311624b2ddf88e9e37873999d165a8cd28b46) · [Font license](public/licenses/atkinson-hyperlegible.txt)
+
 | Launch materials | Provenance and reuse decision |
 |---|---|
 | Foundations examples and figures | The fictional policy and lab figures were written or produced in the academy. Course references go to their publishers. Any later screenshot needs its rights and accessibility description recorded before inclusion. |

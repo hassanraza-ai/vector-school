@@ -7,7 +7,7 @@ export const base = school + "academy/";
 const contentTypes = {
   html: "text/html", js: "text/javascript", css: "text/css", svg: "image/svg+xml",
   csv: "text/csv", md: "text/markdown", py: "text/plain", txt: "text/plain",
-  webmanifest: "application/manifest+json", wasm: "application/wasm",
+  webmanifest: "application/manifest+json", wasm: "application/wasm", woff2: "font/woff2",
 };
 
 export async function servePreview(directory = ".preview") {

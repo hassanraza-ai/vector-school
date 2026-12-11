@@ -1,5 +1,20 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("../assets/fonts/AtkinsonHyperlegible-Regular.woff2") format("woff2");
+  font-display: swap;
+  font-style: normal;
+  font-weight: 400;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("../assets/fonts/AtkinsonHyperlegible-Bold.woff2") format("woff2");
+  font-display: swap;
+  font-style: normal;
+  font-weight: 600 800;
+}
+
 :root {
   color-scheme: light;
   --canvas: #f6f5ef;
@@ -8,12 +23,16 @@
   --muted: #4b5d51;
   --accent: #205b44;
   --line: #cdd4c8;
-  font-family: system-ui, sans-serif;
-  font-size: 17px;
+  font-family: "Atkinson Hyperlegible", system-ui, sans-serif;
+  font-size: 106.25%;
   line-height: 1.6;
   color: var(--ink);
   background: var(--canvas);
 }
+:root[data-reading-size="125"] { font-size: 132.8125%; }
+:root[data-reading-size="150"] { font-size: 159.375%; }
+:root[data-reading-size="200"] { font-size: 212.5%; }
+body { overflow-wrap: anywhere; }
 
 .container { width: min(100% - 2rem, 72rem); margin-inline: auto; }
 .site-header { border-bottom: 1px solid var(--line); }
@@ -62,6 +81,9 @@ li + li { margin-top: 0.25rem; }
 .lesson details { padding: 0 0.8rem; background: var(--paper); border: 1px solid var(--line); border-radius: 0.35rem; margin-block: 0.5rem; }
 .lesson summary { min-height: 44px; align-content: center; cursor: pointer; }
 .lesson code { font-size: 0.92em; background: var(--quiet-bg); padding: 0.1em 0.25em; }
+.lesson pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.lesson pre code { background: transparent; padding: 0; }
+:root[data-reading-face="serif"] .lesson { font-family: Georgia, serif; }
 .references { margin-top: 2rem; border-top: 1px solid var(--line); }
 .site-footer { border-top: 1px solid var(--line); padding-block: 1.25rem; margin-top: 3rem; font-size: 0.9rem; }
 
@@ -71,6 +93,7 @@ li + li { margin-top: 0.25rem; }
 
 .lesson-practice > section { margin-block-start: 2.5rem; scroll-margin-top: 1rem; }
 .button-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-block: 0.75rem; }
+button, select, .button { min-width: min(44px, 100%); max-width: 100%; }
 button, select { min-height: 44px; padding: 0.45rem 0.65rem; border: 1px solid var(--accent); border-radius: 0.35rem; }
 button { background: var(--paper); color: var(--accent); font-weight: 650; cursor: pointer; text-align: left; }
 button:not(:disabled):hover { background: var(--quiet-bg); }
@@ -160,6 +183,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 #lesson-focus-toggle { margin-block-start: 0.75rem; }
 .lesson-focus { display: block; }
 .lesson-focus > aside { display: none; }
+:root[data-reading-size="200"] .lesson-layout { grid-template-columns: minmax(0, 1fr); }
+.lesson-mobile a { min-width: min(44px, 100%); }
 .lesson-mobile { display: none; }
 .lesson-sheet { position: fixed; inset: auto 0 0; width: 100%; max-width: 100%; max-height: min(85dvh, 38rem); margin: 0 auto; overflow-y: auto; box-sizing: border-box; padding: 1rem max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); border: 1px solid var(--line); border-radius: 0.75rem 0.75rem 0 0; color: var(--ink); background: var(--paper); }
 .lesson-sheet::backdrop { background: rgb(0 0 0 / 55%); }
@@ -170,7 +195,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
   .lesson-outline, .lesson-toolbox { padding-block: 0.75rem; border-block: 1px solid var(--line); }
   .lesson-outline details { border-top: 0; }
   .lesson-outline details[open] ol { display: flex; flex-wrap: wrap; column-gap: 1.5rem; }
-  .lesson-mobile { display: flex; justify-content: space-around; position: sticky; z-index: 5; bottom: 0; margin-top: 1rem; background: var(--paper); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+  .lesson-mobile { display: flex; flex-wrap: wrap; justify-content: space-around; position: sticky; z-index: 5; bottom: 0; margin-top: 1rem; background: var(--paper); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
   .lesson-mobile a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 0.5rem; }
   .lesson-focus > aside { display: block; }
   .lesson-layout.has-lesson-sheet > aside { display: none; }
