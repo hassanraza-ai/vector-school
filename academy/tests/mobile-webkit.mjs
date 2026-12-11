@@ -89,6 +89,21 @@ try {
     assert.equal(bytes.readUInt32LE(), 0x04034b50, `${filename} is available offline`);
   }
 
+  await page.goto(new URL("labs/", preview.home).href);
+  await page.getByRole("link", { name: "Tensor Explorer" }).tap();
+  await page.getByRole("heading", { name: "Tensor Explorer" }).waitFor();
+  const tensor = page.getByRole("form", { name: "Inspect a tensor position" });
+  await tensor.getByRole("combobox", { name: "Image index" }).selectOption("1");
+  await tensor.getByRole("combobox", { name: "Row index" }).selectOption("1");
+  await tensor.getByRole("combobox", { name: "Column index" }).selectOption("2");
+  await tensor.getByText("batch[1, 1, 2] = 5. Across images: [7, 5].", { exact: true }).waitFor();
+  assert.equal(await page.locator("table[data-image='1'] [data-selected]").textContent(), "5");
+  await tensor.getByRole("button", { name: "Reset indices" }).tap();
+  await tensor.getByText("batch[0, 0, 0] = 2. Across images: [2, 4].", { exact: true }).waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "the tensor tables fit the mobile viewport");
+  await page.getByText("Show the application answer", { exact: true }).tap();
+  await page.getByText("[9, 1, 2]", { exact: true }).waitFor();
+
   assert.deepEqual(errors, []);
   console.log(`WebKit ${browser.version()} · emulated iPhone 13 · local search, mobile reflow, dialog, 2D fallback, progress export, offline mastery, and offline exercise passed.`);
 } finally {

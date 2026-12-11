@@ -29,3 +29,12 @@ The scene bundle loads on request. The loading area shows the experiment goal an
 For the pilot, record whether the learner chose a scene, changed the intended variable, explained the result, completed a transfer item, or needed the fallback. Record the reason for fallback when observable. The preview runs the activity without sending experiment events to a service. Follow the [pilot guide](PILOT.md) for sharing and retention.
 
 Keep independent accuracy, instructional, accessibility, and device-performance sign-offs as separate entries for each lab. Record the reviewer and date alongside the accepted commit. Use the same objective and transfer criteria across both views.
+
+## Tensor Explorer candidate
+
+Prerequisite: read an indexed row and column in a table. The observable goal is to name the three axes of a batch of grayscale images and predict whether an indexing expression selects one pixel, a single image, or a reading from every image. Use zero-based indices and the order image, row, column throughout. The practice batch contains two images with three rows and four columns each.
+
+- Start and reset at image 0, row 0, column 0. Offer native selects for images 0–1, rows 0–2, and columns 0–3. Show the selected position, its value, and the values at the same position in both images. Keep the source tables available without script, and announce changes through one status element.
+- Ask the learner to predict which coordinate stays fixed when changing the image. Then ask for a fresh pixel and a batch-wide reading at a new position. A successful explanation names the unchanged row and column and identifies which axis a colon keeps.
+- In a 3D comparison, use two offset planes with the same labeled grids and numeric values as the tables. Highlight the selected cell and align the corresponding positions across planes. Keep navigation and scoring available outside the scene. Reuse on-demand rendering, the three existing pixel-ratio caps, and the equivalent table on graphics failure.
+- Review whether the spatial view helps learners preserve the coordinate order on a fresh example. Apply the same answer and explanation criteria to both views. Keep study counts local and use the existing learning-event allowlist if the candidate becomes a curriculum lab. Record accuracy, pedagogy, accessibility, and performance reviews before accepting a new scene.

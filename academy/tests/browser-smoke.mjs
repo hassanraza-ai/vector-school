@@ -136,7 +136,7 @@ try {
   await staticPage.goto(new URL("labs/", home).href);
   const catalog = staticPage.getByRole("main");
   await catalog.getByRole("heading", { name: "Interactive labs", exact: true }).waitFor();
-  assert.equal(await catalog.locator("h3 a").count(), 5);
+  assert.equal(await catalog.locator("h3 a").count(), 6);
   await catalog.getByText("Follow the contour map and compare positions and losses in the step table.", { exact: true }).waitFor();
   for (const [title, readout] of [
     ["Neural Network Builder", "Forward pass readout"],
@@ -154,6 +154,12 @@ try {
     assert.equal(await lab.getByRole("link", { name: "Go to the application check" }).getAttribute("href"), "#application");
     await staticPage.goBack();
   }
+  await catalog.getByRole("link", { name: "Tensor Explorer" }).click();
+  await staticPage.getByRole("table", { name: "Image 0" }).waitFor();
+  await staticPage.getByRole("table", { name: "Image 1" }).waitFor();
+  assert.equal(await staticPage.getByRole("form", { name: "Inspect a tensor position" }).isVisible(), false);
+  await staticPage.getByText("Show the application answer", { exact: true }).press("Enter");
+  await staticPage.getByText("[9, 1, 2]", { exact: true }).waitFor();
   for (const [path, title, starter] of [
     ["ai-use-case-audit", "Audit an AI use case", "ai-use-case-audit.md"],
     ["ml-service", "Build and evaluate a small ML service", "ml-service-starter.zip"],

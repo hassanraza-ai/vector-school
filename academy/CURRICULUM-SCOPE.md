@@ -48,7 +48,7 @@ This working sequence is for practitioners who can already fit a baseline, make 
 
 | Module | Learner evidence | Failure to investigate |
 |---|---|---|
-| Tensors and forward passes | Trace dimensions, connect a tensor operation to the forward pass, and verify a small result by hand. | Broadcasting along an unintended axis. |
+| Tensors and forward passes | [Trace a pixel and a slice by hand](src/pages/tensor-explorer.astro), then connect a tensor operation to the forward pass. | Swapping image, row, and column axes or broadcasting along an unintended axis. |
 | Autodiff and training loops | Reproduce one update and explain the effect of changing the learning rate with a fixed start. | Accumulating gradients across steps or changing several controls together. |
 | Validation and regularization | Compare learning curves and test a single regularization change using the same split and baseline. | Checking the held-out set to choose settings. |
 | Convolution and image evaluation | Fit a CPU-sized image classifier, check errors by slice, and preserve dependent examples in the split. | Leaking near duplicates or reporting an average that hides a failure slice. |

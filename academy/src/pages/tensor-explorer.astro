@@ -1,0 +1,118 @@
+---
+import Layout from "../components/Layout.astro";
+import { academyUrl } from "../lib/routes";
+
+const images = [
+  [[2, 5, 1, 4], [8, 3, 7, 2], [4, 6, 0, 3]],
+  [[4, 9, 0, 8], [6, 1, 5, 2], [3, 7, 4, 1]],
+];
+const axes = [
+  { name: "image", size: images.length },
+  { name: "row", size: images[0].length },
+  { name: "column", size: images[0][0].length },
+];
+const columns = images[0][0].map((_, index) => index);
+---
+
+<Layout title="Tensor Explorer" description="Trace a pixel and take a slice across a batch of grayscale images.">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href={academyUrl("labs")}>Interactive labs</a>
+    <span aria-current="page">Tensor Explorer</span>
+  </nav>
+  <header class="intro">
+    <h1>Tensor Explorer</h1>
+    <p class="lead">Find one pixel in a batch of grayscale images, then read that position across every image.</p>
+  </header>
+  <article class="lesson">
+    <h2>Read the three axes</h2>
+    <p>This batch has shape <code>({axes.map(axis => axis.size).join(", ")})</code>. It contains two images, each with three rows and four columns. Read its indices in the order image, row, column. In NumPy, indices start at zero. <a href="https://numpy.org/doc/2.2/user/basics.indexing.html#single-element-indexing">NumPy indexing reference</a></p>
+    <p><code>batch[0, 1, 2]</code> selects image 0, the second row, and the third column. The value is 7. Predict what happens when you change the image to 1 and keep the row and column fixed.</p>
+    <div id="tensor-experiment">
+      <form hidden aria-label="Inspect a tensor position">
+        <div class="button-row">
+          {axes.map(({ name, size }) => (
+            <label>
+              {name[0].toUpperCase() + name.slice(1)} index
+              <select name={name}>
+                {Array.from({ length: size }, (_, index) => <option value={index}>{index}</option>)}
+              </select>
+            </label>
+          ))}
+          <button type="button" data-reset>Reset indices</button>
+        </div>
+        <p role="status"></p>
+      </form>
+      <div class="path-grid">
+        {images.map((image, index) => (
+          <table data-image={index}>
+            <caption>Image {index}</caption>
+            <thead>
+              <tr>
+                <th scope="col">Row</th>
+                {columns.map(column => <th scope="col">Col {column}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {image.map((values, row) => (
+                <tr>
+                  <th scope="row">{row}</th>
+                  {values.map((value, column) => <td data-position={`${row},${column}`}>{value}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ))}
+      </div>
+    </div>
+    <details>
+      <summary>Check your prediction</summary>
+      <p><code>batch[1, 1, 2]</code> equals 5. Only the image changed. To keep every image at that row and column, write <code>batch[:, 1, 2]</code>. The colon spans the image axis, giving <code>[7, 5]</code>. <a href="https://numpy.org/doc/2.2/user/basics.indexing.html#slicing-and-striding">NumPy slicing reference</a></p>
+    </details>
+    <h2>Apply it to a new batch</h2>
+    <p>These are three 2 × 2 sensor images in order. Find the value at <code>sensors[2, 1, 0]</code>. Then use a slice to get the same row and column from all three images. Explain which index you replaced.</p>
+    <pre><code>{`Image 0   Image 1   Image 2
+  6  2      3  5      4  7
+  9  0      1  8      2  6`}</code></pre>
+    <details>
+      <summary>Show the application answer</summary>
+      <p><code>sensors[2, 1, 0]</code> equals 2. <code>sensors[:, 1, 0]</code> gives <code>[9, 1, 2]</code> by replacing the image index with a colon. Row 1 and column 0 stay fixed.</p>
+    </details>
+    <p><a href={`${academyUrl("projects")}#expansion-projects`}>Try the deep model evaluation starter</a></p>
+  </article>
+</Layout>
+
+<script>
+  const experiment = document.querySelector("#tensor-experiment");
+  const form = experiment?.querySelector("form");
+  const status = form?.querySelector('[role="status"]');
+  const tables = experiment?.querySelectorAll("table");
+
+  if (form && status && tables) {
+    const update = () => {
+      const indices = new FormData(form);
+      const image = Number(indices.get("image"));
+      const row = Number(indices.get("row"));
+      const column = Number(indices.get("column"));
+      const cells = Array.from(tables, table => table.querySelector<HTMLElement>(`[data-position="${row},${column}"]`)!);
+      experiment?.querySelector("[data-selected]")?.removeAttribute("data-selected");
+      cells[image].dataset.selected = "";
+      const values = cells.map(cell => cell.textContent);
+      status.textContent = `batch[${image}, ${row}, ${column}] = ${values[image]}. Across images: [${values.join(", ")}].`;
+    };
+    form.hidden = false;
+    update();
+    form.addEventListener("change", update);
+    form.querySelector("[data-reset]")?.addEventListener("click", () => {
+      form.reset();
+      update();
+    });
+  }
+</script>
+
+<style>
+  [data-selected] {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+    font-weight: bold;
+  }
+</style>

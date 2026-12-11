@@ -18,7 +18,7 @@ const entries = paths.sort((a, b) => a.data.order - b.data.order).map(path => ({
 <Layout title="Interactive labs" description="Find a short AI experiment with 2D and 3D views and a shared application check.">
   <header class="intro">
     <h1>Interactive labs</h1>
-    <p class="lead">Predict a result, change one setting, and explain what the numbers show. Each lab starts in 2D and offers an optional 3D view.</p>
+    <p class="lead">Predict a result, change one setting, and explain what the numbers show. The launch labs start in 2D and offer an optional 3D view.</p>
   </header>
   <article class="lesson">
     {entries.map(({ path, labs }) => (
@@ -35,5 +35,14 @@ const entries = paths.sort((a, b) => a.data.order - b.data.order).map(path => ({
         </ul>
       </section>
     ))}
+    <section aria-labelledby="upcoming-labs">
+      <h2 id="upcoming-labs">Practice for upcoming paths</h2>
+      <ul>
+        <li>
+          <h3><a href={academyUrl("tensor-explorer")}>Tensor Explorer</a></h3>
+          <p>Read a pixel and a slice from a batch of grayscale images using labeled tables.</p>
+        </li>
+      </ul>
+    </section>
   </article>
 </Layout>
