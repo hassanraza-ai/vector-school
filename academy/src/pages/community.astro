@@ -1,0 +1,41 @@
+---
+import Layout from "../components/Layout.astro";
+import { academyIssue } from "../lib/issues";
+import { academyUrl } from "../lib/routes";
+
+const issues = [
+  {
+    title: "Correct a lesson or source link",
+    description: "Include the lesson and version, the claim or link you checked, and the evidence that supports a correction.",
+    href: academyIssue("content", "Academy content correction", {}, "## Lesson and version\n\n## What needs correction?\n\n## Evidence\n"),
+  },
+  {
+    title: "Report an accessibility or lab barrier",
+    description: "Include the task, page, browser, and point where progress stopped. Include your assistive technology if relevant.",
+    href: academyIssue("accessibility", "Academy accessibility or lab barrier", {}, "## Page and task\n\n## Browser and device\n\n## What stopped you?\n"),
+  },
+  {
+    title: "Propose a lesson, lab, or translation",
+    description: "Name the learning outcome, a task learners could complete, and a source or reviewer who could check it.",
+    href: academyIssue("proposal", "Academy content proposal", {}, "## Path, module, or language\n\n## Learning outcome and work to assess\n\n## Sources and review\n"),
+  },
+];
+---
+
+<Layout title="Community and feedback" description="Ask for help, suggest corrections, and share project work safely.">
+  <header class="intro">
+    <h1>Community and feedback</h1>
+    <p class="lead">Find help with the curriculum and share evidence that can improve it.</p>
+  </header>
+  <article class="lesson">
+    <h2>Report a curriculum issue</h2>
+    <p>These GitHub reports are public. Use fictional examples or information you have permission to share.</p>
+    <ul>{issues.map(issue => (
+      <li><a href={issue.href}>{issue.title}</a><p>{issue.description}</p></li>
+    ))}</ul>
+    <h2>Share a capstone</h2>
+    <p>Private self-assessment is available on each project. If you choose to share work, use the link in the <a href={academyUrl("projects")}>capstone brief</a> and state whether you want it considered for a showcase. Keep learner records, credentials, and private data out of public work.</p>
+    <h2>Report a conduct or privacy concern</h2>
+    <p>Use <a href="https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam">GitHub’s private reporting controls</a> for harassment, spam, or exposed personal information. Include the URL and a short account in the private report. Critique evidence and work respectfully and ask before sharing someone else’s materials.</p>
+  </article>
+</Layout>

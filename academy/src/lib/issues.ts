@@ -1,5 +1,5 @@
 export function academyIssue(
-  form: "content" | "project",
+  form: "content" | "project" | "accessibility" | "proposal",
   title: string,
   fields: Record<string, string>,
   draft: string,
