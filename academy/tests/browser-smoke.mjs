@@ -1081,6 +1081,37 @@ try {
   }
   assert.deepEqual(masteryEvidence[0], masteryEvidence[1], "Independent 2D and 3D sessions record equivalent lesson mastery and next review.");
 
+  const objectiveContext = await browser.newContext();
+  try {
+    const objectivePage = await objectiveContext.newPage();
+    const evidence = objectivePage.locator("#lesson-evidence");
+    const saddle = evidence.locator("#objective-recognize-a-saddle");
+    await objectivePage.goto(lesson);
+    await evidence.getByText("What counts as evidence", { exact: true }).click();
+    await saddle.getByText("Recall evidence needed · Application evidence needed.", { exact: true }).waitFor();
+    await saddle.getByRole("link", { name: "Check recall", exact: true }).click();
+    assert.equal(new URL(objectivePage.url()).hash, "#retrieval");
+    const recallQuestion = objectivePage.locator("#retrieval");
+    await recallQuestion.getByLabel("The point is stationary, and its type is still unknown.", { exact: true }).check();
+    await recallQuestion.getByRole("button", { name: "Check my answer" }).click();
+    await evidence.getByText("What counts as evidence", { exact: true }).click();
+    await saddle.getByText("Recall evidence recorded · Application evidence needed.", { exact: true }).waitFor();
+    await saddle.getByRole("link", { name: "Check application", exact: true }).press("Enter");
+    assert.equal(new URL(objectivePage.url()).hash, "#application");
+    const applicationQuestion = objectivePage.locator("#application");
+    await applicationQuestion.getByLabel("The point is a saddle and a small change along y can lower loss.", { exact: true }).check();
+    await applicationQuestion.getByRole("button", { name: "Check my answer" }).click();
+    await evidence.getByText("What counts as evidence", { exact: true }).click();
+    await saddle.getByText("Recall evidence recorded · Application evidence recorded.", { exact: true }).waitFor();
+    const divergence = evidence.locator("#objective-diagnose-divergence");
+    await divergence.getByText("Recall evidence needed · Application evidence needed.", { exact: true }).waitFor();
+    await objectivePage.reload();
+    await evidence.getByText("What counts as evidence", { exact: true }).click();
+    await saddle.getByText("Recall evidence recorded · Application evidence recorded.", { exact: true }).waitFor();
+  } finally {
+    await objectiveContext.close();
+  }
+
   const numericContext = await browser.newContext();
   const numeric = await numericContext.newPage();
   await numeric.goto(new URL("#application", lesson).href);

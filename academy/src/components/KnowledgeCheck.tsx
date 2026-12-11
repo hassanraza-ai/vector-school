@@ -8,9 +8,10 @@ interface Props {
   onHint?: (itemId: string) => void;
   singleAttempt?: boolean;
   concept?: string;
+  itemParameter?: "recall" | "apply";
 }
 
-export default function KnowledgeCheck({ questions, onAttempt, onHint, singleAttempt = false, concept }: Props) {
+export default function KnowledgeCheck({ questions, onAttempt, onHint, singleAttempt = false, concept, itemParameter }: Props) {
   const confidenceId = useId();
   const answerId = useId();
   const [ready, setReady] = useState(false);
@@ -28,7 +29,14 @@ export default function KnowledgeCheck({ questions, onAttempt, onHint, singleAtt
   const graded = checked ? gradeAnswer(question, answer) : undefined;
   const topic = question.concept ?? concept;
 
-  useEffect(() => { setReady(true); }, []);
+  useEffect(() => {
+    if (itemParameter) {
+      const requested = new URLSearchParams(window.location.search).get(itemParameter);
+      const match = questions.findIndex(question => question.id === requested);
+      if (match !== -1) setIndex(match);
+    }
+    setReady(true);
+  }, [itemParameter, questions]);
 
   useEffect(() => {
     if (pendingFocus.current === "prompt") prompt.current?.focus();

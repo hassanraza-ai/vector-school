@@ -99,6 +99,10 @@ export function validateObjectiveEvidence(
   const records = objectiveEvidence[id];
   if (!records || records.length !== objectives.length) throw new Error(`Lesson ${id} needs one evidence record per objective.`);
   if (new Set(records.map(record => record.objective)).size !== records.length) throw new Error(`Lesson ${id} repeats an objective ID.`);
+  if (new Set(records.map(record => record.recallItem)).size !== records.length ||
+    new Set(records.map(record => record.transferItem)).size !== records.length) {
+    throw new Error(`Lesson ${id} needs distinct recall and application evidence for each objective.`);
+  }
   for (const { objective, recallItem, transferItem, artifact, criterion, project } of records) {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(objective) || !artifact.trim() || !criterion.trim() ||
       !recallItems.includes(recallItem) || !transferItems.includes(transferItem)) {

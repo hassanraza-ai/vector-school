@@ -130,13 +130,13 @@ export default function LessonPractice({
         </form>
         {children}
       </section>
-      <section id="retrieval" aria-labelledby="retrieval-title">
+      <section id="retrieval" aria-labelledby="retrieval-title" tabIndex={-1}>
         <h2 id="retrieval-title">Retrieve the idea</h2>
-        <KnowledgeCheck questions={retrievalQuestions} concept={concept} onAttempt={attempt => rememberAttempt("retrieval", attempt)} />
+        <KnowledgeCheck questions={retrievalQuestions} concept={concept} itemParameter="recall" onAttempt={attempt => rememberAttempt("retrieval", attempt)} />
       </section>
       <section id="application" aria-labelledby="application-title" tabIndex={-1}>
         <h2 id="application-title">Apply it to a new example</h2>
-        <KnowledgeCheck questions={transferQuestions} concept={concept} onAttempt={attempt => rememberAttempt("application", attempt)}
+        <KnowledgeCheck questions={transferQuestions} concept={concept} itemParameter="apply" onAttempt={attempt => rememberAttempt("application", attempt)}
           onHint={itemId => recordStudyEvent({ name: "hint_used", lessonId, itemId })} />
       </section>
       <section id="reflection" aria-labelledby="reflection-title">

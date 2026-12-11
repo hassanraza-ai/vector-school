@@ -9,6 +9,7 @@ import { glossary } from "../../lib/glossary";
 import { assessments } from "../../lib/module-assessments";
 import { academyIssue } from "../../lib/issues";
 import { objectiveEvidence } from "../../lib/objective-evidence";
+import { practiceBank } from "../../lib/practice-bank";
 import { getSource } from "../../lib/source-register";
 
 export async function getStaticPaths() {
@@ -44,6 +45,8 @@ const correction = academyIssue(
 const prerequisites = (await Promise.all(data.priorLessons.map(reference => getEntry(reference)))).filter(entry => entry !== undefined);
 const terms = data.concepts.flatMap(id => Object.hasOwn(glossary, id) ? [{ id, ...glossary[id as keyof typeof glossary] }] : []);
 const evidence = objectiveEvidence[lesson.id];
+const bank = practiceBank[lesson.id];
+const multiObjective = evidence.length > 1;
 const evidenceProjects = new Map((await getCollection("projects", entry => entry.data.path.id === path.id)).map(entry => [entry.id, entry]));
 ---
 <Layout title={data.title} description={data.summary}>
@@ -95,10 +98,22 @@ const evidenceProjects = new Map((await getCollection("projects", entry => entry
       <summary>What counts as evidence</summary>
       <p>Use these criteria to check your practice. Recorded lesson mastery requires a correct recall and a correct application answer.</p>
       <ol>
-        {evidence.map(({ objective, artifact, criterion, project }, index) => (
-          <li id={`objective-${objective}`}>
-            <p><strong>{data.objectives[index]}</strong></p>
+        {evidence.map(({ objective, recallItem, transferItem, artifact, criterion, project }, index) => (
+          <li
+            id={`objective-${objective}`}
+            data-objective-recall={(multiObjective ? [recallItem] : bank.retrievalQuestions.map(item => item.id)).join(",")}
+            data-objective-application={(multiObjective ? [transferItem] : bank.transferQuestions.map(item => item.id)).join(",")}
+          >
+            <p><strong id={`objective-title-${objective}`}>{data.objectives[index]}</strong></p>
             <p>{artifact} {criterion}</p>
+            <p class="muted" data-objective-progress hidden></p>
+            {multiObjective && (
+              <p>
+                <a href={`?recall=${recallItem}#retrieval`} aria-describedby={`objective-title-${objective}`}>Check recall</a>
+                {" · "}
+                <a href={`?apply=${transferItem}#application`} aria-describedby={`objective-title-${objective}`}>Check application</a>
+              </p>
+            )}
             {project && (
               <p><a href={`${academyUrl(`projects/${project.project}`)}#criterion-${project.criterion}`}>
                 {evidenceProjects.get(project.project)?.data.rubric.find(item => item.id === project.criterion)?.criterion} in the capstone
@@ -162,11 +177,35 @@ const evidenceProjects = new Map((await getCollection("projects", entry => entry
   </dialog>
   <script>
     import { recordStudyEvent } from "../../lib/study-log";
+    import { progressChange, readProgress } from "../../lib/progress";
+    import { lessonEvidence } from "../../lib/progress-model";
 
     const studyLesson = document.querySelector<HTMLElement>("[data-study-lesson]");
     if (studyLesson?.dataset.studyLesson && studyLesson.dataset.studyPath) {
       recordStudyEvent({ name: "lesson_started", lessonId: studyLesson.dataset.studyLesson, pathId: studyLesson.dataset.studyPath });
     }
+
+    async function showObjectiveEvidence() {
+      const id = studyLesson?.dataset.studyLesson;
+      if (!id) return;
+      const progress = await readProgress().catch(() => undefined);
+      for (const row of document.querySelectorAll<HTMLElement>("[data-objective-recall]")) {
+        const status = row.querySelector<HTMLElement>("[data-objective-progress]");
+        if (!status) continue;
+        status.hidden = !progress;
+        if (!progress) continue;
+        const evidence = lessonEvidence(
+          progress.lessons[id],
+          (row.dataset.objectiveRecall ?? "").split(","),
+          (row.dataset.objectiveApplication ?? "").split(","),
+        );
+        status.textContent = `Recall evidence ${evidence.recallPassed ? "recorded" : "needed"} · Application evidence ${evidence.applicationPassed ? "recorded" : "needed"}.`;
+      }
+    }
+
+    void showObjectiveEvidence();
+    window.addEventListener(progressChange, showObjectiveEvidence);
+    window.addEventListener("pageshow", event => { if (event.persisted) void showObjectiveEvidence(); });
     const toggle = document.querySelector<HTMLButtonElement>("#lesson-focus-toggle");
     const layout = document.querySelector(".lesson-layout");
     if (toggle && layout) {
