@@ -51,6 +51,27 @@ Deduplicate repeated page visits and attempts using the participant code and con
 
 The draft targets are hypotheses. For each path report the number invited, started, completed, and matched, the paired score results, the application criterion and how many met it, and the count interested in returning. Use a separate row for both delayed checks. Name the learning or accessibility issue behind each planned correction and identify which checks will show whether it improved. [Draft analytics and efficacy plan](../ai-academy-plan/11-analytics-and-efficacy.md)
 
+### Report the draft targets
+
+Add `--tallies facilitator-tally.json` to the report command to include the aggregate counts from the facilitator’s roster. Use `foundations` and `engineer` as path keys. Count the eligible units from the metric table, record how many outcomes were observed, and count successes among those observed. Leave unmeasured fields out. The script compares a result with the draft target when every eligible outcome was observed and labels partial results with their observed denominator.
+
+```json
+{
+  "foundations": {
+    "metrics": {
+      "activation": { "successes": 3, "observed": 5, "eligible": 5 },
+      "return_7_day": { "successes": 2, "observed": 3, "eligible": 5 }
+    },
+    "calibration": {
+      "early": { "2": { "correct": 2, "attempts": 3 } },
+      "later": { "2": { "correct": 3, "attempts": 4 } }
+    }
+  }
+}
+```
+
+The example uses fictional counts. Use `activation`, `lesson_completion`, `module_mastery`, `return_7_day`, `return_30_day`, `project_submission`, and `review_adherence` for the metrics above. Calibration compares first attempts on equivalent early and later sets by confidence level and reports the counts beside accuracy. Use levels 1–3 for “I’m guessing,” “Somewhat sure,” and “Very sure.” Assess whether the pattern improved in light of the sample sizes.
+
 ### Optional study counts
 
 Learners can opt in on Privacy and progress and share the resulting download separately. Use it for descriptive counts such as which item IDs drew incorrect answers, how often participants opened the available hint, and where a graphics fallback appeared. Quiz confidence zero means the learner skipped the confidence question. A path choice, lesson visit, or opened GitHub draft may repeat. Count published submissions from the facilitator roster, and verify lesson and application criteria from the work learners share. Use the roster to establish eligible learners, timing, first attempts, and returns.

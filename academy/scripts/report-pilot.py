@@ -9,6 +9,15 @@ from statistics import mean, stdev
 PATHS = {"foundations", "engineer"}
 POSSIBLE = 3
 FOLLOWUP_WINDOWS = {"day7": (7, 13), "day30": (30, 37)}
+TARGETS = {
+    "activation": 60,
+    "lesson_completion": 70,
+    "module_mastery": 50,
+    "return_7_day": 30,
+    "return_30_day": 15,
+    "project_submission": 20,
+    "review_adherence": 40,
+}
 
 
 def parse_report(document):
@@ -71,20 +80,99 @@ def summarize_path(records):
     return {**result, "followups": followup_results}
 
 
+def tally_metrics(tallies):
+    if not isinstance(tallies, dict) or not tallies.keys() <= TARGETS.keys():
+        raise ValueError("Use the published metric names in the facilitator tally.")
+    output = {}
+    for metric, target in TARGETS.items():
+        count = tallies.get(metric)
+        if count is None:
+            output[metric] = {"status": "unmeasured", "target_percent": target}
+            continue
+        keys = {"successes", "observed", "eligible"}
+        if not isinstance(count, dict) or count.keys() != keys or any(type(count[key]) is not int for key in keys):
+            raise ValueError(f"{metric} needs integer successes, observed, and eligible counts.")
+        successes, observed, eligible = (count[key] for key in ("successes", "observed", "eligible"))
+        if not 0 <= successes <= observed <= eligible:
+            raise ValueError(f"{metric} needs 0 ≤ successes ≤ observed ≤ eligible.")
+        if observed == 0:
+            status = "unmeasured"
+        elif observed < eligible:
+            status = "partial"
+        else:
+            status = "above_target" if 100 * successes > target * eligible else "at_or_below_target"
+        output[metric] = {
+            **count,
+            "observed_percent": round(100 * successes / observed, 1) if observed else None,
+            "target_percent": target,
+            "status": status,
+        }
+    return output
+
+
+def tally_calibration(forms):
+    if not isinstance(forms, dict) or not forms.keys() <= {"early", "later"}:
+        raise ValueError("Use early and later equivalent sets for calibration.")
+    output = {}
+    for phase, levels in forms.items():
+        if not isinstance(levels, dict) or not levels.keys() <= {"1", "2", "3"}:
+            raise ValueError(f"{phase} calibration needs confidence levels 1–3.")
+        output[phase] = {}
+        for level, counts in levels.items():
+            if (
+                not isinstance(counts, dict) or counts.keys() != {"correct", "attempts"}
+                or any(type(counts[key]) is not int for key in ("correct", "attempts"))
+                or not 0 <= counts["correct"] <= counts["attempts"]
+            ):
+                raise ValueError(f"{phase} confidence {level} needs valid correct and attempt counts.")
+            output[phase][level] = {
+                **counts,
+                "accuracy_percent": round(100 * counts["correct"] / counts["attempts"], 1) if counts["attempts"] else None,
+            }
+    return output
+
+
+def read_tallies(document):
+    if not isinstance(document, dict) or not document.keys() <= PATHS:
+        raise ValueError("Use the two pilot path IDs in the facilitator tally.")
+    output = {}
+    for path, data in document.items():
+        if not isinstance(data, dict) or not data.keys() <= {"metrics", "calibration"}:
+            raise ValueError(f"{path} tally accepts metrics and calibration only.")
+        output[path] = {
+            "metrics": tally_metrics(data.get("metrics", {})),
+            "calibration": tally_calibration(data.get("calibration", {})),
+        }
+    return output
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
+    parser.add_argument("--tallies", type=Path, help="Optional aggregate facilitator tallies by path.")
     options = parser.parse_args()
     if not options.folder.is_dir():
         parser.error("Provide a directory containing the paired reports.")
     grouped = defaultdict(list)
     for filename in sorted(options.folder.glob("*.json")):
+        if options.tallies and filename.resolve() == options.tallies.resolve():
+            continue
         try:
             path, record = parse_report(json.loads(filename.read_text()))
         except (OSError, ValueError) as error:
             parser.error(f"Invalid report {filename.name}: {error}")
         grouped[path].append(record)
-    print(json.dumps({path: summarize_path(records) for path, records in sorted(grouped.items())}, indent=2))
+    summary = {path: summarize_path(records) for path, records in sorted(grouped.items())}
+    if options.tallies:
+        try:
+            tallies = read_tallies(json.loads(options.tallies.read_text()))
+        except (OSError, ValueError) as error:
+            parser.error(f"Invalid facilitator tally: {error}")
+        for path in sorted(summary.keys() | tallies.keys()):
+            summary.setdefault(path, {"matched_pairs": 0}).update(
+                tallies.get(path, {"metrics": tally_metrics({}), "calibration": {}}),
+            )
+    print(json.dumps(summary, indent=2))
 
 
 if __name__ == "__main__":
