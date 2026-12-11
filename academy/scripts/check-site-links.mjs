@@ -1,5 +1,6 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import { createHash } from "node:crypto";
 import { base as pathPrefix, previewDirectory } from "./site-paths.mjs";
 
 const root = resolve(previewDirectory);
@@ -32,6 +33,15 @@ async function exists(filename) {
 for (const [filename, { html }] of pages) {
   const documentPath = filename.slice(root.length).replace(/\/index\.html$/, "/");
   const page = `${host}${documentPath}`;
+  const policy = html.match(/<meta http-equiv="content-security-policy" content="([^"]+)"/i)?.[1];
+  if (!policy) throw new Error(`${documentPath} is missing its content security policy.`);
+  for (const [, tag, attributes, source] of html.matchAll(/<(script|style)\b([^>]*)>([\s\S]*?)<\/\1>/gi)) {
+    if (!source.trim() || /\bsrc=|\btype="application\/json"/.test(attributes)) continue;
+    const digest = createHash("sha256").update(source).digest("base64");
+    if (!policy.includes(`'sha256-${digest}'`)) {
+      throw new Error(`${documentPath} contains an inline ${tag} missing from its content security policy.`);
+    }
+  }
   for (const match of html.matchAll(/\b(?:href|src|component-url|renderer-url)="([^"]+)"/g)) {
     const href = match[1].replaceAll("&amp;", "&");
     const url = new URL(href, page);

@@ -1,5 +1,6 @@
 ---
 import DisplayPreferences from "./DisplayPreferences.astro";
+import EarlyScript from "./EarlyScript.astro";
 import ResumeLesson from "./ResumeLesson.astro";
 import TemporaryProgress from "./TemporaryProgress.astro";
 import { academyUrl, originalSchoolUrl } from "../lib/routes";
@@ -11,7 +12,18 @@ interface Props {
 }
 const { title, description } = Astro.props;
 const home = academyUrl();
-const offlineWorker = import.meta.env.PROD ? `${home}service-worker.js` : "";
+const readingPreferences = `
+  try {
+    const theme = localStorage.getItem("vector-school.academy.theme");
+    const spacing = localStorage.getItem("vector-school.academy.spacing");
+    const face = localStorage.getItem("vector-school.academy.reading-face");
+    const size = localStorage.getItem("vector-school.academy.reading-size");
+    if (["light", "dark", "contrast"].includes(theme)) document.documentElement.dataset.theme = theme;
+    if (spacing === "loose") document.documentElement.dataset.spacing = spacing;
+    if (face === "serif") document.documentElement.dataset.readingFace = face;
+    if (["125", "150", "200"].includes(size)) document.documentElement.dataset.readingSize = size;
+  } catch {}
+`;
 ---
 
 <!doctype html>
@@ -22,27 +34,11 @@ const offlineWorker = import.meta.env.PROD ? `${home}service-worker.js` : "";
     <meta name="description" content={description} />
     <meta name="theme-color" content="#f6f5ef" />
     <title>{title} · Vector School</title>
-    <script is:inline>
-      try {
-        const theme = localStorage.getItem("vector-school.academy.theme");
-        const spacing = localStorage.getItem("vector-school.academy.spacing");
-        const face = localStorage.getItem("vector-school.academy.reading-face");
-        const size = localStorage.getItem("vector-school.academy.reading-size");
-        if (["light", "dark", "contrast"].includes(theme)) document.documentElement.dataset.theme = theme;
-        if (spacing === "loose") document.documentElement.dataset.spacing = spacing;
-        if (face === "serif") document.documentElement.dataset.readingFace = face;
-        if (["125", "150", "200"].includes(size)) document.documentElement.dataset.readingSize = size;
-      } catch {}
-    </script>
-    {offlineWorker && (
+    <EarlyScript source={readingPreferences} />
+    {import.meta.env.PROD && (
       <>
         <link rel="manifest" href={`${home}app.webmanifest`} />
         <link rel="icon" href={`${home}icon.svg`} type="image/svg+xml" />
-        <script define:vars={{ offlineWorker }}>
-          window.addEventListener("load", () => {
-            if ("serviceWorker" in navigator) navigator.serviceWorker.register(offlineWorker).catch(() => {});
-          });
-        </script>
       </>
     )}
   </head>
@@ -74,6 +70,14 @@ const offlineWorker = import.meta.env.PROD ? `${home}service-worker.js` : "";
       <DisplayPreferences />
     </footer>
     <script>
+      import { academyUrl } from "../lib/routes";
+
+      if (import.meta.env.PROD && "serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register(`${academyUrl()}service-worker.js`).catch(() => {});
+        });
+      }
+
       document.addEventListener("keydown", event => {
         if (event.key.toLowerCase() !== "k" || !(event.ctrlKey || event.metaKey) || event.altKey || event.defaultPrevented) return;
         if (event.target instanceof HTMLElement && event.target.closest("input, textarea, select, [contenteditable]")) return;

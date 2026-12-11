@@ -1,0 +1,11 @@
+---
+import { createHash } from "node:crypto";
+
+interface Props {
+  source: string;
+}
+const { source } = Astro.props;
+Astro.csp?.insertScriptHash(`sha256-${createHash("sha256").update(source).digest("base64")}`);
+---
+
+<script is:inline set:html={source}></script>

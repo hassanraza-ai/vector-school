@@ -40,6 +40,7 @@ body { overflow-wrap: anywhere; }
 .site-header nav { min-width: 0; display: flex; gap: 1rem; flex-wrap: wrap; }
 .site-header a { display: inline-flex; min-height: 44px; align-items: center; }
 a { color: var(--accent); text-underline-offset: 0.2em; text-decoration: underline; }
+.source-citation a { scroll-margin-top: 4rem; }
 a:hover { color: var(--ink); }
 .brand { color: var(--ink); font-weight: 800; text-decoration: none; gap: 0.25em; }
 .brand span { font-weight: 500; }

@@ -22,7 +22,12 @@ try {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   const lesson = new URL("lessons/gradient-descent/", preview.home);
-  await page.goto(lesson.href);
+  await page.goto(new URL("search/", preview.home).href);
+  const search = page.getByRole("searchbox", { name: "Search the academy" });
+  await page.locator("astro-island:not([ssr])").filter({ has: search }).waitFor();
+  await search.fill("objective");
+  await page.getByRole("button", { name: "Search", exact: true }).tap();
+  await page.locator(".search-results").getByRole("link", { name: "Diagnose gradient descent", exact: true }).tap();
   await page.getByRole("heading", { name: "Diagnose gradient descent", exact: true }).waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "the mobile lesson fits its viewport");
 
@@ -59,7 +64,7 @@ try {
   await page.locator("#retrieval").getByRole("button", { name: "Check my answer" }).tap();
   await page.getByText("Lesson mastery earned.", { exact: false }).waitFor();
   assert.deepEqual(errors, []);
-  console.log(`WebKit ${browser.version()} · emulated iPhone 13 · mobile reflow, dialog, 2D fallback, progress export, and offline mastery passed.`);
+  console.log(`WebKit ${browser.version()} · emulated iPhone 13 · local search, mobile reflow, dialog, 2D fallback, progress export, and offline mastery passed.`);
 } finally {
   await browser?.close();
   await preview.close();

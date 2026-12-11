@@ -3,6 +3,7 @@ import { getCollection, getEntry, render } from "astro:content";
 import Layout from "../../components/Layout.astro";
 import StatusBadge from "../../components/StatusBadge.astro";
 import CodeClipboard from "../../components/CodeClipboard.astro";
+import EarlyScript from "../../components/EarlyScript.astro";
 import LessonNotes from "../../components/LessonNotes";
 import { academyUrl } from "../../lib/routes";
 import { glossary } from "../../lib/glossary";
@@ -49,13 +50,14 @@ const bank = practiceBank[lesson.id];
 const multiObjective = evidence.length > 1;
 const labItems = data.lab && (multiObjective ? [data.lab.transferItem] : bank.transferQuestions.map(item => item.id));
 const evidenceProjects = new Map((await getCollection("projects", entry => entry.data.path.id === path.id)).map(entry => [entry.id, entry]));
+const lessonSheet = `
+  if (typeof HTMLDialogElement !== "undefined" && typeof HTMLDialogElement.prototype.showModal === "function") {
+    document.documentElement.dataset.lessonSheet = "";
+  }
+`;
 ---
 <Layout title={data.title} description={data.summary}>
-  <script is:inline>
-    if (typeof HTMLDialogElement !== "undefined" && typeof HTMLDialogElement.prototype.showModal === "function") {
-      document.documentElement.dataset.lessonSheet = "";
-    }
-  </script>
+  <EarlyScript source={lessonSheet} />
   <nav class="crumbs" aria-label="Breadcrumb">
     <a href={academyUrl("paths")}>Learning paths</a>
     <a href={academyUrl(`paths/${path.id}`)}>{path.data.title}</a>

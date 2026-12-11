@@ -8,6 +8,21 @@ export default defineConfig({
   output: "static",
   base,
   trailingSlash: "always",
+  security: {
+    csp: {
+      directives: [
+        "default-src 'self'",
+        "base-uri 'none'",
+        "form-action 'self'",
+        "frame-src 'none'",
+        "img-src 'self' data:",
+        "object-src 'none'",
+      ],
+      // Pagefind compiles its local WebAssembly index engine in the browser.
+      scriptDirective: { resources: ["'self'", "'wasm-unsafe-eval'"] },
+      styleDirective: { resources: ["'self'", { resource: "'unsafe-inline'", kind: "attribute" }] },
+    },
+  },
   integrations: [mdx(), react()],
   vite: {
     plugins: [

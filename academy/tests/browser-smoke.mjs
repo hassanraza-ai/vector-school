@@ -1,11 +1,10 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { createRequire } from "node:module";
+import axe from "axe-core";
 import { chromium } from "playwright";
 
 import { base, school, servePreview } from "./preview-server.mjs";
 
-const require = createRequire(import.meta.url);
 const fixture = new URL("fixtures/vector-school-progress-v1.json", import.meta.url);
 const preview = await servePreview();
 const home = preview.home;
@@ -14,7 +13,7 @@ const release = process.env.ACADEMY_RELEASE_BUILD === "1";
 
 async function assertAccessible(page, state) {
   if (!await page.evaluate(() => Boolean(window.axe))) {
-    await page.addScriptTag({ path: require.resolve("axe-core") });
+    await page.evaluate(axe.source);
   }
   const violations = await page.evaluate(async () => (await window.axe.run({
     runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"] },
@@ -634,7 +633,7 @@ try {
   assert.ok(await reader.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "lesson remains usable at double text size");
   await reader.getByRole("button", { name: "Step optimizer" }).press("Enter");
   await reader.getByText("Step 1 · x 1 · y 0 · loss 1", { exact: true }).waitFor();
-  await reader.addScriptTag({ path: require.resolve("axe-core") });
+  await reader.evaluate(axe.source);
   const darkContrast = await reader.evaluate(() => window.axe.run({ runOnly: ["color-contrast"] }));
   assert.deepEqual(darkContrast.violations.map(({ id }) => id), [], "dark theme contrast");
   await reader.getByText("Reading preferences", { exact: true }).click();
@@ -689,9 +688,19 @@ try {
   const page = await context.newPage();
   const requests = [];
   const browserErrors = [];
+  const policyViolations = [];
   page.on("request", request => requests.push(request.url()));
   page.on("pageerror", error => browserErrors.push(error.message));
+  await page.exposeFunction("recordPreviewPolicyViolation", violation => policyViolations.push(violation));
+  await page.addInitScript(() => document.addEventListener("securitypolicyviolation", event => {
+    void window.recordPreviewPolicyViolation({ directive: event.effectiveDirective, resource: event.blockedURI });
+  }));
   await page.goto(home);
+  const policy = await page.locator('head meta[http-equiv="content-security-policy" i]').getAttribute("content");
+  assert.match(policy, /script-src 'self' 'wasm-unsafe-eval'[^;]*'sha256-/);
+  assert.doesNotMatch(policy, /'unsafe-eval'|script-src [^;]*'unsafe-inline'/);
+  assert.match(policy, /object-src 'none'/);
+  assert.match(policy, /frame-src 'none'/);
   await page.keyboard.press("Control+k");
   const searchInput = page.getByRole("searchbox", { name: "Search the academy" });
   await page.locator("astro-island:not([ssr])").filter({ has: searchInput }).waitFor();
@@ -858,6 +867,7 @@ try {
   await page.getByText("Each measured loss is lower.", { exact: false }).waitFor();
   await context.setOffline(false);
   assert.deepEqual(browserErrors, []);
+  assert.deepEqual(policyViolations, [], "learning, search and offline study satisfy the academy content policy");
   await context.close();
   console.log("Recall, application, accessibility, and backup export passed.");
 
@@ -1180,7 +1190,7 @@ try {
   await finder.getByRole("button", { name: "Show my study plan" }).click();
   await ranked.first().getByRole("link", { name: "Machine Learning Engineer", exact: true }).waitFor();
   assert.equal(new URL(finder.url()).search, "");
-  await finder.addScriptTag({ path: require.resolve("axe-core") });
+  await finder.evaluate(axe.source);
   const finderViolations = await finder.evaluate(async () => (await window.axe.run({
     runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
   })).violations.map(({ id, impact }) => ({ id, impact })));
