@@ -832,7 +832,7 @@ try {
   const queuePage = await reviewContext.newPage();
   await queuePage.clock.setFixedTime(new Date(2027, 0, 12, 14));
   await queuePage.goto(new URL("progress/", home).href);
-  await queuePage.waitForFunction(() => Boolean(navigator.serviceWorker.controller), { timeout: 30000 });
+  await queuePage.waitForFunction(() => Boolean(navigator.serviceWorker.controller), undefined, { timeout: 30000 });
   const overdue = Object.fromEntries([
     ["gradient-descent", "2027-01-09"], ["sampling-gaps", "2027-01-10"], ["what-counts-as-ai", "2027-01-11"],
   ].map(([id, reviewDue]) => [id, { attempts: [], prediction: "", reflection: "", lastSection: "", lastAccessed: "", reviewDue }]));
@@ -850,6 +850,11 @@ try {
   assert.ok(await queuePage.evaluate(() => Boolean(navigator.serviceWorker.controller)));
   await reviewContext.setOffline(true);
   await queuePage.reload();
+  const cachedFont = await queuePage.evaluate(async () => {
+    const faces = await document.fonts.load('17px "Atkinson Hyperlegible"');
+    return faces.some(face => face.status === "loaded");
+  });
+  assert.ok(cachedFont, "The embedded reading font remains available offline.");
   await queuePage.getByRole("button", { name: "Resume review" }).click();
   await queuePage.getByRole("heading", { name: "Who is missing from the data?", exact: true }).waitFor();
   await queuePage.getByLabel("People who use the library but rarely go to the website.", { exact: true }).check();
