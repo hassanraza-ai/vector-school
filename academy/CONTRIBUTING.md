@@ -29,6 +29,7 @@ Run the build before testing search or offline access. Set `ACADEMY_RELEASE_BUIL
 - Give each interactive a keyboard path, output that can be read as data or text, and an alternative that preserves the same learning and assessment. Verify mobile reflow and reduced-motion behavior.
 - For a launch lab, add its title, objective ID, transfer item ID, and 2D alternative under `lab` in the lesson frontmatter. The lab catalog uses these fields. Keep the detailed controls and review checks in [the launch lab specifications](LAB-SPECS.md).
 - Add a `SourceCitation` after the claim it supports. Use the exact chapter, paper section, or documentation page when available. Give the link a descriptive label and add its [registered ID](src/lib/source-register.ts) and purpose to the lesson frontmatter. Original examples, graphics, and starter materials should have a clear license and provenance.
+- Use `LessonCallout` for a definition, an intuition that helps with practice, or a warning about a likely error. Keep any supporting citation in the callout. Use `EquationDetails` for optional MathML and supply a plain-language explanation.
 - Use preview status during development. Record a version, reviewers, and review date after accuracy, teaching quality, and accessibility have been reviewed.
 
 ## Report or review a change

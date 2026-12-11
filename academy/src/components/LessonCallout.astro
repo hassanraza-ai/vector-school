@@ -1,0 +1,17 @@
+---
+const labels = {
+  definition: "Definition",
+  intuition: "Intuition",
+  warning: "Warning",
+} as const;
+
+interface Props {
+  kind: keyof typeof labels;
+}
+
+const { kind } = Astro.props;
+---
+<div class="lesson-callout" data-kind={kind} role="note">
+  <p class="lesson-callout-label"><strong>{labels[kind]}</strong></p>
+  <slot />
+</div>

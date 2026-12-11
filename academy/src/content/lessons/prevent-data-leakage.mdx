@@ -13,11 +13,12 @@ estimatedMinutes: 20
 sources:
   - id: scikit-learn-pitfalls
     use: Describes inconsistent preprocessing and preventing leakage.
-version: 0.1.1
+version: 0.1.2
 status: preview
 ---
 
 import SourceCitation from "../../components/SourceCitation.astro";
+import LessonCallout from "../../components/LessonCallout.astro";
 import LessonPractice from "../../components/LessonPractice";
 import { leakageEvidence } from "../../lib/ml-questions";
 import { academyUrl } from "../../lib/routes";
@@ -42,7 +43,9 @@ A model can appear unusually accurate if it sees outcomes indirectly or if nearl
 
 Draw a line at decision time. For each proposed input, record when it first becomes available. Reserve batches that arrive later if the real deployment will make predictions on new batches. Keep dependent records together when they share a part, person, or session.
 
-Fit any learned transformation using the training data. Apply the fitted rule to held-out data without using it to estimate means, select columns, or set thresholds. <SourceCitation id="scikit-learn-pitfalls" label="scikit-learn on leakage" />
+<LessonCallout kind="warning">
+  <p>Fit any learned transformation using the training data. Apply the fitted rule to held-out data without using it to estimate means, select columns, or set thresholds. <SourceCitation id="scikit-learn-pitfalls" label="scikit-learn on leakage" /></p>
+</LessonCallout>
 
 ## Work through an inspection split
 

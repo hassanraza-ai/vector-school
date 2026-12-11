@@ -14,11 +14,12 @@ sources:
     use: Background on AI terminology and the relationship between AI and machine learning.
   - id: google-ml-generalization
     use: Defines generalization as performance on relevant unseen examples.
-version: 0.1.1
+version: 0.1.2
 status: preview
 ---
 
 import SourceCitation from "../../components/SourceCitation.astro";
+import LessonCallout from "../../components/LessonCallout.astro";
 import LessonPractice from "../../components/LessonPractice";
 import { aiSystems } from "../../lib/foundations-questions";
 
@@ -42,9 +43,12 @@ A vendor says its software uses AI to route service requests. Before judging the
 
 **Artificial intelligence** covers approaches to tasks such as planning, perception, language, and decision-making. A program that searches for a route through a network can fall within AI even when it uses supplied rules and costs.
 
-**Machine learning** fits a model or decision rule from examples or feedback. The fitted pattern then produces answers for new inputs. One product can combine learned parts and ordinary rules.
+<LessonCallout kind="definition">
+  <p><strong>Machine learning</strong> fits a model or decision rule from examples or feedback. The fitted pattern can then produce answers for new inputs.</p>
+  <p><strong>Deep learning</strong> is a branch of machine learning that uses neural networks with multiple processing layers. Layers learn successive representations of the input. <SourceCitation id="elements-of-ai-course" label="Elements of AI on related fields" /></p>
+</LessonCallout>
 
-**Deep learning** is a branch of machine learning that uses neural networks with multiple processing layers. Layers learn successive representations of the input. <SourceCitation id="elements-of-ai-course" label="Elements of AI on related fields" /> A trained model can still make mistakes, especially outside the conditions represented in training and evaluation. <SourceCitation id="google-ml-generalization" label="Google on generalization" />
+One product can combine learned parts and ordinary rules. A trained model can still make mistakes, especially outside the conditions represented in training and evaluation. <SourceCitation id="google-ml-generalization" label="Google on generalization" />
 
 ## Work through an example
 

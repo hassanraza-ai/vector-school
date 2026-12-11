@@ -122,6 +122,17 @@ try {
   const inlineCitation = staticPage.getByRole("link", { name: "Deep Learning, §4.3", exact: true });
   assert.equal(await inlineCitation.getAttribute("href"), "https://www.deeplearningbook.org/contents/numerical.html");
   assert.match(await inlineCitation.locator("xpath=ancestor::p").textContent(), /The multiplier is the learning rate/);
+  const intuition = staticPage.getByRole("note").filter({ hasText: "coordinates on a map" });
+  await intuition.getByText("Intuition", { exact: true }).waitFor();
+  for (const [path, label, citation] of [
+    ["what-counts-as-ai", "Definition", "Elements of AI on related fields"],
+    ["prevent-data-leakage", "Warning", "scikit-learn on leakage"],
+  ]) {
+    await staticPage.goto(new URL(`lessons/${path}/`, home).href);
+    const callout = staticPage.getByRole("note").filter({ hasText: label });
+    await callout.getByText(label, { exact: true }).waitFor();
+    assert.match(await callout.getByRole("link", { name: citation, exact: true }).getAttribute("href"), /^https:\/\//);
+  }
   await staticPage.goto(new URL("labs/", home).href);
   const catalog = staticPage.getByRole("main");
   await catalog.getByRole("heading", { name: "Interactive labs", exact: true }).waitFor();
