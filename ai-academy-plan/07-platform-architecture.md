@@ -249,6 +249,8 @@ Pyodide caveats:
 - Content Security Policy where feasible.
 - Dependabot for dependency updates.
 
+The [repository configuration](../.github/dependabot.yml) schedules monthly update checks for pnpm, the Python starter requirements, and GitHub Actions. The browser Python runtime uses a pinned release archive and checksum in the [runtime preparation script](../academy/scripts/prepare-python.mjs).
+
 ## 12. Testing
 
 | Type | Tool | Scope |
