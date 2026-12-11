@@ -39,6 +39,8 @@ Use the correction link on a lesson and include the version, the issue, and the 
 
 For launch review, use the lesson as rendered in the combined preview. Identify the lesson ID, version, and preview commit so a later reviewer can reproduce the result. Record findings against these checks.
 
+Open `content-review.json` under the academy’s base URL for a review inventory in path and lesson order. It gives the lesson version and review status, expected objective evidence, and direct links to the questions, cited claims, and lab. Include the preview commit when sharing the inventory with a reviewer.
+
 - Confirm claims and calculations against the cited sources. Check that each citation supports the nearby claim and that any examples or media have a documented source and reuse permission.
 - Try the prerequisite check, worked example, intermediate exercise, independent application, and reflection in order. Check that the application requires the stated skill and that feedback explains mistakes.
 - Run the supplied code or lab with the documented inputs. For a lab, use the 2D alternative and compare the readings and application evidence. Record what you observed and the device or browser used.

@@ -26,6 +26,18 @@ try {
   const missing = await page.goto(new URL("lessons/missing-preview-lesson/", home).href);
   assert.equal(missing.status(), 404);
   await page.getByRole("heading", { name: "Page unavailable", exact: true }).waitFor();
+  const review = await page.request.get(new URL("content-review.json", home).href);
+  assert.equal(review.status(), 200);
+  const packet = await review.json();
+  const lessonRows = packet.paths.flatMap(path => path.lessons);
+  const reviewLessons = new Map(lessonRows.map(row => [row.id, row]));
+  assert.equal(reviewLessons.size, lessonRows.length);
+  const descent = reviewLessons.get("gradient-descent");
+  assert.equal(descent.page, `${base}lessons/gradient-descent/`);
+  assert.equal(descent.lab, `${descent.page}#lesson-lab`);
+  assert.equal(descent.objectives.find(entry => entry.id === "recognize-a-saddle").application,
+    `${descent.page}?apply=gradient-transfer-2#application`);
+  assert.equal(descent.sources[0].claim, `${descent.page}#cite-deep-learning-numerical-computation`);
   await page.goto(new URL("search/", home).href);
   const search = page.getByRole("searchbox", { name: "Search the academy" });
   await page.locator("astro-island:not([ssr])").filter({ has: search }).waitFor();
