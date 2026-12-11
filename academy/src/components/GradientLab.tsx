@@ -53,7 +53,7 @@ export default function GradientLab() {
   }, [playing, stopped, current, surface, rate, momentum, slow]);
 
   return (
-    <LabFrame>
+    <LabFrame labId="gradient-descent">
       <p>Start in the convex bowl. Predict whether the loss will fall when you step at 0.25. Then change only the learning rate to 1.25 and compare the first two steps.</p>
       <div className="lab-controls lab-primary">
         <div>
@@ -65,9 +65,9 @@ export default function GradientLab() {
       </div>
       <p className="muted">Changing an experimental control starts a fresh run so you can compare results.</p>
       <div className="button-row">
-        <button type="button" onClick={advance} disabled={playing || stopped}>Step optimizer</button>
-        <button type="button" onClick={() => setPlaying(!playing)} disabled={stopped}>{playing && !stopped ? "Pause" : "Play"}</button>
-        <button type="button" onClick={() => reset()}>Reset run</button>
+        <button type="button" data-lab-control="step" onClick={advance} disabled={playing || stopped}>Step optimizer</button>
+        <button type="button" data-lab-control="playback" onClick={() => setPlaying(!playing)} disabled={stopped}>{playing && !stopped ? "Pause" : "Play"}</button>
+        <button type="button" data-lab-control="reset" onClick={() => reset()}>Reset run</button>
         <label className="inline-control"><input type="checkbox" checked={slow} onChange={event => setSlow(event.currentTarget.checked)} /> Slow playback</label>
       </div>
       <p className="lab-readout" role="status" aria-live={playing && !stopped ? "off" : "polite"}>
@@ -106,6 +106,7 @@ export default function GradientLab() {
         </div>
       </details>
       <LabViewport
+        labId="gradient-descent"
         map={<GradientPlot surface={surface} steps={steps} />}
         scene={camera => <GradientScene surface={surface} steps={steps} {...camera} />}
         description="Height represents loss on a logarithmic scale."

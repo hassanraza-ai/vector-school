@@ -5,11 +5,12 @@ import type { Attempt } from "../lib/progress-model";
 interface Props {
   questions: Question[];
   onAttempt: (attempt: Attempt) => void;
+  onHint?: (itemId: string) => void;
   singleAttempt?: boolean;
   concept?: string;
 }
 
-export default function KnowledgeCheck({ questions, onAttempt, singleAttempt = false, concept }: Props) {
+export default function KnowledgeCheck({ questions, onAttempt, onHint, singleAttempt = false, concept }: Props) {
   const confidenceId = useId();
   const answerId = useId();
   const [ready, setReady] = useState(false);
@@ -102,6 +103,12 @@ export default function KnowledgeCheck({ questions, onAttempt, singleAttempt = f
           </label>
         ))}
       </fieldset>
+      {question.format === "number" && onHint && !checked && (
+        <details key={question.id} onToggle={event => { if (event.currentTarget.open) onHint(question.id); }}>
+          <summary>Show a hint</summary>
+          <p>{question.hint}</p>
+        </details>
+      )}
       <div className="confidence">
         <label htmlFor={confidenceId}>Confidence (optional)</label>
         <select id={confidenceId} value={confidence} onChange={event => setConfidence(event.currentTarget.value)} disabled={!ready || checked}>

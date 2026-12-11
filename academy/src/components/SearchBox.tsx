@@ -1,6 +1,7 @@
 import { useState, type SubmitEvent } from "react";
 import { blendSearchResults, pagefindQuery, searchAlternatives } from "../lib/search-terms";
 import { academyUrl } from "../lib/routes";
+import { recordStudyEvent } from "../lib/study-log";
 
 type SearchResult = { url: string; excerpt: string; meta: { title?: string } };
 type SearchIndex = {
@@ -46,6 +47,7 @@ export default function SearchBox() {
         return address.origin === window.location.origin && address.pathname.startsWith(academyUrl());
       });
       setResults(linked);
+      recordStudyEvent({ name: "search_performed", resultCount: linked.length });
       if (linked.length === 0) setMessage("No matching lessons, glossary entries, or projects. Try another term.");
       else setMessage(`${linked.length === 12 ? "First " : ""}${linked.length} ${linked.length === 1 ? "result" : "results"}.`);
     } catch {

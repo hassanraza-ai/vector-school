@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { recordStudyEvent } from "../lib/study-log";
+import type { StudyLab } from "../lib/study-events";
 
-export default function LabFrame({ children }: { children: ReactNode }) {
+export default function LabFrame({ children, labId }: { children: ReactNode; labId: StudyLab }) {
   const frame = useRef<HTMLDivElement>(null);
+  const interacted = useRef(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const [enabled, setEnabled] = useState(false);
   const [full, setFull] = useState(false);
@@ -32,8 +35,20 @@ export default function LabFrame({ children }: { children: ReactNode }) {
     }
   }
 
+  function recordControl(control: "view" | "step" | "reset" | "playback" | "experiment") {
+    if (!interacted.current) {
+      recordStudyEvent({ name: "interactive_started", labId });
+      interacted.current = true;
+    }
+    recordStudyEvent({ name: "interactive_interaction", labId, control });
+  }
+
   return (
-    <div className="card lab" ref={frame}>
+    <div className="card lab" ref={frame} onChange={() => recordControl("experiment")} onClick={event => {
+      if (!(event.target instanceof Element)) return;
+      const control = event.target.closest("button")?.dataset.labControl;
+      if (control === "view" || control === "step" || control === "reset" || control === "playback") recordControl(control);
+    }}>
       <div className="lab-frame-content">
         {enabled && (
           <div className="lab-screen-controls">

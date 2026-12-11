@@ -66,6 +66,7 @@ export function reviewSchedule(lesson: LessonProgress) {
   let stage = 0;
   let reviewedOn: string | undefined;
   let count = 0;
+  let interval = 1;
   const reviews = lesson.attempts.filter(attempt => attempt.reviewDay || (attempt.correct && /-review-\d+$/.test(attempt.itemId)))
     .sort((a, b) => a.at.localeCompare(b.at));
 
@@ -75,11 +76,12 @@ export function reviewSchedule(lesson: LessonProgress) {
     reviewedOn = day;
     count++;
     stage = attempt.correct ? Math.min(stage + 1, reviewIntervals.length - 1) : Math.max(0, stage - 1);
+    interval = attempt.correct ? reviewIntervals[stage] : 1;
     const date = new Date(`${day}T00:00:00.000Z`);
-    date.setUTCDate(date.getUTCDate() + (attempt.correct ? reviewIntervals[stage] : 1));
+    date.setUTCDate(date.getUTCDate() + interval);
     due = date.toISOString().slice(0, 10);
   }
-  return { due, reviewedOn, count };
+  return { due, reviewedOn, count, interval };
 }
 
 export function pendingReview(lesson: LessonProgress) {

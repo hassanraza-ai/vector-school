@@ -33,7 +33,7 @@ function ConvolutionLab() {
   }
 
   return (
-    <LabFrame>
+    <LabFrame labId="convolution">
       <p>At output row 1, column 2, predict the sum from the left–right filter. Choose the top–bottom filter and compare the result at the same location.</p>
       <div className="lab-controls">
         <div>
@@ -64,10 +64,11 @@ function ConvolutionLab() {
       </div>
       <div className="button-row">
         <label className="inline-control"><input type="checkbox" checked={padding === 1} onChange={event => changeGrid(setPadding, Number(event.currentTarget.checked))} /> Add a border of zeros</label>
-        <button type="button" onClick={reset}>Reset filter</button>
+        <button type="button" data-lab-control="reset" onClick={reset}>Reset filter</button>
       </div>
       <p className="lab-readout" role="status">Response {patch.response} at row {row + 1}, column {column + 1} · {output.length} × {output.length} output</p>
       <LabViewport
+        labId="convolution"
         map={
           <div className="filter-grids">
             <div className="lab-table">

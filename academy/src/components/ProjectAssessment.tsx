@@ -2,6 +2,7 @@ import { useEffect, useId, useState, type SubmitEvent } from "react";
 import { downloadJson } from "../lib/download";
 import { rubricLevels, type ProjectProgress, type RubricLevel } from "../lib/progress-model";
 import { isProgressTemporary, readProgress, writeProgress } from "../lib/progress";
+import { recordStudyEvent } from "../lib/study-log";
 
 interface Props {
   id: string;
@@ -55,6 +56,7 @@ export default function ProjectAssessment({ id, criteria }: Props) {
     const draft = currentDraft();
     try {
       await writeProgress(previous => ({ ...previous, projects: { ...previous.projects, [id]: draft } }));
+      recordStudyEvent({ name: "project_self_assessed", projectId: id });
       setStatus(isProgressTemporary() ? "Assessment kept on this page. Download a copy to save it." : "Project self-assessment saved in this browser.");
     } catch {
       setStatus("Could not save the assessment in this browser. Download your work to keep it.");

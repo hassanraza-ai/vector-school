@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { finderQuestions, findPaths, readFinderAnswers, type FinderCatalog } from "../lib/path-finder";
 import { academyUrl } from "../lib/routes";
+import { recordStudyEvent } from "../lib/study-log";
 
 export default function PathFinder({ catalog }: { catalog: FinderCatalog }) {
   const [ready, setReady] = useState(false);
@@ -50,7 +51,7 @@ export default function PathFinder({ catalog }: { catalog: FinderCatalog }) {
             {plan.ranked.map((path, index) => (
               <article className="card" key={path.id}>
                 <p className="label">{index === 0 ? "Start here" : "Another option"}</p>
-                <h3><a href={academyUrl(`paths/${path.id}`)}>{path.title}</a></h3>
+                <h3><a href={academyUrl(`paths/${path.id}`)} onClick={() => recordStudyEvent({ name: "path_selected", pathId: path.id, source: "path-finder" })}>{path.title}</a></h3>
                 <p>{path.reason}</p>
                 <p>{path.lessons.reduce((total, lesson) => total + lesson.minutes, 0)} min of preview lessons plus {path.project.hours[0]}–{path.project.hours[1]} hours for {path.project.title.toLowerCase()}.</p>
                 {path.gaps.length > 0 ? (

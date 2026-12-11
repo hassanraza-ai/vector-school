@@ -18,8 +18,8 @@ export function makeReviewQueue(progress: GuestProgress, lessons: ReviewLesson[]
   let previous = previousConcept;
   while (completed + items.length < reviewSessionLimit && due.length) {
     const candidate = due.findIndex(({ lesson }) => lesson.concept !== previous);
-    const [{ lesson, count }] = due.splice(Math.max(candidate, 0), 1);
-    items.push({ lesson, question: lesson.questions[count % lesson.questions.length] });
+    const [{ lesson, count, interval }] = due.splice(Math.max(candidate, 0), 1);
+    items.push({ lesson, interval, question: lesson.questions[count % lesson.questions.length] });
     previous = lesson.concept;
   }
   return { items, dueCount, completed };

@@ -489,6 +489,60 @@ try {
   await pilot.getByText("Pilot scores cleared.", { exact: true }).waitFor();
   assert.equal(await pilotPost.isDisabled(), true);
   await pilotContext.close();
+
+  const studyContext = await browser.newContext();
+  try {
+    const studyPage = await studyContext.newPage();
+    const requests = [];
+    studyPage.on("request", request => requests.push({ method: request.method(), url: request.url() }));
+    const privacy = new URL("privacy/", home).href;
+    await studyPage.goto(lesson);
+    assert.equal(await studyPage.evaluate(() => localStorage.getItem("vector-school.academy.study-counts")), null);
+    await studyPage.goto(privacy);
+    await studyPage.getByRole("button", { name: "Turn on study counts" }).click();
+    await studyPage.getByText("Study counts are on", { exact: false }).waitFor();
+    await studyPage.goto(lesson);
+    const prediction = studyPage.getByLabel("What do you expect a much larger learning rate to do", { exact: false });
+    const privatePrediction = "Private study prediction for this browser";
+    await prediction.fill(privatePrediction);
+    await studyPage.getByRole("button", { name: "Save prediction" }).click();
+    await studyPage.getByText("Saved in this browser.", { exact: true }).waitFor();
+    await studyPage.getByRole("button", { name: "Step optimizer" }).click();
+    await studyPage.getByText("Step 1 · x 1 · y 0 · loss 1", { exact: true }).waitFor();
+
+    await studyPage.goto(new URL("search/", home).href);
+    const search = studyPage.getByRole("searchbox");
+    await studyPage.locator("astro-island:not([ssr])").filter({ has: search }).waitFor();
+    const privateSearch = "zzprivatestudytermx";
+    await search.fill(privateSearch);
+    await studyPage.getByRole("button", { name: "Search", exact: true }).click();
+    await studyPage.getByText("No matching lessons", { exact: false }).waitFor();
+
+    await studyPage.goto(privacy);
+    const summaryDownload = studyPage.waitForEvent("download");
+    await studyPage.getByRole("button", { name: "Download study count summary" }).click();
+    const raw = await readFile(await (await summaryDownload).path(), "utf8");
+    const { totals, daysRecorded } = JSON.parse(raw);
+    assert.ok(daysRecorded >= 1);
+    for (const event of [
+      { name: "lesson_started", lessonId: "gradient-descent", pathId: "machine-learning-engineer" },
+      { name: "section_completed", lessonId: "gradient-descent", section: "practice" },
+      { name: "interactive_interaction", labId: "gradient-descent", control: "step" },
+      { name: "search_performed", resultCount: 0 },
+    ]) assert.ok(totals.some(row => JSON.stringify(row.event) === JSON.stringify(event) && row.count === 1), event.name);
+    assert.ok(!raw.includes(privatePrediction) && !raw.includes(privateSearch));
+    assert.ok(requests.every(request => ["GET", "HEAD"].includes(request.method) &&
+      new URL(request.url).origin === new URL(home).origin && !request.url.includes(privateSearch)));
+    await studyPage.getByRole("button", { name: "Turn off and clear study counts" }).click();
+    await studyPage.getByText("Study counts are off", { exact: false }).waitFor();
+    await studyPage.goto(lesson);
+    await prediction.waitFor();
+    await studyPage.waitForFunction(value => document.querySelector("#prediction")?.value === value, privatePrediction);
+    assert.equal(await studyPage.evaluate(() => localStorage.getItem("vector-school.academy.study-counts")), null);
+  } finally {
+    await studyContext.close();
+  }
+  console.log("Optional study counts passed local export, opt-out, and progress isolation checks.");
   console.log("Pilot pre/post sequence, local persistence, score export, and deletion passed.");
 
   const desktop = await browser.newContext({ viewport: { width: 1300, height: 850 }, colorScheme: "light" });
@@ -830,6 +884,7 @@ try {
     const location = new URL(`lessons/${id}/#practice`, home).href;
     await labPage.goto(location);
     const readings = labPage.getByRole("table", { name: table, exact: false });
+    await labPage.locator("astro-island:not([ssr])").filter({ has: readings }).waitFor();
     const initial = await readings.innerText();
     await changeControl();
     const experiment = await readings.innerText();

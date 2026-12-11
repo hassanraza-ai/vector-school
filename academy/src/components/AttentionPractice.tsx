@@ -20,7 +20,7 @@ function AttentionLab() {
   }
 
   return (
-    <LabFrame>
+    <LabFrame labId="attention-context">
       <p>Keep the later token masked. Switch from Money context to River context and compare the weights for “money” and “river.” Then restore Money context and see what allowing “loan” changes.</p>
       <div className="lab-controls lab-primary">
         <div>
@@ -35,12 +35,13 @@ function AttentionLab() {
           <input type="checkbox" checked={maskLaterToken} onChange={event => setMaskLaterToken(event.currentTarget.checked)} />
           Mask the later token “loan”
         </label>
-        <button type="button" onClick={reset}>Reset attention</button>
+        <button type="button" data-lab-control="reset" onClick={reset}>Reset attention</button>
       </div>
       <p className="lab-readout" role="status">
         Largest weight: {strongest.label} ({Math.round(strongest.weight * 100)}%). Weighted output: {combineValues(values).toFixed(2)}.
       </p>
       <LabViewport
+        labId="attention-context"
         map={
           <figure>
             <div className="weight-map">

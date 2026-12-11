@@ -4,6 +4,7 @@ import { earnedModuleMastery, scoreModuleForm, topicsToReview, type ModuleAssess
 import { emptyLesson, type Attempt } from "../lib/progress-model";
 import { isProgressTemporary, readProgress, writeProgress } from "../lib/progress";
 import { academyUrl } from "../lib/routes";
+import { recordStudyEvent } from "../lib/study-log";
 
 export default function ModuleMastery({ assessment }: { assessment: ModuleAssessment }) {
   const { id, forms, application, threshold } = assessment;
@@ -67,6 +68,9 @@ export default function ModuleMastery({ assessment }: { assessment: ModuleAssess
     event.preventDefault();
     if (score !== undefined || !ready || questions.some(question => answers[question.id] === undefined)) return;
     const result = scoreModuleForm(questions, answers);
+    for (const question of questions) {
+      recordStudyEvent({ name: "quiz_attempted", quizId: id, itemId: question.id, correct: answers[question.id] === String(question.correct), confidence: 0 });
+    }
     moveFocus.current = true;
     setScore(result);
     void record({
@@ -127,7 +131,10 @@ export default function ModuleMastery({ assessment }: { assessment: ModuleAssess
         </div>
       </form>
       <h3>Apply your judgment</h3>
-      <KnowledgeCheck questions={application} onAttempt={attempt => void record(attempt)} />
+      <KnowledgeCheck questions={application} onAttempt={attempt => {
+        recordStudyEvent({ name: "quiz_attempted", quizId: id, itemId: attempt.itemId, correct: attempt.correct, confidence: attempt.confidence ?? 0 });
+        void record(attempt);
+      }} />
       <p>
         Recall {recall ? "passed" : "to do"} · Application {applied ? "passed" : "to do"}.
         {mastered && " Module mastery earned."}

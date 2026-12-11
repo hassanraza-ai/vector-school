@@ -35,12 +35,12 @@ const submission = academyIssue(
     <a href={academyUrl(`paths/${path.id}`)}>{path.data.title}</a>
     <span aria-current="page">{data.title}</span>
   </nav>
-  <article data-pagefind-body>
+  <article data-pagefind-body data-study-project={project.id}>
     <header class="intro">
       <p class="label">Project preview · {data.hours[0]}–{data.hours[1]} hours</p>
       <h1 data-pagefind-meta="title">{data.title}</h1>
       <p class="lead">{data.summary}</p>
-      <a class="button" href={`${academyUrl()}starters/${data.starter}`} download>Download starter material</a>
+      <a class="button" href={`${academyUrl()}starters/${data.starter}`} download data-study-project-action="project_started">Download starter material</a>
     </header>
     <div class="lesson"><Content /></div>
     <CodeClipboard />
@@ -61,7 +61,20 @@ const submission = academyIssue(
     <section class="lesson references">
       <h2>Share your project</h2>
       <p>Sharing is optional. If you choose to post, link a repository or public write-up with your evaluation evidence and limitations. Keep private work and personal data out of the public issue.</p>
-      <a href={submission}>Open the GitHub submission form</a>
+      <a href={submission} data-study-project-action="submission_draft_opened">Open the GitHub submission form</a>
     </section>
   </article>
+  <script>
+    import { recordStudyEvent } from "../../lib/study-log";
+
+    const project = document.querySelector<HTMLElement>("[data-study-project]");
+    project?.addEventListener("click", event => {
+      if (!(event.target instanceof Element)) return;
+      const action = event.target.closest<HTMLElement>("[data-study-project-action]")?.dataset.studyProjectAction;
+      const projectId = project.dataset.studyProject;
+      if (projectId && (action === "project_started" || action === "submission_draft_opened")) {
+        recordStudyEvent({ name: action, projectId });
+      }
+    });
+  </script>
 </Layout>

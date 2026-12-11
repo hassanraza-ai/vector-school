@@ -4,6 +4,8 @@ import type { Question } from "../lib/assessment-item";
 import { validateQuestions } from "../lib/assessment-validation";
 import { addReviewAttempt, calendarDay, emptyLesson, lessonEvidence, nextReview, reviewSchedule, type Attempt, type LessonProgress } from "../lib/progress-model";
 import { isProgressTemporary, readProgress, writeProgress } from "../lib/progress";
+import { recordStudyEvent } from "../lib/study-log";
+import { isStudyLab } from "../lib/study-events";
 
 interface Props {
   lessonId: string;
@@ -65,7 +67,7 @@ export default function LessonPractice({
   }, [lessonId]);
 
   async function save(
-    section: string,
+    section: "practice" | "retrieval" | "application" | "reflection" | "review",
     update: (old: LessonProgress) => LessonProgress,
   ) {
     setMessage("Saving…");
@@ -84,7 +86,12 @@ export default function LessonPractice({
           [lessonId]: modify(previous.lessons[lessonId] ?? emptyLesson()),
         },
       }));
-      setLesson(data.lessons[lessonId]);
+      const saved = data.lessons[lessonId];
+      setLesson(saved);
+      recordStudyEvent({ name: "section_completed", lessonId, section });
+      const evidence = lessonEvidence(saved, recallIds, applicationIds);
+      if (evidence.state !== state && (evidence.state === "Completed" || evidence.state === "Mastered") &&
+        state !== "Completed" && state !== "Mastered") recordStudyEvent({ name: "lesson_completed", lessonId });
       setMessage(isProgressTemporary() ? "Kept on this page. Download temporary progress to save it." : "Saved in this browser.");
     } catch {
       setLesson(previous => modify(previous));
@@ -92,17 +99,22 @@ export default function LessonPractice({
     }
   }
 
-  function rememberAttempt(section: string, attempt: Attempt) {
+  function rememberAttempt(section: "retrieval" | "application", attempt: Attempt) {
+    recordStudyEvent({ name: "quiz_attempted", quizId: lessonId, itemId: attempt.itemId, correct: attempt.correct, confidence: attempt.confidence ?? 0 });
+    if (section === "application" && isStudyLab(lessonId)) {
+      recordStudyEvent({ name: "lab_application_attempted", labId: lessonId, success: attempt.correct });
+    }
     void save(section, old => ({ ...old, attempts: [...old.attempts, attempt] }));
   }
 
   function rememberReview(attempt: Attempt) {
     setReviewFinishedHere(reviewQuestions.find(question => question.id === attempt.itemId));
     const day = calendarDay();
+    recordStudyEvent({ name: "flashcard_reviewed", itemId: attempt.itemId, correct: attempt.correct, interval: review?.interval ?? 0 });
     void save("review", old => addReviewAttempt(old, attempt, day));
   }
 
-  function saveText(event: SubmitEvent<HTMLFormElement>, section: string, field: "prediction" | "reflection", value: string) {
+  function saveText(event: SubmitEvent<HTMLFormElement>, section: "practice" | "reflection", field: "prediction" | "reflection", value: string) {
     event.preventDefault();
     void save(section, previous => ({ ...previous, [field]: value.trim() }));
   }
@@ -124,7 +136,8 @@ export default function LessonPractice({
       </section>
       <section id="application" aria-labelledby="application-title" tabIndex={-1}>
         <h2 id="application-title">Apply it to a new example</h2>
-        <KnowledgeCheck questions={transferQuestions} concept={concept} onAttempt={attempt => rememberAttempt("application", attempt)} />
+        <KnowledgeCheck questions={transferQuestions} concept={concept} onAttempt={attempt => rememberAttempt("application", attempt)}
+          onHint={itemId => recordStudyEvent({ name: "hint_used", lessonId, itemId })} />
       </section>
       <section id="reflection" aria-labelledby="reflection-title">
         <h2 id="reflection-title">Reflect</h2>

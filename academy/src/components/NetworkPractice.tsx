@@ -29,7 +29,7 @@ function NetworkLab() {
   }
 
   return (
-    <LabFrame>
+    <LabFrame labId="forward-pass">
       <p>Keep the inputs at 1 and 2. Predict the score after switching from ReLU to linear. Then disconnect the second hidden unit and explain what its connection contributed.</p>
       <div>
         <div className="lab-controls">
@@ -51,11 +51,12 @@ function NetworkLab() {
         </div>
         <div className="button-row">
           <label className="inline-control"><input type="checkbox" checked={useSecond} onChange={event => setUseSecond(event.currentTarget.checked)} /> Connect hidden unit 2</label>
-          <button type="button" onClick={reset}>Reset network</button>
+          <button type="button" data-lab-control="reset" onClick={reset}>Reset network</button>
         </div>
       </div>
       <p className="lab-readout" role="status">Output score {reading.score}</p>
       <LabViewport
+        labId="forward-pass"
         map={
           <figure className="network-map">
             <ol>

@@ -1,17 +1,20 @@
 import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import SceneBoundary, { UnavailableScene } from "./SceneBoundary";
+import { recordStudyEvent } from "../lib/study-log";
+import type { StudyLab } from "../lib/study-events";
 
 export const labQuality = { low: 1, medium: 1.25, high: 1.5 } as const;
 export type LabQuality = keyof typeof labQuality;
 export type LabSceneOptions = { angle: number; distance: number; quality: LabQuality; onUnavailable: () => void };
 
 interface Props {
+  labId: StudyLab;
   map: ReactNode;
   scene: (options: LabSceneOptions) => ReactNode;
   description: string;
 }
 
-export default function LabViewport({ map, scene, description }: Props) {
+export default function LabViewport({ map, scene, description, labId }: Props) {
   const [ready, setReady] = useState(false);
   const [show3d, setShow3d] = useState(false);
   const [sceneError, setSceneError] = useState(false);
@@ -22,11 +25,12 @@ export default function LabViewport({ map, scene, description }: Props) {
   const sceneControls = useRef<HTMLDivElement>(null);
   useEffect(() => { setReady(true); }, []);
 
-  const use2d = useCallback(() => {
+  const use2d = useCallback((reason: "unavailable" | "load-failure" = "load-failure") => {
     if (sceneControls.current?.contains(document.activeElement)) viewButton.current?.focus({ preventScroll: true });
     setShow3d(false);
     setSceneError(true);
-  }, []);
+    recordStudyEvent({ name: "fallback_opened", labId, reason });
+  }, [labId]);
 
   function switchView() {
     if (show3d) {
@@ -36,21 +40,21 @@ export default function LabViewport({ map, scene, description }: Props) {
     try {
       const probe = document.createElement("canvas").getContext("webgl2");
       if (!probe) {
-        use2d();
+        use2d("unavailable");
         return;
       }
       probe.getExtension("WEBGL_lose_context")?.loseContext();
       setSceneError(false);
       setShow3d(true);
     } catch {
-      use2d();
+      use2d("unavailable");
     }
   }
 
   return (
     <>
       <div className="button-row">
-        <button ref={viewButton} type="button" disabled={!ready} onClick={switchView}>
+        <button ref={viewButton} type="button" data-lab-control="view" disabled={!ready} onClick={switchView}>
           {show3d ? "Use the 2D map" : "Open the 3D view"}
         </button>
         {sceneError && <p role="status">The 3D view could not load. The 2D map and readings show the same run.</p>}

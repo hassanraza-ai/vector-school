@@ -1,6 +1,7 @@
 ---
 import Layout from "../components/Layout.astro";
 import { academyUrl } from "../lib/routes";
+import StudyPrivacy from "../components/StudyPrivacy";
 ---
 <Layout title="Privacy and progress" description="See what the Vector School academy preview stores and how to control it.">
   <header class="intro">
@@ -16,6 +17,10 @@ import { academyUrl } from "../lib/routes";
     <p>External links open sites with their own privacy practices. Posting a project or issue on GitHub follows that service’s visibility and account settings. Use fictional or appropriately licensed data in public work.</p>
     <h2>Optional curriculum pilot</h2>
     <p>The pilot keeps scores and the date used to schedule follow-ups in this browser until you clear them. A report contains the path, item count, scores, and days elapsed for any completed follow-up. Choose whether to download it and share it with a facilitator. You can clear the scores and schedule from the <a href={academyUrl("pilot")}>pilot page</a>.</p>
+    <h2>Optional study counts</h2>
+    <p>Study counting starts off. If you turn it on, this browser counts lesson and practice activity, quiz outcomes, lab use, project milestones, and the number of search results. The summary includes counts and the number of days with activity. Notes, answers, search terms, account details, and exact dates stay out of the summary. The site sends no study counts over the network.</p>
+    <p>Counts outside the last 30 UTC days are dropped the next time the academy reads or writes them. Turning off study counting clears the stored counts. You can download a summary and decide whether to share it.</p>
+    <StudyPrivacy client:load />
     <h2>Control your information</h2>
     <p>Export your saved work, restore it from a file, or delete academy data from <a href={academyUrl("progress")}>My progress</a>. To remove reading preferences or offline files as well, clear the site’s data in your browser. On the same origin, that can also remove the original school’s data, so export both backups first.</p>
   </article>

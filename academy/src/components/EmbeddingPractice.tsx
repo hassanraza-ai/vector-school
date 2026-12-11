@@ -21,7 +21,7 @@ function EmbeddingLab() {
   }
 
   return (
-    <LabFrame>
+    <LabFrame labId="embedding-space">
       <p>With Bus delay selected, predict which title is closest. Compare the 2D positions with the distances across all four dimensions.</p>
       <div className="lab-controls lab-primary">
         <div>
@@ -31,9 +31,10 @@ function EmbeddingLab() {
           </select>
         </div>
       </div>
-      <div className="button-row"><button type="button" onClick={() => setQueryId("bus-delay")}>Reset embedding</button></div>
+      <div className="button-row"><button type="button" data-lab-control="reset" onClick={() => setQueryId("bus-delay")}>Reset embedding</button></div>
       <p className="lab-readout" role="status">Closest to {query.label} in four dimensions: {results[0].label}, distance {results[0].fullDistance.toFixed(2)}.</p>
       <LabViewport
+        labId="embedding-space"
         map={
           <figure>
             <div className="embedding-map" role="img" aria-label="Two-dimensional projection. Bus delay and Bus timetable share a visible position. Exact coordinates and distances follow.">

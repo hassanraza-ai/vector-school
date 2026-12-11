@@ -73,7 +73,7 @@ const evidenceProjects = new Map((await getCollection("projects", entry => entry
         </details>
       ))}
     </aside>
-    <article class="lesson" data-pagefind-body>
+    <article class="lesson" data-pagefind-body data-study-lesson={lesson.id} data-study-path={path.id}>
     <header class="intro">
       <p class="label">{module.data.title} · {data.estimatedMinutes} min</p>
       <h1 data-pagefind-meta="title">{data.title}</h1>
@@ -159,6 +159,12 @@ const evidenceProjects = new Map((await getCollection("projects", entry => entry
     <div class="lesson-sheet-controls"><button type="button" autofocus>Close</button></div>
   </dialog>
   <script>
+    import { recordStudyEvent } from "../../lib/study-log";
+
+    const studyLesson = document.querySelector<HTMLElement>("[data-study-lesson]");
+    if (studyLesson?.dataset.studyLesson && studyLesson.dataset.studyPath) {
+      recordStudyEvent({ name: "lesson_started", lessonId: studyLesson.dataset.studyLesson, pathId: studyLesson.dataset.studyPath });
+    }
     const toggle = document.querySelector<HTMLButtonElement>("#lesson-focus-toggle");
     const layout = document.querySelector(".lesson-layout");
     if (toggle && layout) {

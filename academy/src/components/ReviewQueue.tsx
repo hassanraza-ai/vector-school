@@ -4,6 +4,7 @@ import { addReviewAttempt, calendarDay, pendingReview, type Attempt, type GuestP
 import { isProgressTemporary, readProgress, writeProgress } from "../lib/progress";
 import { makeReviewQueue, reviewSessionLimit, type ReviewLesson } from "../lib/review-queue";
 import { academyUrl } from "../lib/routes";
+import { recordStudyEvent } from "../lib/study-log";
 
 type QueueItem = ReturnType<typeof makeReviewQueue>["items"][number];
 
@@ -57,6 +58,9 @@ export default function ReviewQueue({ lessons }: { lessons: ReviewLesson[] }) {
       });
       const lesson = stored.lessons[id];
       const due = lesson && pendingReview(lesson);
+      if (lesson?.attempts.some(saved => saved.reviewDay === day && saved.at === attempt.at && saved.itemId === attempt.itemId)) {
+        recordStudyEvent({ name: "flashcard_reviewed", itemId: attempt.itemId, correct: attempt.correct, interval: active.interval });
+      }
       setProgress(stored);
       setRecorded(true);
       setStatus(due
