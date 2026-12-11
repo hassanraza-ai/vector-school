@@ -6,6 +6,8 @@ The launch previews are the [AI use-case audit](src/content/projects/ai-use-case
 
 Use a small public or synthetic dataset of bus arrivals to choose where to investigate unreliable service. Define lateness and the unit of analysis, handle missing arrival records, stratify by route and time, and compare the pattern against a baseline. Produce a reproducible notebook, a chart with a text summary, and a one-page decision memo. Score quality of the data audit, correctness of comparisons, handling of uncertainty, and the explanation of what further data would change the recommendation.
 
+The [analytics study starter](starter-projects/analytics-study/README.md) provides two weeks of synthetic arrivals, a runnable breakdown by route and time period, and a worked scoring example.
+
 ## Deep model evaluation
 
 Train a small image classifier for a constrained inspection task using a licensed sample dataset. Start with a simple baseline and a fixed split. Change one training choice at a time and document whether the change improves held-out results. Deliver a runnable training entry point, metrics, a small set of inspected failures, and a model card. Score split integrity, reproducibility, evidence of improvement, and usefulness of the limitations. Provide a CPU-sized version of the exercise.
