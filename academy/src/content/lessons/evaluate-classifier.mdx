@@ -13,7 +13,7 @@ estimatedMinutes: 20
 sources:
   - id: scikit-learn-classification-threshold
     use: Explains thresholds and using a separate evaluation to tune them.
-version: 0.1.0
+version: 0.1.1
 status: preview
 ---
 
@@ -46,6 +46,15 @@ Use the score produced before a case was seen by its fold’s model. A stricter 
 
 Two cutoffs yield 8 and 15 alerts. Both catch six positives, while the team can check at most ten. On these scores the first cutoff fits capacity and catches the same positives. Look for batches or machines where that conclusion changes.
 
+### Reconsider when the cost changes
+
+There are ten known positives. One cutoff flags eight cases and catches six positives. The other flags ten and catches seven. Both now fit capacity. Which would you choose if catching an additional missed case matters more than reviewing one additional false alert? State the recall at each cutoff.
+
+<details>
+  <summary>Check the trade-off</summary>
+  <p>Recall rises from 6 out of 10 to 7 out of 10. The second cutoff adds one correctly flagged case and one false alert. Under the stated error preference and capacity, choose the second cutoff for the reserved evaluation.</p>
+</details>
+
 <a href={`${academyUrl()}starters/python/inspection_models.py`} download>Download the exercise</a> · <a href={`${academyUrl()}starters/python/requirements.txt`} download>Download requirements.txt</a> · <a href={`${academyUrl()}starters/synthetic-inspection.csv`} download>Download the synthetic data</a>
 
 ```sh
@@ -68,7 +77,7 @@ The command prints review counts, precision, and recall from out-of-fold scores.
   lessonId="evaluate-classifier"
   concept="Thresholds, precision, and recall"
   practiceTitle="Try the exercise on inspection data"
-  predictionPrompt="What result would you expect before running this comparison? State the reason for your prediction."
+  predictionPrompt="If you raise the threshold, what happens to the number of alerts on the same set of scores?"
   reflectionPrompt="What did the chosen threshold trade off, and what failure slice would you investigate?"
   {...thresholdEvidence}
 >

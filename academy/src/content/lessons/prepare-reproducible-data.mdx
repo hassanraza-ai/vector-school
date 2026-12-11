@@ -15,7 +15,7 @@ sources:
     use: Explains retaining and versioning data for reproducibility.
   - id: pandas-tabular-data
     use: Reference for reading CSV data into a table.
-version: 0.1.0
+version: 0.1.1
 status: preview
 ---
 
@@ -63,6 +63,17 @@ python prepare_readings.py
 A01, A03, B02
 Removed rows: 3
 ```
+
+`A02` has no usable measurement and `B01` has a negative reading. Both fail the validity check. The two `A03` rows pass that check, then the duplicate check removes one copy. The remaining rows keep their original IDs.
+
+### Predict which readings remain
+
+A fresh file has `C01,C, 0` twice, `C02,C, bad` once, and `D01,D, 0` once. Zero is a valid measurement here. Which IDs remain, and how many rows are removed?
+
+<details>
+  <summary>Check the retained rows</summary>
+  <p>C01 and D01 remain. The second C01 row is an exact copy and C02 is unparseable. The two zero readings have distinct identities and stay in the output.</p>
+</details>
 
 <LessonPractice
   client:load

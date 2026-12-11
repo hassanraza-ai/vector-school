@@ -13,7 +13,7 @@ estimatedMinutes: 20
 sources:
   - id: scikit-learn-clustering
     use: Describes K-means and evaluation of cluster structure.
-version: 0.1.0
+version: 0.1.1
 status: preview
 ---
 
@@ -46,6 +46,15 @@ K-means groups points around k centers in numerical feature space. You choose k 
 
 Two clusters may divide the data into larger high-vibration and low-vibration groups. With three clusters, the high-vibration group might split by temperature. Check whether the split persists with another seed or an independent batch before naming a new type.
 
+### Decide what would support a cluster label
+
+Consider a fictional run with two clusters and a silhouette of 0.33. With three clusters the score rises to 0.35, but a group with very high temperatures in one run disappears when you change the starting seed. What evidence would you seek before calling this group a distinct operating condition?
+
+<details>
+  <summary>Check what the result supports</summary>
+  <p>The score shows slightly better separation in one run. Check whether the same kinds of cases group together across repeat runs and independent batches, then compare the group’s readings with domain observations before naming it.</p>
+</details>
+
 <a href={`${academyUrl()}starters/python/inspection_models.py`} download>Download the exercise</a> · <a href={`${academyUrl()}starters/python/requirements.txt`} download>Download requirements.txt</a> · <a href={`${academyUrl()}starters/synthetic-inspection.csv`} download>Download the synthetic data</a>
 
 ```sh
@@ -67,7 +76,7 @@ The command reports sorted group sizes and silhouette for k = 2 and k = 3 on the
   lessonId="evaluate-clusters"
   concept="Cluster interpretation and stability"
   practiceTitle="Try the exercise on inspection data"
-  predictionPrompt="What result would you expect before running this comparison? State the reason for your prediction."
+  predictionPrompt="If three clusters give a higher silhouette once, what could change when you rerun with a different seed?"
   reflectionPrompt="What feature seems to drive the groups? What would you test before acting on the cluster names?"
   {...clusteringEvidence}
 >

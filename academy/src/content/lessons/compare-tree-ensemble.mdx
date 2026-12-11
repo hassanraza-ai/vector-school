@@ -13,7 +13,7 @@ estimatedMinutes: 20
 sources:
   - id: scikit-learn-ensemble
     use: Describes random forests and variation among component trees.
-version: 0.1.0
+version: 0.1.1
 status: preview
 ---
 
@@ -44,7 +44,16 @@ A random forest combines predictions from several diversified decision trees. <S
 
 ## Work through a decision
 
-Suppose the baseline scores 0.75, 0.72 and 0.73. The forest scores 0.82, 0.69 and 0.74. The forest’s mean is a little higher, with a worse weakest fold. Inspect that fold and consider the cost of the targeted mistakes before deciding.
+Suppose the baseline scores 0.75, 0.72 and 0.73. The forest scores 0.82, 0.69 and 0.74. The mean rises from about 0.733 to 0.750. The largest gain is 0.07 on the first fold, and the second loses 0.03. Inspect the second fold before replacing the baseline, especially if it represents a group where errors are costly.
+
+### Apply a minimum performance rule
+
+A team requires a score of at least 0.70 on every development fold. The baseline gives 0.72, 0.70 and 0.74. The forest gives 0.78, 0.68 and 0.77. The forest has the higher mean. Which model meets the stated rule, and what evidence would you ask for next?
+
+<details>
+  <summary>Check the comparison</summary>
+  <p>The baseline meets the rule. The forest falls short on the second fold. Examine error types and the batches held out there, then decide whether to keep the baseline or try a revised model on development data.</p>
+</details>
 
 <a href={`${academyUrl()}starters/python/inspection_models.py`} download>Download the exercise</a> · <a href={`${academyUrl()}starters/python/requirements.txt`} download>Download requirements.txt</a> · <a href={`${academyUrl()}starters/synthetic-inspection.csv`} download>Download the synthetic data</a>
 
@@ -72,7 +81,7 @@ The command reports three scores per model using the same batches and balanced a
   lessonId="compare-tree-ensemble"
   concept="Comparable models and complexity"
   practiceTitle="Try the exercise on inspection data"
-  predictionPrompt="What result would you expect before running this comparison? State the reason for your prediction."
+  predictionPrompt="If the forest improves two folds and performs worse on a third, what would you need to know about that third fold before recommending it?"
   reflectionPrompt="Does the ensemble earn its complexity? Name one result or operating constraint that would change your answer."
   {...ensembleEvidence}
 >

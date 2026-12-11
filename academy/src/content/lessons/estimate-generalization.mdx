@@ -13,7 +13,7 @@ estimatedMinutes: 20
 sources:
   - id: scikit-learn-cross-validation
     use: Explains validation strategies for grouped and dependent observations.
-version: 0.1.0
+version: 0.1.1
 status: preview
 ---
 
@@ -46,6 +46,15 @@ GroupKFold keeps each batch together. <SourceCitation id="scikit-learn-cross-val
 
 Suppose three fold scores are 0.8, 0.6 and 0.7. Their mean is 0.7 and the range is 0.6–0.8. Inspect why the low fold differed before deciding how much of the difference reflects data or model behavior. Grouped validation protects group boundaries, while a forward-in-time split is the appropriate design when later time itself is the challenge.
 
+### Check a grouped split
+
+Folds hold out batches `[1, 4]`, `[2, 5]`, and `[3, 6]`. Their scores are 0.62, 0.78, and 0.70, with a mean of 0.70. For the first fold, name the training batches. Then report the score range beside the mean and name the held-out batches you would inspect first.
+
+<details>
+  <summary>Check the split and range</summary>
+  <p>The first fold trains on batches 2, 3, 5, and 6. Report the range 0.62–0.78 with the mean 0.70. Inspect the first fold’s held-out batches 1 and 4 for differences in coverage and error types.</p>
+</details>
+
 <a href={`${academyUrl()}starters/python/inspection_models.py`} download>Download the exercise</a> · <a href={`${academyUrl()}starters/python/requirements.txt`} download>Download requirements.txt</a> · <a href={`${academyUrl()}starters/synthetic-inspection.csv`} download>Download the synthetic data</a>
 
 ```sh
@@ -70,7 +79,7 @@ The command prints the held-out batch IDs, three balanced-accuracy scores, their
   lessonId="estimate-generalization"
   concept="Grouped validation and variation"
   practiceTitle="Try the exercise on inspection data"
-  predictionPrompt="What result would you expect before running this comparison? State the reason for your prediction."
+  predictionPrompt="How might a random row split change the score if readings from the same batch are very similar?"
   reflectionPrompt="Which fold would you inspect first, and what would make an ordered split more appropriate?"
   {...validationEvidence}
 >
