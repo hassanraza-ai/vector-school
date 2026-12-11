@@ -3,7 +3,7 @@ import { copyFile, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
 const output = resolve("dist");
-const shellFiles = ["index.html", "404.html", "app.webmanifest", "icon.svg", "labs/index.html", "review/index.html", "practice/index.html"];
+const shellFiles = ["index.html", "404.html", "app.webmanifest", "icon.svg", "labs/index.html", "changelog/index.html", "review/index.html", "practice/index.html"];
 
 await copyFile("../brand.svg", resolve(output, "icon.svg"));
 await copyFile("../LICENSE", resolve(output, "licenses/vector-school.txt"));

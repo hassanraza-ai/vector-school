@@ -63,10 +63,11 @@ const correction = academyIssue(
       <p>The academy ships the unmodified Atkinson Hyperlegible font with its <a href={`${academyUrl()}licenses/atkinson-hyperlegible.txt`}>SIL Open Font License 1.1</a>. The preview uses linked references and contains no adapted course material.</p>
       {import.meta.env.PROD && <p>Packaged notices for <a href={`${academyUrl()}licenses/vector-school.txt`}>Vector School</a>, <a href={`${academyUrl()}licenses/browser-dependencies.md`}>browser dependencies</a>, <a href={`${academyUrl()}licenses/react-three-fiber.txt`}>React Three Fiber</a>, <a href={`${academyUrl()}licenses/tailwindcss.txt`}>Tailwind CSS</a>, and <a href={`${academyUrl()}licenses/pagefind.txt`}>Pagefind</a> with its <a href={`${academyUrl()}licenses/pagefind-vscode-ripgrep.txt`}>additional notice</a>.</p>}
     </section>
-    <section class="glossary-term">
+    <section class="glossary-term" id="report-a-correction">
       <h2>Report a correction</h2>
       <p>Tell us which lesson or page you were using, what you expected, and which evidence would help us review it.</p>
-      <a href={correction}>Open a content issue on GitHub</a>
+      <p><a href={correction}>Open a content issue on GitHub</a></p>
+      <p><a href={academyUrl("changelog")}>Read the curriculum changelog</a></p>
     </section>
   </article>
 </Layout>

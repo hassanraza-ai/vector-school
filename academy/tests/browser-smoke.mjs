@@ -83,6 +83,10 @@ try {
   assert.equal(await guidedDetails.getAttribute("open"), null);
   await guidedAnswer.press("Enter");
   await guidedDetails.getByText("The update reaches −1, with a loss of 1.", { exact: false }).waitFor();
+  await staticPage.getByRole("link", { name: "Curriculum changelog", exact: true }).click();
+  await staticPage.getByRole("heading", { name: "Curriculum changelog", exact: true }).waitFor();
+  await staticPage.getByRole("link", { name: "Diagnose gradient descent (0.1.1)", exact: true }).click();
+  assert.equal(new URL(staticPage.url()).hash, "#finish-an-update-at-a-different-rate");
   await staticPage.getByText("Use the table and example without running the lab").click();
   await staticPage.getByText("Starting at (2, 0) on the convex bowl", { exact: false }).waitFor();
   await staticPage.getByRole("link", { name: "Source record for Deep Learning, Chapter 4, Numerical Computation" }).click();

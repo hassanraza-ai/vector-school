@@ -130,6 +130,7 @@ const evidenceProjects = new Map((await getCollection("projects", entry => entry
       })}</ul>
       {data.status === "reviewed" ? <p>Reviewed {data.lastReviewed} by {data.reviewers.join(", ")}.</p> : <p>Preview lesson awaiting independent review.</p>}
       <a href={correction}>Report a lesson correction</a>
+      <a href={academyUrl("changelog")}>Curriculum changelog</a>
     </section>
     <nav id="lesson-next" class="lesson-navigation" aria-label="Lesson navigation">
       {previous && <a href={academyUrl(`lessons/${previous.id}`)}>Previous · {previous.data.title}</a>}

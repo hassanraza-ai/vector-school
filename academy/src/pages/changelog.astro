@@ -1,0 +1,25 @@
+---
+import Layout from "../components/Layout.astro";
+import { academyUrl } from "../lib/routes";
+---
+
+<Layout title="Curriculum changelog" description="See changes to lessons, assessments, and study tools in Vector School.">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href={academyUrl("sources")}>Sources and corrections</a>
+    <span aria-current="page">Curriculum changelog</span>
+  </nav>
+  <header class="intro">
+    <h1>Curriculum changelog</h1>
+    <p class="lead">Changes that affect what learners study, how they practise, or how the school records their work.</p>
+  </header>
+  <article class="lesson">
+    <h2 id="2026-12-11"><time datetime="2026-12-11">11 December 2026</time></h2>
+    <ul>
+      <li>Both preview paths now give learners a partially worked example before independent practice. Try the added gradient update at a different learning rate in <a href={`${academyUrl("lessons/gradient-descent")}#finish-an-update-at-a-different-rate`}>Diagnose gradient descent (0.1.1)</a>.</li>
+      <li>Both module checks now offer a fresh recall form on the first retry, along with an application check. Start from <a href={`${academyUrl("modules/ai-use-case-audit")}#mastery-check`}>Evaluate an AI use case</a> or <a href={`${academyUrl("modules/ml-evaluation")}#mastery-check`}>Model evaluation and pipelines</a>.</li>
+      <li>The <a href={academyUrl("labs")}>lab catalog</a> lists the learning goal and two-dimensional alternative for each of the five preview labs. After an online visit, the catalog and lesson reading material are available offline.</li>
+      <li>Learners can choose to keep a local count of study activity and download an aggregate summary. The <a href={academyUrl("privacy")}>privacy settings</a> explain how to turn counts on and clear them.</li>
+    </ul>
+    <p><a href={`${academyUrl("sources")}#report-a-correction`}>Suggest a correction</a></p>
+  </article>
+</Layout>
