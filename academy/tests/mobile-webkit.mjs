@@ -1,0 +1,66 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { devices, webkit } from "playwright";
+import { servePreview } from "./preview-server.mjs";
+
+const preview = await servePreview();
+let browser;
+
+try {
+  browser = await webkit.launch();
+  const context = await browser.newContext(devices["iPhone 13"]);
+  context.setDefaultTimeout(15000);
+  await context.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...options) {
+      if (type === "webgl2") return null;
+      return getContext.call(this, type, ...options);
+    };
+  });
+
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  const lesson = new URL("lessons/gradient-descent/", preview.home);
+  await page.goto(lesson.href);
+  await page.getByRole("heading", { name: "Diagnose gradient descent", exact: true }).waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "the mobile lesson fits its viewport");
+
+  await page.getByRole("navigation", { name: "Quick lesson navigation" }).getByRole("link", { name: "Outline" }).tap();
+  const outline = page.getByRole("dialog", { name: "Path outline" });
+  await outline.waitFor();
+  await outline.getByRole("button", { name: "Close", exact: true }).tap();
+  await outline.waitFor({ state: "hidden" });
+
+  await page.getByRole("button", { name: "Open the 3D view" }).tap();
+  await page.getByText("The 3D view could not load.", { exact: false }).waitFor();
+  await page.getByRole("button", { name: "Step optimizer" }).tap();
+  await page.getByText("Step 1 · x 1 · y 0 · loss 1", { exact: true }).waitFor();
+  await page.getByRole("link", { name: "Go to the application check" }).tap();
+  assert.equal(new URL(page.url()).hash, "#application");
+  const application = page.locator("#application");
+  await application.getByRole("radio", { name: "Start from the same parameters with a smaller rate and compare losses." }).check();
+  await application.getByRole("button", { name: "Check my answer" }).tap();
+  await application.getByText(/^Correct\./).waitFor();
+  await page.getByText("Saved in this browser.", { exact: true }).waitFor();
+
+  await page.goto(new URL("progress/", preview.home).href);
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export progress" }).tap();
+  const backup = JSON.parse(await readFile(await (await download).path(), "utf8"));
+  assert.deepEqual(backup.lessons["gradient-descent"].attempts.map(({ itemId, correct }) => ({ itemId, correct })), [
+    { itemId: "gradient-transfer-1", correct: true },
+  ]);
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+  await context.setOffline(true);
+  await page.goto(lesson.href);
+  await page.getByRole("heading", { name: "Diagnose gradient descent", exact: true }).waitFor();
+  await page.locator("#retrieval").getByRole("radio", { name: "These steps reduced the loss." }).check();
+  await page.locator("#retrieval").getByRole("button", { name: "Check my answer" }).tap();
+  await page.getByText("Lesson mastery earned.", { exact: false }).waitFor();
+  assert.deepEqual(errors, []);
+  console.log(`WebKit ${browser.version()} · emulated iPhone 13 · mobile reflow, dialog, 2D fallback, progress export, and offline mastery passed.`);
+} finally {
+  await browser?.close();
+  await preview.close();
+}

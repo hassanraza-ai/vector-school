@@ -13,6 +13,7 @@
     "preview": "astro preview",
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
     "test:browser": "node tests/browser-smoke.mjs",
+    "test:webkit": "node tests/mobile-webkit.mjs",
     "package:preview": "node scripts/package-preview.mjs",
     "test:budgets": "node scripts/check-budgets.mjs",
     "test:lighthouse": "node tests/lighthouse-preview.mjs",
