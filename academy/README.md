@@ -66,6 +66,8 @@ ACADEMY_CAPSTONE_ARCHIVE=dist/starters/ml-service-starter.zip python tests/pytho
 
 The CI artifact named `vector-school-preview` includes the original school at `vector-school/` and the academy at `vector-school/academy/`. Download and extract the artifact, then serve the extracted directory with a static HTTP server. For a local build, serve `.preview/` from the academy directory.
 
+The workflow builds the combined preview once. Chromium, WebKit, Lighthouse, and mobile performance jobs download that artifact and run in parallel. Chromium also checks the custom-domain build. A release deploy waits for every required job. During development, run the relevant local test or browser script for the change and let GitHub Actions run the wider suite after pushing.
+
 ```sh
 pnpm build
 pnpm test:budgets

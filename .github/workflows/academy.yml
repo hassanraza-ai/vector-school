@@ -55,31 +55,6 @@ jobs:
       - id: package
         run: pnpm package:preview
       - run: pnpm test:links
-      - run: pnpm exec playwright install chromium
-      - name: Check Chromium system dependencies
-        timeout-minutes: 2
-        run: |
-          if ! node --input-type=module -e "import { chromium } from 'playwright'; await (await chromium.launch()).close()"; then
-            pnpm exec playwright install-deps chromium
-          fi
-      - run: pnpm test:browser
-      - run: node tests/python-browser.mjs
-      - run: node tests/lab-study-browser.mjs
-      - run: pnpm test:lighthouse
-      - uses: actions/upload-artifact@v6
-        if: ${{ !cancelled() }}
-        with:
-          name: academy-lighthouse
-          path: academy/lighthouse-reports/
-          if-no-files-found: ignore
-      - run: pnpm test:performance
-      - run: pnpm exec playwright install --with-deps webkit
-      - run: pnpm test:webkit
-      - uses: actions/upload-artifact@v6
-        with:
-          name: academy-mobile-performance
-          path: academy/mobile-performance.json
-          if-no-files-found: error
       - uses: actions/upload-artifact@v6
         with:
           name: academy-preview
@@ -96,8 +71,61 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: ${{ steps.package.outputs.pages_directory }}
+
+  browser:
+    name: ${{ matrix.check }}
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - check: Chromium and custom-domain paths
+            suite: chromium
+          - check: Mobile WebKit
+            suite: webkit
+          - check: Lighthouse
+            suite: lighthouse
+          - check: Mobile performance
+            suite: performance
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ACADEMY_BASE_PATH: ${{ vars.ACADEMY_BASE_PATH }}
+    defaults:
+      run:
+        working-directory: academy
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: academy/package.json
+          cache: true
+          cache_dependency_path: academy/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v8
+        with:
+          name: vector-school-preview
+          path: academy/.preview/
+      - run: pnpm exec playwright install chromium
+        if: matrix.suite != 'webkit'
+      - name: Check Chromium system dependencies
+        if: matrix.suite != 'webkit'
+        timeout-minutes: 2
+        run: |
+          if ! node --input-type=module -e "import { chromium } from 'playwright'; await (await chromium.launch()).close()"; then
+            pnpm exec playwright install-deps chromium
+          fi
+      - name: Run Chromium browser checks
+        if: matrix.suite == 'chromium'
+        run: |
+          pnpm test:browser
+          node tests/python-browser.mjs
+          node tests/lab-study-browser.mjs
       - name: Verify custom-domain paths
-        if: github.event_name != 'workflow_dispatch'
+        if: matrix.suite == 'chromium' && github.event_name != 'workflow_dispatch'
         env:
           ACADEMY_BASE_PATH: /academy/
         run: |
@@ -105,10 +133,30 @@ jobs:
           pnpm package:preview
           pnpm test:links
           node tests/base-path.mjs
+      - run: pnpm exec playwright install --with-deps webkit
+        if: matrix.suite == 'webkit'
+      - run: pnpm test:webkit
+        if: matrix.suite == 'webkit'
+      - run: pnpm test:lighthouse
+        if: matrix.suite == 'lighthouse'
+      - uses: actions/upload-artifact@v6
+        if: matrix.suite == 'lighthouse' && !cancelled()
+        with:
+          name: academy-lighthouse
+          path: academy/lighthouse-reports/
+          if-no-files-found: ignore
+      - run: pnpm test:performance
+        if: matrix.suite == 'performance'
+      - uses: actions/upload-artifact@v6
+        if: matrix.suite == 'performance'
+        with:
+          name: academy-mobile-performance
+          path: academy/mobile-performance.json
+          if-no-files-found: error
 
   deploy:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
-    needs: build
+    needs: [build, browser]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
