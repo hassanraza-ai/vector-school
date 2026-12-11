@@ -22,6 +22,7 @@ Run the build before testing search or offline access. Set `ACADEMY_RELEASE_BUIL
 - Choose one observable objective and an application that tests it in a fresh context.
 - Use the [Gradient Descent example](src/content/lessons/gradient-descent.mdx) for the MDX and section structure. The lesson filename becomes its public ID. Use unique order numbers within each module.
 - Link existing prerequisite lessons through `priorLessons`. Describe any background the learner needs and include a quick check they can answer.
+- Between the fully worked example and independent practice, give learners a new case with one or two steps still supplied. Ask them to finish the reasoning before revealing the answer in a native disclosure. Keep the practice case distinct from the assessed transfer item.
 - Give each question plausible alternatives and feedback that explains the choices. Keep transfer evidence separate from recall.
 - Give every recall, application, and review item its own stable ID. The static build checks that each stage has a question, choices are distinct, and each answer choice has feedback. Module recall forms also require equal lengths and links to review lessons in the same path.
 - Add the lesson to the [objective evidence register](src/lib/objective-evidence.ts). In lesson objective order, record one stable objective ID, the recall and transfer item IDs, and what work would show the skill. Link an existing capstone rubric criterion when the same skill is used there. For a numeric item, state the unit or rounding convention and set an absolute tolerance alongside the worked answer.
@@ -33,6 +34,15 @@ Run the build before testing search or offline access. Set `ACADEMY_RELEASE_BUIL
 ## Report or review a change
 
 Use the correction link on a lesson and include the version, the issue, and the evidence. Keep learner notes, project code, and private data out of public reports. For a lesson pull request, include the objective, evidence of transfer, applicable fallback checks, and a short summary of what changed.
+
+For launch review, use the lesson as rendered in the combined preview. Identify the lesson ID, version, and preview commit so a later reviewer can reproduce the result. Record findings against these checks.
+
+- Confirm claims and calculations against the cited sources. Check that each citation supports the nearby claim and that any examples or media have a documented source and reuse permission.
+- Try the prerequisite check, worked example, intermediate exercise, independent application, and reflection in order. Check that the application requires the stated skill and that feedback explains mistakes.
+- Run the supplied code or lab with the documented inputs. For a lab, use the 2D alternative and compare the readings and application evidence. Record what you observed and the device or browser used.
+- Complete the core tasks by keyboard and check readability on mobile. Use the [physical device and assistive technology tasks](README.md#physical-devices-and-assistive-technology) for the release checks that need those devices.
+
+Record a pass or a specific issue for each check on the pull request. Resolve blocking findings before setting the lesson to `reviewed`. Add the independent reviewers and the review date in the lesson frontmatter. See the [curriculum review criteria](../ai-academy-plan/08-content-operations.md#5-qa-checklist).
 
 | Contribution | What to include |
 |---|---|

@@ -52,6 +52,21 @@ The original inventory preceded the academy’s first vertical slice. These chec
 
 ## Prepare and verify the cutover
 
+### Recorded Pages baseline
+
+On 11 December 2026 the Pages API reported a successful legacy build from the repository root on `main` with HTTPS enforced. The deployed source commit was `7ad0754c36e32bf8e448aa2785aa6844caa89a26`, which is present in the repository. Re-read both settings immediately before switching so the rollback record reflects the actual production build at cutover. [Recorded source commit](https://github.com/hassanraza-ai/vector-school/commit/7ad0754c36e32bf8e448aa2785aa6844caa89a26) · [Production school](https://hassanraza-ai.github.io/vector-school/)
+
+The local rehearsal replaced the combined preview with a Git archive of that commit on the same origin. Chromium recovered a saved prediction from the version 1 fixture, opened the Gradient Descent experiment and textbook bookmarks, and ran the ML workshop check. The hosted verification remains part of cutover.
+
+Use the read-only commands below with repository access. Keep the results in the release record with the date and confirm who can restore the Pages source.
+
+```sh
+gh api repos/hassanraza-ai/vector-school/pages --jq '{build_type, source, html_url, https_enforced}'
+gh api repos/hassanraza-ai/vector-school/pages/builds/latest --jq '{status, commit, updated_at}'
+```
+
+### Cutover and rollback
+
 1. Build and package the combined preview with its default repository base path. The CI browser checks visit original fragment links, execute the workshop runner, and navigate to both schools on one origin.
 2. Before configuring production, record the deployed source commit and current Pages setting, and keep a known-good artifact. Evaluate the release gates in the checklist and confirm with the maintainer that they can restore the prior Pages source.
 3. After the release gates pass, configure the repository's Pages source to GitHub Actions and manually run **Academy preview and release** on `main`. The release requires lesson review records and passing build, browser, link, and Python checks. It uploads the contents of `academy/.preview/vector-school/`. The host supplies the outer `/vector-school/` prefix, and the artifact keeps the original entry point alongside `/academy/`. [GitHub Pages workflow guide](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)

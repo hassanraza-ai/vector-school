@@ -73,3 +73,17 @@ The CI performance artifact records three cold Chromium LCP and CLS samples per 
 Run `pnpm exec playwright install chromium` and `pnpm test:lighthouse` after packaging to reproduce the Lighthouse audits. CI uploads the raw reports and the score summary. Lighthouse audits the home page and one lesson from each launch path. The lesson scores use the median of three cold mobile runs, with minimum scores of 95 for accessibility and 90 for performance.
 
 Run `pnpm exec playwright install --with-deps webkit` and `pnpm test:webkit` after packaging to check mobile reflow, the lesson dialog, a forced 2D fallback, backup export, and offline study on an emulated iPhone viewport.
+
+### Physical devices and assistive technology
+
+Use the same combined artifact for each acceptance run. Record its commit, device, OS and browser versions, assistive technology and version where applicable, viewport, zoom or text size, input method, network conditions, cache state, and task outcome. Mark tasks as passed, failed, or untested and link any blocker to its route and reproduction steps.
+
+| Task | Evidence to record |
+|---|---|
+| Use NVDA with Firefox or Chrome and VoiceOver with Safari to open a lesson from its path or module. | The skip link reaches main content. Headings communicate the lesson order. Opening and closing the mobile outline or notes returns focus to the control that opened it. Source citations and glossary disclosures have descriptive names. |
+| From Gradient Descent, open the lab from the lesson, make a prediction, and take several steps in 2D. Use the table to explain a change in loss. | The controls announce their names and values. The current step and column headings make the readings understandable. The application check remains reachable from the lab. |
+| Check the feedback after a wrong retrieval attempt, retry, and submit an application answer. | The result and explanation are announced. Focus follows a predictable path. On a numeric item, a missing or invalid response gives instructions for correcting it. |
+| Open the capstone, locate a rubric criterion, download the starter, and find the sharing guidance. | Read rubric headers and a criterion together. Reach the starter and guidance by keyboard. On a disposable profile, export and restore a backup and confirm the visible status. |
+| Repeat search, reading, quiz, and the fallback lab on a physical Android phone and in iOS Safari. Use portrait at default and enlarged text, with reduced motion enabled once. | Record any clipped or unreachable content, overlays covering the focused control, or controls that are hard to touch. Visit the lesson online, go offline, and confirm previously cached reading and practice work. |
+
+For the physical performance run, use the agreed mid-tier phone with three cold runs per sampled lesson under the same documented throttling. Save each LCP and CLS result and the median. Run the optional 3D load separately and repeat in 2D if graphics fail. Keep the physical results alongside the CI artifacts in the release checklist.
