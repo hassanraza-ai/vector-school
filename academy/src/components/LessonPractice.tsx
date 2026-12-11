@@ -140,16 +140,16 @@ export default function LessonPractice({
         {state === "Completed" && <p>Lesson completed. To earn mastery, {next.toLowerCase()}.</p>}
         <p role="status">{message}</p>
       </section>
-      {review && (
-        <section id="review" aria-labelledby="review-title">
+      <section id="review" hidden={!review} aria-labelledby={review ? "review-title" : undefined}>
+        {review && <>
           <h2 id="review-title">Review</h2>
           <p role="status">{review.reviewedOn ? "Next review due " : "First review due "}<time dateTime={review.due}>{review.due}</time>.</p>
           {(reviewReady || reviewFinishedHere) && (
             <KnowledgeCheck questions={[reviewFinishedHere ?? reviewQuestions[review.count % reviewQuestions.length]]} concept={concept} onAttempt={rememberReview} singleAttempt />
           )}
           {!reviewReady && !reviewFinishedHere && <p>Come back on the due date to retrieve the idea after a break.</p>}
-        </section>
-      )}
+        </>}
+      </section>
     </div>
   );
 }

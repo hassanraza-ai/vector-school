@@ -59,6 +59,7 @@ try {
   await staticPage.getByRole("heading", { name: "Page unavailable" }).waitFor();
   await staticPage.goto(lesson);
   await staticPage.getByRole("heading", { name: "Diagnose gradient descent" }).waitFor();
+  assert.equal(await staticPage.locator("#review[hidden]").count(), 1);
   await staticPage.getByText("What counts as evidence", { exact: true }).click();
   assert.equal(await staticPage.locator("#lesson-evidence li").count(), 3);
   await staticPage.getByText("A comparison of the saddle before and after a small nudge.", { exact: false }).waitFor();

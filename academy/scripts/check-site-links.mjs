@@ -8,8 +8,17 @@ const host = "https://preview.invalid";
 
 const files = (await readdir(academy, { recursive: true, withFileTypes: true }))
   .filter(entry => entry.isFile() && entry.name.endsWith(".html"));
+const pages = new Map();
+for (const file of files) {
+  const filename = join(file.parentPath, file.name);
+  const html = await readFile(filename, "utf8");
+  const anchors = new Set([...html.matchAll(/<[a-z][\w-]*\b[^>]*?\sid="([^"]+)"/gi)].map(match => match[1]));
+  pages.set(filename, { html, anchors });
+}
+
 const checked = new Map();
 const broken = [];
+let checkedAnchors = 0;
 
 async function exists(filename) {
   try {
@@ -20,20 +29,26 @@ async function exists(filename) {
   }
 }
 
-for (const file of files) {
-  const filename = join(file.parentPath, file.name);
+for (const [filename, { html }] of pages) {
   const documentPath = filename.slice(root.length).replace(/\/index\.html$/, "/");
   const page = `${host}${documentPath}`;
-  const html = await readFile(filename, "utf8");
   for (const match of html.matchAll(/\b(?:href|src|component-url|renderer-url)="([^"]+)"/g)) {
     const href = match[1].replaceAll("&amp;", "&");
     const url = new URL(href, page);
-    if (url.origin !== host || /^#/.test(href)) continue;
+    if (url.origin !== host) continue;
     const publicPath = resolve(root, url.pathname.slice(1) + (url.pathname.endsWith("/") ? "index.html" : ""));
-    if (!checked.has(publicPath)) checked.set(publicPath, await exists(publicPath));
+    const linkedPage = pages.get(publicPath);
+    if (!checked.has(publicPath)) checked.set(publicPath, Boolean(linkedPage) || await exists(publicPath));
     if (!checked.get(publicPath)) broken.push(`${documentPath} → ${href}`);
+    const fragment = url.hash.slice(1).split(":~:", 1)[0];
+    if (linkedPage && fragment && fragment.toLowerCase() !== "top") {
+      checkedAnchors++;
+      if (!linkedPage.anchors.has(decodeURIComponent(fragment))) {
+        broken.push(`${documentPath} → ${href} (missing anchor)`);
+      }
+    }
   }
 }
 
 if (broken.length > 0) throw new Error(`Missing links or assets in the combined preview:\n${broken.join("\n")}`);
-console.log(`Checked ${files.length} HTML pages and ${checked.size} local paths and assets in the combined preview.`);
+console.log(`Checked ${pages.size} HTML pages, ${checked.size} local paths and assets, and ${checkedAnchors} fragment links in the combined preview.`);
