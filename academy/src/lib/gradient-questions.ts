@@ -23,6 +23,18 @@ export const retrievalQuestions: Question[] = [
       "Subtract 0.25 × 6 from 3. The new position is 1.5.",
     ],
   },
+  {
+    id: "gradient-recall-3",
+    concept: "Stationary points",
+    prompt: "Both derivatives at a point are zero. What do you know before checking nearby losses?",
+    options: ["The point must be a minimum.", "The point is stationary, and its type is still unknown.", "Every nearby point has the same loss."],
+    correct: 1,
+    feedback: [
+      "A saddle or a maximum can also have zero derivatives.",
+      "The gradient is zero. Check nearby losses to distinguish a minimum, maximum, and saddle.",
+      "The derivatives describe the local slope at the point. Nearby losses can still change.",
+    ],
+  },
 ];
 
 export const transferQuestions: Question[] = [

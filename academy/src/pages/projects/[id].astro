@@ -51,7 +51,7 @@ const submission = academyIssue(
           <thead><tr><th scope="col">Criterion</th>{rubricLevels.map(level => <th scope="col">{level}</th>)}</tr></thead>
           <tbody>
             {data.rubric.map(row => (
-              <tr><th scope="row">{row.criterion}</th>{rubricLevels.map(level => <td>{row[level]}</td>)}</tr>
+              <tr id={`criterion-${row.id}`}><th scope="row">{row.criterion}</th>{rubricLevels.map(level => <td>{row[level]}</td>)}</tr>
             ))}
           </tbody>
         </table>

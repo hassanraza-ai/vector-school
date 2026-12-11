@@ -2,6 +2,9 @@ import { getCollection, type CollectionEntry } from "astro:content";
 import { validatePrerequisiteOrder, validatePrerequisites, validateSequence } from "./curriculum-validation";
 import { validateModuleAssessment } from "./module-assessment";
 import { assessments } from "./module-assessments";
+import { objectiveEvidence, validateObjectiveEvidence } from "./objective-evidence";
+import { practiceBank } from "./practice-bank";
+import { validateQuestions } from "./assessment-validation";
 
 export function lessonsInPath(pathId: string, modules: CollectionEntry<"modules">[], lessons: CollectionEntry<"lessons">[]) {
   return modules.filter(module => module.data.path.id === pathId)
@@ -20,6 +23,12 @@ export async function loadCurriculum() {
   const pathIds = new Set(paths.map(path => path.id));
   const projectsById = new Map(projects.map(project => [project.id, project]));
   const modulesById = new Map(modules.map(module => [module.id, module]));
+  const criteriaByPath = new Map<string, Map<string, Set<string>>>();
+  for (const { id, data } of projects) {
+    const byProject = criteriaByPath.get(data.path.id) ?? new Map<string, Set<string>>();
+    byProject.set(id, new Set(data.rubric.map(item => item.id)));
+    criteriaByPath.set(data.path.id, byProject);
+  }
   validateSequence(paths.map(({ id, data }) => ({ id, order: data.order, parent: "paths" })));
   validateSequence(modules.map(({ id, data }) => ({ id, order: data.order, parent: data.path.id })));
   validateSequence(lessons.map(({ id, data }) => ({ id, order: data.order, parent: data.module.id })));
@@ -36,7 +45,19 @@ export async function loadCurriculum() {
         throw new Error(`Lesson ${lesson.id} must reference a project in ${module.data.path.id}.`);
       }
     }
+    const bank = practiceBank[lesson.id];
+    if (!bank || bank.retrievalQuestions.length < 2 || bank.retrievalQuestions.length > 4) {
+      throw new Error(`Lesson ${lesson.id} needs two to four formative retrieval items.`);
+    }
+    validateQuestions(`Lesson ${lesson.id}`, bank);
+    validateObjectiveEvidence(
+      lesson.id, lesson.data.objectives,
+      bank.retrievalQuestions.map(item => item.id),
+      bank.transferQuestions.map(item => item.id),
+      criteriaByPath.get(module.data.path.id) ?? new Map(),
+    );
   }
+  if (Object.keys(objectiveEvidence).length !== lessons.length) throw new Error("The evidence register contains an unpublished lesson.");
   const prerequisites = new Map(lessons.map(lesson => [
     lesson.id,
     lesson.data.priorLessons.map(reference => reference.id),

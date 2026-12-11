@@ -59,6 +59,9 @@ try {
   await staticPage.getByRole("heading", { name: "Page unavailable" }).waitFor();
   await staticPage.goto(lesson);
   await staticPage.getByRole("heading", { name: "Diagnose gradient descent" }).waitFor();
+  await staticPage.getByText("What counts as evidence", { exact: true }).click();
+  assert.equal(await staticPage.locator("#lesson-evidence li").count(), 3);
+  await staticPage.getByText("A comparison of the saddle before and after a small nudge.", { exact: false }).waitFor();
   await staticPage.getByText("Show the update rule", { exact: true }).press("Enter");
   await staticPage.locator("math msub").first().waitFor();
   assert.equal(await staticPage.locator("math").evaluate(element => element.namespaceURI), "http://www.w3.org/1998/Math/MathML");
@@ -84,6 +87,11 @@ try {
   await staticPage.getByText("20.0", { exact: false }).first().waitFor();
   await staticPage.getByRole("link", { name: "Start the first ML lesson" }).click();
   await staticPage.getByRole("heading", { name: "Prepare reproducible data", exact: true }).waitFor();
+  await staticPage.getByText("What counts as evidence", { exact: true }).click();
+  await staticPage.getByRole("link", { name: "Data and model evaluation in the capstone", exact: true }).click();
+  assert.equal(new URL(staticPage.url()).hash, "#criterion-data");
+  await staticPage.locator("#criterion-data").getByRole("rowheader", { name: "Data and model evaluation" }).waitFor();
+  await staticPage.goBack();
   await staticPage.goBack();
   await staticPage.goBack();
   await staticPage.getByRole("link", { name: "Prepare reproducible data" }).click();

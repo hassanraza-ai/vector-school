@@ -8,6 +8,7 @@ import { academyUrl } from "../../lib/routes";
 import { glossary } from "../../lib/glossary";
 import { assessments } from "../../lib/module-assessments";
 import { academyIssue } from "../../lib/issues";
+import { objectiveEvidence } from "../../lib/objective-evidence";
 
 export async function getStaticPaths() {
   return (await getCollection("lessons")).map(lesson => ({
@@ -41,6 +42,8 @@ const correction = academyIssue(
 );
 const prerequisites = (await Promise.all(data.priorLessons.map(reference => getEntry(reference)))).filter(entry => entry !== undefined);
 const terms = data.concepts.flatMap(id => Object.hasOwn(glossary, id) ? [{ id, ...glossary[id as keyof typeof glossary] }] : []);
+const evidence = objectiveEvidence[lesson.id];
+const evidenceProjects = new Map((await getCollection("projects", entry => entry.data.path.id === path.id)).map(entry => [entry.id, entry]));
 ---
 <Layout title={data.title} description={data.summary}>
   <nav class="crumbs" aria-label="Breadcrumb">
@@ -82,6 +85,24 @@ const terms = data.concepts.flatMap(id => Object.hasOwn(glossary, id) ? [{ id, .
     </section>
     <Content />
     <CodeClipboard />
+    <details id="lesson-evidence">
+      <summary>What counts as evidence</summary>
+      <p>Use these criteria to check your practice. Recorded lesson mastery requires a correct recall and a correct application answer.</p>
+      <ol>
+        {evidence.map(({ objective, artifact, criterion, project }, index) => (
+          <li id={`objective-${objective}`}>
+            <p><strong>{data.objectives[index]}</strong></p>
+            <p>{artifact} {criterion}</p>
+            {project && (
+              <p><a href={`${academyUrl(`projects/${project.project}`)}#criterion-${project.criterion}`}>
+                {evidenceProjects.get(project.project)?.data.rubric.find(item => item.id === project.criterion)?.criterion} in the capstone
+              </a></p>
+            )}
+          </li>
+        ))}
+      </ol>
+      <p><a href="#retrieval">Return to recall</a> · <a href="#application">Return to application</a></p>
+    </details>
     {terms.length > 0 && (
       <section class="references" id="lesson-terms" aria-labelledby="terms-title">
         <h2 id="terms-title">Lesson vocabulary</h2>
