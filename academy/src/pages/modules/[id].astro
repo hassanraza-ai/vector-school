@@ -1,27 +1,43 @@
 ---
-import { getCollection, getEntry } from "astro:content";
 import Layout from "../../components/Layout.astro";
 import StatusBadge from "../../components/StatusBadge.astro";
 import ModuleMastery from "../../components/ModuleMastery";
+import { loadCurriculum } from "../../lib/curriculum";
 import { assessments } from "../../lib/module-assessments";
+import { objectiveEvidence } from "../../lib/objective-evidence";
 import { academyUrl } from "../../lib/routes";
+import { getSource } from "../../lib/source-register";
 
 export async function getStaticPaths() {
-  const lessons = await getCollection("lessons");
-  return (await getCollection("modules")).map(module => ({
-    params: { id: module.id },
-    props: {
-      module,
-      lessons: lessons.filter(lesson => lesson.data.module.id === module.id)
-        .sort((a, b) => a.data.order - b.data.order),
-    },
-  }));
+  const { paths, modules, lessons, projects } = await loadCurriculum();
+  const pathsById = new Map(paths.map(path => [path.id, path]));
+  const lessonsById = new Map(lessons.map(lesson => [lesson.id, lesson]));
+  return modules.map(module => {
+    const path = pathsById.get(module.data.path.id)!;
+    const orderedLessons = lessons
+      .filter(lesson => lesson.data.module.id === module.id)
+      .sort((a, b) => a.data.order - b.data.order);
+    const requiredModules = new Set(orderedLessons.flatMap(lesson => lesson.data.priorLessons
+      .map(prerequisite => lessonsById.get(prerequisite.id)!.data.module.id)));
+    requiredModules.delete(module.id);
+    const prerequisites = modules.filter(candidate => requiredModules.has(candidate.id))
+      .sort((a, b) => pathsById.get(a.data.path.id)!.data.order - pathsById.get(b.data.path.id)!.data.order
+        || a.data.order - b.data.order);
+    const projectCriteria = orderedLessons.flatMap(lesson => objectiveEvidence[lesson.id]
+      .flatMap(entry => entry.project ? [entry.project] : []));
+    const projectLinks = projects.flatMap(project => project.data.rubric
+      .filter(criterion => projectCriteria.some(entry => entry.project === project.id && entry.criterion === criterion.id))
+      .map(criterion => ({ project, criterion })));
+    const sources = [...new Set(orderedLessons.flatMap(lesson => lesson.data.sources.map(citation => citation.id)))];
+    return {
+      params: { id: module.id },
+      props: { module, path, lessons: orderedLessons, prerequisites, projectLinks, sources },
+    };
+  });
 }
 
-const { module, lessons } = Astro.props;
-const path = await getEntry(module.data.path);
+const { module, path, lessons, prerequisites, projectLinks, sources } = Astro.props;
 const assessment = Object.hasOwn(assessments, module.id) ? assessments[module.id] : undefined;
-if (!path) throw new Error(`Missing path for ${module.id}`);
 const minutes = lessons.reduce((total, lesson) => total + lesson.data.estimatedMinutes, 0);
 ---
 <Layout title={module.data.title} description={module.data.summary}>
@@ -36,6 +52,16 @@ const minutes = lessons.reduce((total, lesson) => total + lesson.data.estimatedM
     <p>{minutes} min of preview lessons</p>
   </header>
   <section class="card lesson">
+    <h2>What you’ll learn</h2>
+    <ul>
+      {lessons.flatMap(({ data }) => data.objectives.map(objective => <li>{objective}</li>))}
+    </ul>
+    {prerequisites.length > 0 && <>
+      <h2>Before this module</h2>
+      <ul>{prerequisites.map(prerequisite => (
+        <li><a href={academyUrl(`modules/${prerequisite.id}`)}>{prerequisite.data.title}</a></li>
+      ))}</ul>
+    </>}
     <h2>Lessons</h2>
     <p class="muted" data-lesson-time-remaining></p>
     <ol>
@@ -46,6 +72,20 @@ const minutes = lessons.reduce((total, lesson) => total + lesson.data.estimatedM
         </li>
       ))}
     </ol>
+    {projectLinks.length > 0 && <>
+      <h2>Apply this in the capstone</h2>
+      <ul>{projectLinks.map(({ project, criterion }) => (
+        <li><a href={`${academyUrl(`projects/${project.id}`)}#criterion-${criterion.id}`}>{criterion.criterion}</a></li>
+      ))}</ul>
+    </>}
+    {sources.length > 0 && (
+      <details>
+        <summary>Sources used in this module</summary>
+        <ul>{sources.map(id => (
+          <li><a href={`${academyUrl("sources")}#source-${id}`}>{getSource(id).title}</a></li>
+        ))}</ul>
+      </details>
+    )}
   </section>
   {assessment && <ModuleMastery assessment={assessment} client:load />}
 </Layout>
