@@ -50,6 +50,10 @@ The ML Engineer preview includes runnable Python exercises. From the academy dir
 
 After an online academy visit and initial caching, the lesson exercises, synthetic data, requirements files, project briefs, and both project starters can be opened or downloaded offline. Install the Python dependencies while connected before running exercises offline.
 
+The prediction framing and leakage lessons can also run their standard-library examples in the browser. Selecting **Run Python** loads the pinned Pyodide core into a worker and runs the lesson script with the chosen numeric inputs. Each run has a stop control and a time limit. The download and the worked results are available in the lesson.
+
+`pnpm dev` and `pnpm build` prepare the runtime from GitHub on first use and verify its SHA-256 checksum. To use an existing copy of the pinned core archive, set `ACADEMY_PYTHON_ARCHIVE` to its path. The optional runtime is excluded from the initial lesson and offline precache.
+
 ```sh
 pnpm build
 ACADEMY_CAPSTONE_ARCHIVE=dist/starters/ml-service-starter.zip python tests/python-examples.py

@@ -85,6 +85,9 @@ li + li { margin-top: 0.25rem; }
 .lesson-callout[data-kind="warning"] { border-inline-start-color: var(--ink); }
 .lesson-callout-label { margin-block-start: 0; }
 .lesson details.equation { border-inline-start: 0.25rem solid var(--accent); }
+.python-exercise label { display: block; }
+.python-exercise input { max-inline-size: 100%; min-block-size: 44px; border: 1px solid var(--accent); border-radius: 0.35rem; padding-inline: 0.6rem; background: var(--paper); color: var(--ink); }
+.python-exercise pre { background: var(--quiet-bg); padding: 0.7rem; }
 .lesson code { font-size: 0.92em; background: var(--quiet-bg); padding: 0.1em 0.25em; }
 .lesson pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .lesson pre code { background: transparent; padding: 0; }

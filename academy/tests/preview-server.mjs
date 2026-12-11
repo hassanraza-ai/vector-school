@@ -5,7 +5,7 @@ import { base, school, previewDirectory } from "../scripts/site-paths.mjs";
 
 export { base, school };
 const contentTypes = {
-  html: "text/html", js: "text/javascript", css: "text/css", svg: "image/svg+xml",
+  html: "text/html", js: "text/javascript", mjs: "text/javascript", css: "text/css", svg: "image/svg+xml",
   csv: "text/csv", md: "text/markdown", py: "text/plain", txt: "text/plain",
   webmanifest: "application/manifest+json", wasm: "application/wasm", woff2: "font/woff2",
 };

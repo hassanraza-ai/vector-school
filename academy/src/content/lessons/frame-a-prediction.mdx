@@ -13,11 +13,12 @@ estimatedMinutes: 20
 sources:
   - id: made-with-ml-product-design
     use: Frames objectives, alternatives, and constraints before modeling.
-version: 0.1.1
+version: 0.1.2
 status: preview
 ---
 
 import SourceCitation from "../../components/SourceCitation.astro";
+import PythonExercise from "../../components/PythonExercise.astro";
 import LessonPractice from "../../components/LessonPractice";
 import { framingEvidence } from "../../lib/ml-questions";
 import { academyUrl } from "../../lib/routes";
@@ -58,6 +59,13 @@ python frame_inspection.py
 Never flag: accuracy=0.750, recall=0.00, cost=8
 Rule: accuracy=0.875, recall=1.00, cost=1
 ```
+
+<PythonExercise exercise="framing" fields={[
+  { id: "miss_cost", label: "Cost of a missed inspection", min: 1, max: 10, initial: 4 },
+  { id: "alert_cost", label: "Cost of a false alert", min: 1, max: 10, initial: 1 },
+]} />
+
+Try raising the false-alert cost to 9. Which policy would the cost rule prefer, and what would that choice miss?
 
 ### Choose a baseline under a capacity limit
 

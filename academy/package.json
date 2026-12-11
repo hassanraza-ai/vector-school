@@ -7,9 +7,9 @@
     "node": ">=24.0.0"
   },
   "scripts": {
-    "dev": "astro dev",
+    "dev": "node scripts/prepare-python.mjs && astro dev",
     "check": "astro check --minimumFailingSeverity warning",
-    "build": "astro build && pagefind --site dist && node scripts/build-offline.mjs",
+    "build": "node scripts/prepare-python.mjs && astro build && pagefind --site dist && node scripts/build-offline.mjs",
     "preview": "astro preview",
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
     "test:browser": "node tests/browser-smoke.mjs",

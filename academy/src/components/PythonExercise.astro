@@ -1,0 +1,113 @@
+---
+import { academyUrl } from "../lib/routes";
+
+interface Props {
+  exercise: "framing" | "leakage";
+  fields: { id: string; label: string; min: number; max: number; initial: number }[];
+}
+
+const { exercise, fields } = Astro.props;
+---
+
+<details class="python-exercise" data-python-exercise={exercise} data-python-worker={`${academyUrl()}python-worker.mjs`}>
+  <summary>Run this example with Python</summary>
+  <p>Try a different value and compare the output with the worked result. The Python runtime loads when you select Run.</p>
+  <form>
+    {fields.map(field => (
+      <p>
+        <label for={`${exercise}-${field.id}`}>{field.label} ({field.min}–{field.max})</label>
+        <input id={`${exercise}-${field.id}`} type="number" name={field.id} min={field.min} max={field.max} step="1" value={field.initial} required />
+      </p>
+    ))}
+    <div class="button-row">
+      <button type="submit" disabled>Run Python</button>
+      <button type="button" data-python-stop hidden>Stop run</button>
+      <button type="reset" disabled>Reset inputs</button>
+    </div>
+  </form>
+  <p role="status"></p>
+  <pre data-python-output hidden aria-label="Python output"></pre>
+  <noscript><p>Download and run the Python example above, or use the supplied results.</p></noscript>
+</details>
+
+<script>
+  for (const exercise of document.querySelectorAll<HTMLDetailsElement>("[data-python-exercise]")) {
+    const form = exercise.querySelector("form")!;
+    const run = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const reset = form.querySelector<HTMLButtonElement>('button[type="reset"]')!;
+    const stop = form.querySelector<HTMLButtonElement>("[data-python-stop]")!;
+    const status = exercise.querySelector<HTMLElement>('[role="status"]')!;
+    const output = exercise.querySelector<HTMLElement>("[data-python-output]")!;
+    let worker: Worker | undefined;
+    let timeout = 0;
+    let running = false;
+    let loaded = false;
+
+    function finish(message: string, discard: boolean) {
+      clearTimeout(timeout);
+      running = false;
+      run.disabled = false;
+      stop.hidden = true;
+      status.textContent = message;
+      if (discard) {
+        worker?.terminate();
+        worker = undefined;
+        loaded = false;
+      }
+    }
+
+    exercise.addEventListener("toggle", () => {
+      if (!exercise.open && running) finish("Run stopped.", true);
+      else if (!exercise.open && worker) {
+        worker.terminate();
+        worker = undefined;
+        loaded = false;
+      }
+    });
+    stop.addEventListener("click", () => {
+      finish("Run stopped.", true);
+      run.focus();
+    });
+    form.addEventListener("reset", () => {
+      finish("Inputs reset.", true);
+      output.hidden = true;
+      output.textContent = "";
+    });
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      if (running) return;
+      try {
+        worker ??= new Worker(exercise.dataset.pythonWorker!, { type: "module" });
+      } catch {
+        finish("Python is unavailable in this browser. Use the downloaded example.", true);
+        return;
+      }
+      status.textContent = loaded ? "Running Python…" : "Loading Python…";
+      running = true;
+      run.disabled = true;
+      stop.hidden = false;
+      output.hidden = true;
+      output.textContent = "";
+      timeout = window.setTimeout(() => finish("Python took too long. Try again or use the downloaded example.", true), 60_000);
+      worker.onmessage = ({ data }) => {
+        if (data.ready) {
+          loaded = true;
+          status.textContent = "Running Python…";
+          clearTimeout(timeout);
+          timeout = window.setTimeout(() => finish("The exercise took too long. Try again or use the downloaded example.", true), 5_000);
+        } else if (typeof data.output === "string") {
+          output.textContent = data.output;
+          output.hidden = false;
+          finish("Run finished. Python output is below.", false);
+        } else {
+          finish(data.error, true);
+        }
+      };
+      worker.onerror = () => finish("Python is unavailable. Try again or use the downloaded example.", true);
+      const inputs = Object.fromEntries([...new FormData(form)].map(([name, value]) => [name, Number(value)]));
+      worker.postMessage({ exercise: exercise.dataset.pythonExercise, inputs });
+    });
+    run.disabled = false;
+    reset.disabled = false;
+  }
+</script>

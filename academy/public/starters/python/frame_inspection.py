@@ -11,7 +11,7 @@ def report(actual: list[int], flagged: list[int]) -> tuple[int, int, int, int]:
     return counts["tp"], counts["fp"], counts["tn"], counts["fn"]
 
 
-if __name__ == "__main__":
+def compare_policies(miss_cost: int, alert_cost: int):
     actual = [1, 0, 1, 0, 0, 0, 0, 0]
     for label, flagged in [
         ("Never flag", [0] * len(actual)),
@@ -20,5 +20,9 @@ if __name__ == "__main__":
         tp, fp, tn, fn = report(actual, flagged)
         recall = tp / (tp + fn) if tp + fn else 0
         accuracy = (tp + tn) / len(actual)
-        cost = fp + 4 * fn
+        cost = alert_cost * fp + miss_cost * fn
         print(f"{label}: accuracy={accuracy:.3f}, recall={recall:.2f}, cost={cost}")
+
+
+if __name__ == "__main__":
+    compare_policies(miss_cost=4, alert_cost=1)
