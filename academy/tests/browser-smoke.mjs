@@ -103,9 +103,20 @@ try {
   await catalog.getByRole("heading", { name: "Interactive labs", exact: true }).waitFor();
   assert.equal(await catalog.locator("h3 a").count(), 5);
   await catalog.getByText("Follow the contour map and compare positions and losses in the step table.", { exact: true }).waitFor();
-  await catalog.getByRole("link", { name: "Gradient Descent Landscape" }).click();
-  assert.equal(new URL(staticPage.url()).hash, "#lesson-lab");
-  await staticPage.locator("#lesson-lab").getByRole("table", { name: "Optimizer readings", exact: false }).waitFor();
+  for (const [title, readout] of [
+    ["Neural Network Builder", "Forward pass readout"],
+    ["Convolution Explorer", "Filter calculation at the selected output"],
+    ["Embedding Space", "Distances from"],
+    ["Attention Explorer", "its weighted values"],
+    ["Gradient Descent Landscape", "Optimizer readings"],
+  ]) {
+    await catalog.getByRole("link", { name: title, exact: true }).click();
+    assert.equal(new URL(staticPage.url()).hash, "#lesson-lab");
+    const lab = staticPage.locator("#lesson-lab");
+    await lab.getByRole("table", { name: readout, exact: false }).waitFor();
+    assert.equal(await lab.getByRole("link", { name: "Go to the application check" }).getAttribute("href"), "#application");
+    await staticPage.goBack();
+  }
   for (const [path, title, starter] of [
     ["ai-use-case-audit", "Audit an AI use case", "ai-use-case-audit.md"],
     ["ml-service", "Build and evaluate a small ML service", "ml-service-starter.zip"],
