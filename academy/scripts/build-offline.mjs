@@ -6,6 +6,10 @@ const output = resolve("dist");
 const shellFiles = ["index.html", "404.html", "app.webmanifest", "icon.svg", "review/index.html", "practice/index.html"];
 
 await copyFile("../brand.svg", resolve(output, "icon.svg"));
+await copyFile("../LICENSE", resolve(output, "licenses/vector-school.txt"));
+await copyFile("node_modules/tailwindcss/LICENSE", resolve(output, "licenses/tailwindcss.txt"));
+await copyFile("node_modules/pagefind/LICENSE/LICENSE", resolve(output, "licenses/pagefind.txt"));
+await copyFile("node_modules/pagefind/LICENSE/LICENSE-vscode-ripgrep", resolve(output, "licenses/pagefind-vscode-ripgrep.txt"));
 const bundledFiles = await readdir(resolve(output, "_astro"));
 const readingAssets = bundledFiles
   .filter(file => /\.(css|js|woff2)$/.test(file) && !file.startsWith("LabScenes."))

@@ -9,7 +9,17 @@ export default defineConfig({
   trailingSlash: "always",
   integrations: [mdx(), react()],
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [
+      tailwindcss(),
+      {
+        name: "academy-browser-licenses",
+        configEnvironment(environment) {
+          if (environment === "client") {
+            return { build: { license: { fileName: "licenses/browser-dependencies.md" } } };
+          }
+        },
+      },
+    ],
     define: {
       "import.meta.env.ACADEMY_RELEASE_BUILD": JSON.stringify(process.env.ACADEMY_RELEASE_BUILD ?? ""),
     },

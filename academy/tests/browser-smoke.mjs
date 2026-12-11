@@ -75,6 +75,12 @@ try {
   assert.equal(await sourceRecord.getByRole("link", { name: "Deep Learning, Chapter 4, Numerical Computation" }).getAttribute("href"),
     "https://www.deeplearningbook.org/contents/numerical.html");
   assert.equal(await sourceRecord.locator("time").count(), 2);
+  const dependencyNotice = await staticPage.getByRole("link", { name: "browser dependencies", exact: true }).getAttribute("href");
+  const browserLicenses = await staticContext.request.get(new URL(dependencyNotice, home).href);
+  assert.ok(browserLicenses.ok());
+  assert.match(await browserLicenses.text(), /^## react-dom - .* \(MIT\)$/m);
+  const fiberNotice = await staticPage.getByRole("link", { name: "React Three Fiber", exact: true }).getAttribute("href");
+  assert.match(await (await staticContext.request.get(new URL(fiberNotice, home).href)).text(), /Copyright .*Poimandres/);
   await sourceRecord.getByText("Where it’s used", { exact: true }).press("Enter");
   await sourceRecord.getByRole("link", { name: "Diagnose gradient descent" }).click();
   assert.equal(new URL(staticPage.url()).hash, "#cite-deep-learning-numerical-computation");
