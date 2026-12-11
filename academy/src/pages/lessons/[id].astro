@@ -47,6 +47,11 @@ const evidence = objectiveEvidence[lesson.id];
 const evidenceProjects = new Map((await getCollection("projects", entry => entry.data.path.id === path.id)).map(entry => [entry.id, entry]));
 ---
 <Layout title={data.title} description={data.summary}>
+  <script is:inline>
+    if (typeof HTMLDialogElement !== "undefined" && typeof HTMLDialogElement.prototype.showModal === "function") {
+      document.documentElement.dataset.lessonSheet = "";
+    }
+  </script>
   <nav class="crumbs" aria-label="Breadcrumb">
     <a href={academyUrl("paths")}>Learning paths</a>
     <a href={academyUrl(`paths/${path.id}`)}>{path.data.title}</a>
@@ -223,7 +228,6 @@ const evidenceProjects = new Map((await getCollection("projects", entry => entry
       narrow.addEventListener("change", () => {
         if (!narrow.matches) closePanel();
       });
-      layout.classList.add("has-lesson-sheet");
       window.addEventListener("hashchange", openBookmark);
       openBookmark();
     }

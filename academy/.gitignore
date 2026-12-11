@@ -6,3 +6,4 @@ test-results/
 .preview/
 mobile-performance.json
 __pycache__/
+lighthouse-reports/

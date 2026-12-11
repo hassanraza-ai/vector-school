@@ -48,7 +48,7 @@ jobs:
       - run: pnpm test:budgets
       - run: pnpm package:preview
       - run: pnpm test:links
-      - run: pnpm exec playwright install chromium --only-shell
+      - run: pnpm exec playwright install chromium
       - name: Check Chromium system dependencies
         timeout-minutes: 2
         run: |
@@ -56,6 +56,13 @@ jobs:
             pnpm exec playwright install-deps chromium
           fi
       - run: pnpm test:browser
+      - run: pnpm test:lighthouse
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
+        with:
+          name: academy-lighthouse
+          path: academy/lighthouse-reports/
+          if-no-files-found: ignore
       - run: pnpm test:performance
       - uses: actions/upload-artifact@v6
         with:

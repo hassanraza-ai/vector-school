@@ -202,7 +202,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
   .lesson-mobile { display: flex; flex-wrap: wrap; justify-content: space-around; position: sticky; z-index: 5; bottom: 0; margin-top: 1rem; background: var(--paper); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
   .lesson-mobile a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 0.5rem; }
   .lesson-focus > aside { display: block; }
-  .lesson-layout.has-lesson-sheet > aside { display: none; }
+  :root[data-lesson-sheet] .lesson-layout > aside { display: none; }
   #lesson-focus-toggle { display: none; }
 }
 
