@@ -23,6 +23,7 @@ status: preview
 ---
 
 import GradientPractice from "../../components/GradientPractice";
+import EquationDetails from "../../components/EquationDetails.astro";
 
 ## Quick check
 
@@ -45,6 +46,12 @@ Suppose a model's training loss goes from 1 to 4 to 16, even though each update 
 Imagine the two parameters of a model as coordinates on a map. At each point the height is the loss. The gradient points toward the steepest local increase. Gradient descent subtracts a multiple of that gradient. The multiplier is the **learning rate**.
 
 A small update can take a long time to reach a low-loss region. An update that crosses to the other side of a valley can still be useful if loss falls. When the crossings grow and loss rises, the steps are diverging. Check the trajectory and the numbers together.
+
+<EquationDetails title="Show the update rule" explanation="The next position is the current position minus the learning rate, eta, multiplied by the derivative of the loss at the current position. This rule leaves out momentum.">
+  <msub><mi>x</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub>
+  <mo>=</mo><msub><mi>x</mi><mi>t</mi></msub><mo>−</mo><mi>η</mi><mo>×</mo>
+  <msup><mi>L</mi><mo>′</mo></msup><mo>(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>)</mo>
+</EquationDetails>
 
 ## Work through one update
 

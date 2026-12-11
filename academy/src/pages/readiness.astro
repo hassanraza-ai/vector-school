@@ -1,5 +1,6 @@
 ---
 import Layout from "../components/Layout.astro";
+import CodeClipboard from "../components/CodeClipboard.astro";
 import { academyUrl } from "../lib/routes";
 
 const script = `def average(values):
@@ -48,4 +49,5 @@ print(average(within_range))`;
       <a href={academyUrl("paths/ai-foundations")}>Explore the no-code AI Foundations path</a>
     </nav>
   </article>
+  <CodeClipboard />
 </Layout>

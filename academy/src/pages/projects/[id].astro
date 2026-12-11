@@ -2,6 +2,7 @@
 import { getEntry, render } from "astro:content";
 import { loadCurriculum } from "../../lib/curriculum";
 import Layout from "../../components/Layout.astro";
+import CodeClipboard from "../../components/CodeClipboard.astro";
 import ProjectAssessment from "../../components/ProjectAssessment";
 import { rubricLevels } from "../../lib/progress-model";
 import { academyUrl } from "../../lib/routes";
@@ -42,6 +43,7 @@ const submission = academyIssue(
       <a class="button" href={`${academyUrl()}starters/${data.starter}`} download>Download starter material</a>
     </header>
     <div class="lesson"><Content /></div>
+    <CodeClipboard />
     <section class="project-rubric" aria-labelledby="rubric-title">
       <h2 id="rubric-title">Score your work</h2>
       <div class="lab-table rubric-scroll" tabindex="0" role="region" aria-label="Project scoring rubric">

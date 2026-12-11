@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useRef, useState, type ReactNode } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import SceneBoundary, { UnavailableScene } from "./SceneBoundary";
 
 export const labQuality = { low: 1, medium: 1.25, high: 1.5 } as const;
@@ -12,6 +12,7 @@ interface Props {
 }
 
 export default function LabViewport({ map, scene, description }: Props) {
+  const [ready, setReady] = useState(false);
   const [show3d, setShow3d] = useState(false);
   const [sceneError, setSceneError] = useState(false);
   const [angle, setAngle] = useState(43);
@@ -19,6 +20,7 @@ export default function LabViewport({ map, scene, description }: Props) {
   const [quality, setQuality] = useState<LabQuality>("medium");
   const viewButton = useRef<HTMLButtonElement>(null);
   const sceneControls = useRef<HTMLDivElement>(null);
+  useEffect(() => { setReady(true); }, []);
 
   const use2d = useCallback(() => {
     if (sceneControls.current?.contains(document.activeElement)) viewButton.current?.focus({ preventScroll: true });
@@ -48,7 +50,7 @@ export default function LabViewport({ map, scene, description }: Props) {
   return (
     <>
       <div className="button-row">
-        <button ref={viewButton} type="button" onClick={switchView}>
+        <button ref={viewButton} type="button" disabled={!ready} onClick={switchView}>
           {show3d ? "Use the 2D map" : "Open the 3D view"}
         </button>
         {sceneError && <p role="status">The 3D view could not load. The 2D map and readings show the same run.</p>}

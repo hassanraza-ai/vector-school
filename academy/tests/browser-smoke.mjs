@@ -59,6 +59,10 @@ try {
   await staticPage.getByRole("heading", { name: "Page unavailable" }).waitFor();
   await staticPage.goto(lesson);
   await staticPage.getByRole("heading", { name: "Diagnose gradient descent" }).waitFor();
+  await staticPage.getByText("Show the update rule", { exact: true }).press("Enter");
+  await staticPage.locator("math msub").first().waitFor();
+  assert.equal(await staticPage.locator("math").evaluate(element => element.namespaceURI), "http://www.w3.org/1998/Math/MathML");
+  await staticPage.getByText("The next position is the current position minus the learning rate", { exact: false }).waitFor();
   await staticPage.getByText("Use the table and example without running the lab").click();
   await staticPage.getByText("Starting at (2, 0) on the convex bowl", { exact: false }).waitFor();
   for (const [path, title, starter] of [
@@ -459,6 +463,16 @@ try {
   await reader.getByLabel("Color theme", { exact: true }).selectOption("system");
   await reader.emulateMedia({ colorScheme: "dark" });
   assert.equal(await reader.locator("html").evaluate(element => getComputedStyle(element).colorScheme), "dark");
+  await desktop.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await reader.goto(new URL("readiness/", home).href);
+  const readinessCode = await reader.locator(".lesson pre code").first().textContent();
+  await reader.getByRole("button", { name: "Copy code", exact: true }).first().press("Enter");
+  await reader.getByText("Copied.", { exact: true }).waitFor();
+  assert.equal(await reader.evaluate(() => navigator.clipboard.readText()), readinessCode);
+  await reader.evaluate(() => Object.defineProperty(navigator, "clipboard", { value: undefined }));
+  await reader.getByRole("button", { name: "Copy code", exact: true }).first().press("Enter");
+  await reader.getByText("Code selected. Use your device’s copy command.", { exact: true }).waitFor();
+  assert.equal(await reader.evaluate(() => window.getSelection().toString()), readinessCode);
   await reader.reload();
   assert.equal(await reader.locator("html").evaluate(element => getComputedStyle(element).colorScheme), "dark");
   await desktop.close();
@@ -744,7 +758,7 @@ try {
 
     await labPage.goto(location);
     await labPage.reload();
-    await labPage.getByRole("button", { name: "Open the 3D view" }).press("Enter");
+    await labPage.getByRole("button", { name: "Open the 3D view" }).and(labPage.locator("button:enabled")).press("Enter");
     const canvas = labPage.locator(".lab-scene:not(.lab-scene-loading) canvas");
     await canvas.waitFor();
     await changeControl();

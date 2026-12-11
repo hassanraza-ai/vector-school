@@ -1,0 +1,31 @@
+<script>
+  for (const example of document.querySelectorAll<HTMLElement>(".lesson pre > code")) {
+    if (!example.textContent?.trim()) continue;
+    const row = document.createElement("div");
+    row.className = "code-copy";
+    row.setAttribute("data-pagefind-ignore", "");
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Copy code";
+    const status = document.createElement("span");
+    status.setAttribute("role", "status");
+    row.append(button, status);
+    example.parentElement?.before(row);
+
+    button.addEventListener("click", async () => {
+      status.textContent = "";
+      try {
+        await navigator.clipboard.writeText(example.textContent ?? "");
+        status.textContent = "Copied.";
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(example);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        status.textContent = "Code selected. Use your device’s copy command.";
+      }
+    });
+  }
+</script>

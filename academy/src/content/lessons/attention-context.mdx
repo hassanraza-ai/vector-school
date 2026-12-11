@@ -19,6 +19,7 @@ status: preview
 ---
 
 import AttentionPractice from "../../components/AttentionPractice";
+import EquationDetails from "../../components/EquationDetails.astro";
 
 ## Quick check
 
@@ -47,5 +48,10 @@ An **attention mask** excludes particular positions. For example, a model predic
 Imagine two allowed values are 8 and 4 with weights 0.75 and 0.25. The sum is 6 + 1 = 7. If the first position is excluded, the weight of the second becomes 1 and the new output is 4.
 
 A high weight describes this part of the calculation. Treating it as a complete explanation of the model’s final answer would require more evidence.
+
+<EquationDetails title="Show the weighted sum" explanation="For two allowed positions, multiply the first weight w one by its value v one, multiply the second weight w two by its value v two, and add the two contributions. The weights add to one.">
+  <mi>y</mi><mo>=</mo><msub><mi>w</mi><mn>1</mn></msub><mo>×</mo><msub><mi>v</mi><mn>1</mn></msub>
+  <mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><mo>×</mo><msub><mi>v</mi><mn>2</mn></msub>
+</EquationDetails>
 
 <AttentionPractice client:load />

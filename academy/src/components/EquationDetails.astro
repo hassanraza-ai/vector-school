@@ -1,0 +1,12 @@
+---
+interface Props {
+  title: string;
+  explanation: string;
+}
+const { title, explanation } = Astro.props;
+---
+<details class="equation">
+  <summary>{title}</summary>
+  <math display="block"><slot /></math>
+  <p>{explanation}</p>
+</details>

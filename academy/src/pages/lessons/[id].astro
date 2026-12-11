@@ -2,6 +2,7 @@
 import { getCollection, getEntry, render } from "astro:content";
 import Layout from "../../components/Layout.astro";
 import StatusBadge from "../../components/StatusBadge.astro";
+import CodeClipboard from "../../components/CodeClipboard.astro";
 import LessonNotes from "../../components/LessonNotes";
 import { academyUrl } from "../../lib/routes";
 import { glossary } from "../../lib/glossary";
@@ -80,6 +81,7 @@ const terms = data.concepts.flatMap(id => Object.hasOwn(glossary, id) ? [{ id, .
       </ul>}
     </section>
     <Content />
+    <CodeClipboard />
     {terms.length > 0 && (
       <section class="references" id="lesson-terms" aria-labelledby="terms-title">
         <h2 id="terms-title">Lesson vocabulary</h2>
