@@ -52,7 +52,7 @@ try {
     { itemId: "gradient-transfer-1", correct: true },
   ]);
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
-  await context.setOffline(true);
+  preview.disconnect();
   await page.goto(lesson.href);
   await page.getByRole("heading", { name: "Diagnose gradient descent", exact: true }).waitFor();
   await page.locator("#retrieval").getByRole("radio", { name: "These steps reduced the loss." }).check();

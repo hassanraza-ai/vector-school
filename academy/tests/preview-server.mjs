@@ -12,7 +12,12 @@ const contentTypes = {
 
 export async function servePreview(directory = ".preview") {
   const preview = resolve(directory);
+  let responsive = true;
   const server = createServer(async (request, response) => {
+    if (!responsive) {
+      request.socket.destroy();
+      return;
+    }
     const url = new URL(request.url, "http://localhost");
     const suffix = url.pathname.endsWith("/") ? "index.html" : "";
     const file = resolve(preview, url.pathname.slice(1) + suffix);
@@ -43,6 +48,7 @@ export async function servePreview(directory = ".preview") {
   });
   return {
     home: `http://127.0.0.1:${server.address().port}${base}`,
+    disconnect: () => { responsive = false; },
     close: () => new Promise((resolveClosing, reject) => server.close(error => error ? reject(error) : resolveClosing())),
   };
 }
