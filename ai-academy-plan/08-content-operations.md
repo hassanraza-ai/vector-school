@@ -18,6 +18,8 @@
 
 ## 2. Lesson schema
 
+The draft record below describes the content model. Use the [academy frontmatter template](templates/lesson.yaml) for a lesson in the static preview. The [contribution guide](../academy/CONTRIBUTING.md#add-a-lesson) explains how to register objectives, practice items, and review evidence.
+
 ```yaml
 id: gradient-descent-01
 title: "Gradient Descent: Rolling Downhill"
@@ -81,7 +83,7 @@ accessibility:
 - Intuition before notation.
 - Define symbols.
 - Keep derivations optional unless the objective requires them.
-- Use KaTeX and accessible math markup.
+- In the preview, use native MathML with a plain-language explanation. Confirm the result with assistive technology during release review.
 
 ### Claims
 

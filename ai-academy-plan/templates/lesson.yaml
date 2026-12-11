@@ -1,32 +1,31 @@
-id: gradient-descent
-title: "Gradient Descent: Rolling Downhill"
-path: machine-learning-engineer
-module: optimization-basics
+title: Diagnose gradient descent
+summary: Use the loss landscape to tell steady progress, overshooting, and divergence apart.
+module: optimization
+order: 2
+priorLessons: [fit-a-first-model]
 level: L2
 prerequisites:
-  - calculus-derivatives
-  - loss-functions
+  - A loss measures how poorly a model fits a task.
+  - A slope gives the direction and rate of change along one axis.
 objectives:
-  - Explain how gradient descent updates parameters
-  - Choose a learning rate and diagnose divergence
-  - Compare batch, stochastic, and mini-batch updates
-estimatedMinutes: 25
-concepts:
-  - gradient
-  - learning-rate
-  - convergence
-  - momentum
-interactive3d: gradient-descent-landscape
-quiz: gradient-descent-quiz
-project: null
+  - Predict how learning rate and momentum affect an optimizer update.
+  - Diagnose divergence from a sequence of losses.
+  - Explain how a saddle differs from a local minimum.
+estimatedMinutes: 20
+concepts: [loss, gradient-descent, learning-rate, momentum, saddle-point]
+lab:
+  title: Gradient Descent Landscape
+  objective: diagnose-divergence
+  transferItem: gradient-transfer-1
+  fallback: Follow the contour map and compare positions and losses in the step table.
 sources:
   - id: deep-learning-numerical-computation
-    use: Numerical optimization and how update size affects convergence.
-lastReviewed: "2026-12-10"
-reviewers:
-  - name: "..."
-accessibility:
-  hasTranscript: true
-  has2dFallback: true
-  keyboardSupport: true
-version: 0.1.0
+    use: Background on gradient-based optimization and stationary points.
+version: 0.1.2
+status: preview
+
+# Use the lesson filename as its ID. The module record supplies its path.
+# Add project only when the lesson points to an existing project in the same path.
+# Add lab only when its objective and transfer item are registered for the lesson.
+# After independent review, set status to reviewed, add lastReviewed as a quoted
+# YYYY-MM-DD date, and add reviewers as a list of reviewer names.
