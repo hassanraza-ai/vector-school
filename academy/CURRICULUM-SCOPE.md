@@ -26,3 +26,33 @@ The preview contains 11 AI Foundations lessons with 200 minutes of lesson work a
 | Unsupervised learning | Compare two clustering choices in `evaluate-clusters`. | PCA Playground, anomaly detection, dimensionality reduction, and more stability practice. |
 | Deployment | Make a bounded local service in `serve-a-model` and rehearse rollback in `plan-for-deployment-failures`. | Containerization, operational metrics, and deployment under realistic constraints. |
 | Capstone | Deliver an inspection-model evaluation, a local service, tests, and a rollback runbook. | Add clean-room review and wider deployment cases once the starter has been piloted. |
+
+## Data Science & Analytics
+
+This working sequence is for analysts and beginners who can read a table and reason about counts, proportions, and averages. The Python readiness exercise is the entry bridge. The first build is a report on scheduled bus arrivals with counts by route and time period. Practitioners use the same workflow to audit collected data, compare groups against a baseline, and explain a decision with its limits. Budget 120–150 hours for the full path, including repeated practice and 25–35 hours for the capstone. [Draft path scope](../ai-academy-plan/04-curriculum-and-paths.md#2-core-career-paths) · [Analytics starter](starter-projects/analytics-study/README.md)
+
+| Module | Learner evidence | Failure to investigate |
+|---|---|---|
+| Python and data cleaning | Rerun a cleaning rule on another file and account for each changed row. | Treating missing arrivals as on time or collapsing distinct records. |
+| SQL and joining records | Join schedules with observations and prove that the result has one row per scheduled arrival. | Inflating counts by joining on incomplete keys. |
+| Statistics and sampling | Report observed rates alongside counts and a range for missing outcomes. | Extrapolating from one well-instrumented route to the full network. |
+| Visualization and communication | Compare the same route and time groups with labels, a text equivalent, and a brief recommendation. | A misleading axis, an unstated denominator, or a change hidden by pooling groups. |
+| Experiments and prediction | Propose a credible comparison for a schedule change, then evaluate a simple predictor on reserved days against a stated baseline. | Learning from future data or attributing a difference to the schedule without checking other changes. |
+| Capstone | Deliver the notebook, route-by-period chart, missing-data analysis, held-out prediction comparison, and decision memo. | Recommending a service change with no reproducible evidence or investigation of recording gaps. |
+
+Advanced work adds uncertainty estimates for small groups, sensitivity checks under changed definitions, and review of privacy and sampling constraints. The analytics starter supplies the data audit and comparison that precede the capstone’s predictive extension.
+
+## Deep Learning Engineer
+
+This working sequence is for practitioners who can already fit a baseline, make a held-out split, and read gradients and matrix operations. Start by tracing one small network on CPU and reproducing its loss on the same input. Practitioners develop, compare, profile, and document deep models. Budget 150–200 hours for the full path, including setup, debugging, repeated experiments, and 35–45 hours for the capstone. [Draft path scope](../ai-academy-plan/04-curriculum-and-paths.md#2-core-career-paths) · [Deep model evaluation brief](PROJECT-BRIEFS.md#deep-model-evaluation)
+
+| Module | Learner evidence | Failure to investigate |
+|---|---|---|
+| Tensors and forward passes | Trace dimensions, connect a tensor operation to the forward pass, and verify a small result by hand. | Broadcasting along an unintended axis. |
+| Autodiff and training loops | Reproduce one update and explain the effect of changing the learning rate with a fixed start. | Accumulating gradients across steps or changing several controls together. |
+| Validation and regularization | Compare learning curves and test a single regularization change using the same split and baseline. | Checking the held-out set to choose settings. |
+| Convolution and image evaluation | Fit a CPU-sized image classifier, check errors by slice, and preserve dependent examples in the split. | Leaking near duplicates or reporting an average that hides a failure slice. |
+| Attention and transformers | Inspect tensor dimensions and demonstrate the effect of a mask using shared inputs. | Letting a masked token affect an output where the mask should prevent it. |
+| Efficient experimentation and capstone | Profile runtime and memory on a stated machine. Deliver a runnable training entry point, baseline comparison, failure examples, and model card. | Claiming a gain from a single seed or comparing runs with different workloads. |
+
+Advanced work adds device-specific profiling, repeatability across seeds, and a documented memory or latency trade-off. The CPU-sized path provides the first training and evaluation milestone.

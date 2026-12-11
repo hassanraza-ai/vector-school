@@ -2,6 +2,8 @@
 
 The fictional transit team has time to investigate one route and time period before its next scheduling review. Use the supplied data to recommend where to start and what evidence to collect next.
 
+Open `bus-reliability.ipynb` from this folder in Jupyter to compare the weeks and develop your chart and decision memo. The saved output uses the five-minute threshold.
+
 Run the starter with Python 3.13 in this folder. It uses only the standard library.
 
 ```sh
