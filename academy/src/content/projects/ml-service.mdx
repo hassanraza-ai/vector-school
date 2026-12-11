@@ -3,7 +3,7 @@ title: Build and evaluate a small ML service
 path: machine-learning-engineer
 summary: Predict whether a manufactured part needs inspection and build a service that makes its limitations clear.
 hours: [20, 40]
-starter: synthetic-inspection.csv
+starter: ml-service-starter.zip
 rubric:
   - id: problem
     criterion: Problem and baseline
@@ -39,26 +39,21 @@ An inspection team can review only part of each production batch. Build a local 
 
 ## Project starter files
 
-The starter contains the same synthetic data, pipeline, and bounded local service used in the learning path. Evaluate the model and extend the endpoint tests as part of the capstone.
-
-- <a href={`${academyUrl()}starters/python/requirements.txt`} download>Python requirements</a>
-- <a href={`${academyUrl()}starters/python/inspection_models.py`} download>Model fitting and validation</a>
-- <a href={`${academyUrl()}starters/python/inspection_service.py`} download>Local HTTP service</a>
-- <a href={`${academyUrl()}starters/python/evaluate_capstone.py`} download>Held-out evaluation</a>
-- <a href={`${academyUrl()}starters/python/monitor_inspection.py`} download>Monitoring exercise</a>
+The starter ZIP includes the synthetic dataset, local service, evaluation, monitoring exercise, and input tests. It also includes a README, a license, and a Git ignore file for starting your own repository. You can also <a href={`${academyUrl()}starters/synthetic-inspection.csv`} download>download just the synthetic inspection data</a>.
 
 ### Run from a clean folder
 
-Save the five files above and the synthetic inspection CSV from the download button in the same folder. Open a terminal there. Use Python 3.13 and create a fresh virtual environment with `python -m venv .venv`. Activate it with `source .venv/bin/activate` on macOS or Linux, or `.\.venv\Scripts\Activate.ps1` in PowerShell.
+Extract the ZIP and open a terminal in the starter folder. Use Python 3.13 and create a fresh virtual environment with `python -m venv .venv`. Activate it with `source .venv/bin/activate` on macOS or Linux, or `.\.venv\Scripts\Activate.ps1` in PowerShell.
 
 ```sh
 python -m pip install -r requirements.txt
+python -m unittest -v
 python evaluate_capstone.py synthetic-inspection.csv
 python monitor_inspection.py
-python inspection_service.py synthetic-inspection.csv --port 8000
+python inspection_service.py synthetic-inspection.csv
 ```
 
-The evaluation should list 72 training rows, 24 held-out rows, a baseline, a fixed policy, and results by machine. The monitoring exercise should prescribe manual inspection for the confirmed incident. With the service running, open `http://127.0.0.1:8000/health` in your browser. Use the <a href={academyUrl("lessons/serve-a-model")}>service lesson’s request examples</a> to check a valid prediction and a validation error. Stop the service with Ctrl+C.
+The evaluation should list 72 training rows, 24 held-out rows, a baseline, a fixed policy, and results by machine. The monitoring exercise should prescribe manual inspection for the confirmed incident. With the service running, open `http://127.0.0.1:8001/health` in your browser. Use the <a href={academyUrl("lessons/serve-a-model")}>service lesson’s request examples</a> to check a valid prediction and a validation error. Stop the service with Ctrl+C.
 
 ## Build and evaluate
 

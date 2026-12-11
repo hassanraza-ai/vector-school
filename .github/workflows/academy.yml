@@ -39,11 +39,12 @@ jobs:
           cache: pip
           cache-dependency-path: academy/public/starters/python/requirements.txt
       - run: "python -m pip install --only-binary=:all: -r public/starters/python/requirements.txt"
+      - run: pnpm build
       - run: python tests/python-examples.py
         env:
+          ACADEMY_CAPSTONE_ARCHIVE: dist/starters/ml-service-starter.zip
           OPENBLAS_NUM_THREADS: '1'
           OMP_NUM_THREADS: '1'
-      - run: pnpm build
       - run: pnpm test:budgets
       - run: pnpm package:preview
       - run: pnpm test:links

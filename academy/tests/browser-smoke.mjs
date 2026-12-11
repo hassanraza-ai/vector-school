@@ -82,7 +82,7 @@ try {
   assert.match(await inlineCitation.locator("xpath=ancestor::p").textContent(), /The multiplier is the learning rate/);
   for (const [path, title, starter] of [
     ["ai-use-case-audit", "Audit an AI use case", "ai-use-case-audit.md"],
-    ["ml-service", "Build and evaluate a small ML service", "synthetic-inspection.csv"],
+    ["ml-service", "Build and evaluate a small ML service", "ml-service-starter.zip"],
   ]) {
     await staticPage.goto(new URL(`projects/${path}/`, home).href);
     await staticPage.getByRole("heading", { name: title, exact: true }).waitFor();

@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 from selectors import DefaultSelector, EVENT_READ
 from urllib.error import HTTPError
@@ -8,6 +9,7 @@ import sys
 from shutil import copyfile
 from tempfile import TemporaryDirectory
 import unittest
+from zipfile import ZipFile
 
 
 ACADEMY = Path(__file__).resolve().parents[1]
@@ -21,10 +23,27 @@ class PublishedPythonExamples(unittest.TestCase):
         clean = TemporaryDirectory()
         cls.addClassCleanup(clean.cleanup)
         cls.capstone = Path(clean.name)
-        for filename in (
+        scripts = (
             "evaluate_capstone.py", "inspection_models.py", "inspection_service.py",
             "monitor_inspection.py", "requirements.txt",
-        ):
+        )
+        archive = os.environ.get("ACADEMY_CAPSTONE_ARCHIVE")
+        if archive:
+            cls.capstone = cls.capstone / "ml-service-starter"
+            expected = {f"ml-service-starter/{name}" for name in (
+                *scripts, "synthetic-inspection.csv", "README.md", "LICENSE", ".gitignore", "test_service.py",
+            )}
+            with ZipFile(archive) as bundle:
+                if set(bundle.namelist()) != expected or len(bundle.namelist()) != len(expected):
+                    raise ValueError("The capstone archive contents do not match the published starter.")
+                bundle.extractall(clean.name)
+            for filename in scripts:
+                if (cls.capstone / filename).read_bytes() != (PYTHON / filename).read_bytes():
+                    raise ValueError(f"{filename} differs from the lesson download.")
+            if (cls.capstone / "synthetic-inspection.csv").read_bytes() != (STARTERS / "synthetic-inspection.csv").read_bytes():
+                raise ValueError("The archived dataset differs from the lesson download.")
+            return
+        for filename in scripts:
             copyfile(PYTHON / filename, cls.capstone / filename)
         copyfile(STARTERS / "synthetic-inspection.csv", cls.capstone / "synthetic-inspection.csv")
 
@@ -87,6 +106,16 @@ class PublishedPythonExamples(unittest.TestCase):
         self.assertIn("Fixed model policy:", output)
         self.assertIn("Machine A:", output)
         self.assertIn("Machine B:", output)
+
+    def test_starter_input_contract(self):
+        if not (self.capstone / "test_service.py").exists():
+            self.skipTest("Set ACADEMY_CAPSTONE_ARCHIVE to test the packaged starter.")
+        subprocess.run(
+            [sys.executable, "-B", "-m", "unittest", "-v"],
+            cwd=self.capstone,
+            check=True,
+            timeout=15,
+        )
 
     def test_monitoring_response(self):
         self.assertEqual(
