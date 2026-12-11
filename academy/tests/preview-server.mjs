@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import { resolve, sep } from "node:path";
 import { base, school, previewDirectory } from "../scripts/site-paths.mjs";
@@ -21,12 +21,16 @@ export async function servePreview(directory = previewDirectory) {
     const url = new URL(request.url, "http://localhost");
     const suffix = url.pathname.endsWith("/") ? "index.html" : "";
     const file = resolve(preview, url.pathname.slice(1) + suffix);
-    if (!url.pathname.startsWith(school) || !file.startsWith(preview + sep)) {
+    if ((!url.pathname.startsWith(school) && url.pathname !== school.slice(0, -1)) || !file.startsWith(preview + sep)) {
       response.writeHead(404).end();
       return;
     }
 
     try {
+      if (!suffix && (await stat(file)).isDirectory()) {
+        response.writeHead(301, { Location: url.pathname + "/" + url.search }).end();
+        return;
+      }
       const body = await readFile(file);
       const extension = file.split(".").at(-1);
       response.writeHead(200, { "Content-Type": contentTypes[extension] || "application/octet-stream" }).end(body);

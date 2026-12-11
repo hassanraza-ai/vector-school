@@ -30,7 +30,11 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-      - run: npm install --global pnpm@11.25.0
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: academy/package.json
+          cache: true
+          cache_dependency_path: academy/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm test

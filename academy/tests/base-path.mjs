@@ -16,6 +16,11 @@ try {
   assert.equal(new URL(page.url()).pathname, school);
   await page.goto(new URL(`${school}#lesson/descent/experiment`, home).href);
   await page.getByRole("heading", { name: "Exploring gradient descent", exact: true }).waitFor();
+  const direct = new URL("lessons/gradient-descent?from=bookmark#lesson-lab", home);
+  const redirect = await page.goto(direct.href);
+  assert.ok(redirect.request().redirectedFrom(), "the directory URL redirects to its canonical path");
+  direct.pathname += "/";
+  assert.equal(page.url(), direct.href);
 
   const missing = await page.goto(new URL("lessons/missing-preview-lesson/", home).href);
   assert.equal(missing.status(), 404);
