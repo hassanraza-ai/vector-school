@@ -29,11 +29,12 @@ class PublishedPythonExamples(unittest.TestCase):
             "evaluate_capstone.py", "inspection_models.py", "inspection_service.py",
             "monitor_inspection.py", "requirements.txt",
         )
+        notebook = "inspection-evaluation.ipynb"
         archive = os.environ.get("ACADEMY_CAPSTONE_ARCHIVE")
         if archive:
             cls.capstone = cls.capstone / "ml-service-starter"
             expected = {f"ml-service-starter/{name}" for name in (
-                *scripts, "synthetic-inspection.csv", "README.md", "LICENSE", ".gitignore", "test_service.py",
+                *scripts, notebook, "synthetic-inspection.csv", "README.md", "LICENSE", ".gitignore", "test_service.py",
             )}
             with ZipFile(archive) as bundle:
                 if set(bundle.namelist()) != expected or len(bundle.namelist()) != len(expected):
@@ -42,12 +43,14 @@ class PublishedPythonExamples(unittest.TestCase):
             for filename in scripts:
                 if (cls.capstone / filename).read_bytes() != (PYTHON / filename).read_bytes():
                     raise ValueError(f"{filename} differs from the lesson download.")
-            if (cls.capstone / "synthetic-inspection.csv").read_bytes() != (STARTERS / "synthetic-inspection.csv").read_bytes():
-                raise ValueError("The archived dataset differs from the lesson download.")
+            for filename in (notebook, "synthetic-inspection.csv"):
+                if (cls.capstone / filename).read_bytes() != (STARTERS / filename).read_bytes():
+                    raise ValueError(f"{filename} differs from the published download.")
             return
         for filename in scripts:
             copyfile(PYTHON / filename, cls.capstone / filename)
         copyfile(STARTERS / "synthetic-inspection.csv", cls.capstone / "synthetic-inspection.csv")
+        copyfile(STARTERS / notebook, cls.capstone / notebook)
 
     def run_example(self, example, *arguments, directory=PYTHON):
         completed = subprocess.run(
@@ -104,6 +107,23 @@ class PublishedPythonExamples(unittest.TestCase):
         self.assertIn("Machine A:", output)
         self.assertIn("Machine B:", output)
         self.assert_published_output("build-an-ml-service", output)
+
+    def test_guided_evaluation_notebook(self):
+        notebook = json.loads((self.capstone / "inspection-evaluation.ipynb").read_text(encoding="utf-8"))
+        self.assertEqual(notebook["nbformat"], 4)
+        [cell] = [cell for cell in notebook["cells"] if cell["cell_type"] == "code"]
+        [saved] = cell["outputs"]
+        self.assertEqual((saved["output_type"], saved["name"]), ("stream", "stdout"))
+        completed = subprocess.run(
+            [sys.executable, "-B", "-c", "".join(cell["source"])],
+            cwd=self.capstone,
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=35,
+        )
+        self.assertEqual(completed.stdout, "".join(saved["text"]))
+        self.assert_published_output("build-an-ml-service", completed.stdout.strip())
 
     def test_starter_input_contract(self):
         if not (self.capstone / "test_service.py").exists():

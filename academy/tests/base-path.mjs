@@ -57,6 +57,13 @@ try {
 
   await page.goto(new URL("projects/", home).href);
   await page.getByRole("link", { name: "Build and evaluate a small ML service" }).click();
+  const notebookDownload = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download the guided evaluation notebook" }).click();
+  const notebook = await notebookDownload;
+  assert.equal(notebook.suggestedFilename(), "inspection-evaluation.ipynb");
+  const savedReport = JSON.parse(await readFile(await notebook.path(), "utf8"));
+  const evaluation = savedReport.cells.find(cell => cell.cell_type === "code");
+  assert.match(evaluation.outputs[0].text.join(""), /^Machine A: TP 0, FP 0, TN 9, FN 3,/m);
   const projectDownload = page.waitForEvent("download");
   await page.getByRole("link", { name: "Download starter material" }).click();
   const project = await projectDownload;

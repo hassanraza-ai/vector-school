@@ -16,6 +16,8 @@ python inspection_service.py synthetic-inspection.csv
 
 The evaluation fits on 72 rows from the first six batches and compares the baseline and fixed policy on the final 24 rows. Preserve the last two batches for evaluation when you develop your model. The monitoring exercise shows how missing readings and confirmed errors can lead to different responses.
 
+Open `inspection-evaluation.ipynb` in Jupyter to work through the saved evaluation before running the service. To reproduce the results in the notebook, select a Python 3.13 kernel with the pinned packages installed and run the evaluation cell from this folder.
+
 Open `http://127.0.0.1:8001/health` while the service runs. The `/predict` route accepts JSON with `machine`, `temperature_c`, and `vibration_mm_s`. It returns the score, review decision, threshold, and model version. Stop the service with Ctrl+C.
 
 ## Turn this folder into your capstone

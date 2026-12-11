@@ -39,7 +39,7 @@ An inspection team can review only part of each production batch. Build a local 
 
 ## Project starter files
 
-The starter ZIP includes the synthetic dataset, local service, evaluation, monitoring exercise, and input tests. It also includes a README, a license, and a Git ignore file for starting your own repository.
+The starter ZIP includes the synthetic dataset, local service, evaluation, guided notebook, monitoring exercise, and input tests. It also includes a README, a license, and a Git ignore file for starting your own repository.
 
 <details>
   <summary>Download individual files</summary>
@@ -52,6 +52,32 @@ The starter ZIP includes the synthetic dataset, local service, evaluation, monit
     <li><a href={`${academyUrl()}starters/python/monitor_inspection.py`} download>Monitoring exercise</a></li>
   </ul>
 </details>
+
+### Read a worked report before running the code
+
+The starter fits on the first six batches (72 rows) and evaluates a fixed threshold of 0.5 on the final two batches (24 rows). The baseline flags nothing. Here are the held-out counts from the supplied synthetic data.
+
+<div className="lab-table" tabIndex={0} role="region" aria-label="Scrollable evaluation results">
+  <table>
+    <caption>Cases flagged and cases missed by the fixed policy</caption>
+    <thead><tr><th scope="col">Policy and group</th><th scope="col">Rows</th><th scope="col">Actual positives</th><th scope="col">Flagged</th><th scope="col">Missed positives</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Baseline, all rows</th><td>24</td><td>8</td><td>0</td><td>8</td></tr>
+      <tr><th scope="row">Fixed model, all rows</th><td>24</td><td>8</td><td>3</td><td>5</td></tr>
+      <tr><th scope="row">Fixed model, Machine A</th><td>12</td><td>3</td><td>0</td><td>3</td></tr>
+      <tr><th scope="row">Fixed model, Machine B</th><td>12</td><td>5</td><td>3</td><td>2</td></tr>
+    </tbody>
+  </table>
+</div>
+
+If the team can review four cases, would you use this policy in place of manual inspection? Compare capacity with missed positives and name one observation that could change your decision.
+
+<details>
+  <summary>Check the recommendation</summary>
+  <p>Three alerts fit the review capacity, and all three alerts represent actual positives. The policy still misses five of eight cases needing inspection, including all three on Machine A. Keep manual inspection available. Use fresh batches with enough actual positives on each machine to assess a model-assisted trial. Decide the acceptable missed-case rate and review capacity before evaluating the trial.</p>
+</details>
+
+<a href={`${academyUrl()}starters/inspection-evaluation.ipynb`} download>Download the guided evaluation notebook</a>. Open it from the extracted starter folder in Jupyter if you want to rerun the saved results.
 
 ### Run from a clean folder
 

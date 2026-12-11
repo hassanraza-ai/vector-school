@@ -7,6 +7,7 @@ const files = [
   "starter-projects/ml-service/.gitignore",
   "starter-projects/ml-service/README.md",
   "starter-projects/ml-service/test_service.py",
+  "public/starters/inspection-evaluation.ipynb",
   "public/starters/synthetic-inspection.csv",
   "public/starters/python/requirements.txt",
   "public/starters/python/evaluate_capstone.py",

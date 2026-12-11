@@ -154,6 +154,11 @@ try {
     assert.equal(uri, `${base}starters/${starter}`);
     assert.equal((await staticContext.request.get(new URL(uri, home).href)).ok(), true);
   }
+  const heldOut = staticPage.getByRole("table", { name: "Cases flagged and cases missed by the fixed policy" });
+  const machineA = heldOut.getByRole("row").filter({ hasText: "Fixed model, Machine A" });
+  assert.deepEqual(await machineA.getByRole("cell").allTextContents(), ["12", "3", "0", "3"]);
+  await staticPage.getByText("Check the recommendation", { exact: true }).press("Enter");
+  await staticPage.getByText("The policy still misses five of eight", { exact: false }).waitFor();
   const staticPractice = await staticPage.goto(new URL("practice/", home).href);
   assert.equal(await staticPage.getByRole("button", { name: "Start practice", exact: true }).isDisabled(), true);
   assert.match(await staticPractice.text(), /<noscript><p>Practice sets need JavaScript\./);
