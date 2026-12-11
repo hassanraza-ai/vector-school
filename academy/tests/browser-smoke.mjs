@@ -126,6 +126,7 @@ try {
   await staticPage.getByText("Rehearse a go or pause decision", { exact: true }).click();
   await staticPage.getByText("assigns the data owner to remove identifiers", { exact: false }).waitFor();
   await staticPage.getByRole("link", { name: "Open capstone brief" }).click();
+  await staticPage.getByText("Download individual files", { exact: true }).press("Enter");
   await staticPage.getByRole("link", { name: "Local HTTP service" }).waitFor();
 
   await staticPage.goto(new URL("glossary/", home).href);
