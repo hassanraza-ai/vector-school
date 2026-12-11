@@ -4,8 +4,8 @@ import { studyDashboard, type DashboardPath } from "../lib/study-dashboard";
 import type { GuestProgress } from "../lib/progress-model";
 
 const key = "vector-school.academy.dashboard";
-type Preferences = { goal: number; day: string; skipped: string[] };
-const initial: Preferences = { goal: 0, day: "", skipped: [] };
+type Preferences = { goal: number; day: string; skipped: string[]; showBadges: boolean };
+const initial: Preferences = { goal: 0, day: "", skipped: [], showBadges: false };
 
 export default function StudyDashboard({ data, paths }: { data: GuestProgress; paths: DashboardPath[] }) {
   const [preferences, setPreferences] = useState(initial);
@@ -23,7 +23,7 @@ export default function StudyDashboard({ data, paths }: { data: GuestProgress; p
       const skipped = Array.isArray(saved.skipped)
         ? saved.skipped.filter((action: unknown): action is string => typeof action === "string").slice(0, 8)
         : [];
-      setPreferences({ goal, day, skipped });
+      setPreferences({ goal, day, skipped, showBadges: saved.showBadges === true });
     } catch {
       // Browser preferences are optional and study remains available.
     }
@@ -89,6 +89,19 @@ export default function StudyDashboard({ data, paths }: { data: GuestProgress; p
       )}
       <section className="card progress-card">
         <h2>Skills</h2>
+        <label className="inline-control">
+          <input type="checkbox" checked={preferences.showBadges}
+            onChange={event => save({ ...preferences, showBadges: event.currentTarget.checked })} />
+          Show my mastery badges
+        </label>
+        {preferences.showBadges && (
+          <>
+            <h3>Earned badges</h3>
+            {model.badges.length ? <ul>{model.badges.map(badge => (
+              <li key={badge.name}><strong>{badge.name}</strong><p>{badge.evidence}</p></li>
+            ))}</ul> : <p>Your badges will appear as you pass checks or return for scheduled review.</p>}
+          </>
+        )}
         {model.recent.length > 0 && <>
           <h3>Recently mastered</h3>
           <ul>{model.recent.map(item => <li key={item.id}><a href={item.url}>{item.title}</a></li>)}</ul>

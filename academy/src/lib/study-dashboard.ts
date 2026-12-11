@@ -1,4 +1,4 @@
-import { calendarDay, lessonEvidence, pendingReview, resumeLesson, type GuestProgress } from "./progress-model.ts";
+import { calendarDay, lessonEvidence, pendingReview, resumeLesson, reviewSchedule, type GuestProgress } from "./progress-model.ts";
 
 type Evidence = { recall: string[]; application: string[] };
 type Destination = { id: string; title: string; url: string };
@@ -106,5 +106,21 @@ export function studyDashboard(
     reason: "Your capstone has criteria left to assess against your work.",
   });
   actions.push({ id: "explore", title: "Explore learning paths", url: links.explore, reason: "Choose a path when you’re ready for something new." });
-  return { today, latestLesson: resumed, dueCount, weeklyMastered, skills, recent, projects, actions };
+  const badges = [];
+  if ([...masteredLessons.values()].some(Boolean)) badges.push({
+    name: "First lesson mastered",
+    evidence: "Passed recall and application in a lesson.",
+  });
+  if (paths.some(path => path.modules.some(({ check }) => check && masteryDate(progress, check.id, check)))) badges.push({
+    name: "First module check passed",
+    evidence: "Passed both parts of a formal module check.",
+  });
+  if (lessons.some(({ id }) => {
+    const record = progress.lessons[id];
+    return record && reviewSchedule(record)?.reviewedOn;
+  })) badges.push({
+    name: "Returned for review",
+    evidence: "Submitted a scheduled retrieval check after the initial lesson.",
+  });
+  return { today, latestLesson: resumed, dueCount, weeklyMastered, skills, recent, projects, actions, badges };
 }

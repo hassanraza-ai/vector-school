@@ -896,11 +896,14 @@ try {
   await page.getByLabel("Lessons to master per week").selectOption("2");
   await page.getByText("1 of 2 lessons mastered this week.", { exact: true }).waitFor();
   const nextStep = page.getByRole("heading", { name: "Suggested next step" }).locator("..");
+  await page.getByLabel("Show my mastery badges").check();
+  await page.getByText("First lesson mastered", { exact: true }).waitFor();
   const originalSuggestion = await nextStep.locator("a.button").textContent();
   await nextStep.getByRole("button", { name: "Skip for today" }).click();
   assert.notEqual(await nextStep.locator("a.button").textContent(), originalSuggestion);
   await page.reload();
   await page.getByText("1 of 2 lessons mastered this week.", { exact: true }).waitFor();
+  assert.equal(await page.getByLabel("Show my mastery badges").isChecked(), true);
   await nextStep.getByRole("button", { name: "Restore skipped suggestions" }).click();
   assert.equal(await nextStep.locator("a.button").textContent(), originalSuggestion);
   const downloadPromise = page.waitForEvent("download");

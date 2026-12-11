@@ -60,6 +60,7 @@ test("counts first lesson mastery in the current week and requires both checks f
   assert.deepEqual(model.recent.map(skill => skill.id), ["risks"]);
   assert.equal(model.projects[0].assessed, 1);
   assert.deepEqual(model.actions.map(action => action.id), ["project-audit", "explore"]);
+  assert.deepEqual(model.badges.map(badge => badge.name), ["First lesson mastered", "First module check passed"]);
   const later = studyDashboard({ version: 1, lessons: { lesson } }, paths, links, new Date(2026, 11, 14, 12));
   assert.equal(later.weeklyMastered, 0);
 });
