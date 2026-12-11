@@ -19,15 +19,15 @@ For each participant, record mode, device category, unaided completion, initial 
 
 ## Release pilot
 
-After independent review, recruit ten external learners across both launch audiences and verify that each completes at least three lessons. Use the academy’s `/pilot/` page for three-item matched forms. The page offers a distinct set of three lessons for each audience and keeps scores on the device. Record application work and intent to continue. Follow up at 7 and 30 days for retention. Report matched scores, counts, accessibility findings, attrition, and limitations. Keep prototype usability findings separate from release efficacy figures.
+After independent review, recruit ten external learners across both launch audiences and verify that each completes at least three lessons. Use the academy’s `/pilot/` page for three-item matched forms. The page offers a distinct set of three lessons for each audience and keeps scores on the device. Record application work and intent to continue. The two delayed forms cover those same objectives using new examples. Have learners return in the same browser on days 7–13 and 30–37 after the post-check. Report matched scores, counts, accessibility findings, attrition, and limitations. Keep prototype usability findings separate from release efficacy figures.
 
 
 ### Facilitate and report the pilot
 
 1. Assign an anonymous participant code in the facilitator’s roster and explain the voluntary download and sharing step. Record invitation count, completion, and consent separately from the score files.
 2. Have the learner choose their path, submit the pre-check, complete the three linked lessons, and return in the same browser for the post-check. Observe one application task per learner. Record whether they passed the evidence standard, device category, barriers, and intent to continue.
-3. Accept one paired file per participant and path. Store files outside the repository. From the academy directory, run `python scripts/report-pilot.py path-to-score-reports`. Report matched pairs, means before and after, change, and the paired effect size where there is variation and more than one pair.
-4. Publish aggregated results. Report attrition from the roster and the limitations of short forms. Follow up at 7 and 30 days and record response counts. Report delayed retention separately from the immediate check.
+3. Accept the latest file per participant and path. Replace an earlier export when the learner chooses to share a later one. Store files outside the repository. From the academy directory, run `python scripts/report-pilot.py path-to-score-reports`. Report matched pairs, means before and after, change, and the paired effect size where there is variation and more than one pair. Existing paired files remain readable.
+4. Publish aggregated results. Report attrition from the roster and the limitations of short forms. The report lists matched post-check and delayed scores separately for each window and gives the mean elapsed days. Use the roster to state how many participants had each full follow-up window and how many returned. The downloaded file contains elapsed days only. Keep exact dates and identifiers in the facilitator’s separate records.
 5. Use the definitions below for the facilitator's evidence. Record the observation window and its end date before enrolling learners. Publish the same denominators for comparisons and explain any changes.
 
 ### What counts as progress

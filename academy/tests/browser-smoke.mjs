@@ -423,6 +423,7 @@ try {
   const pilotContext = await browser.newContext({ viewport: { width: 320, height: 800 } });
   pilotContext.setDefaultTimeout(10000);
   const pilot = await pilotContext.newPage();
+  await pilot.clock.setFixedTime(new Date("2026-12-30T12:00:00"));
   await pilot.goto(new URL("pilot/", home).href);
   const pilotPost = pilot.getByRole("button", { name: "Start the post-check" });
   assert.equal(await pilotPost.isDisabled(), true);
@@ -449,6 +450,28 @@ try {
   await pilot.getByRole("button", { name: "Download paired scores" }).click();
   assert.deepEqual(JSON.parse(await readFile(await (await pilotDownload).path())), {
     version: 1, path: "foundations", before: 2, after: 3, possible: 3,
+  });
+  assert.equal(await pilot.getByRole("button", { name: "Start the 7-day check" }).count(), 0);
+  await pilot.clock.setFixedTime(new Date("2027-01-06T12:00:00"));
+  await pilot.reload();
+  await pilot.getByRole("button", { name: "Start the 7-day check" }).click();
+  for (const answer of ["The package labeler.", "People who stopped riding.", "Separately labeled night pictures."]) {
+    await pilot.getByRole("radio", { name: answer, exact: true }).check();
+  }
+  await pilot.getByRole("button", { name: "Save 7-day check" }).click();
+  await pilot.getByText("7-day check · 3 of 3 on day 7", { exact: true }).waitFor();
+  await pilot.clock.setFixedTime(new Date("2027-01-29T12:00:00"));
+  await pilot.reload();
+  await pilot.getByRole("button", { name: "Start the 30-day check" }).click();
+  for (const answer of ["The decision thresholds were fitted using data.", "Members already attending the club.", "Keep an independent labeled sample from the new department."]) {
+    await pilot.getByRole("radio", { name: answer, exact: true }).check();
+  }
+  await pilot.getByRole("button", { name: "Save 30-day check" }).click();
+  const delayedDownload = pilot.waitForEvent("download");
+  await pilot.getByRole("button", { name: "Download paired scores" }).click();
+  assert.deepEqual(JSON.parse(await readFile(await (await delayedDownload).path())), {
+    version: 2, path: "foundations", before: 2, after: 3, possible: 3,
+    followups: { day7: { score: 3, elapsedDays: 7 }, day30: { score: 2, elapsedDays: 30 } },
   });
   await pilot.getByText("Clear saved pilot scores", { exact: true }).click();
   await pilot.getByRole("button", { name: "Clear both paths’ pilot scores" }).click();

@@ -45,6 +45,7 @@ jobs:
           ACADEMY_CAPSTONE_ARCHIVE: dist/starters/ml-service-starter.zip
           OPENBLAS_NUM_THREADS: '1'
           OMP_NUM_THREADS: '1'
+      - run: python tests/pilot-report.py
       - run: pnpm test:budgets
       - run: pnpm package:preview
       - run: pnpm test:links
