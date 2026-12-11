@@ -46,4 +46,6 @@ The forms live under [.github/ISSUE_TEMPLATE](../.github/ISSUE_TEMPLATE). Follow
 
 The maintainer acknowledges the issue, checks it against the relevant source, and routes technical or instructional corrections to the relevant reviewer. Link the issue in the fixing pull request. Update the lesson version and review record when the correction passes review. Use a changelog entry for changes that affect an exercise, recorded learning evidence, or a prerequisite.
 
+Preview correction links open a draft with the lesson and version. The release build opens the content form with those fields prefilled. Check the rendered form from the deployed lesson before closing the release checklist.
+
 Use the [source register](SOURCES.md) to review linked references and reuse boundaries. Record permission before adapting any third-party asset.
