@@ -2,12 +2,14 @@ import type { ChoiceQuestion as Question } from "./assessment-item";
 import { validateQuestions } from "./assessment-validation.ts";
 import type { Attempt } from "./progress-model";
 
-export type ModuleQuestion = Question & { review: { topic: string; lesson: string } };
+export type Difficulty = 1 | 2 | 3 | 4;
+type RatedQuestion = Question & { difficulty: Difficulty };
+export type ModuleQuestion = RatedQuestion & { review: { topic: string; lesson: string } };
 
 export type ModuleAssessment = {
   id: string;
   forms: ModuleQuestion[][];
-  application: Question[];
+  application: RatedQuestion[];
   threshold: number;
 };
 
@@ -30,11 +32,21 @@ export function validateModuleAssessment(assessment: ModuleAssessment, lessonIds
     throw new Error(`Module assessment ${id} requires comparable recall forms, an application check, and an 80–90% threshold.`);
   }
   if (forms.some(form => form.length !== forms[0].length)) throw new Error(`Module assessment ${id} has unequal recall forms.`);
-  const coverage = forms[0].map(({ review }) => `${review.topic}\n${review.lesson}`).sort().join("\n");
-  if (forms.some(form => form.map(({ review }) => `${review.topic}\n${review.lesson}`).sort().join("\n") !== coverage)) {
-    throw new Error(`Module assessment ${id} must cover the same topics and lessons on each recall form.`);
-  }
   const recall = forms.flat();
+  for (const question of [...recall, ...application]) {
+    if (!Number.isInteger(question.difficulty) || question.difficulty < 1 || question.difficulty > 4) {
+      throw new Error(`Module question ${question.id} needs an authored difficulty from 1 to 4.`);
+    }
+  }
+  const coverage = (form: ModuleQuestion[]) => form.map(({ difficulty, review }) =>
+    JSON.stringify([review.topic, review.lesson, difficulty])).sort().join("\n");
+  const firstForm = coverage(forms[0]);
+  if (forms.some(form => coverage(form) !== firstForm)) {
+    throw new Error(`Module assessment ${id} must cover the same topics, lessons, and authored difficulties on each recall form.`);
+  }
+  if (application.some(question => question.difficulty !== application[0].difficulty)) {
+    throw new Error(`Module assessment ${id} must use the same authored difficulty on application retries.`);
+  }
   for (const question of recall) {
     if (!question.review.topic.trim() || !lessonIds.has(question.review.lesson)) {
       throw new Error(`Module question ${question.id} must link to a review lesson in its path.`);

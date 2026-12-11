@@ -32,8 +32,8 @@ test("review feedback links answered mistakes to the concept without duplicating
   assert.deepEqual(topicsToReview(items, { q1: "1", q2: "0", q3: "1" }), [review]);
 });
 
-test("module assessment review links must exist in the path and items need feedback", () => {
-  const item = { id: "first", prompt: "Which example leaks?", options: ["A", "B"], correct: 1, feedback: ["Explain A.", "Explain B."] };
+test("module forms require practice links, feedback, and matched authored difficulty", () => {
+  const item = { id: "first", prompt: "Which example leaks?", options: ["A", "B"], correct: 1, feedback: ["Explain A.", "Explain B."], difficulty: 2 };
   const review = { topic: "Leakage", lesson: "prevent-data-leakage" };
   const check = {
     id: "assessment", threshold: 0.8, forms: [[{ ...item, review }], [{ ...item, id: "second", review }]],
@@ -43,7 +43,11 @@ test("module assessment review links must exist in the path and items need feedb
   assert.throws(() => validateModuleAssessment(check, new Set()), /review lesson in its path/);
   assert.throws(() => validateModuleAssessment({ ...check, application: [{ ...item, feedback: [] }] }, new Set([review.lesson])), /invalid or duplicate/);
   const uneven = { ...check, forms: [check.forms[0], [{ ...check.forms[1][0], review: { ...review, topic: "Metrics" } }]] };
-  assert.throws(() => validateModuleAssessment(uneven, new Set([review.lesson])), /same topics and lessons/);
+  assert.throws(() => validateModuleAssessment(uneven, new Set([review.lesson])), /same topics, lessons, and authored difficulties/);
+  const mismatched = { ...check, forms: [check.forms[0], [{ ...check.forms[1][0], difficulty: 1 }]] };
+  assert.throws(() => validateModuleAssessment(mismatched, new Set([review.lesson])), /authored difficulties/);
+  const unrated = { ...check, application: [{ ...check.application[0], difficulty: undefined }] };
+  assert.throws(() => validateModuleAssessment(unrated, new Set([review.lesson])), /needs an authored difficulty/);
 });
 
 test("recall, application, and review need distinct, complete questions", () => {

@@ -2,6 +2,8 @@ import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { readStudyEvent } from "../src/lib/study-events.ts";
+import { assessments } from "../src/lib/module-assessments.ts";
+import { objectiveEvidence } from "../src/lib/objective-evidence.ts";
 
 const { positionals } = parseArgs({ allowPositionals: true });
 const [folder] = positionals;
@@ -48,6 +50,31 @@ function rows(groups) {
   }));
 }
 
+function correctness({ correct = 0, incorrect = 0, contributorSummaries }) {
+  return { correct, incorrect, attempts: correct + incorrect, contributorSummaries };
+}
+
+const formalItems = new Map(Object.values(assessments).flatMap(({ id, forms, application }) => [
+  ...forms.flat().map(({ id: item, difficulty, review }) =>
+    [JSON.stringify({ quizId: id, itemId: item }), { difficulty, review }]),
+  ...application.map(({ id: item, difficulty }) =>
+    [JSON.stringify({ quizId: id, itemId: item }), { difficulty }]),
+]));
+
+function objectiveChecks(quizRows) {
+  const counts = new Map(quizRows.map(row => [JSON.stringify({ quizId: row.quizId, itemId: row.itemId }), row]));
+  return Object.entries(objectiveEvidence).flatMap(([lessonId, objectives]) => objectives.flatMap(entry => {
+    const recall = counts.get(JSON.stringify({ quizId: lessonId, itemId: entry.recallItem }));
+    const application = counts.get(JSON.stringify({ quizId: lessonId, itemId: entry.transferItem }));
+    return recall || application ? [{
+      lessonId,
+      objectiveId: entry.objective,
+      recall: recall ? correctness(recall) : null,
+      application: application ? correctness(application) : null,
+    }] : [];
+  }));
+}
+
 try {
   const files = (await readdir(folder, { withFileTypes: true }))
     .filter(entry => entry.isFile() && entry.name.endsWith(".json"))
@@ -80,9 +107,16 @@ try {
       }
     }
   }
+  const quizItems = rows(quizzes).map(row => ({
+    quizId: row.quizId,
+    itemId: row.itemId,
+    ...correctness(row),
+    ...formalItems.get(JSON.stringify({ quizId: row.quizId, itemId: row.itemId })),
+  }));
   console.log(JSON.stringify({
     sharedSummaries: files.length,
-    quizItems: rows(quizzes).map(({ correct = 0, incorrect = 0, ...item }) => ({ ...item, correct, incorrect, attempts: correct + incorrect })),
+    quizItems,
+    objectiveChecks: objectiveChecks(quizItems),
     hints: rows(hints),
     graphicsFallbacks: rows(fallbacks),
     labApplication: rows(labApplications),

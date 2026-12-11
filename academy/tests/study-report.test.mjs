@@ -52,3 +52,32 @@ test("rejects edited summaries with duplicate rows or unapproved fields", t => {
     assert.doesNotMatch(result.stderr, /private note|private-roster-code/);
   }
 });
+
+test("reports objective recall and application separately and identifies formal module difficulty", t => {
+  const folder = withSummaries(t, [
+    file(
+      { event: { ...attempt, itemId: "gradient-recall-1" }, count: 2 },
+      { event: { ...attempt, itemId: "gradient-transfer-1", correct: true }, count: 1 },
+      { event: { ...attempt, itemId: "gradient-transfer-2", correct: true }, count: 1 },
+    ),
+    file(
+      { event: { ...attempt, itemId: "gradient-recall-1", correct: true }, count: 1 },
+      { event: { ...attempt, quizId: "module-check-ml-evaluation", itemId: "ml-module-recall-1-leakage" }, count: 1 },
+    ),
+  ]);
+  const report = JSON.parse(execFileSync(process.execPath, [reporter, folder], { encoding: "utf8" }));
+  assert.deepEqual(report.objectiveChecks, [
+    {
+      lessonId: "gradient-descent", objectiveId: "diagnose-divergence",
+      recall: { correct: 1, incorrect: 2, attempts: 3, contributorSummaries: 2 },
+      application: { correct: 1, incorrect: 0, attempts: 1, contributorSummaries: 1 },
+    },
+    {
+      lessonId: "gradient-descent", objectiveId: "recognize-a-saddle", recall: null,
+      application: { correct: 1, incorrect: 0, attempts: 1, contributorSummaries: 1 },
+    },
+  ]);
+  const formal = report.quizItems.find(row => row.itemId === "ml-module-recall-1-leakage");
+  assert.equal(formal.difficulty, 1);
+  assert.deepEqual(formal.review, { topic: "Data leakage", lesson: "prevent-data-leakage" });
+});
