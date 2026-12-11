@@ -934,6 +934,35 @@ try {
   }
   await clean.close();
 
+  const failedSceneContext = await browser.newContext({ serviceWorkers: "block" });
+  failedSceneContext.setDefaultTimeout(10000);
+  try {
+    const failedScene = await failedSceneContext.newPage();
+    let failDownload;
+    const waitBeforeFailing = new Promise(resolve => { failDownload = resolve; });
+    await failedScene.route("**/_astro/LabScenes.*.js", async request => {
+      await waitBeforeFailing;
+      await request.abort();
+    });
+    try {
+      await failedScene.goto(lesson);
+      await failedScene.getByRole("button", { name: "Step optimizer" }).click();
+      await failedScene.getByRole("button", { name: "Open the 3D view" }).click();
+      const loading = failedScene.locator(".lab-scene-loading");
+      await loading.getByText("Compare how rate and momentum change the optimizer’s path and loss.").waitFor();
+      await loading.getByRole("img", { name: "Convex bowl loss map.", exact: false }).waitFor();
+      await failedScene.getByText("Step 1 · x 1 · y 0 · loss 1", { exact: true }).waitFor();
+      failDownload();
+      await failedScene.getByText("The 3D view could not load.", { exact: false }).waitFor();
+      await failedScene.getByRole("button", { name: "Step optimizer" }).click();
+      await failedScene.getByText("Step 2 · x 0.5 · y 0 · loss 0.25", { exact: true }).waitFor();
+    } finally {
+      failDownload();
+    }
+  } finally {
+    await failedSceneContext.close();
+  }
+
   const labContext = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: "reduce" });
   labContext.setDefaultTimeout(10000);
   const labPage = await labContext.newPage();
