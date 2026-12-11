@@ -641,16 +641,25 @@ try {
   await reader.getByLabel("Color theme", { exact: true }).selectOption("contrast");
   await reader.getByLabel("Text size", { exact: true }).selectOption("100");
   await reader.getByLabel("Lesson reading font", { exact: true }).selectOption("sans");
-  await reader.setViewportSize({ width: 1300, height: 850 });
+  await reader.setViewportSize({ width: 320, height: 800 });
   assert.equal(await reader.locator("html").getAttribute("data-theme"), "contrast");
   for (const route of [
-    "", "paths/ai-foundations/", "modules/ai-use-case-audit/", "projects/ai-use-case-audit/",
-    "projects/ml-service/", "progress/", "pilot/", "sources/", "glossary/", "search/", "practice/", "review/",
+    "", "paths/ai-foundations/", "paths/machine-learning-engineer/", "modules/ai-use-case-audit/", "modules/ml-evaluation/",
+    "lessons/gradient-descent/", "labs/", "projects/ai-use-case-audit/", "projects/ml-service/", "progress/", "pilot/",
+    "sources/", "changelog/", "glossary/", "search/", "practice/", "review/", "privacy/",
   ]) {
     await reader.goto(new URL(route, home).href);
-    if (route === "progress/") await reader.getByRole("button", { name: "Reset progress…" }).click();
+    if (route === "progress/") {
+      const file = reader.getByLabel("Import a Vector School backup");
+      await file.waitFor();
+      const bounds = await file.boundingBox();
+      assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= 320, "the native file picker stays inside the mobile page");
+      await reader.getByRole("button", { name: "Reset progress…" }).click();
+    }
+    assert.ok(await reader.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${route || "home"} fits at 320 px`);
     await assertAccessible(reader, route === "progress/" ? "progress reset dialog" : route || "home");
   }
+  await reader.setViewportSize({ width: 1300, height: 850 });
   await reader.goto(home);
   await reader.keyboard.press("Tab");
   assert.equal(await reader.locator(".skip-link").evaluate(element =>
