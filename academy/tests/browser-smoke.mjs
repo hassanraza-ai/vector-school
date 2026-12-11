@@ -832,6 +832,7 @@ try {
   const queuePage = await reviewContext.newPage();
   await queuePage.clock.setFixedTime(new Date(2027, 0, 12, 14));
   await queuePage.goto(new URL("progress/", home).href);
+  await queuePage.waitForFunction(() => Boolean(navigator.serviceWorker.controller), { timeout: 30000 });
   const overdue = Object.fromEntries([
     ["gradient-descent", "2027-01-09"], ["sampling-gaps", "2027-01-10"], ["what-counts-as-ai", "2027-01-11"],
   ].map(([id, reviewDue]) => [id, { attempts: [], prediction: "", reflection: "", lastSection: "", lastAccessed: "", reviewDue }]));
@@ -846,7 +847,7 @@ try {
   await queuePage.getByText("Next review due 2027-01-13.", { exact: true }).waitFor();
   await queuePage.getByRole("button", { name: "Pause review" }).click();
   await queuePage.getByRole("button", { name: "Resume review" }).waitFor();
-  await queuePage.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+  assert.ok(await queuePage.evaluate(() => Boolean(navigator.serviceWorker.controller)));
   await reviewContext.setOffline(true);
   await queuePage.reload();
   await queuePage.getByRole("button", { name: "Resume review" }).click();
