@@ -12,6 +12,16 @@ const home = preview.home;
 const lesson = new URL("lessons/gradient-descent/", home).href;
 const release = process.env.ACADEMY_RELEASE_BUILD === "1";
 
+async function assertAccessible(page, state) {
+  if (!await page.evaluate(() => Boolean(window.axe))) {
+    await page.addScriptTag({ path: require.resolve("axe-core") });
+  }
+  const violations = await page.evaluate(async () => (await window.axe.run({
+    runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"] },
+  })).violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.flatMap(node => node.target) })));
+  assert.deepEqual(violations, [], `automated accessibility for ${state}`);
+}
+
 let browser;
 try {
   browser = await chromium.launch({
@@ -352,6 +362,7 @@ try {
   assert.equal(await moduleCheck.getByRole("link", { name: "Ownership of mitigations" }).getAttribute("href"), `${base}lessons/ai-risk-decisions/#retrieval`);
   await beginner.waitForFunction(() => document.activeElement?.textContent === "Recall score: 4 of 5.");
   await moduleCheck.getByText("Recall passed · Application to do.", { exact: false }).waitFor();
+  await assertAccessible(beginner, "module feedback, missed-topic links, and retry");
   await moduleCheck.getByRole("button", { name: "Try a different set" }).click();
   await moduleCheck.getByText("A housing office tests its online assistant only with desktop users.", { exact: false }).waitFor();
   assert.equal(await moduleCheck.getByText("A museum surveys only visitors", { exact: false }).count(), 0);
@@ -521,12 +532,8 @@ try {
     "projects/ml-service/", "progress/", "pilot/", "sources/", "glossary/", "search/", "practice/", "review/",
   ]) {
     await reader.goto(new URL(route, home).href);
-    await reader.addScriptTag({ path: require.resolve("axe-core") });
     if (route === "progress/") await reader.getByRole("button", { name: "Reset progress…" }).click();
-    const violations = await reader.evaluate(async () => (await window.axe.run({
-      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
-    })).violations.map(({ id, impact }) => ({ id, impact })));
-    assert.deepEqual(violations, [], `automated accessibility on ${route || "home"}`);
+    await assertAccessible(reader, route === "progress/" ? "progress reset dialog" : route || "home");
   }
   await reader.goto(home);
   await reader.keyboard.press("Tab");
@@ -679,11 +686,7 @@ try {
   await page.getByText("Lesson mastery earned.", { exact: false }).waitFor();
   assert.equal(await prediction.inputValue(), "Cross the valley and increase the loss.");
   assert.equal(await reflection.inputValue(), "The larger update crosses the valley and moves farther away.");
-  await page.addScriptTag({ path: require.resolve("axe-core") });
-  const { violations } = await page.evaluate(() => window.axe.run({
-    runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
-  }));
-  assert.deepEqual(violations.map(({ id, impact }) => ({ id, impact })), [], "automated lesson accessibility");
+  await assertAccessible(page, "the completed mobile lesson");
 
   const notesTrigger = page.getByRole("link", { name: "Notes", exact: true });
   await notesTrigger.click();
@@ -847,6 +850,7 @@ try {
     await changeControl();
     assert.equal(await readings.innerText(), experiment, `${id} preserves readings in both views`);
     if (id === "gradient-descent") {
+      await assertAccessible(labPage, "the open 3D lab and equivalent readings");
       const quality = labPage.getByLabel("3D quality");
       await quality.selectOption("high");
       await labPage.waitForFunction(() => {
@@ -863,6 +867,7 @@ try {
       await labPage.getByText("The 3D view could not load.", { exact: false }).waitFor();
       await labPage.waitForFunction(() => document.activeElement?.textContent === "Open the 3D view");
       assert.equal(await readings.innerText(), experiment, "WebGL context loss preserves the current run");
+      await assertAccessible(labPage, "the 2D fallback and its live announcement");
     }
     await labPage.getByRole("button", { name: reset, exact: true }).press("Enter");
     assert.equal(await readings.innerText(), initial, `${id} restores its default readings`);
@@ -925,6 +930,7 @@ try {
   await answer.press("Enter");
   await numericCheck.getByText("Enter a finite number", { exact: false }).waitFor();
   assert.equal(await answer.getAttribute("aria-invalid"), "true");
+  await assertAccessible(numeric, "numeric response validation and feedback");
   await answer.fill("1.982");
   await numericCheck.getByLabel("Confidence (optional)").selectOption("2");
   await numericCheck.getByRole("button", { name: "Check my answer" }).click();
