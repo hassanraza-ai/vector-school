@@ -121,6 +121,13 @@ export const sourceRegister = {
     accessed: "2026-12-11",
     nextReview: "2027-06-11",
   },
+  "scikit-learn-precision-and-recall": {
+    title: "Precision, recall and F-measures, scikit-learn",
+    url: "https://scikit-learn.org/stable/modules/model_evaluation.html#precision-recall-and-f-measures",
+    type: "Documentation",
+    accessed: "2026-12-11",
+    nextReview: "2027-06-11",
+  },
   "scikit-learn-clustering": {
     title: "Clustering, scikit-learn",
     url: "https://scikit-learn.org/stable/modules/clustering.html",

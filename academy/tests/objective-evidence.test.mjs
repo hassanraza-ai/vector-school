@@ -19,6 +19,23 @@ test("the preview has two to four prerequisite questions and evidence for every 
   }
 });
 
+test("each launch lesson has a worked example and a practice step before its independent checks", () => {
+  for (const file of readdirSync(directory).filter(file => file.endsWith(".mdx"))) {
+    const lesson = readFileSync(new URL(file, directory), "utf8");
+    const sections = [...lesson.matchAll(/^## (.+)$/gm)];
+    assert.equal(sections[0]?.[1], "Quick check", file);
+    assert.equal(sections[1]?.[1], "Why this matters", file);
+    const start = /<[A-Z]\w*Practice\b/.exec(lesson);
+    assert.ok(start, `${file} needs independent practice`);
+    const example = sections.filter(section => section.index < start.index).at(-1);
+    assert.ok(example && example.index > sections[1].index, `${file} needs a worked example before independent practice`);
+    const beforePractice = lesson.slice(example.index, start.index);
+    const step = beforePractice.match(/^### (.+)\n+([\s\S]+?)<details>\s*<summary>([^<]+)<\/summary>\s*<p>([\s\S]+?)<\/p>\s*<\/details>/m);
+    assert.ok(step && beforePractice.slice(example[0].length, step.index).trim(), `${file} needs a worked example before the practice prompt`);
+    assert.ok(step?.[2].trim() && step[4].trim(), `${file} needs a practice prompt and a worked answer before independent practice`);
+  }
+});
+
 test("objective evidence links recall, transfer, and an available rubric criterion", () => {
   const outcomes = ["Classify a system"];
   const recall = ["ai-systems-recall-1"];

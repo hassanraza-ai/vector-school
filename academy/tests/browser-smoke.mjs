@@ -192,6 +192,14 @@ try {
   await staticPage.getByRole("link", { name: "Next · Diagnose gradient descent" }).click();
   await staticPage.getByRole("link", { name: "Next · Estimate generalization" }).click();
   await staticPage.getByRole("link", { name: "Next · Evaluate a classifier" }).click();
+  for (const [label, denominator] of [["Show the precision formula", "FP"], ["Show the recall formula", "FN"]]) {
+    const disclosure = staticPage.getByText(label, { exact: true });
+    await disclosure.press("Enter");
+    const formula = disclosure.locator("..").locator("math mfrac");
+    await formula.waitFor();
+    assert.equal((await formula.locator("mrow").textContent()).trim(), `TP+${denominator}`);
+  }
+  await staticPage.getByRole("link", { name: "scikit-learn on precision and recall", exact: true }).waitFor();
   await staticPage.getByRole("link", { name: "Next · Build a leak-resistant feature pipeline" }).click();
   await staticPage.getByRole("link", { name: "Next · Compare a tree ensemble to a baseline" }).click();
   await staticPage.getByRole("link", { name: "Next · Evaluate a clustering result" }).click();
@@ -1124,7 +1132,10 @@ try {
     const before = await studyEvents();
     assert.ok(before.some(event => event.name === "quiz_attempted" && event.itemId === "gradient-transfer-2" && event.correct));
     assert.ok(!before.some(event => event.name === "lab_application_attempted"), "the saddle item is not the designated lab transfer");
+    await objectivePage.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+    await objectiveContext.setOffline(true);
     await divergence.getByRole("link", { name: "Check application", exact: true }).click();
+    assert.equal(new URL(objectivePage.url()).searchParams.get("apply"), "gradient-transfer-1");
     await applicationQuestion.getByLabel("Start from the same parameters with a smaller rate and compare losses.", { exact: true }).check();
     await applicationQuestion.getByRole("button", { name: "Check my answer" }).click();
     await applicationQuestion.getByText(/^Correct\./).waitFor();

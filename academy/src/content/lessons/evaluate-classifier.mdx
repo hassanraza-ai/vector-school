@@ -13,11 +13,14 @@ estimatedMinutes: 20
 sources:
   - id: scikit-learn-classification-threshold
     use: Explains thresholds and using a separate evaluation to tune them.
-version: 0.1.1
+  - id: scikit-learn-precision-and-recall
+    use: Defines precision and recall from the positive predictions and actual positives.
+version: 0.1.2
 status: preview
 ---
 
 import SourceCitation from "../../components/SourceCitation.astro";
+import EquationDetails from "../../components/EquationDetails.astro";
 import LessonPractice from "../../components/LessonPractice";
 import { thresholdEvidence } from "../../lib/ml-evaluation-questions";
 import { academyUrl } from "../../lib/routes";
@@ -42,9 +45,21 @@ The same model can support different operating points. The decision threshold af
 
 Use the score produced before a case was seen by its fold’s model. A stricter threshold usually flags fewer cases and can miss more positives. Compare the count and error trade-off using development folds, then evaluate the selected decision once on reserved data. <SourceCitation id="scikit-learn-classification-threshold" label="scikit-learn on threshold tuning" /> Ranking is distinct from calibration, which checks whether scores behave like probabilities.
 
+Precision asks what share of the flagged cases are actual positives. Recall asks what share of the actual positives the rule flagged. <SourceCitation id="scikit-learn-precision-and-recall" label="scikit-learn on precision and recall" /> If the rule flags no cases, report that the precision denominator is zero. If the evaluation has no actual positives, the recall denominator is zero.
+
+<EquationDetails title="Show the precision formula" explanation="TP means true positives, or actual positives that were flagged. FP means false positives, or flagged cases that were actually negative. Divide TP by the total flagged, TP plus FP.">
+  <mtext>Precision</mtext><mo>=</mo>
+  <mfrac><mi>TP</mi><mrow><mi>TP</mi><mo>+</mo><mi>FP</mi></mrow></mfrac>
+</EquationDetails>
+
+<EquationDetails title="Show the recall formula" explanation="FN means false negatives, or actual positives the rule missed. Divide the true positives by TP plus FN, the total number of actual positives.">
+  <mtext>Recall</mtext><mo>=</mo>
+  <mfrac><mi>TP</mi><mrow><mi>TP</mi><mo>+</mo><mi>FN</mi></mrow></mfrac>
+</EquationDetails>
+
 ## Work through a decision
 
-Two cutoffs yield 8 and 15 alerts. Both catch six positives, while the team can check at most ten. On these scores the first cutoff fits capacity and catches the same positives. Look for batches or machines where that conclusion changes.
+Two cutoffs yield 8 and 15 alerts. Both catch six of ten actual positives, so both have 60% recall. Precision is 75% at the first cutoff and 40% at the second. The team can check at most ten alerts, so choose the first cutoff in this example. Look for batches or machines where that conclusion changes.
 
 ### Reconsider when the cost changes
 
