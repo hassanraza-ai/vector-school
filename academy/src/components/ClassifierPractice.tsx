@@ -36,6 +36,7 @@ export default function ClassifierPractice() {
   return (
     <LessonPractice
       lessonId="classifier-generalization"
+      concept="Training and held-out performance"
       practiceTitle="Train and test a small classifier"
       predictionPrompt="If a classifier predicts all six training outcomes correctly, what would you expect on a new batch?"
       reflectionPrompt="Which examples exposed a limitation of using width alone? What extra evidence would you collect?"

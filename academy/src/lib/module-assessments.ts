@@ -1,4 +1,4 @@
-import type { Question } from "../components/KnowledgeCheck";
+import type { ChoiceQuestion as Question } from "./assessment-item";
 import type { ModuleAssessment, ModuleQuestion } from "./module-assessment";
 import { aiSystems, samplingGaps } from "./foundations-questions";
 import { baselineEvidence, leakageEvidence } from "./ml-questions";

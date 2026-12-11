@@ -1,4 +1,4 @@
-import type { Question } from "../components/KnowledgeCheck";
+import type { ChoiceQuestion as Question } from "./assessment-item";
 import { validateQuestions } from "./assessment-validation.ts";
 
 export type Difficulty = 1 | 2 | 3;

@@ -1,4 +1,4 @@
-import type { Question } from "../components/KnowledgeCheck";
+import type { ChoiceQuestion as Question } from "./assessment-item";
 
 type DraftItem = [prompt: string, options: [string, string, string], correct: number, feedback: [string, string, string]];
 

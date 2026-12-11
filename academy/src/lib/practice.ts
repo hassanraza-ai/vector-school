@@ -1,4 +1,4 @@
-import type { Question } from "../components/KnowledgeCheck";
+import type { Question } from "./assessment-item";
 
 export const practiceModes = {
   mixed: "Mixed recall and transfer questions",

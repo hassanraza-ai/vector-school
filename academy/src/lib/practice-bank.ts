@@ -4,7 +4,7 @@ import { monitoringEvidence, serviceCapstoneEvidence, serviceEvidence } from "./
 import { clusteringEvidence, ensembleEvidence, pipelineEvidence, thresholdEvidence, validationEvidence } from "./ml-evaluation-questions";
 import { baselineEvidence, framingEvidence, leakageEvidence, preparationEvidence } from "./ml-questions";
 import { auditEvidence, safePromptEvidence, stakeholderEvidence, verificationEvidence } from "./responsible-questions";
-import type { Question } from "../components/KnowledgeCheck";
+import type { Question } from "./assessment-item";
 
 type LessonQuestionBank = {
   retrievalQuestions: Question[];

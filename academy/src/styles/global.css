@@ -118,6 +118,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 .lab-table th, .lab-table td { padding: 0.25rem 0.4rem; border-bottom: 1px solid var(--line); text-align: start; }
 .lab-table caption { text-align: start; margin-bottom: 0.35rem; font-weight: 650; }
 .knowledge-check legend { font-weight: 670; padding-bottom: 0.4rem; }
+.numeric-answer label { display: block; }
+.numeric-answer input { min-height: 44px; width: min(100%, 14rem); padding: 0.45rem 0.65rem; background: var(--paper); border: 1px solid var(--muted); border-radius: 0.35rem; }
+.numeric-answer input[aria-invalid="true"] { border-color: var(--focus); }
 .answer-choice { display: flex; align-items: center; min-height: 44px; gap: 0.65rem; padding-block: 0.25rem; cursor: pointer; }
 .confidence { max-width: 20rem; margin-top: 0.65rem; }
 .progress-card { margin-block-start: 1rem; }

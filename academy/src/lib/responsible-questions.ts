@@ -1,4 +1,4 @@
-import type { Question } from "../components/KnowledgeCheck";
+import type { ChoiceQuestion as Question } from "./assessment-item";
 
 interface Checks {
   retrievalQuestions: Question[];

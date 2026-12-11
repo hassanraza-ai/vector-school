@@ -1,11 +1,13 @@
 import { useEffect, useState, type ReactNode, type SubmitEvent } from "react";
-import KnowledgeCheck, { type Question } from "./KnowledgeCheck";
+import KnowledgeCheck from "./KnowledgeCheck";
+import type { Question } from "../lib/assessment-item";
 import { validateQuestions } from "../lib/assessment-validation";
 import { addReviewAttempt, calendarDay, emptyLesson, lessonEvidence, nextReview, reviewSchedule, type Attempt, type LessonProgress } from "../lib/progress-model";
 import { isProgressTemporary, readProgress, writeProgress } from "../lib/progress";
 
 interface Props {
   lessonId: string;
+  concept: string;
   practiceTitle: string;
   predictionPrompt: string;
   reflectionPrompt: string;
@@ -17,6 +19,7 @@ interface Props {
 
 export default function LessonPractice({
   lessonId,
+  concept,
   practiceTitle,
   predictionPrompt,
   reflectionPrompt,
@@ -117,11 +120,11 @@ export default function LessonPractice({
       </section>
       <section id="retrieval" aria-labelledby="retrieval-title">
         <h2 id="retrieval-title">Retrieve the idea</h2>
-        <KnowledgeCheck questions={retrievalQuestions} onAttempt={attempt => rememberAttempt("retrieval", attempt)} />
+        <KnowledgeCheck questions={retrievalQuestions} concept={concept} onAttempt={attempt => rememberAttempt("retrieval", attempt)} />
       </section>
       <section id="application" aria-labelledby="application-title" tabIndex={-1}>
         <h2 id="application-title">Apply it to a new example</h2>
-        <KnowledgeCheck questions={transferQuestions} onAttempt={attempt => rememberAttempt("application", attempt)} />
+        <KnowledgeCheck questions={transferQuestions} concept={concept} onAttempt={attempt => rememberAttempt("application", attempt)} />
       </section>
       <section id="reflection" aria-labelledby="reflection-title">
         <h2 id="reflection-title">Reflect</h2>
@@ -142,7 +145,7 @@ export default function LessonPractice({
           <h2 id="review-title">Review</h2>
           <p role="status">{review.reviewedOn ? "Next review due " : "First review due "}<time dateTime={review.due}>{review.due}</time>.</p>
           {(reviewReady || reviewFinishedHere) && (
-            <KnowledgeCheck questions={[reviewFinishedHere ?? reviewQuestions[review.count % reviewQuestions.length]]} onAttempt={rememberReview} singleAttempt />
+            <KnowledgeCheck questions={[reviewFinishedHere ?? reviewQuestions[review.count % reviewQuestions.length]]} concept={concept} onAttempt={rememberReview} singleAttempt />
           )}
           {!reviewReady && !reviewFinishedHere && <p>Come back on the due date to retrieve the idea after a break.</p>}
         </section>

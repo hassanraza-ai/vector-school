@@ -794,6 +794,36 @@ try {
   await labContext.close();
   console.log("All five labs passed reset and view-independent transfer checks. Rendering quality and live context loss passed.");
 
+  const numericContext = await browser.newContext();
+  const numeric = await numericContext.newPage();
+  await numeric.goto(new URL("#application", lesson).href);
+  const numericCheck = numeric.locator("#application");
+  for (let round = 0; round < 2; round++) {
+    await numericCheck.getByRole("radio").first().check();
+    await numericCheck.getByRole("button", { name: "Check my answer" }).click();
+    await numericCheck.getByRole("button", { name: "Try a similar question" }).press("Enter");
+  }
+  await numericCheck.getByText("Learning rate and update size", { exact: true }).waitFor();
+  const answer = numericCheck.getByRole("textbox", { name: "Your answer" });
+  await answer.fill("1.98 units");
+  await answer.press("Enter");
+  await numericCheck.getByText("Enter a finite number", { exact: false }).waitFor();
+  assert.equal(await answer.getAttribute("aria-invalid"), "true");
+  await answer.fill("1.982");
+  await numericCheck.getByLabel("Confidence (optional)").selectOption("2");
+  await numericCheck.getByRole("button", { name: "Check my answer" }).click();
+  await numericCheck.getByText("The new position is 1.98.", { exact: false }).waitFor();
+  await numeric.getByText("Recall to do · Application passed.", { exact: false }).waitFor();
+  await numeric.goto(new URL("progress/", home).href);
+  const numericBackup = numeric.waitForEvent("download");
+  await numeric.getByRole("button", { name: "Export progress", exact: true }).click();
+  const numericAttempts = JSON.parse(await readFile(await (await numericBackup).path(), "utf8")).lessons["gradient-descent"].attempts;
+  assert.equal(numericAttempts.length, 3, "Invalid input is not counted as an attempt");
+  assert.deepEqual(numericAttempts.map(({ itemId, correct, confidence }) => [itemId, correct, confidence]), [
+    ["gradient-transfer-1", false, undefined], ["gradient-transfer-2", false, undefined], ["gradient-transfer-3", true, 2],
+  ]);
+  await numericContext.close();
+
   const finderContext = await browser.newContext({ viewport: { width: 320, height: 800 } });
   finderContext.setDefaultTimeout(10000);
   const finder = await finderContext.newPage();

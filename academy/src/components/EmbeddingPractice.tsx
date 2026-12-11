@@ -80,6 +80,7 @@ export default function EmbeddingPractice() {
   return (
     <LessonPractice
       lessonId="embedding-space"
+      concept="Vector distance and projection"
       practiceTitle="Compare an item with its neighbors"
       predictionPrompt="Bus delay and Bus timetable overlap on the map. Predict whether they will also have the smallest full distance."
       reflectionPrompt="Why did the nearest title on the map differ from the nearest title by full distance? Which measurement would you use to make a retrieval decision?"

@@ -1,4 +1,4 @@
-import type { Question } from "../components/KnowledgeCheck";
+import type { Question } from "./assessment-item";
 
 export const retrievalQuestions: Question[] = [
   {
@@ -55,6 +55,16 @@ export const transferQuestions: Question[] = [
       "With zero gradient and no accumulated velocity, multiplying by a larger rate still produces no step.",
       "There are uphill and downhill directions near the stationary point. A small move along y lowers loss.",
     ],
+  },
+  {
+    id: "gradient-transfer-3",
+    format: "number",
+    concept: "Learning rate and update size",
+    prompt: "A model parameter is 3. Its loss derivative is 6 at that point. The learning rate is 0.17 with no momentum. Where does the next step land? Give the position to two decimal places.",
+    expected: 1.98,
+    tolerance: 0.005,
+    explanation: "Multiply 0.17 by 6 to get a step of 1.02, then subtract it from 3. The new position is 1.98.",
+    hint: "First multiply 0.17 by 6. Then subtract the result from the starting position. Check that your result is to the left of 3.",
   },
 ];
 

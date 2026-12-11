@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
 import KnowledgeCheck from "./KnowledgeCheck";
+import { answerKey } from "../lib/assessment-item";
 import { buildPracticeDeck, practiceModes, type LessonPracticeItems, type PracticeCard, type PracticeMode, type PracticeTopic, type WrittenPracticeItem } from "../lib/practice";
 import { academyUrl } from "../lib/routes";
 
@@ -17,6 +18,7 @@ function RecallCard({ card, onMark }: { card: ObjectiveCard; onMark: (correct: b
   const [marked, setMarked] = useState(false);
   const answer = useRef<HTMLHeadingElement>(null);
   const { question } = card;
+  const solution = answerKey(question);
   useEffect(() => { if (revealed) answer.current?.focus(); }, [revealed]);
 
   function mark(recalled: boolean) {
@@ -32,8 +34,8 @@ function RecallCard({ card, onMark }: { card: ObjectiveCard; onMark: (correct: b
       {revealed && (
         <>
           <h4 ref={answer} tabIndex={-1}>Answer</h4>
-          <p>{question.options[question.correct]}</p>
-          <p>{question.feedback[question.correct]}</p>
+          <p>{solution.answer}</p>
+          <p>{solution.explanation}</p>
           <div className="button-row">
             <button type="button" disabled={marked} onClick={() => mark(true)}>I recalled it</button>
             <button type="button" disabled={marked} onClick={() => mark(false)}>Practise this again</button>

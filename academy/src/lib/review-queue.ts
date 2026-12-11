@@ -1,4 +1,4 @@
-import type { Question } from "../components/KnowledgeCheck";
+import type { Question } from "./assessment-item";
 import { reviewSchedule, type GuestProgress } from "./progress-model.ts";
 
 export const reviewSessionLimit = 5;

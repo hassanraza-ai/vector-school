@@ -86,6 +86,7 @@ export default function NetworkPractice() {
   return (
     <LessonPractice
       lessonId="forward-pass"
+      concept="Forward passes and activations"
       practiceTitle="Trace a forward pass"
       predictionPrompt="The second unit has a raw sum of −1. What will it pass on with ReLU? What will it pass on with a linear activation?"
       reflectionPrompt="Under which activation did disconnecting the second hidden unit change the score? Explain using the raw sum, activation, and output weight."

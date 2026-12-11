@@ -120,6 +120,7 @@ export default function ConvolutionPractice() {
   return (
     <LessonPractice
       lessonId="convolution"
+      concept="Filters and local responses"
       practiceTitle="Slide a filter over an image"
       predictionPrompt="A filter adds two pixels on the left and subtracts two on the right. Which side of the patch must be brighter for a positive response?"
       reflectionPrompt="How did changing the filter or its position change the result? Explain using one pixel and its weight."

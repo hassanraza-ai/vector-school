@@ -81,6 +81,7 @@ export default function AttentionPractice() {
   return (
     <LessonPractice
       lessonId="attention-context"
+      concept="Attention weights and masking"
       practiceTitle="Compare one query with its neighbors"
       predictionPrompt="If the query switches from a money context to a river context, which key do you expect to gain the most relative weight?"
       reflectionPrompt="Explain why “loan” contributes zero when it is masked and what else changes when you make it visible."

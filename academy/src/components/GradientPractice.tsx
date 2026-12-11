@@ -6,6 +6,7 @@ export default function GradientPractice() {
   return (
     <LessonPractice
       lessonId="gradient-descent"
+      concept="Gradient descent and loss"
       practiceTitle="Practice on a loss landscape"
       predictionPrompt="What do you expect a much larger learning rate to do to the first two updates?"
       reflectionPrompt="Why did the large-rate run behave differently? What would you inspect before blaming the model architecture?"
