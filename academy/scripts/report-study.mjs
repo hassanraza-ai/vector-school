@@ -1,0 +1,93 @@
+import { readdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { parseArgs } from "node:util";
+import { readStudyEvent } from "../src/lib/study-events.ts";
+
+const { positionals } = parseArgs({ allowPositionals: true });
+const [folder] = positionals;
+if (!folder || positionals.length !== 1) {
+  console.error("Usage: node scripts/report-study.mjs directory-of-study-summaries");
+  process.exit(1);
+}
+
+function readSummary(document) {
+  if (!document || document.version !== 1 || Object.keys(document).length !== 3 ||
+      !Number.isInteger(document.daysRecorded) || document.daysRecorded < 0 || document.daysRecorded > 30 ||
+      !Array.isArray(document.totals) || document.totals.length > 400 ||
+      Boolean(document.totals.length) !== Boolean(document.daysRecorded)) {
+    throw new Error("Expected a study summary downloaded from Privacy and progress.");
+  }
+  const unique = new Set();
+  return document.totals.map(row => {
+    const event = readStudyEvent(row?.event);
+    if (!event || Object.keys(row).length !== 2 || !Number.isInteger(row.count) || row.count < 1 ||
+        row.count > document.daysRecorded * 10000) {
+      throw new Error("Invalid event or count in the study summary.");
+    }
+    const key = JSON.stringify(event);
+    if (unique.has(key)) throw new Error("A study summary must combine repeated events.");
+    unique.add(key);
+    return { event, count: row.count };
+  });
+}
+
+function addCount(groups, ids, measure, count, summary) {
+  const key = JSON.stringify(ids);
+  let group = groups.get(key);
+  if (!group) {
+    group = { ids, counts: {}, summaries: new Set() };
+    groups.set(key, group);
+  }
+  group.counts[measure] = (group.counts[measure] ?? 0) + count;
+  group.summaries.add(summary);
+}
+
+function rows(groups) {
+  return [...groups.values()].map(({ ids, counts, summaries }) => ({
+    ...ids, ...counts, contributorSummaries: summaries.size,
+  }));
+}
+
+try {
+  const files = (await readdir(folder, { withFileTypes: true }))
+    .filter(entry => entry.isFile() && entry.name.endsWith(".json"))
+    .map(entry => entry.name).sort();
+  const quizzes = new Map();
+  const hints = new Map();
+  const fallbacks = new Map();
+  const labApplications = new Map();
+  for (const [index, filename] of files.entries()) {
+    let events;
+    try {
+      events = readSummary(JSON.parse(await readFile(join(folder, filename), "utf8")));
+    } catch (error) {
+      throw new Error(`Study summary file ${index + 1}: ${error instanceof SyntaxError ? "Invalid JSON." : error.message}`);
+    }
+    for (const { event, count } of events) {
+      switch (event.name) {
+        case "quiz_attempted":
+          addCount(quizzes, { quizId: event.quizId, itemId: event.itemId }, event.correct ? "correct" : "incorrect", count, index);
+          break;
+        case "hint_used":
+          addCount(hints, { lessonId: event.lessonId, itemId: event.itemId }, "opens", count, index);
+          break;
+        case "fallback_opened":
+          addCount(fallbacks, { labId: event.labId }, event.reason, count, index);
+          break;
+        case "lab_application_attempted":
+          addCount(labApplications, { labId: event.labId }, event.success ? "passed" : "missed", count, index);
+          break;
+      }
+    }
+  }
+  console.log(JSON.stringify({
+    sharedSummaries: files.length,
+    quizItems: rows(quizzes).map(({ correct = 0, incorrect = 0, ...item }) => ({ ...item, correct, incorrect, attempts: correct + incorrect })),
+    hints: rows(hints),
+    graphicsFallbacks: rows(fallbacks),
+    labApplication: rows(labApplications),
+  }, null, 2));
+} catch (error) {
+  console.error(error.message);
+  process.exitCode = 1;
+}
