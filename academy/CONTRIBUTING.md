@@ -64,3 +64,5 @@ The maintainer acknowledges the issue, checks it against the relevant source, an
 Preview correction links open a draft with the lesson and version. The release build opens the content form with those fields prefilled. Check the rendered form from the deployed lesson before closing the release checklist.
 
 Use the [source register](SOURCES.md) to review linked references and reuse boundaries. Record permission before adapting any third-party asset.
+
+The monthly [source link workflow](../.github/workflows/academy-sources.yml) saves a report of registered references. Use it to investigate missing pages and destinations that require a manual visit. Review claim support and reuse terms separately before changing a source record.

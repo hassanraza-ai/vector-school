@@ -1,0 +1,25 @@
+name: Academy source link report
+
+on:
+  schedule:
+    - cron: '20 5 2 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: node academy/scripts/report-source-links.mjs > academy-source-links.json
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
+        with:
+          name: academy-source-links
+          path: academy-source-links.json
