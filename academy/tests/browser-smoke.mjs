@@ -119,6 +119,8 @@ try {
     assert.equal(new URL(staticPage.url()).hash, "#lesson-lab");
     const lab = staticPage.locator("#lesson-lab");
     await lab.getByRole("table", { name: readout, exact: false }).waitFor();
+    assert.equal(await lab.getByRole("button", { name: "Open the 3D view", exact: true }).isDisabled(), true);
+    assert.equal(await lab.locator("button[data-lab-control='reset']").isDisabled(), true);
     assert.equal(await lab.getByRole("link", { name: "Go to the application check" }).getAttribute("href"), "#application");
     await staticPage.goBack();
   }
@@ -133,6 +135,19 @@ try {
     assert.equal(uri, `${base}starters/${starter}`);
     assert.equal((await staticContext.request.get(new URL(uri, home).href)).ok(), true);
   }
+  const staticPractice = await staticPage.goto(new URL("practice/", home).href);
+  assert.equal(await staticPage.getByRole("button", { name: "Start practice", exact: true }).isDisabled(), true);
+  assert.match(await staticPractice.text(), /<noscript><p>Practice sets need JavaScript\./);
+  await staticPage.goto(new URL("modules/ml-evaluation/", home).href);
+  await staticPage.getByRole("heading", { name: "What you’ll learn", exact: true }).waitFor();
+  await staticPage.getByText("Build and verify a single prediction pipeline", { exact: false }).waitFor();
+  assert.equal(await staticPage.getByRole("link", { name: "Model fitting and optimization", exact: true }).getAttribute("href"),
+    `${base}modules/optimization/`);
+  assert.equal(await staticPage.getByRole("link", { name: "Data and model evaluation", exact: true }).getAttribute("href"),
+    `${base}projects/ml-service/#criterion-data`);
+  await staticPage.getByText("Sources used in this module", { exact: true }).press("Enter");
+  assert.equal(await staticPage.getByRole("link", { name: "Cross-validation, scikit-learn", exact: true }).getAttribute("href"),
+    `${base}sources/#source-scikit-learn-cross-validation`);
   await staticPage.goto(new URL("paths/machine-learning-engineer/", home).href);
   await staticPage.getByText("20–40 hours of project work", { exact: false }).waitFor();
   await staticPage.getByRole("link", { name: "Check and refresh your Python and statistics" }).click();

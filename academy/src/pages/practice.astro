@@ -39,5 +39,6 @@ const pathChoices = orderedPaths.map(({ id, data }) => ({ id, title: data.title 
     <p class="lead">Mix recall and application questions, try flashcards, or write a response and check it against a rubric.</p>
     <p>Practice results stay in this session. Complete lesson checks to record mastery, or <a href={academyUrl("review")}>open spaced review</a> for ideas that are due.</p>
   </header>
+  <noscript><p>Practice sets need JavaScript. Browse the <a href={academyUrl("paths")}>learning paths</a> for worked examples and practice you can read on the page.</p></noscript>
   <Practice lessons={practiceLessons} writing={writing} paths={pathChoices} client:load />
 </Layout>

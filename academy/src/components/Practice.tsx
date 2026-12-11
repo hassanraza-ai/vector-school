@@ -150,7 +150,9 @@ export default function Practice({ lessons, writing, paths }: Props) {
   const [path, setPath] = useState("all");
   const [round, setRound] = useState(0);
   const [session, setSession] = useState<Session>();
+  const [ready, setReady] = useState(false);
   const selector = useRef<HTMLSelectElement>(null);
+  useEffect(() => { setReady(true); }, []);
 
   function start(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -168,15 +170,15 @@ export default function Practice({ lessons, writing, paths }: Props) {
       {session ? <PracticeSession key={session.round} {...session} onFinish={finish} /> : (
         <form className="card practice-settings" onSubmit={start}>
           <label htmlFor="practice-mode">Practice format</label>
-          <select id="practice-mode" value={mode} ref={selector} onChange={event => setMode(event.currentTarget.value as PracticeMode)}>
+          <select id="practice-mode" value={mode} ref={selector} disabled={!ready} onChange={event => setMode(event.currentTarget.value as PracticeMode)}>
             {Object.entries(practiceModes).map(([value, title]) => <option key={value} value={value}>{title}</option>)}
           </select>
           <label htmlFor="practice-path">Learning path</label>
-          <select id="practice-path" value={path} onChange={event => setPath(event.currentTarget.value)}>
+          <select id="practice-path" value={path} disabled={!ready} onChange={event => setPath(event.currentTarget.value)}>
             <option value="all">Both paths</option>
             {paths.map(({ id, title }) => <option key={id} value={id}>{title}</option>)}
           </select>
-          <div className="button-row"><button type="submit">Start practice</button></div>
+          <div className="button-row"><button type="submit" disabled={!ready}>Start practice</button></div>
         </form>
       )}
     </div>

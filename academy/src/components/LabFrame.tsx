@@ -6,11 +6,13 @@ export default function LabFrame({ children, labId }: { children: ReactNode; lab
   const frame = useRef<HTMLDivElement>(null);
   const interacted = useRef(false);
   const toggle = useRef<HTMLButtonElement>(null);
+  const [ready, setReady] = useState(false);
   const [enabled, setEnabled] = useState(false);
   const [full, setFull] = useState(false);
   const [status, setStatus] = useState("");
 
   useEffect(() => {
+    setReady(true);
     const element = frame.current;
     if (!element || !document.fullscreenEnabled || typeof element.requestFullscreen !== "function") return;
     setEnabled(true);
@@ -49,7 +51,7 @@ export default function LabFrame({ children, labId }: { children: ReactNode; lab
       const control = event.target.closest("button")?.dataset.labControl;
       if (control === "view" || control === "step" || control === "reset" || control === "playback") recordControl(control);
     }}>
-      <div className="lab-frame-content">
+      <fieldset className="lab-frame-content" aria-label="Lab controls and readings" disabled={!ready}>
         {enabled && (
           <div className="lab-screen-controls">
             <button ref={toggle} type="button" onClick={() => void switchView()}>
@@ -59,7 +61,7 @@ export default function LabFrame({ children, labId }: { children: ReactNode; lab
           </div>
         )}
         {children}
-      </div>
+      </fieldset>
     </div>
   );
 }
