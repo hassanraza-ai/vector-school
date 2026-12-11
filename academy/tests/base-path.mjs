@@ -38,6 +38,12 @@ try {
   assert.equal(descent.objectives.find(entry => entry.id === "recognize-a-saddle").application,
     `${descent.page}?apply=gradient-transfer-2#application`);
   assert.equal(descent.sources[0].claim, `${descent.page}#cite-deep-learning-numerical-computation`);
+  await page.goto(new URL("content-review/", home).href);
+  const reviewCard = page.locator("#review-gradient-descent");
+  await reviewCard.locator("summary").press("Enter");
+  await reviewCard.getByRole("link", { name: "Open the lab" }).waitFor();
+  assert.equal(await reviewCard.getByRole("link", { name: "Open application check", exact: true }).last().getAttribute("href"),
+    `${descent.page}?apply=gradient-transfer-2#application`);
   await page.goto(new URL("search/", home).href);
   const search = page.getByRole("searchbox", { name: "Search the academy" });
   await page.locator("astro-island:not([ssr])").filter({ has: search }).waitFor();

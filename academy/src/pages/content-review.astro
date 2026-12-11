@@ -1,0 +1,43 @@
+---
+import Layout from "../components/Layout.astro";
+import { contentReviewInventory } from "../lib/content-review";
+import { academyUrl } from "../lib/routes";
+const paths = await contentReviewInventory();
+---
+
+<Layout title="Curriculum review" description="Review lesson claims, practice evidence, and lab alternatives in curriculum order.">
+  <header class="intro">
+    <h1>Curriculum review</h1>
+    <p class="lead">Open a lesson’s evidence to check its objectives, cited claims, and accessibility. Include the lesson version and preview commit when recording findings.</p>
+    <p><a href={`${academyUrl()}content-review.json`} download>Download the review inventory as JSON</a></p>
+  </header>
+  <article class="lesson">
+    {paths.map(path => (
+      <section aria-labelledby={path.id}>
+        <h2 id={path.id}><a href={path.overview}>{path.title}</a></h2>
+        <p>{path.lessons.filter(lesson => lesson.status === "reviewed").length} of {path.lessons.length} lessons reviewed.</p>
+        {path.lessons.map(lesson => (
+          <details id={`review-${lesson.id}`}>
+            <summary>{lesson.title} · {lesson.version} · {lesson.status === "reviewed" ? "Reviewed" : "Awaiting review"}</summary>
+            <p>{lesson.module} · <a href={lesson.page}>Open {lesson.title}</a></p>
+            {lesson.lastReviewed && <p>Reviewed on <time datetime={lesson.lastReviewed}>{lesson.lastReviewed}</time> by {lesson.reviewers?.join(", ")}.</p>}
+            {lesson.lab && <p><a href={lesson.lab}>Open the lab</a> · 2D alternative: {lesson.fallback}</p>}
+            <h3>Objective evidence</h3>
+            <ol>{lesson.objectives.map(objective => (
+              <li>
+                <p><strong>{objective.outcome}</strong></p>
+                <p>{objective.acceptance}</p>
+                <p><a href={objective.recall}>Open recall check</a> · <a href={objective.application}>Open application check</a></p>
+              </li>
+            ))}</ol>
+            <h3>Sources</h3>
+            <ul>{lesson.sources.map(source => (
+              <li>{source.use} <a href={source.claim}>Open cited passage</a> · <a href={source.reference}>{source.title}</a></li>
+            ))}</ul>
+          </details>
+        ))}
+      </section>
+    ))}
+    <p><a href={`${academyUrl("sources")}#report-a-correction`}>Record a curriculum correction</a></p>
+  </article>
+</Layout>

@@ -42,6 +42,7 @@ const correction = academyIssue(
     ))}
     <h2>Linked references</h2>
     <p>Independent reviewers check whether each source supports its cited use. The next review dates track recurring checks.</p>
+    <p><a href={academyUrl("content-review")}>Review the curriculum by lesson</a>.</p>
     {sources.map(id => {
       const source = getSource(id);
       return (
