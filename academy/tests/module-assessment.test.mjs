@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { earnedModuleMastery, scoreModuleForm, topicsToReview, validateModuleAssessment } from "../src/lib/module-assessment.ts";
+import { earnedModuleMastery, scoreModuleForm, shuffleModuleForm, topicsToReview, validateModuleAssessment } from "../src/lib/module-assessment.ts";
 import { validateQuestions } from "../src/lib/assessment-validation.ts";
 
 const forms = [[{ id: "q1", correct: 1 }, { id: "q2", correct: 0 }]];
@@ -10,6 +10,13 @@ const attempt = (itemId, correct) => ({ itemId, correct, at: "2026-12-10T00:00:0
 test("unanswered and incorrect items do not count toward the score", () => {
   assert.equal(scoreModuleForm(forms[0], { q1: "1" }), 1);
   assert.equal(scoreModuleForm(forms[0], { q1: "0", q2: "0" }), 1);
+});
+
+test("changing the display order preserves the form and evidence IDs", () => {
+  const ordered = shuffleModuleForm(forms[0], () => 0);
+  assert.deepEqual(ordered.map(item => item.id), ["q2", "q1"]);
+  assert.deepEqual(forms[0].map(item => item.id), ["q1", "q2"]);
+  assert.equal(scoreModuleForm(ordered, { q1: "1", q2: "0" }), 2);
 });
 
 test("module mastery requires both recall and independent application evidence", () => {

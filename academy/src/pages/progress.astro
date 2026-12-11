@@ -1,16 +1,59 @@
 ---
-import { getCollection } from "astro:content";
 import Layout from "../components/Layout.astro";
 import ProgressTools from "../components/ProgressTools";
+import { loadCurriculum } from "../lib/curriculum";
 import { academyUrl } from "../lib/routes";
 import { assessments } from "../lib/module-assessments";
-const [lessons, modules] = await Promise.all([getCollection("lessons"), getCollection("modules")]);
+import { objectiveEvidence } from "../lib/objective-evidence";
+import { practiceBank } from "../lib/practice-bank";
+import type { DashboardPath } from "../lib/study-dashboard";
+
+const { lessons, modules, paths, projects } = await loadCurriculum();
 const destinations = Object.fromEntries([
   ...lessons.map(({ id, data }) => [id, { title: data.title, url: academyUrl(`lessons/${id}`) }] as const),
   ...modules.flatMap(({ id, data }) => Object.hasOwn(assessments, id) ? [
     [assessments[id].id, { title: `${data.title} module check`, url: academyUrl(`modules/${id}`) }] as const,
   ] : []),
 ]);
+const dashboard: DashboardPath[] = paths.sort((first, second) => first.data.order - second.data.order)
+  .map(path => ({
+    id: path.id,
+    title: path.data.title,
+    url: academyUrl(`paths/${path.id}`),
+    modules: modules.filter(module => module.data.path.id === path.id).sort((first, second) => first.data.order - second.data.order)
+      .map(module => ({
+        id: module.id,
+        title: module.data.title,
+        url: academyUrl(`modules/${module.id}`),
+        check: Object.hasOwn(assessments, module.id) ? {
+          id: assessments[module.id].id,
+          recall: assessments[module.id].forms.map((_, index) => `${assessments[module.id].id}-form-${index + 1}`),
+          application: assessments[module.id].application.map(item => item.id),
+        } : undefined,
+        lessons: lessons.filter(lesson => lesson.data.module.id === module.id).sort((first, second) => first.data.order - second.data.order)
+          .map(({ id, data }) => {
+            const recall = practiceBank[id].retrievalQuestions.map(item => item.id);
+            const application = practiceBank[id].transferQuestions.map(item => item.id);
+            const objectives = objectiveEvidence[id];
+            return {
+              id, recall, application,
+              title: data.title,
+              url: academyUrl(`lessons/${id}`),
+              objectives: objectives.map((item, index) => ({
+                id: item.objective,
+                title: data.objectives[index],
+                recall: objectives.length === 1 ? recall : [item.recallItem],
+                application: objectives.length === 1 ? application : [item.transferItem],
+              })),
+            };
+          }),
+      })),
+    projects: projects.filter(project => project.data.path.id === path.id)
+      .map(project => ({
+        id: project.id, title: project.data.title, url: academyUrl(`projects/${project.id}`),
+        criteria: project.data.rubric.map(criterion => criterion.id),
+      })),
+  }));
 ---
 <Layout title="My progress" description="Resume a lesson or back up the work saved in this browser.">
   <header class="intro">
@@ -21,6 +64,6 @@ const destinations = Object.fromEntries([
     </div>
   </header>
   <div class="lesson">
-    <ProgressTools destinations={destinations} client:load />
+    <ProgressTools destinations={destinations} dashboard={dashboard} client:load />
   </div>
 </Layout>

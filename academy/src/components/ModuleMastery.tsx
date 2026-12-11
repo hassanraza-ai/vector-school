@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import KnowledgeCheck from "./KnowledgeCheck";
-import { earnedModuleMastery, scoreModuleForm, topicsToReview, type ModuleAssessment } from "../lib/module-assessment";
+import { earnedModuleMastery, scoreModuleForm, shuffleModuleForm, topicsToReview, type ModuleAssessment } from "../lib/module-assessment";
 import { emptyLesson, type Attempt } from "../lib/progress-model";
 import { isProgressTemporary, readProgress, writeProgress } from "../lib/progress";
 import { academyUrl } from "../lib/routes";
@@ -10,11 +10,12 @@ export default function ModuleMastery({ assessment }: { assessment: ModuleAssess
   const { id, forms, application, threshold } = assessment;
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [form, setForm] = useState(0);
+  const [orderedForms, setOrderedForms] = useState(forms);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [score, setScore] = useState<number>();
   const [status, setStatus] = useState("");
   const [ready, setReady] = useState(false);
-  const questions = forms[form];
+  const questions = orderedForms[form];
   const review = score === undefined ? [] : topicsToReview(questions, answers);
   const { recall, application: applied, mastered } = earnedModuleMastery(assessment, attempts);
   const firstAnswer = useRef<HTMLInputElement>(null);
@@ -29,6 +30,7 @@ export default function ModuleMastery({ assessment }: { assessment: ModuleAssess
 
   useEffect(() => {
     let active = true;
+    setOrderedForms(forms.map(questions => shuffleModuleForm(questions)));
     readProgress().then(data => {
       if (active) setAttempts(data.lessons[id]?.attempts ?? []);
     }).catch(() => {
@@ -37,7 +39,7 @@ export default function ModuleMastery({ assessment }: { assessment: ModuleAssess
       if (active) setReady(true);
     });
     return () => { active = false; };
-  }, [id]);
+  }, [id, forms]);
 
   async function record(attempt: Attempt) {
     try {
@@ -91,6 +93,10 @@ export default function ModuleMastery({ assessment }: { assessment: ModuleAssess
     <section id="mastery-check" className="lesson lesson-practice" aria-labelledby="module-mastery-title">
       <h2 id="module-mastery-title">Module mastery check</h2>
       <p>Get at least {Math.ceil(questions.length * threshold)} of {questions.length} recall questions right and pass the separate application check. You can continue to the project at any time.</p>
+      <details>
+        <summary>How to use this check</summary>
+        <p>Try both parts independently before comparing explanations with a study partner. Recall retries use a different set of questions. The browser scores these checks for your own study and keeps the results on this device.</p>
+      </details>
       <form className="knowledge-check module-questions" onSubmit={submit}>
         {questions.map((question, questionIndex) => (
           <fieldset className="card" key={question.id}>

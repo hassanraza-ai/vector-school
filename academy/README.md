@@ -40,6 +40,8 @@ Path Finder compares the two available paths and builds a seven-day starter plan
 
 Open Spaced review from My progress after completing lesson recall and application. A session mixes up to five due ideas. Correct reviews advance through the 1, 3, 7, 21, and 60-day schedule. A missed idea returns the next day. Submitted answers survive a pause, a reload, or an offline session after caching. Existing version 1 backups keep their lesson evidence and seed the schedule from earlier passed reviews.
 
+My progress also shows a suggested next step, due review count, a private weekly goal, capstone rubric milestones, and objective evidence. The suggestion prioritizes a due review, your unfinished lesson, the next module, a capstone milestone, then exploration. Skip a suggestion for the day or restore it from the dashboard. The weekly count uses first lesson mastery from Monday in the browser’s calendar. Suggestions and goals stay in this browser.
+
 ## Verified preview
 
 GitHub Actions checks the frozen build, unit tests, and a Chromium learner flow. The flow covers a 320 px viewport, static reading, keyboard search, the two lab modes, WebGL fallback, completion evidence, offline quizzes, guest backups, original-school history, and project starter files.

@@ -892,6 +892,17 @@ try {
   await page.goto(home);
   assert.equal(await page.getByRole("link", { name: "Resume your lesson" }).getAttribute("href"), `${base}lessons/gradient-descent/#reflection`);
   await page.getByRole("link", { name: "My progress", exact: true }).click();
+  await page.getByRole("heading", { name: "Suggested next step", exact: true }).waitFor();
+  await page.getByLabel("Lessons to master per week").selectOption("2");
+  await page.getByText("1 of 2 lessons mastered this week.", { exact: true }).waitFor();
+  const nextStep = page.getByRole("heading", { name: "Suggested next step" }).locator("..");
+  const originalSuggestion = await nextStep.locator("a.button").textContent();
+  await nextStep.getByRole("button", { name: "Skip for today" }).click();
+  assert.notEqual(await nextStep.locator("a.button").textContent(), originalSuggestion);
+  await page.reload();
+  await page.getByText("1 of 2 lessons mastered this week.", { exact: true }).waitFor();
+  await nextStep.getByRole("button", { name: "Restore skipped suggestions" }).click();
+  assert.equal(await nextStep.locator("a.button").textContent(), originalSuggestion);
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export progress" }).click();
   const download = await downloadPromise;

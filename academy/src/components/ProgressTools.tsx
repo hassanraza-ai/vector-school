@@ -4,12 +4,15 @@ import { downloadJson } from "../lib/download";
 import { calendarDay, emptyProgress, mergeProgress, parseProgress, pendingReview, type GuestProgress } from "../lib/progress-model";
 import { isLegacyProgress, legacyBackup, originalProgressKey, type LegacyBackup } from "../lib/legacy-progress";
 import { academyUrl } from "../lib/routes";
+import StudyDashboard from "./StudyDashboard";
+import type { DashboardPath } from "../lib/study-dashboard";
 
 interface Props {
   destinations: Record<string, { title: string; url: string }>;
+  dashboard: DashboardPath[];
 }
 
-export default function ProgressTools({ destinations }: Props) {
+export default function ProgressTools({ destinations, dashboard }: Props) {
   const [data, setData] = useState(emptyProgress);
   const [archives, setArchives] = useState<LegacyBackup[]>([]);
   const [archiveStatus, setArchiveStatus] = useState("");
@@ -127,6 +130,7 @@ export default function ProgressTools({ destinations }: Props) {
 
   return (
     <>
+      {ready && <StudyDashboard data={data} paths={dashboard} />}
       <section className="card">
         <h2>Continue learning</h2>
         {ready && records.length === 0 && <p>Your saved lessons will appear here.</p>}

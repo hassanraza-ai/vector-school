@@ -17,6 +17,15 @@ export function scoreModuleForm(questions: Question[], answers: Record<string, s
   return questions.filter(question => answers[question.id] === String(question.correct)).length;
 }
 
+export function shuffleModuleForm(questions: ModuleQuestion[], random = Math.random) {
+  const ordered = [...questions];
+  for (let index = ordered.length - 1; index > 0; index--) {
+    const other = Math.floor(random() * (index + 1));
+    [ordered[index], ordered[other]] = [ordered[other], ordered[index]];
+  }
+  return ordered;
+}
+
 export function topicsToReview(questions: ModuleQuestion[], answers: Record<string, string>) {
   const topics = new Map<string, ModuleQuestion["review"]>();
   for (const question of questions) {
