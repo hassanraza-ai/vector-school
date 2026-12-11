@@ -42,6 +42,8 @@ test("module assessment review links must exist in the path and items need feedb
   assert.doesNotThrow(() => validateModuleAssessment(check, new Set([review.lesson])));
   assert.throws(() => validateModuleAssessment(check, new Set()), /review lesson in its path/);
   assert.throws(() => validateModuleAssessment({ ...check, application: [{ ...item, feedback: [] }] }, new Set([review.lesson])), /invalid or duplicate/);
+  const uneven = { ...check, forms: [check.forms[0], [{ ...check.forms[1][0], review: { ...review, topic: "Metrics" } }]] };
+  assert.throws(() => validateModuleAssessment(uneven, new Set([review.lesson])), /same topics and lessons/);
 });
 
 test("recall, application, and review need distinct, complete questions", () => {

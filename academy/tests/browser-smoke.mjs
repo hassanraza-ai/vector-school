@@ -340,11 +340,11 @@ try {
   await beginner.getByRole("link", { name: "Take the module check" }).click();
   const moduleCheck = beginner.locator("#mastery-check");
   for (const answer of [
-    "Its prediction rule was fitted using examples.",
-    "Only the task and necessary constraints, with placeholders for private details.",
-    "That notice leaves the claim unverified.",
-    "It says the tool will be helpful.",
-    "It shows what the proposed tool must improve on.",
+    "Whether evening visitors face the same barriers.",
+    "A fictional name and the necessary scheduling rules.",
+    "Evening lessons are unverified.",
+    "Ask the team to pay more attention.",
+    "Have staff draft the same announcements using their current process.",
   ]) await moduleCheck.getByLabel(answer, { exact: true }).check();
   await moduleCheck.getByRole("button", { name: "Score recall" }).click();
   await moduleCheck.getByText("Recall score: 4 of 5.", { exact: true }).waitFor();
@@ -352,7 +352,8 @@ try {
   await beginner.waitForFunction(() => document.activeElement?.textContent === "Recall score: 4 of 5.");
   await moduleCheck.getByText("Recall passed · Application to do.", { exact: false }).waitFor();
   await moduleCheck.getByRole("button", { name: "Try a different set" }).click();
-  await moduleCheck.getByText("Will collecting more answers in the same weekday time window", { exact: false }).waitFor();
+  await moduleCheck.getByText("A housing office tests its online assistant only with desktop users.", { exact: false }).waitFor();
+  assert.equal(await moduleCheck.getByText("A museum surveys only visitors", { exact: false }).count(), 0);
   await beginner.waitForFunction(() => document.activeElement === document.querySelector("#mastery-check input[type=radio]"));
   assert.equal(await moduleCheck.getByRole("link", { name: "Ownership of mitigations" }).count(), 0);
   await moduleCheck.getByLabel("Pilot a limited routine FAQ", { exact: false }).check();
@@ -385,17 +386,29 @@ try {
   await beginner.goto(new URL("modules/ml-evaluation/#mastery-check", home).href);
   const mlCheck = beginner.locator("#mastery-check");
   for (const answer of [
-    "Minutes.",
-    "Preprocessing can never change predictions.",
-    "To avoid evaluating related examples in both fit and validation.",
-    "The fraction of flagged cases that are positive.",
-    "Parameters such as the training median and known category columns.",
+    "The median delivery time from the held-out set.",
+    "The warehouse departure hour.",
+    "Keep all readings from each meter in a single fold.",
+    "How many cases the threshold would flag.",
+    "From that fold’s training records only.",
   ]) await mlCheck.getByLabel(answer, { exact: true }).check();
   await mlCheck.getByRole("button", { name: "Score recall" }).click();
+  await mlCheck.getByText("Recall score: 3 of 5.", { exact: true }).waitFor();
   assert.equal(await mlCheck.getByRole("link", { name: "Data leakage", exact: true }).getAttribute("href"), `${base}lessons/prevent-data-leakage/#retrieval`);
-  await mlCheck.getByText("Recall passed · Application to do.", { exact: false }).waitFor();
+  await mlCheck.getByText("Recall to do · Application to do.", { exact: false }).waitFor();
   await mlCheck.getByLabel("Reserve future batches", { exact: false }).check();
   await mlCheck.getByRole("button", { name: "Check my answer" }).click();
+  await mlCheck.getByText("Recall to do · Application passed.", { exact: false }).waitFor();
+  await mlCheck.getByRole("button", { name: "Try a different set" }).click();
+  for (const answer of [
+    "Learn the median on training days and score both predictors on the same reserved days.",
+    "The final amount charged on the completed invoice.",
+    "Keep all photos of a plant together and hold out entire plants.",
+    "Whether the resulting review count fits the team’s available capacity.",
+    "Rebuild the columns from the validation records.",
+  ]) await mlCheck.getByLabel(answer, { exact: true }).check();
+  await mlCheck.getByRole("button", { name: "Score recall" }).click();
+  await mlCheck.getByText("Recall score: 4 of 5.", { exact: true }).waitFor();
   await mlCheck.getByText("Module mastery earned.", { exact: false }).waitFor();
   await foundations.close();
   console.log("Foundations route, accessible labs, responsible tool practice, and capstone handoff passed.");
@@ -519,6 +532,7 @@ try {
   await page.goto(home);
   await page.keyboard.press("Control+k");
   const searchInput = page.getByRole("searchbox", { name: "Search the academy" });
+  await page.locator("astro-island:not([ssr])").filter({ has: searchInput }).waitFor();
   await searchInput.fill("objective");
   await searchInput.press("Enter");
   const lessonResult = page.locator(".search-results").getByRole("link", { name: "Diagnose gradient descent" });

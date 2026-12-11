@@ -72,6 +72,17 @@ export async function loadCurriculum() {
     if (!module) throw new Error(`Assessment references missing module ${id}.`);
     const moduleIds = new Set(modules.filter(candidate => candidate.data.path.id === module.data.path.id).map(candidate => candidate.id));
     validateModuleAssessment(assessment, new Set(lessons.filter(lesson => moduleIds.has(lesson.data.module.id)).map(lesson => lesson.id)));
+    const lessonItems = lessons.filter(lesson => moduleIds.has(lesson.data.module.id)).flatMap(lesson => {
+      const { retrievalQuestions, transferQuestions, reviewQuestions } = practiceBank[lesson.id];
+      return [...retrievalQuestions, ...transferQuestions, ...reviewQuestions];
+    });
+    const lessonItemIds = new Set(lessonItems.map(question => question.id));
+    const lessonPrompts = new Set(lessonItems.map(question => question.prompt));
+    for (const question of [...assessment.forms.flat(), ...assessment.application]) {
+      if (lessonItemIds.has(question.id) || lessonPrompts.has(question.prompt)) {
+        throw new Error(`Module assessment question ${question.id} repeats a lesson question.`);
+      }
+    }
   }
 
   for (const project of projects) {

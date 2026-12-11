@@ -30,6 +30,10 @@ export function validateModuleAssessment(assessment: ModuleAssessment, lessonIds
     throw new Error(`Module assessment ${id} requires comparable recall forms, an application check, and an 80–90% threshold.`);
   }
   if (forms.some(form => form.length !== forms[0].length)) throw new Error(`Module assessment ${id} has unequal recall forms.`);
+  const coverage = forms[0].map(({ review }) => `${review.topic}\n${review.lesson}`).sort().join("\n");
+  if (forms.some(form => form.map(({ review }) => `${review.topic}\n${review.lesson}`).sort().join("\n") !== coverage)) {
+    throw new Error(`Module assessment ${id} must cover the same topics and lessons on each recall form.`);
+  }
   const recall = forms.flat();
   for (const question of recall) {
     if (!question.review.topic.trim() || !lessonIds.has(question.review.lesson)) {
