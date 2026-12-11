@@ -25,7 +25,7 @@ After independent review, recruit ten external learners across both launch audie
 ### Facilitate and report the pilot
 
 1. Assign an anonymous participant code in the facilitator’s roster and explain the voluntary download and sharing step. Record invitation count, completion, and consent separately from the score files.
-2. Have the learner choose their path, submit the pre-check, complete the three linked lessons, and return in the same browser for the post-check. Use the transfer task for their path below. Record the outcome, device category, barriers, and intent to continue.
+2. Have the learner choose their path, submit the pre-check, complete the three linked lessons, and return in the same browser for the post-check. Learners can rate their confidence before submitting each form. Use the transfer task for their path below. Record the outcome, device category, barriers, and intent to continue.
 3. Accept the latest file per participant and path. Replace an earlier export when the learner chooses to share a later one. Store files outside the repository. From the academy directory, run `python scripts/report-pilot.py path-to-score-reports`. Report matched pairs, means before and after, change, and the paired effect size where there is variation and more than one pair. Existing paired files remain readable.
 4. Publish aggregated results. Report attrition from the roster and the limitations of short forms. The report lists matched post-check and delayed scores separately for each window and gives the mean elapsed days. Use the roster to state how many participants had each full follow-up window and how many returned. The downloaded file contains elapsed days only. Keep exact dates and identifiers in the facilitator’s separate records.
 5. Use the definitions below for the facilitator's evidence. Record the observation window and its end date before enrolling learners. Publish the same denominators for comparisons and explain any changes.
@@ -45,7 +45,7 @@ For 5–8 think-aloud sessions, ask learners to explain why they chose their pat
 
 ### What counts as progress
 
-During the pilot, the facilitator records dates and pass outcomes by participant code and lesson, module, or project ID for learners who agree to share them. The score export contains paired totals only. Keep the roster, consent record, and learner materials private. Agree on a retention period and a way to withdraw before collecting evidence. Publish aggregated counts with the number observed and the number missing.
+During the pilot, the facilitator records dates and pass outcomes by participant code and lesson, module, or project ID for learners who agree to share them. The score export contains scores, elapsed follow-up days, and optional confidence totals by form and level. Keep the roster, consent record, and learner materials private. Agree on a retention period and a way to withdraw before collecting evidence. Publish aggregated counts with the number observed and the number missing.
 
 **Weekly north-star count**. Use Monday through Sunday in the timezone agreed for the cohort. Count a learner once in a week when they pass the recall criterion and independently meet the application criterion for the same objective during that week. For the release pilot, record application from an observed transfer task or a project artifact judged against the relevant rubric. A submission or page visit alone does not qualify. Use the first qualifying pass for each objective in the window. Keep distinct learners who have started that week as the denominator when reporting a rate.
 
@@ -90,6 +90,8 @@ Add `--tallies facilitator-tally.json` to the report command to include the aggr
 ```
 
 The example uses fictional counts. Use `activation`, `lesson_completion`, `module_mastery`, `return_7_day`, `return_30_day`, `project_submission`, and `review_adherence` for the metrics above. Calibration compares first attempts on equivalent early and later sets by confidence level and reports the counts beside accuracy. Use levels 1–3 for “I’m guessing,” “Somewhat sure,” and “Very sure.” Assess whether the pattern improved in light of the sample sizes.
+
+The paired score files produce a separate `pilot_calibration` result when any learner shares confidence counts. It compares learners who rated at least one answer on each form, records the number of matched confidence pairs, and shows the number of rated questions compared with the available questions in each form. The optional facilitator `calibration` tally is for equivalent sets observed separately. Interpret both against the size and completeness of the observations.
 
 For the enrollment tally, count learners who completed the three lessons and post-check before counting their optional matched score files. Use `unobserved` when a learner had no usable response for application or intent. For delayed retention, enter the number with a full opportunity to complete the form and the number among them who completed it. The report separately shows shared matched scores, which can include an early submission from a learner whose window is still open. Report barriers and planned corrections alongside the totals without identifying learners.
 

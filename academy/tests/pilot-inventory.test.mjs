@@ -43,3 +43,18 @@ test("a report requires a matched pair and shares scores only", () => {
     version: 1, path: "foundations", before: 0, after: 3, possible: 3,
   });
 });
+
+test("optional confidence counts survive reload without exposing answers or dates", () => {
+  const path = "engineer";
+  const early = { 2: { correct: 0, attempts: 1 } };
+  const later = { 3: { correct: 2, attempts: 2 } };
+  const before = recordPilotScore({}, path, "before", 1, "2026-12-29", early);
+  const paired = recordPilotScore(readPilotRun(before), path, "after", 2, "2026-12-30", later);
+  assert.deepEqual(pilotReport(readPilotRun(paired), path), {
+    version: 3, path, before: 1, after: 2, possible: 3, followups: {}, calibration: { early, later },
+  });
+  const invalid = { ...paired[path], calibration: { early: { 2: { correct: 2, attempts: 2 } }, later } };
+  assert.deepEqual(readPilotRun({ [path]: invalid }), {
+    [path]: { ...paired[path], calibration: { later } },
+  });
+});

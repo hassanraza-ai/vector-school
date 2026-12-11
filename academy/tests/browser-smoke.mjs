@@ -512,14 +512,22 @@ try {
   await pilot.goto(new URL("pilot/", home).href);
   const pilotPost = pilot.getByRole("button", { name: "Start the post-check" });
   assert.equal(await pilotPost.isDisabled(), true);
-  await pilot.getByRole("button", { name: "Start the pre-check" }).click();
+  const pilotPre = pilot.getByRole("button", { name: "Start the pre-check" });
+  await pilotPre.press("Enter");
+  await pilot.waitForFunction(() => document.activeElement?.textContent === "Pre-check");
+  await pilot.getByRole("button", { name: "Cancel this check" }).press("Enter");
+  await pilot.waitForFunction(() => document.activeElement?.textContent === "Start the pre-check");
+  await pilotPre.press("Enter");
   for (const answer of [
     "A rule was fitted from the labeled examples.",
     "People who already answered the survey.",
     "Labels and outcomes from new examples not used in fitting.",
   ]) await pilot.getByRole("radio", { name: answer, exact: true }).check();
+  await pilot.getByLabel("Confidence (optional)").nth(0).selectOption("2");
+  await pilot.getByLabel("Confidence (optional)").nth(1).selectOption("3");
   await pilot.getByRole("button", { name: "Save pre-check" }).click();
   await pilot.getByText("First check saved.", { exact: false }).waitFor();
+  await pilot.waitForFunction(() => document.activeElement?.getAttribute("role") === "status");
   await pilot.reload();
   await pilot.getByText("Lessons for this pilot").click();
   await pilot.getByRole("link", { name: "Will the classifier generalize?" }).waitFor();
@@ -529,13 +537,16 @@ try {
     "Residents who cannot use the app.",
     "They give independent evidence about predictions on those new parts.",
   ]) await pilot.getByRole("radio", { name: answer, exact: true }).check();
+  await pilot.getByLabel("Confidence (optional)").nth(1).selectOption("3");
   await pilot.getByRole("button", { name: "Save post-check" }).click();
   await pilot.getByText("Before 2 of 3 · After 3 of 3", { exact: true }).waitFor();
   const pilotDownload = pilot.waitForEvent("download");
   await pilot.getByRole("button", { name: "Download paired scores" }).click();
-  assert.deepEqual(JSON.parse(await readFile(await (await pilotDownload).path())), {
-    version: 1, path: "foundations", before: 2, after: 3, possible: 3,
-  });
+  const pairedScores = {
+    version: 3, path: "foundations", before: 2, after: 3, possible: 3,
+    calibration: { early: { 2: { correct: 1, attempts: 1 }, 3: { correct: 0, attempts: 1 } }, later: { 3: { correct: 1, attempts: 1 } } },
+  };
+  assert.deepEqual(JSON.parse(await readFile(await (await pilotDownload).path())), { ...pairedScores, followups: {} });
   assert.equal(await pilot.getByRole("button", { name: "Start the 7-day check" }).count(), 0);
   await pilot.clock.setFixedTime(new Date("2027-01-06T12:00:00"));
   await pilot.reload();
@@ -555,7 +566,7 @@ try {
   const delayedDownload = pilot.waitForEvent("download");
   await pilot.getByRole("button", { name: "Download paired scores" }).click();
   assert.deepEqual(JSON.parse(await readFile(await (await delayedDownload).path())), {
-    version: 2, path: "foundations", before: 2, after: 3, possible: 3,
+    ...pairedScores,
     followups: { day7: { score: 3, elapsedDays: 7 }, day30: { score: 2, elapsedDays: 30 } },
   });
   await pilot.getByText("Clear saved pilot scores", { exact: true }).click();

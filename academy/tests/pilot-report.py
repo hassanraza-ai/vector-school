@@ -53,6 +53,31 @@ class PilotReportTests(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn("follow-up score or timing", result.stderr)
 
+    def test_confidence_uses_the_same_learners_on_both_forms(self):
+        paired = {
+            "version": 3, "path": "foundations", "before": 1, "after": 3, "possible": 3, "followups": {},
+            "calibration": {"early": {"3": {"correct": 1, "attempts": 2}}, "later": {"3": {"correct": 2, "attempts": 2}}},
+        }
+        early_only = {**paired, "calibration": {"early": {"3": {"correct": 0, "attempts": 1}}}}
+        result = self.run_report([paired, early_only])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        path = json.loads(result.stdout)["foundations"]
+        self.assertEqual(path["matched_pairs"], 2)
+        self.assertEqual(path["pilot_calibration"], {
+            "matched_confidence_pairs": 1, "paired_score_reports": 2, "possible_attempts_per_phase": 3,
+            "observed_attempts": {"early": 2, "later": 2},
+            "early": {"3": {"correct": 1, "attempts": 2, "accuracy_percent": 50}},
+            "later": {"3": {"correct": 2, "attempts": 2, "accuracy_percent": 100}},
+        })
+
+    def test_confidence_rejects_counts_inconsistent_with_the_score(self):
+        result = self.run_report([{
+            "version": 3, "path": "engineer", "before": 1, "after": 3, "possible": 3, "followups": {},
+            "calibration": {"later": {"2": {"correct": 0, "attempts": 1}}},
+        }])
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Confidence counts must fit the paired scores.", result.stderr)
+
     def test_draft_targets_use_complete_denominators_and_show_missing_outcomes(self):
         tallies = {"engineer": {
             "metrics": {

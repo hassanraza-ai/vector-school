@@ -64,14 +64,36 @@ export const pilotInventories = {
 } satisfies Record<string, Inventory>;
 
 export type PilotPath = keyof typeof pilotInventories;
+export type ConfidenceLevel = "1" | "2" | "3";
+export type ConfidenceBins = Partial<Record<ConfidenceLevel, { correct: number; attempts: number }>>;
+type PilotCalibration = Partial<Record<"early" | "later", ConfidenceBins>>;
 type Followup = { score: number; elapsedDays: number };
 type PilotScores = {
   before?: number;
   after?: number;
   afterDate?: string;
   followups?: Partial<Record<FollowupStage, Followup>>;
+  calibration?: PilotCalibration;
 };
 export type PilotRun = Partial<Record<PilotPath, PilotScores>>;
+
+function readConfidenceBins(input: unknown, score: number, possible: number): ConfidenceBins | undefined {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return;
+  const bins: ConfidenceBins = {};
+  let right = 0;
+  let wrong = 0;
+  for (const [level, value] of Object.entries(input as Record<string, unknown>)) {
+    if ((level !== "1" && level !== "2" && level !== "3") || !value || typeof value !== "object" ||
+        !("correct" in value) || !("attempts" in value) || Object.keys(value).length !== 2) return;
+    const { correct, attempts } = value;
+    if (typeof correct !== "number" || typeof attempts !== "number" || !Number.isInteger(correct) ||
+        !Number.isInteger(attempts) || correct < 0 || attempts < 1 || correct > attempts) return;
+    bins[level] = { correct, attempts };
+    right += correct;
+    wrong += attempts - correct;
+  }
+  if (right <= score && wrong <= possible - score && right + wrong > 0) return bins;
+}
 
 export function readPilotRun(input: unknown): PilotRun {
   const result: PilotRun = {};
@@ -82,8 +104,12 @@ export function readPilotRun(input: unknown): PilotRun {
     if (!record || record.before === undefined || !Number.isInteger(record.before) || record.before < 0 || record.before > pilotInventories[path].before.length) continue;
     const saved: PilotScores = { before: record.before };
     result[path] = saved;
+    const early = readConfidenceBins(record.calibration?.early, record.before, pilotInventories[path].before.length);
+    if (early) saved.calibration = { early };
     if (record.after === undefined || !Number.isInteger(record.after) || record.after < 0 || record.after > pilotInventories[path].after.length) continue;
     saved.after = record.after;
+    const later = readConfidenceBins(record.calibration?.later, record.after, pilotInventories[path].after.length);
+    if (later) saved.calibration = { ...saved.calibration, later };
     if (!Number.isFinite(calendarTimestamp(record.afterDate))) continue;
     saved.afterDate = record.afterDate;
     for (const stage of Object.keys(followupWindows) as FollowupStage[]) {
@@ -119,14 +145,20 @@ export function pilotFollowups(record: PilotScores | undefined, today: string) {
   });
 }
 
-export function recordPilotScore(results: PilotRun, path: PilotPath, stage: PilotStage, score: number, today: string): PilotRun {
+export function recordPilotScore(results: PilotRun, path: PilotPath, stage: PilotStage, score: number, today: string, confidence?: ConfidenceBins): PilotRun {
   const record = results[path] ?? {};
-  if (!Number.isInteger(score) || score < 0 || score > pilotInventories[path][stage].length) return results;
+  const possible = pilotInventories[path][stage].length;
+  if (!Number.isInteger(score) || score < 0 || score > possible) return results;
   if (stage === "before" && record.before === undefined) {
-    return { ...results, [path]: { before: score } };
+    const early = readConfidenceBins(confidence, score, possible);
+    return { ...results, [path]: { before: score, ...(early && { calibration: { early } }) } };
   }
   if (stage === "after" && record.before !== undefined && record.after === undefined && Number.isFinite(calendarTimestamp(today))) {
-    return { ...results, [path]: { ...record, after: score, afterDate: today } };
+    const later = readConfidenceBins(confidence, score, possible);
+    return {
+      ...results,
+      [path]: { ...record, after: score, afterDate: today, ...(later && { calibration: { ...record.calibration, later } }) },
+    };
   }
   if (stage === "before" || stage === "after" || record.before === undefined || record.after === undefined) return results;
   if (!pilotFollowups(record, today).some(form => form.stage === stage && form.state === "open")) return results;
@@ -135,9 +167,10 @@ export function recordPilotScore(results: PilotRun, path: PilotPath, stage: Pilo
 }
 
 export function pilotReport(results: PilotRun, path: PilotPath) {
-  const { before, after, followups } = results[path] ?? {};
+  const { before, after, followups, calibration } = results[path] ?? {};
   if (before === undefined || after === undefined) return null;
   const possible = pilotInventories[path].before.length;
+  if (calibration) return { version: 3, path, before, after, possible, followups: followups ?? {}, calibration };
   return followups && Object.keys(followups).length
     ? { version: 2, path, before, after, possible, followups }
     : { version: 1, path, before, after, possible };

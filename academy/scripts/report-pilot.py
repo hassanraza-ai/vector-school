@@ -25,10 +25,12 @@ def parse_report(document):
         raise ValueError("Expected a paired score report from /pilot/.")
     version = document.get("version")
     keys = {"version", "path", "before", "after", "possible"}
-    if version == 2:
+    if version in (2, 3):
         keys.add("followups")
+    if version == 3:
+        keys.add("calibration")
     if (
-        type(version) is not int or version not in (1, 2)
+        type(version) is not int or version not in (1, 2, 3)
         or set(document) != keys
         or not isinstance(document["path"], str)
         or document["path"] not in PATHS
@@ -48,7 +50,18 @@ def parse_report(document):
             or type(result["elapsedDays"]) is not int or not start <= result["elapsedDays"] <= end
         ):
             raise ValueError(f"Invalid {window} follow-up score or timing.")
-    return document["path"], (document["before"], document["after"], followups)
+    calibration = {}
+    if version == 3:
+        calibration = tally_calibration(document["calibration"])
+        scores = {"early": document["before"], "later": document["after"]}
+        if not calibration or any(not levels for levels in calibration.values()):
+            raise ValueError("A confidence report needs at least one rated question.")
+        for phase, levels in calibration.items():
+            right = sum(count["correct"] for count in levels.values())
+            wrong = sum(count["attempts"] - count["correct"] for count in levels.values())
+            if any(count["attempts"] == 0 for count in levels.values()) or right > scores[phase] or wrong > POSSIBLE - scores[phase]:
+                raise ValueError("Confidence counts must fit the paired scores.")
+    return document["path"], (document["before"], document["after"], followups, calibration)
 
 
 def summarize(pairs):
@@ -65,10 +78,10 @@ def summarize(pairs):
 
 
 def summarize_path(records):
-    result = summarize([(before, after) for before, after, _ in records])
+    result = summarize([(before, after) for before, after, _, _ in records])
     followup_results = {}
     for window in FOLLOWUP_WINDOWS:
-        reported = [(after, followups[window]) for _, after, followups in records if window in followups]
+        reported = [(after, followups[window]) for _, after, followups, _ in records if window in followups]
         followup_results[window] = {"matched_post_and_delayed": len(reported)}
         if reported:
             followup_results[window].update(
@@ -77,7 +90,31 @@ def summarize_path(records):
                 mean_change=round(mean(sample["score"] - after for after, sample in reported), 3),
                 mean_elapsed_days=round(mean(sample["elapsedDays"] for _, sample in reported), 1),
             )
-    return {**result, "followups": followup_results}
+    result["followups"] = followup_results
+    confidence = [calibration for _, _, _, calibration in records]
+    if any(confidence):
+        result["pilot_calibration"] = summarize_pilot_calibration(confidence)
+    return result
+
+
+def summarize_pilot_calibration(records):
+    matched = [calibration for calibration in records if "early" in calibration and "later" in calibration]
+    totals = {}
+    for phase in ("early", "later"):
+        levels = defaultdict(lambda: {"correct": 0, "attempts": 0})
+        for calibration in matched:
+            for level, counts in calibration[phase].items():
+                levels[level]["correct"] += counts["correct"]
+                levels[level]["attempts"] += counts["attempts"]
+        totals[phase] = dict(sorted(levels.items()))
+    observed = {phase: sum(count["attempts"] for count in levels.values()) for phase, levels in totals.items()}
+    return {
+        "matched_confidence_pairs": len(matched),
+        "paired_score_reports": len(records),
+        "possible_attempts_per_phase": len(matched) * POSSIBLE,
+        "observed_attempts": observed,
+        **tally_calibration(totals),
+    }
 
 
 def tally_metrics(tallies):

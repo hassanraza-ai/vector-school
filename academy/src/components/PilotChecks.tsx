@@ -1,8 +1,8 @@
-import { useEffect, useState, type SubmitEvent } from "react";
+import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { academyUrl } from "../lib/routes";
 import { downloadJson } from "../lib/download";
 import { calendarDay } from "../lib/progress-model";
-import { pilotFollowups, pilotInventories, pilotReport, readPilotRun, recordPilotScore, type PilotPath, type PilotRun, type PilotStage } from "../lib/pilot-inventory";
+import { pilotFollowups, pilotInventories, pilotReport, readPilotRun, recordPilotScore, type ConfidenceBins, type PilotPath, type PilotRun, type PilotStage } from "../lib/pilot-inventory";
 
 const storageKey = "vector-school.academy.pilot";
 const checkLabels = { before: "pre-check", after: "post-check", day7: "7-day check", day30: "30-day check" };
@@ -20,6 +20,9 @@ export default function PilotChecks() {
   const [message, setMessage] = useState("");
   const [ready, setReady] = useState(false);
   const [today, setToday] = useState("");
+  const stageHeading = useRef<HTMLHeadingElement>(null);
+  const stageTrigger = useRef<HTMLButtonElement>(null);
+  const status = useRef<HTMLParagraphElement>(null);
   const forms = pilotInventories[path];
   const report = pilotReport(results, path);
   const followups = pilotFollowups(results[path], today);
@@ -34,7 +37,14 @@ export default function PilotChecks() {
     return () => window.removeEventListener("focus", updateDay);
   }, []);
 
-  function start(nextStage: PilotStage) {
+  useEffect(() => {
+    if (stage) stageHeading.current?.focus();
+    else if (stageTrigger.current && !stageTrigger.current.disabled && stageTrigger.current.isConnected) stageTrigger.current.focus();
+    else if (stageTrigger.current) status.current?.focus();
+  }, [stage]);
+
+  function start(nextStage: PilotStage, trigger: HTMLButtonElement) {
+    stageTrigger.current = trigger;
     setStage(nextStage);
     setSelected({});
     setMessage("");
@@ -44,9 +54,18 @@ export default function PilotChecks() {
     event.preventDefault();
     if (!stage) return;
     const items = forms[stage];
-    const score = items.filter((item, index) => selected[index] === String(item.correct)).length;
     if (items.some((_, index) => selected[index] === undefined)) return;
-    const updated = recordPilotScore(results, path, stage, score, calendarDay());
+    const answers = items.map((item, index) => selected[index] === String(item.correct));
+    const form = new FormData(event.currentTarget);
+    const confidence: ConfidenceBins = {};
+    answers.forEach((correct, index) => {
+      const level = form.get(`pilot-confidence-${index}`);
+      if (level !== "1" && level !== "2" && level !== "3") return;
+      const bin = confidence[level] ??= { correct: 0, attempts: 0 };
+      bin.attempts++;
+      if (correct) bin.correct++;
+    });
+    const updated = recordPilotScore(results, path, stage, answers.filter(Boolean).length, calendarDay(), confidence);
     if (updated === results) {
       setStage(undefined);
       setMessage("This check is outside its collection window or already saved.");
@@ -83,8 +102,8 @@ export default function PilotChecks() {
         {Object.entries(pilotInventories).map(([id, inventory]) => <option value={id} key={id}>{inventory.title}</option>)}
       </select>
       <div className="button-row">
-        <button type="button" disabled={!ready || Boolean(stage) || results[path]?.before !== undefined} onClick={() => start("before")}>Start the pre-check</button>
-        <button type="button" disabled={!ready || Boolean(stage) || results[path]?.before === undefined || Boolean(report)} onClick={() => start("after")}>Start the post-check</button>
+        <button type="button" disabled={!ready || Boolean(stage) || results[path]?.before !== undefined} onClick={event => start("before", event.currentTarget)}>Start the pre-check</button>
+        <button type="button" disabled={!ready || Boolean(stage) || results[path]?.before === undefined || Boolean(report)} onClick={event => start("after", event.currentTarget)}>Start the post-check</button>
       </div>
       {!stage && (
         <details>
@@ -94,7 +113,7 @@ export default function PilotChecks() {
       )}
       {stage && (
         <form className="knowledge-check module-questions" onSubmit={submit}>
-          <h2>{checkLabels[stage][0].toUpperCase() + checkLabels[stage].slice(1)}</h2>
+          <h2 ref={stageHeading} tabIndex={-1}>{checkLabels[stage][0].toUpperCase() + checkLabels[stage].slice(1)}</h2>
           {forms[stage].map((item, index) => (
             <fieldset className="card" key={item.prompt}>
               <legend>{item.prompt}</legend>
@@ -105,6 +124,17 @@ export default function PilotChecks() {
                   {option}
                 </label>
               ))}
+              {(stage === "before" || stage === "after") && (
+                <div className="confidence">
+                  <label htmlFor={`pilot-confidence-${index}`}>Confidence (optional)</label>
+                  <select id={`pilot-confidence-${index}`} name={`pilot-confidence-${index}`} defaultValue="">
+                    <option value="">Choose confidence</option>
+                    <option value="1">I’m guessing</option>
+                    <option value="2">Somewhat sure</option>
+                    <option value="3">Very sure</option>
+                  </select>
+                </div>
+              )}
             </fieldset>
           ))}
           <div className="button-row">
@@ -113,9 +143,9 @@ export default function PilotChecks() {
           </div>
         </form>
       )}
-      <p role="status">{message}</p>
-      {report && !stage && (
-        <section className="card">
+      <p ref={status} role="status" tabIndex={-1}>{message}</p>
+      {report && (
+        <section className="card" hidden={Boolean(stage)}>
           <h2>Paired scores</h2>
           <p>Before {report.before} of {report.possible} · After {report.after} of {report.possible}</p>
           {results[path]?.afterDate ? (
@@ -124,7 +154,7 @@ export default function PilotChecks() {
                 <li key={stage}>
                   {saved ? <p>{from}-day check · {saved.score} of {report.possible} on day {saved.elapsedDays}</p> :
                     <p>{from}-day check · {state === "missed" ? "Window closed" : `Available on days ${from}–${to} after your post-check`}</p>}
-                  {state === "open" && <button type="button" onClick={() => start(stage)}>Start the {checkLabels[stage]}</button>}
+                  {state === "open" && <button type="button" onClick={event => start(stage, event.currentTarget)}>Start the {checkLabels[stage]}</button>}
                 </li>
               ))}
             </ul>
