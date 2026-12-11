@@ -125,6 +125,29 @@ class PublishedPythonExamples(unittest.TestCase):
         self.assertEqual(completed.stdout, "".join(saved["text"]))
         self.assert_published_output("build-an-ml-service", completed.stdout.strip())
 
+    def test_standard_library_notebook(self):
+        archive = ACADEMY / "dist" / "starters" / "inspection-practice.zip"
+        if not archive.exists():
+            self.skipTest("Build the academy to test its practice notebook.")
+        with TemporaryDirectory() as folder, ZipFile(archive) as bundle:
+            bundle.extractall(folder)
+            directory = Path(folder) / "inspection-practice"
+            notebook = json.loads((directory / "inspection-practice.ipynb").read_text(encoding="utf-8"))
+            cells = [cell for cell in notebook["cells"] if cell["cell_type"] == "code"]
+            self.assertEqual(len(cells), 2)
+            for cell, lesson in zip(cells, ("frame-a-prediction", "prevent-data-leakage"), strict=True):
+                with self.subTest(lesson=lesson):
+                    completed = subprocess.run(
+                        [sys.executable, "-B", "-c", "".join(cell["source"])],
+                        cwd=directory,
+                        capture_output=True,
+                        text=True,
+                        check=True,
+                        timeout=15,
+                    )
+                    self.assertEqual(completed.stdout, "".join(cell["outputs"][0]["text"]))
+                    self.assert_published_output(lesson, completed.stdout.strip())
+
     def test_starter_input_contract(self):
         if not (self.capstone / "test_service.py").exists():
             self.skipTest("Set ACADEMY_CAPSTONE_ARCHIVE to test the packaged starter.")

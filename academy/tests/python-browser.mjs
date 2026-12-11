@@ -37,6 +37,8 @@ try {
   await practice.getByRole("button", { name: "Run Python" }).click();
   await practice.getByText("Python is unavailable. Try again or use the downloaded example.", { exact: true }).waitFor();
   assert.ok(await page.getByRole("link", { name: "Download split_inspection.py" }).isVisible());
+  const notebook = practice.getByRole("link", { name: "Download the Jupyter practice notebook and files" });
+  assert.equal((await page.request.get(new URL(await notebook.getAttribute("href"), preview.home))).status(), 200);
   console.log("Python started on demand, ran both lessons, reset inputs, and preserved downloads after a worker failure.");
 } finally {
   await browser?.close();
