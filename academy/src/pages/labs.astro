@@ -1,0 +1,39 @@
+---
+import Layout from "../components/Layout.astro";
+import { loadCurriculum, lessonsInPath } from "../lib/curriculum";
+import { objectiveEvidence } from "../lib/objective-evidence";
+import { academyUrl } from "../lib/routes";
+
+const { paths, modules, lessons } = await loadCurriculum();
+const entries = paths.sort((a, b) => a.data.order - b.data.order).map(path => ({
+  path,
+  labs: lessonsInPath(path.id, modules, lessons).flatMap(lesson => {
+    const lab = lesson.data.lab;
+    if (!lab) return [];
+    const objective = objectiveEvidence[lesson.id].findIndex(evidence => evidence.objective === lab.objective);
+    return [{ lesson, lab, objective: lesson.data.objectives[objective] }];
+  }),
+})).filter(entry => entry.labs.length);
+---
+<Layout title="Interactive labs" description="Find a short AI experiment with 2D and 3D views and a shared application check.">
+  <header class="intro">
+    <h1>Interactive labs</h1>
+    <p class="lead">Predict a result, change one setting, and explain what the numbers show. Each lab starts in 2D and offers an optional 3D view.</p>
+  </header>
+  <article class="lesson">
+    {entries.map(({ path, labs }) => (
+      <section aria-labelledby={`labs-${path.id}`}>
+        <h2 id={`labs-${path.id}`}>{path.data.title}</h2>
+        <ul>
+          {labs.map(({ lesson, lab, objective }) => (
+            <li>
+              <h3><a href={`${academyUrl(`lessons/${lesson.id}`)}#lesson-lab`}>{lab.title}</a></h3>
+              <p>{objective}</p>
+              <p>{lab.fallback}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </article>
+</Layout>

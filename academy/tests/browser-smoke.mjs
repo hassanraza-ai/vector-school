@@ -98,6 +98,14 @@ try {
   const inlineCitation = staticPage.getByRole("link", { name: "Deep Learning, §4.3", exact: true });
   assert.equal(await inlineCitation.getAttribute("href"), "https://www.deeplearningbook.org/contents/numerical.html");
   assert.match(await inlineCitation.locator("xpath=ancestor::p").textContent(), /The multiplier is the learning rate/);
+  await staticPage.goto(new URL("labs/", home).href);
+  const catalog = staticPage.getByRole("main");
+  await catalog.getByRole("heading", { name: "Interactive labs", exact: true }).waitFor();
+  assert.equal(await catalog.locator("h3 a").count(), 5);
+  await catalog.getByText("Follow the contour map and compare positions and losses in the step table.", { exact: true }).waitFor();
+  await catalog.getByRole("link", { name: "Gradient Descent Landscape" }).click();
+  assert.equal(new URL(staticPage.url()).hash, "#lesson-lab");
+  await staticPage.locator("#lesson-lab").getByRole("table", { name: "Optimizer readings", exact: false }).waitFor();
   for (const [path, title, starter] of [
     ["ai-use-case-audit", "Audit an AI use case", "ai-use-case-audit.md"],
     ["ml-service", "Build and evaluate a small ML service", "ml-service-starter.zip"],

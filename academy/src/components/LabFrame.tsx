@@ -44,7 +44,7 @@ export default function LabFrame({ children, labId }: { children: ReactNode; lab
   }
 
   return (
-    <div className="card lab" ref={frame} onChange={() => recordControl("experiment")} onClick={event => {
+    <div id="lesson-lab" className="card lab" ref={frame} onChange={() => recordControl("experiment")} onClick={event => {
       if (!(event.target instanceof Element)) return;
       const control = event.target.closest("button")?.dataset.labControl;
       if (control === "view" || control === "step" || control === "reset" || control === "playback") recordControl(control);

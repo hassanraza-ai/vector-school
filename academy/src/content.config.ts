@@ -53,6 +53,12 @@ const lessons = defineCollection({
     prerequisites: z.array(required),
     concepts: z.array(slug).min(1),
     estimatedMinutes: z.number().int().min(10).max(25),
+    lab: z.object({
+      title: required,
+      objective: slug,
+      transferItem: slug,
+      fallback: required,
+    }).optional(),
     sources: citations,
     version: z.string().regex(/^\d+\.\d+\.\d+$/),
   }).and(z.discriminatedUnion("status", [

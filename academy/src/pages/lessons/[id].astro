@@ -143,6 +143,7 @@ const evidenceProjects = new Map((await getCollection("projects", entry => entry
       <h2 id="tools-title">Your lesson</h2>
       <nav aria-label="Jump to lesson resources">
         <a href="#practice">Practice</a>
+        {data.lab && <a href="#lesson-lab">Interactive lab</a>}
         <a href="#review" hidden data-lesson-review={lesson.id}>Review</a>
         {terms.length > 0 && <a href="#lesson-terms">Lesson vocabulary</a>}
         <a href="#lesson-references">References</a>

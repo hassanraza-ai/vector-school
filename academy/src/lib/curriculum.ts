@@ -56,6 +56,13 @@ export async function loadCurriculum() {
       bank.transferQuestions.map(item => item.id),
       criteriaByPath.get(module.data.path.id) ?? new Map(),
     );
+    if (lesson.data.lab) {
+      const { objective, transferItem } = lesson.data.lab;
+      const target = objectiveEvidence[lesson.id].find(entry => entry.objective === objective);
+      if (!target || target.transferItem !== transferItem) {
+        throw new Error(`Lesson ${lesson.id} must link its lab to an objective and that objective’s application item.`);
+      }
+    }
   }
   if (Object.keys(objectiveEvidence).length !== lessons.length) throw new Error("The evidence register contains an unpublished lesson.");
   const prerequisites = new Map(lessons.map(lesson => [
