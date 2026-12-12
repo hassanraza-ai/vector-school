@@ -19,6 +19,19 @@ python train_stripes.py --rate 0.05
 
 Recreate the forward pass and training loop in PyTorch for the next exercise. Check whether the same inputs yield matching logits before comparing training behavior. [PyTorch training and optimization tutorial](https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html)
 
+## Compare two learning curves
+
+Keep the seed, learning rate, data split, and number of updates fixed. Compare a run with no penalty to one with L2 regularization. The penalty adds half the sum of the squared weights multiplied by its strength to the training objective. This exercise applies it to both weight matrices and leaves the biases unpenalized. [Deep Learning, §7.1.1](https://www.deeplearningbook.org/contents/regularization.html)
+
+```sh
+python train_stripes.py --rate 0.3 --curve unpenalized.csv
+python train_stripes.py --rate 0.3 --l2 0.05 --curve regularized.csv
+```
+
+Each CSV starts at epoch 0 before the first update and ends at epoch 60. Both columns report cross-entropy without the penalty so the runs can be compared on the same scale. Plot training and validation loss against epoch. Verify that the starting losses match, then compare the validation losses at epoch 60. Explain whether the penalty helped on these batches, even if the final accuracy ties. A prediction can retain the correct class while assigning it less probability, which raises its loss.
+
+## Evaluate the frozen choice
+
 Freeze your choice before generating the reserved data.
 
 ```sh
@@ -29,6 +42,8 @@ python train_stripes.py --rate 0.3 --held-out
 ## Worked scoring example
 
 With seed 42 and 60 epochs, rate 0.3 ties the baseline at 32 of 32 on validation. Rate 0.05 gets 26 of 32. On the reserved batches, both approaches get 32 of 32 on standard images. On low-contrast images the frozen model gets 15 of 16 and the baseline gets 13 of 16, giving overall counts of 47 of 48 and 45 of 48.
+
+At rate 0.3, both L2 runs reach 32 of 32 on validation. The unpenalized model finishes with validation cross-entropy of 0.037, compared with 0.117 for the run with penalty 0.05. Those values support choosing the unpenalized model for the reserved comparison in this example.
 
 Find `12-horizontal-1` and `12-vertical-6` in the reserved JSON. Lay each record's 64 values out in eight rows of eight. The baseline misses the first image and the model misses the second. The decisions disagree in both directions. All the low-contrast data come from a single reserved batch, so the model card should record that limitation and propose additional batches before recommending a change to inspection.
 

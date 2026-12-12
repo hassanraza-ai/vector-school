@@ -1,4 +1,5 @@
 from contextlib import contextmanager
+import csv
 import json
 import os
 from pathlib import Path
@@ -160,6 +161,29 @@ class PublishedPythonExamples(unittest.TestCase):
         self.assertIn("low-contrast: model 15/16, baseline 13/16", held_out)
         self.assertIn("expected horizontal, model horizontal, baseline vertical", held_out)
         self.assertIn("expected vertical, model horizontal, baseline vertical", held_out)
+
+    def test_deep_model_learning_curves_share_the_same_start(self):
+        directory = self.expansion / "deep-model-evaluation"
+        with TemporaryDirectory() as folder:
+            plain = Path(folder) / "unpenalized.csv"
+            regularized = Path(folder) / "regularized.csv"
+            self.run_example("train_stripes.py", "--curve", plain, directory=directory)
+            self.run_example("train_stripes.py", "--l2", "0.05", "--curve", regularized, directory=directory)
+            with plain.open(encoding="utf-8", newline="") as source:
+                plain_rows = list(csv.DictReader(source))
+            with regularized.open(encoding="utf-8", newline="") as source:
+                regularized_rows = list(csv.DictReader(source))
+            with self.assertRaises(subprocess.CalledProcessError) as rejected:
+                self.run_example("train_stripes.py", "--curve", plain, "--held-out", directory=directory)
+            self.assertIn("on validation runs", rejected.exception.stderr)
+        self.assertEqual(len(plain_rows), 61)
+        self.assertEqual(len(regularized_rows), 61)
+        self.assertEqual(plain_rows[0]["epoch"], "0")
+        self.assertEqual(plain_rows[0], regularized_rows[0])
+        self.assertEqual(plain_rows[-1]["epoch"], "60")
+        self.assertEqual(regularized_rows[-1]["epoch"], "60")
+        self.assertLess(float(plain_rows[-1]["validation_loss"]), float(plain_rows[0]["validation_loss"]))
+        self.assertNotEqual(plain_rows[-1]["validation_loss"], regularized_rows[-1]["validation_loss"])
 
     def test_fitting_the_regression(self):
         self.assert_published_output("fit-a-first-model", self.run_example("fit_baseline.py"))

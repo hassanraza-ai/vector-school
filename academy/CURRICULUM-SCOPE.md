@@ -50,7 +50,7 @@ This working sequence is for practitioners who can already fit a baseline, make 
 |---|---|---|
 | Tensors and forward passes | [Trace a pixel and a slice by hand](src/pages/tensor-explorer.astro), then connect a tensor operation to the forward pass. | Swapping image, row, and column axes or broadcasting along an unintended axis. |
 | Autodiff and training loops | Reproduce one update and explain the effect of changing the learning rate with a fixed start. | Accumulating gradients across steps or changing several controls together. |
-| Validation and regularization | Compare learning curves and test a single regularization change using the same split and baseline. | Checking the held-out set to choose settings. |
+| Validation and regularization | [Compare training and validation curves](starter-projects/deep-model-evaluation/README.md#compare-two-learning-curves) after changing one regularization setting on the same split. | Checking the held-out set to choose settings. |
 | Convolution and image evaluation | Fit a CPU-sized image classifier, check errors by slice, and preserve dependent examples in the split. | Leaking near duplicates or reporting an average that hides a failure slice. |
 | Attention and transformers | Inspect tensor dimensions and demonstrate the effect of a mask using shared inputs. | Letting a masked token affect an output where the mask should prevent it. |
 | Efficient experimentation and capstone | Profile runtime and memory on a stated machine. Deliver a runnable training entry point, baseline comparison, failure examples, and model card. | Claiming a gain from a single seed or comparing runs with different workloads. |
