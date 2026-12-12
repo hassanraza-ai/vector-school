@@ -104,6 +104,18 @@ try {
   await page.getByText("Show the application answer", { exact: true }).tap();
   await page.getByText("[9, 1, 2]", { exact: true }).waitFor();
 
+  await page.goto(new URL("labs/", preview.home).href);
+  await page.getByRole("link", { name: "Trace one backpropagation step" }).tap();
+  const backprop = page.getByRole("form", { name: "Compare one backpropagation step" });
+  await backprop.getByText("Loss after one update is 0.0018.", { exact: true }).waitFor();
+  await backprop.getByRole("combobox", { name: "Learning rate" }).selectOption("0.1");
+  await backprop.getByText("Loss after one update is 8.", { exact: true }).waitFor();
+  assert.equal(await page.locator('[data-reading="hiddenGradient"]').textContent(), "12");
+  await backprop.getByRole("combobox", { name: "Starting hidden weight" }).selectOption("-1");
+  assert.equal(await page.locator('[data-reading="hiddenGradient"]').textContent(), "0");
+  await backprop.getByRole("button", { name: "Reset settings" }).tap();
+  await backprop.getByText("Loss after one update is 0.0018.", { exact: true }).waitFor();
+
   assert.deepEqual(errors, []);
   console.log(`WebKit ${browser.version()} · emulated iPhone 13 · local search, mobile reflow, dialog, 2D fallback, progress export, offline mastery, and offline exercise passed.`);
 } finally {

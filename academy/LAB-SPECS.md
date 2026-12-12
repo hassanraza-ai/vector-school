@@ -38,3 +38,10 @@ Prerequisite: read an indexed row and column in a table. The observable goal is 
 - Ask the learner to predict which coordinate stays fixed when changing the image. Then ask for a fresh pixel and a batch-wide reading at a new position. A successful explanation names the unchanged row and column and identifies which axis a colon keeps.
 - In a 3D comparison, use two offset planes with the same labeled grids and numeric values as the tables. Highlight the selected cell and align the corresponding positions across planes. Keep navigation and scoring available outside the scene. Reuse on-demand rendering, the three existing pixel-ratio caps, and the equivalent table on graphics failure.
 - Review whether the spatial view helps learners preserve the coordinate order on a fresh example. Apply the same answer and explanation criteria to both views. Keep study counts local and use the existing learning-event allowlist if the candidate becomes a curriculum lab. Record accuracy, pedagogy, accessibility, and performance reviews before accepting a new scene.
+
+## Backpropagation Visualizer candidate
+
+Use the [2D practice](src/pages/backpropagation.astro) after a forward pass and a gradient descent update. Ask the learner to trace both weight gradients, identify what blocks the hidden gradient, and compare the effect of a rate change from fixed weights.
+
+- Input 2, target 4, and initial output weight 3 stay fixed. Start and reset at hidden weight 1 and rate 0.025. Offer hidden weights ±1 and rates 0.025 and 0.1. Apply both gradients from the same forward pass and report the loss before and after the update.
+- For a scene comparison, make it possible to trace one gradient from loss through activation to a weight. Pair every highlighted edge with its numeric multiplier and keep the table and transfer task available. Use the same fresh example and check whether learners can find both gradients and explain the zero slope.

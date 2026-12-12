@@ -1,0 +1,98 @@
+---
+import Layout from "../components/Layout.astro";
+import { backpropStep } from "../lib/backpropagation";
+import { academyUrl } from "../lib/routes";
+
+const defaultReading = backpropStep(1, 0.025);
+const rows = [
+  ["activation", "Hidden activation"],
+  ["prediction", "Prediction"],
+  ["loss", "Loss before the update"],
+  ["gradientAtActivation", "Gradient at the activation"],
+  ["hiddenGradient", "Gradient of the hidden weight"],
+  ["outputGradient", "Gradient of the output weight"],
+  ["nextHiddenWeight", "Updated hidden weight"],
+  ["nextOutputWeight", "Updated output weight"],
+  ["nextPrediction", "Updated prediction"],
+  ["nextLoss", "Loss after the update"],
+] as const;
+---
+<Layout title="Trace one backpropagation step" description="Trace a gradient through a rectifier and compare two step sizes from the same weights.">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href={academyUrl("labs")}>Interactive labs</a>
+    <span aria-current="page">Backpropagation</span>
+  </nav>
+  <header class="intro">
+    <h1>Trace one backpropagation step</h1>
+    <p class="lead">Follow the loss gradient through one hidden unit, then use it to update two weights.</p>
+  </header>
+  <article class="lesson">
+    <p>Start here after you can <a href={academyUrl("lessons/forward-pass")}>trace a forward pass</a> and explain a gradient descent update.</p>
+    <h2>Work backward from the loss</h2>
+    <p>Use input 2 and target 4. Multiply the input by hidden weight <var>w</var>, keep the result if it is positive, and use zero otherwise. Multiply that activation by output weight <var>v</var> to predict. The loss is half the squared difference between the prediction and target.</p>
+    <p>Start with <var>w</var> = 1 and <var>v</var> = 3. The activation is 2, so the prediction is 6 and the loss is 2. Working backward, the prediction gradient is 6 − 4 = 2. Multiply by <var>v</var> to get the activation gradient of 6, then multiply by the rectifier slope of 1 and the input of 2 to get the hidden weight gradient of 12. The output weight gradient is 2 × 2 = 4. Backpropagation applies the chain rule through the recorded operations. <a href="https://docs.pytorch.org/tutorials/beginner/blitz/autograd_tutorial.html#computational-graph">PyTorch explanation of the computational graph</a></p>
+    <h2>Change one setting</h2>
+    <p>Predict whether a larger step lowers the loss further. Change only the rate and compare the two losses. Then start with a negative hidden weight and explain why the gradient stalls even when the loss is positive.</p>
+    <div id="backpropagation-exercise">
+      <form hidden aria-label="Compare one backpropagation step">
+        <div class="button-row">
+          <label>Starting hidden weight
+            <select name="weight"><option value="1">1</option><option value="-1">−1</option></select>
+          </label>
+          <label>Learning rate
+            <select name="rate"><option value="0.025">0.025</option><option value="0.1">0.1</option></select>
+          </label>
+          <button type="button" data-reset>Reset settings</button>
+        </div>
+        <p role="status"></p>
+      </form>
+      <table>
+        <caption>One update from the selected starting weights</caption>
+        <thead><tr><th scope="col">Reading</th><th scope="col">Value</th></tr></thead>
+        <tbody>
+          {rows.map(([key, label]) => (
+            <tr><th scope="row">{label}</th><td data-reading={key}>{Number(defaultReading[key].toFixed(4))}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <details>
+      <summary>Check your predictions</summary>
+      <p>From <var>w</var> = 1 the gradients are the same at both rates. Rate 0.025 lowers loss from 2 to 0.0018. Rate 0.1 moves <var>w</var> to −0.2 and raises loss to 8. When <var>w</var> starts at −1, the rectifier gives activation 0 and slope 0. The zero slope blocks the hidden weight gradient and the zero activation leaves the output weight gradient at zero as well.</p>
+    </details>
+    <h2>Apply it to a fresh example</h2>
+    <p>Use input 3, target 3, hidden weight 1, and output weight 2. The prediction is 6. Find both weight gradients and identify which factor would block the hidden weight gradient if its input became negative.</p>
+    <details>
+      <summary>Show the application answer</summary>
+      <p>The prediction gradient is 6 − 3 = 3. For the output weight, multiply by the activation of 3 to get 9. For the hidden weight, multiply by output weight 2, rectifier slope 1, and input 3 to get 18. A negative input to the rectifier makes its slope zero.</p>
+    </details>
+    <p><a href={`${academyUrl("projects")}#expansion-projects`}>Train a classifier and compare learning curves</a></p>
+  </article>
+</Layout>
+
+<script>
+  import { backpropStep } from "../lib/backpropagation";
+
+  const exercise = document.querySelector("#backpropagation-exercise");
+  const form = exercise?.querySelector("form");
+  const status = form?.querySelector('[role="status"]');
+
+  if (exercise && form && status) {
+    const update = () => {
+      const settings = new FormData(form);
+      const reading = backpropStep(Number(settings.get("weight")), Number(settings.get("rate")));
+      for (const [key, value] of Object.entries(reading)) {
+        const cell = exercise.querySelector(`[data-reading="${key}"]`)!;
+        cell.textContent = String(Number(value.toFixed(4)));
+      }
+      status.textContent = `Loss after one update is ${Number(reading.nextLoss.toFixed(4))}.`;
+    };
+    form.hidden = false;
+    update();
+    form.addEventListener("change", update);
+    form.querySelector("[data-reset]")?.addEventListener("click", () => {
+      form.reset();
+      update();
+    });
+  }
+</script>

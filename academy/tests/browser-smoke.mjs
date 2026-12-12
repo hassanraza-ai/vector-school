@@ -136,7 +136,7 @@ try {
   await staticPage.goto(new URL("labs/", home).href);
   const catalog = staticPage.getByRole("main");
   await catalog.getByRole("heading", { name: "Interactive labs", exact: true }).waitFor();
-  assert.equal(await catalog.locator("h3 a").count(), 6);
+  assert.equal(await catalog.locator("h3 a").count(), 7);
   await catalog.getByText("Follow the contour map and compare positions and losses in the step table.", { exact: true }).waitFor();
   for (const [title, readout] of [
     ["Neural Network Builder", "Forward pass readout"],
