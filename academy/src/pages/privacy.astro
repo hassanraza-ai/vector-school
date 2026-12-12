@@ -13,7 +13,8 @@ import StudyPrivacy from "../components/StudyPrivacy";
     <p>If browser progress storage is unavailable, the academy keeps changes on the current page. Download temporary progress before leaving the page, then import the backup when storage is available.</p>
     <p>On the progress page, the academy can copy original school progress from this same browser into a separate backup archive. Imported original school files can include edited workshop code. Review what is in a backup before sharing it.</p>
     <h2>What happens when you use the site</h2>
-    <p>The preview doesn’t ask for an account or send lesson attempts or notes to an analytics service. Searches run against an index downloaded to your browser. Normal hosting requests go to the host serving the site.</p>
+    <p>Guest study requires no account. Lesson attempts and notes stay on this device. Searches run against an index downloaded to your browser. Normal hosting requests go to the host serving the site.</p>
+    {import.meta.env.ACADEMY_ACCOUNT_AUTH && <p>If you choose to <a href={academyUrl("account")}>sign in</a>, GitHub and Supabase handle authentication and the account session is saved in this browser. Sign out from the account page to end that browser session. Signing in does not copy your learning records.</p>}
     <p>External links open sites with their own privacy practices. Posting a project or issue on GitHub follows that service’s visibility and account settings. Use fictional or appropriately licensed data in public work.</p>
     <p>The progress dashboard keeps your weekly goal, skipped suggestions, and badge display choice as browser preferences. It uses your local attempts and self-assessment to suggest a next step and show earned badges.</p>
     <h2>Optional curriculum pilot</h2>

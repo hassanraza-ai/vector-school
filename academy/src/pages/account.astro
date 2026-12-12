@@ -1,0 +1,23 @@
+---
+import Layout from "../components/Layout.astro";
+import AccountSignIn from "../components/AccountSignIn";
+import { academyUrl } from "../lib/routes";
+
+const config = import.meta.env.ACADEMY_ACCOUNT_AUTH;
+if (config) Astro.csp?.insertDirective(`connect-src 'self' ${config.origin}`);
+---
+
+<Layout title="Account" description="Manage your optional Vector School sign-in.">
+  <header class="intro">
+    <h1>Account</h1>
+  </header>
+  <article class="lesson">
+    {config ? (
+      <>
+        <p>Sign in with GitHub if you want to use an account. GitHub and Supabase handle sign-in, and this browser saves the resulting session. Lesson progress and notes stay on this device.</p>
+        <AccountSignIn client:load />
+      </>
+    ) : <p>Account sign-in is unavailable in this build.</p>}
+    <p><a href={academyUrl("progress")}>Continue to my progress</a></p>
+  </article>
+</Layout>

@@ -42,6 +42,12 @@ Open Spaced review from My progress after completing lesson recall and applicati
 
 My progress also shows a suggested next step, due review count, a private weekly goal, capstone rubric milestones, and objective evidence. The suggestion prioritizes a due review, your unfinished lesson, the next module, a capstone milestone, then exploration. Skip a suggestion for the day or restore it from the dashboard. The weekly count uses first lesson mastery from Monday in the browser’s calendar. Suggestions and goals stay in this browser.
 
+### Optional sign-in preview
+
+GitHub sign-in is disabled by default. A test build can enable it with `ACADEMY_SUPABASE_URL` and the browser-safe `ACADEMY_SUPABASE_PUBLISHABLE_KEY`. Configure GitHub in the Supabase project and allow the exact academy `account/` URL for the build’s host and base path. Keep GitHub OAuth secrets in the provider configuration. [Supabase GitHub sign-in setup](https://supabase.com/docs/guides/auth/social-sign-in/auth-github)
+
+The account page manages only the sign-in session. Study work stays in the browser. Run the authorization SQL tests against an isolated fixture database before connecting a test client. [Account schema](../supabase/migrations/20261212073443_academy_account_progress.sql) · [Authorization tests](../supabase/tests/academy_account_progress.sql)
+
 ## Verified preview
 
 GitHub Actions checks the frozen build, unit tests, and a Chromium learner flow. The flow covers a 320 px viewport, static reading, keyboard search, the two lab modes, WebGL fallback, completion evidence, offline quizzes, guest backups, original-school history, and project starter files.

@@ -130,11 +130,15 @@ jobs:
         if: matrix.suite == 'chromium' && github.event_name != 'workflow_dispatch'
         env:
           ACADEMY_BASE_PATH: /academy/
+          ACADEMY_SUPABASE_URL: https://auth.example.test
+          ACADEMY_SUPABASE_PUBLISHABLE_KEY: sb_publishable_fixture
         run: |
           pnpm build
+          pnpm test:budgets
           pnpm package:preview
           pnpm test:links
           node tests/base-path.mjs
+          node tests/account-auth-browser.mjs
       - run: pnpm exec playwright install --with-deps webkit
         if: matrix.suite == 'webkit'
       - run: pnpm test:webkit

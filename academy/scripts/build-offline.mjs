@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { copyFile, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { relative, resolve, sep } from "node:path";
+import { isAccountAuthAsset } from "../src/lib/account-auth-config.mjs";
 
 const output = resolve("dist");
 const shellFiles = [
@@ -25,7 +26,7 @@ const unusedSearchFiles = [
 for (const file of unusedSearchFiles) await rm(resolve(output, "pagefind", file), { force: true });
 const bundledFiles = await readdir(resolve(output, "_astro"));
 const readingAssets = bundledFiles
-  .filter(file => /\.(css|js|woff2)$/.test(file) && !file.startsWith("LabScenes."))
+  .filter(file => /\.(css|js|woff2)$/.test(file) && !file.startsWith("LabScenes.") && !isAccountAuthAsset(file))
   .map(file => `_astro/${file}`);
 const lessonRoutes = (await readdir(resolve(output, "lessons"), { withFileTypes: true }))
   .filter(entry => entry.isDirectory())
