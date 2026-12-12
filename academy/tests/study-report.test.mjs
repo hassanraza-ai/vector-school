@@ -39,6 +39,26 @@ test("reports counts and number of contributing summaries without roster codes o
   assert.deepEqual(report.labApplication, [{ labId: "gradient-descent", passed: 1, contributorSummaries: 1 }]);
 });
 
+test("reports lab starts and controls with separate contributors for sparse exports", t => {
+  const start = { name: "interactive_started", labId: "gradient-descent" };
+  const view = { name: "interactive_interaction", labId: "gradient-descent", control: "view" };
+  const folder = withSummaries(t, [
+    file({ event: start, count: 2 }, { event: view, count: 4 }, { event: { ...view, control: "reset" }, count: 2 }),
+    file({ event: view, count: 3 }, { event: fallback, count: 2 }, { event: { ...view, labId: "forward-pass", control: "step" }, count: 2 }),
+    file({ event: application, count: 1 }),
+  ]);
+  const report = JSON.parse(execFileSync(process.execPath, [reporter, folder], { encoding: "utf8" }));
+  assert.deepEqual(report.labStarts, [{ labId: "gradient-descent", starts: 2, contributorSummaries: 1 }]);
+  assert.deepEqual(report.labControls, [
+    { labId: "gradient-descent", control: "view", interactions: 7, contributorSummaries: 2 },
+    { labId: "gradient-descent", control: "reset", interactions: 2, contributorSummaries: 1 },
+    { labId: "forward-pass", control: "step", interactions: 2, contributorSummaries: 1 },
+  ]);
+  assert.deepEqual(report.graphicsFallbacks, [{ labId: "gradient-descent", unavailable: 2, contributorSummaries: 1 }]);
+  assert.deepEqual(report.labApplication, [{ labId: "gradient-descent", passed: 1, contributorSummaries: 1 }]);
+  assert.ok(report.limitations.some(note => note.includes("View actions include switches in both directions")));
+});
+
 test("rejects edited summaries with duplicate rows or unapproved fields", t => {
   for (const invalid of [
     file({ event: attempt, count: 1 }, { event: attempt, count: 1 }),

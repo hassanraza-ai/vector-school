@@ -81,6 +81,8 @@ try {
     .map(entry => entry.name).sort();
   const quizzes = new Map();
   const hints = new Map();
+  const labStarts = new Map();
+  const labControls = new Map();
   const fallbacks = new Map();
   const labApplications = new Map();
   for (const [index, filename] of files.entries()) {
@@ -97,6 +99,12 @@ try {
           break;
         case "hint_used":
           addCount(hints, { lessonId: event.lessonId, itemId: event.itemId }, "opens", count, index);
+          break;
+        case "interactive_started":
+          addCount(labStarts, { labId: event.labId }, "starts", count, index);
+          break;
+        case "interactive_interaction":
+          addCount(labControls, { labId: event.labId, control: event.control }, "interactions", count, index);
           break;
         case "fallback_opened":
           addCount(fallbacks, { labId: event.labId }, event.reason, count, index);
@@ -118,8 +126,15 @@ try {
     quizItems,
     objectiveChecks: objectiveChecks(quizItems),
     hints: rows(hints),
+    labStarts: rows(labStarts),
+    labControls: rows(labControls),
     graphicsFallbacks: rows(fallbacks),
     labApplication: rows(labApplications),
+    limitations: [
+      "A contributing summary is a file with a recorded event for that row. The same learner may appear in several files, and stored counts may omit activity.",
+      "Quiz counts may include repeated answers. The summaries lack answer order, chosen options, and timing. First-attempt difficulty, item discrimination, common distractors, and time to mastery require separate evidence.",
+      "A lab start marks the first recorded control use for a rendered lab. Control, fallback, and application counts have separate contributors. View actions include switches in both directions, so the totals cannot establish 3D failure rates or learning outcomes by view.",
+    ],
   }, null, 2));
 } catch (error) {
   console.error(error.message);
