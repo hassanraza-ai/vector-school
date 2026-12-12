@@ -1,0 +1,67 @@
+---
+title: Forecast lateness from earlier trips
+summary: Construct pooled and group forecasts before looking at reserved outcomes.
+module: analytics-decisions
+order: 1
+level: L2
+priorLessons: [chart-route-reliability]
+objectives:
+  - Fit two probability rules on history alone and specify what happens for an unseen group.
+prerequisites: []
+concepts: [training, baseline, data-leakage]
+estimatedMinutes: 20
+sources:
+  - id: google-ml-dividing-datasets
+    use: Google ML Crash Course on keeping evaluation data separate.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { analyticsBank } from "../../lib/analytics-questions";
+
+## Quick check
+
+<details>
+  <summary>When does the actual delay become available?</summary>
+  <p>After the bus arrives. It cannot be an input to an advance forecast.</p>
+</details>
+
+<details>
+  <summary>How do you pool groups of unequal size?</summary>
+  <p>Sum their late counts and divide by the total recorded count.</p>
+</details>
+
+## Why this matters
+
+A dispatcher wants a probability before a bus reaches the stop. Route and period are already known. A recorded arrival time would reveal the answer. Write down the cutoff between history and future, then keep the later file closed while designing the rules.
+
+## Fit two small probability models
+
+Both weeks of arrivals.csv are history for this exercise. At the five-minute threshold the baseline week has 5 late among 16 observations and the current week has 6 among 13. The simplest forecast assigns every new trip the same probability, 11/29 or about 37.9%.
+
+For a second forecast, store one fraction per route and period. A evening contributes 2 + 4 late among 4 + 4 recorded, so its forecast is 6/8 or 75%. A morning contributes 2/7, B morning 2/6 and B evening 1/8. Keep exact fractions for scoring. If a new group has zero recorded history, fall back to 11/29. A group with observed history and zero late trips has a defined empirical rate of zero.
+
+Small groups can give extreme estimates from a handful of outcomes. More detail may improve some predictions and hurt others. Recording which rule you expect to win makes it easier to recognize when later evidence changes your view. <SourceCitation id="google-ml-dividing-datasets" label="Google ML Crash Course on keeping evaluation data separate" />
+
+### Forecast a route extension
+
+Route C starts a morning service tomorrow. A colleague suggests waiting until its first reserved day ends and adding those outcomes to history before scoring that day. What would you use instead?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Assign 11/29 to those trips under both rules. Outcomes from the day being predicted were unavailable at the forecast time. They can inform a later forecast after evaluation.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="forecast-arrivals"
+  concept="Forecast lateness from earlier trips"
+  practiceTitle="A forecast sheet frozen before evaluation"
+  predictionPrompt="Which group should differ most from the pooled forecast and why?"
+  reflectionPrompt="How would you verify that the reserved file never changed the fitted rates?"
+  {...analyticsBank["forecast-arrivals"]}
+>
+  <p>Give the pooled rate, each group estimate, the fallback and the fields available before arrival.</p>
+</LessonPractice>

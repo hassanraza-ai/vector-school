@@ -1,0 +1,75 @@
+---
+title: Defend a deep model evaluation
+summary: A decision maker needs to know which mistakes changed, how much the method costs and what the test leaves unresolved.
+module: deep-evaluation
+order: 2
+level: L3
+priorLessons: [profile-inference]
+project: deep-model-evaluation
+objectives:
+  - Justify a bounded model choice with frozen settings, paired errors and measured cost.
+prerequisites: []
+concepts: [model-card, evaluation]
+estimatedMinutes: 25
+sources:
+  - id: made-with-ml-evaluation
+    use: Made With ML on evaluating slices.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { deepBank } from "../../lib/deep-questions";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>When should the test batches first influence a score report?</summary>
+  <p>After the configuration and evaluation rules are fixed.</p>
+</details>
+
+<details>
+  <summary>Why save the environment alongside the command?</summary>
+  <p>Library versions and hardware affect reproducibility and timing.</p>
+</details>
+
+## Why this matters
+
+A decision maker needs to know which mistakes changed, how much the method costs and what the test leaves unresolved.
+
+## Write a decision from paired evidence
+
+Include slice-level results beside the overall metric. <SourceCitation id="made-with-ml-evaluation" label="Made With ML on evaluating slices" />
+
+Start the <a href={academyUrl("projects/deep-model-evaluation")}>deep model evaluation project</a>. Before opening the reserved records, write down your metric, settings, seed, detector, split IDs and acceptable cost. The supplied walkthrough already describes one reserved result. Treat reproducing that result as a worked audit. Use fresh unseen batches for a new independent claim.
+
+In a separate rehearsal, a model and detector both solve all 24 bright examples. On eight dim images they solve seven and five respectively. The totals are 31/32 and 29/32. A two-image gain comes entirely from the dim slice. If one dim batch supplies all eight images, variation between batches remains unknown.
+
+Suppose matched single-image calls take 6 ms and 2 ms respectively and the station requires at most 4 ms per call. The observed model call already violates that limit. Keep the detector for now, measure its timing across repeated calls and trial the model offline on additional dim batches. A successful offline trial would still need a new latency check.
+
+### Try a variation
+
+What if the model wins on reserved data and you then adjust its learning rate to repair a miss?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>That set has informed a new training choice. Label the repair exploratory and arrange another independent evaluation.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="evaluate-deep-model"
+  concept="Defend a deep model evaluation"
+  practiceTitle="Write a decision from paired evidence"
+  predictionPrompt="Would a tie justify a more expensive model?"
+  reflectionPrompt="What result from a new batch would reverse your decision?"
+  {...deepBank["evaluate-deep-model"]}
+>
+  <p>Both methods score 46/48. The model fixes two dim cases and loses two bright ones at twice the inference time. Write a recommendation under equal error costs.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>Prefer the simpler detector if both meet requirements and speed matters. Report both regressions and both fixes. Revisit the decision if evidence establishes different costs by slice.</p>
+  </details>
+</LessonPractice>

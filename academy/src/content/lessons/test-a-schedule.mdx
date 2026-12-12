@@ -1,0 +1,67 @@
+---
+title: Design a test of a schedule change
+summary: Separate forecasting performance from evidence about an intervention.
+module: analytics-decisions
+order: 3
+level: L2
+priorLessons: [score-reserved-days]
+objectives:
+  - Plan a comparison with a concurrent reference group and identify a threat to interpretation.
+prerequisites: []
+concepts: [baseline, monitoring]
+estimatedMinutes: 20
+sources:
+  - id: made-with-ml-product-design
+    use: Made With ML on defining a useful decision and success metric.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { analyticsBank } from "../../lib/analytics-questions";
+
+## Quick check
+
+<details>
+  <summary>Does a low forecast loss explain why delays happen?</summary>
+  <p>No. The score measures how close predictions came to observed outcomes.</p>
+</details>
+
+<details>
+  <summary>How do you calculate a signed change?</summary>
+  <p>Subtract the earlier rate from the later rate using a fixed definition.</p>
+</details>
+
+## Why this matters
+
+Operations proposes moving the evening departure five minutes earlier while keeping the arrival target fixed. A useful prediction under the old schedule cannot tell us what would happen under the new one. We need evidence about what would have happened without the change.
+
+## Compare changes over the same dates
+
+Imagine a pilot on A evening over four weeks with four comparable weeks before it. Choose a similar unchanged evening service with separate vehicles, comparable past trends and the same reporting system. Match weekdays and define the five-minute arrival rule in advance. Also track missed connections and the fraction of trips recorded.
+
+Suppose each service records all 100 trips in each window. A drops from 40 late to 25, a change of −15 points. The comparison service drops from 30 to 20, a change of −10 points. Subtracting the second change from the first leaves −5 points. A common improvement could account for much of the apparent gain.
+
+This interpretation depends on the two services having similar changes without the pilot. A lane closure ending only on A could explain the extra improvement. Check roadwork dates and multiple earlier weeks. Where practical, randomly assign independent service blocks to the new or existing timetable and monitor whether shared vehicles spread the change between groups. <SourceCitation id="made-with-ml-product-design" label="Made With ML on defining a useful decision and success metric" />
+
+### Inspect the measurement itself
+
+Suppose the team moves the published arrival target later while buses keep reaching the stop at the same times. What would reveal the difference?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Lateness against the new schedule could fall without a faster journey. Compare actual arrival clocks against the original target as well and inspect passenger connection times.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="test-a-schedule"
+  concept="Design a test of a schedule change"
+  practiceTitle="A schedule trial protocol"
+  predictionPrompt="Which concurrent change could imitate a benefit on your chosen route?"
+  reflectionPrompt="What evidence would make you abandon the proposed comparison service?"
+  {...analyticsBank["test-a-schedule"]}
+>
+  <p>Specify the intervention, comparison service, time window, metric, coverage check and one alternative explanation.</p>
+</LessonPractice>

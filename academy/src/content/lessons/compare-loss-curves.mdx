@@ -1,0 +1,79 @@
+---
+title: Compare regularization curves
+summary: A penalty may shrink weights while making correct predictions less confident. Accuracy can miss that cost.
+module: deep-training
+order: 2
+level: L3
+priorLessons: [check-gradients]
+objectives:
+  - Choose a penalty using comparable validation losses without touching reserved batches.
+prerequisites: []
+concepts: [regularization, validation]
+estimatedMinutes: 25
+sources:
+  - id: google-ml-dividing-datasets
+    use: Google ML on separating validation and test data.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { deepBank } from "../../lib/deep-questions";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>Which split supplies gradients?</summary>
+  <p>Training data supplies the fitted updates.</p>
+</details>
+
+<details>
+  <summary>Does a correct class imply zero cross-entropy?</summary>
+  <p>Only probability one for the correct class gives zero loss.</p>
+</details>
+
+## Why this matters
+
+A penalty may shrink weights while making correct predictions less confident. Accuracy can miss that cost.
+
+## Read paired curves
+
+Use validation to choose a setting and reserve an independent test for the frozen choice. <SourceCitation id="google-ml-dividing-datasets" label="Google ML on separating validation and test data" />
+
+In the stripe starter the training objective adds half the L2 strength times the sum of squared weights, excluding biases. A weight of 2 at strength 0.05 contributes 0.1 to the objective and 0.1 to its derivative. Compare predictive losses with that penalty excluded from both curves.
+
+```sh
+python train_stripes.py --rate 0.3 --curve plain.csv
+python train_stripes.py --rate 0.3 --l2 0.05 --curve penalty.csv
+```
+
+Pair rows by epoch. Both runs start from seed 42. Check that their epoch-zero losses agree, then plot training and validation loss against epoch on shared axes. A falling training curve alongside rising validation loss suggests overfitting. Confirm that pattern across several points before making the claim.
+
+At the fixed 60-epoch endpoint both starter runs classify all 32 validation images correctly. The plain run has validation loss about 0.037 against 0.117 with the penalty. If validation loss is the selection rule, prefer the plain run. Two settings on one split cannot establish that every penalty hurts.
+
+### Try a variation
+
+If epoch-zero losses differ, what would you inspect before crediting L2?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Compare initialization, normalization, data order and whether either report includes a penalty before any update.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="compare-loss-curves"
+  concept="Compare regularization curves"
+  practiceTitle="Read paired curves"
+  predictionPrompt="Could the higher training loss belong to the better model?"
+  reflectionPrompt="Which fixed settings make this a test of one change?"
+  {...deepBank["compare-loss-curves"]}
+>
+  <p>Compare training and validation pairs of (0.01, 0.32) and (0.08, 0.18). Select by validation loss and specify what happens to the test split.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>The second run wins by 0.14 on validation despite a higher training loss. Preserve the test split until the configuration is frozen.</p>
+  </details>
+</LessonPractice>

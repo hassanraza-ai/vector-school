@@ -1,0 +1,69 @@
+---
+title: "Tune a boosted tree in stages"
+summary: "Trace one residual correction and choose a stopping point on matched development folds."
+module: ml-model-choices
+order: 3
+level: L2
+priorLessons: [compare-tree-ensemble, feature-ablation]
+objectives:
+  - "Compute a shrinkage update for squared-error boosting and select a stage count using validation evidence."
+prerequisites: []
+concepts: [ensemble, learning-rate, cross-validation]
+estimatedMinutes: 20
+sources:
+  - id: scikit-learn-ensemble
+    use: "Describes stagewise fitting and the interaction of shrinkage with tree count."
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { extensionBank } from "../../lib/extension-questions";
+
+## Quick check
+
+<details>
+  <summary>What is the residual when the target is 9 and prediction is 6?</summary>
+  <p>Observed minus predicted gives 3.</p>
+</details>
+
+<details>
+  <summary>Why compare on identical folds?</summary>
+  <p>Each candidate faces the same validation cases.</p>
+</details>
+
+## Why this matters
+
+An ensemble can reduce training error with each new tree while its validation performance deteriorates. A stopping rule gives the team a way to choose how many trees to keep.
+
+A random forest averages diversified trees for regression. Gradient boosting builds a sequence. For squared error, each new tree fits the current residuals. Add its prediction multiplied by a learning rate. A tree leaf typically represents several cases, so its correction may differ from any one residual.
+
+Choose a small development grid before checking scores. Hold depth and learning rate fixed while comparing stage counts. A smaller rate often needs more stages, so repeat the comparison if you change it. <SourceCitation id="scikit-learn-ensemble" label="scikit-learn on gradient boosting" />
+
+## Trace a repair-time prediction
+
+A job took 14 hours. The current estimate is 10. Its residual is +4, but the next tree predicts +3 for the leaf. At rate 0.2, the update adds 0.6 hours. The new estimate is 10.6 and the remaining residual is 3.4.
+
+At 20, 40 and 80 trees, mean validation absolute errors are 2.1, 1.8 and 2.0 hours on the same grouped folds. Choose 40 under a minimum-mean rule. Inspect the worst errors by job type and evaluate the chosen configuration once on reserved jobs.
+
+### Follow a negative correction
+
+A different leaf predicts −5 hours at rate 0.1. The current estimate is 12 hours. What is the next estimate?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Add −0.5 hours to get 11.5. The sign of the tree prediction determines the direction.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="tune-boosting"
+  concept="Tune a boosted tree in stages"
+  practiceTitle="Choose a stage budget"
+  predictionPrompt="Which run could look appealing if you inspected only the first two folds?"
+  reflectionPrompt="What should you rerun after halving the learning rate?"
+  {...extensionBank["tune-boosting"]}
+>
+  <p>At 10 trees validation errors are 2, 4 and 3 hours. At 30 they are 2, 2 and 2. At 60 they are 1, 1 and 5. Select the lowest mean subject to a maximum of 4 per fold. Document controls and the slice you would inspect.</p>
+</LessonPractice>

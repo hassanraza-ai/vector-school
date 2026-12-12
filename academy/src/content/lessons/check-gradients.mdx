@@ -1,0 +1,86 @@
+---
+title: Check a gradient update
+summary: A stale gradient can drive a correct forward pass toward a worse solution.
+module: deep-training
+order: 1
+level: L3
+priorLessons: [reproduce-logits]
+objectives:
+  - Trace the chain rule and diagnose an incorrect training step.
+prerequisites: []
+concepts: [backpropagation, autodiff]
+estimatedMinutes: 25
+sources:
+  - id: deep-learning-feedforward-networks
+    use: Deep Learning, chapter 6 on feedforward computation.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { deepBank } from "../../lib/deep-questions";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>What is the derivative of half the squared error with respect to the prediction?</summary>
+  <p>Prediction minus target.</p>
+</details>
+
+<details>
+  <summary>How does gradient descent use a positive gradient?</summary>
+  <p>A positive learning rate moves the parameter down.</p>
+</details>
+
+## Why this matters
+
+A stale gradient can drive a correct forward pass toward a worse solution.
+
+## Rebuild one update
+
+Reverse-mode automatic differentiation follows the recorded operations backward, multiplying local derivatives along each path and adding contributions where paths meet. <SourceCitation id="deep-learning-feedforward-networks" label="Deep Learning, chapter 6 on feedforward computation" />
+
+Let the prediction be ReLU of 2w and the target be 1. At w = 1 the prediction is 2. Half the squared error is 0.5. Backward, the error contributes 1, the active rectifier passes 1 and the input multiplies it by 2. The gradient is 2. Rate 0.1 moves w to 0.8 and the loss to 0.18.
+
+With PyTorch installed separately in a CPU environment, run this check. The starter itself needs only NumPy.
+
+```python
+import torch
+w = torch.tensor(1., requires_grad=True)
+optimizer = torch.optim.SGD([w], lr=0.1)
+for _ in range(2):
+    optimizer.zero_grad()
+    loss = 0.5 * (torch.relu(2*w) - 1)**2
+    loss.backward()
+    print(w.item(), loss.item(), w.grad.item())
+    optimizer.step()
+```
+
+The second gradient is about 1.2. Omitting the reset would add the previous 2, producing 3.2. The NumPy starter instead builds fresh gradient arrays each epoch. For a visual check, <a href={academyUrl("backpropagation")}>trace a backward pass</a> and identify where a negative hidden sum blocks a derivative.
+
+### Try a variation
+
+With the fresh second gradient, what is the next weight? Compare with the stale case.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Subtract 0.12 from 0.8 to reach 0.68. The accumulated gradient would send the weight to 0.48.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="check-gradients"
+  concept="Check a gradient update"
+  practiceTitle="Rebuild one update"
+  predictionPrompt="Could a larger rate shut off the only hidden unit?"
+  reflectionPrompt="How would you separate an accumulation bug from an excessive rate?"
+  {...deepBank["check-gradients"]}
+>
+  <p>Start again at 1 with rate 0.75. Compute the new weight, loss and gradient. Then try rate 0.25.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>The first update lands at −0.5. The inactive unit predicts zero, loss returns to 0.5 and its gradient vanishes. Rate 0.25 lands at 0.5 for an exact prediction.</p>
+  </details>
+</LessonPractice>

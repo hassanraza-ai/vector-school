@@ -8,18 +8,19 @@ export type LabQuality = keyof typeof labQuality;
 export type LabSceneOptions = { angle: number; distance: number; quality: LabQuality; onUnavailable: (reason?: StudyFallbackReason) => void };
 
 interface Props {
-  labId: StudyLab;
+  labId?: StudyLab;
+  initialAngle?: number;
   map: ReactNode;
   scene: (options: LabSceneOptions) => ReactNode;
   description: string;
   objective: string;
 }
 
-export default function LabViewport({ map, scene, description, objective, labId }: Props) {
+export default function LabViewport({ map, scene, description, objective, labId, initialAngle = 43 }: Props) {
   const [ready, setReady] = useState(false);
   const [show3d, setShow3d] = useState(false);
   const [sceneError, setSceneError] = useState(false);
-  const [angle, setAngle] = useState(43);
+  const [angle, setAngle] = useState(initialAngle);
   const [distance, setDistance] = useState(8);
   const [quality, setQuality] = useState<LabQuality>("medium");
   const viewButton = useRef<HTMLButtonElement>(null);
@@ -30,7 +31,7 @@ export default function LabViewport({ map, scene, description, objective, labId 
     if (sceneControls.current?.contains(document.activeElement)) viewButton.current?.focus({ preventScroll: true });
     setShow3d(false);
     setSceneError(true);
-    recordStudyEvent({ name: "fallback_opened", labId, reason });
+    if (labId) recordStudyEvent({ name: "fallback_opened", labId, reason });
   }, [labId]);
 
   function switchView() {

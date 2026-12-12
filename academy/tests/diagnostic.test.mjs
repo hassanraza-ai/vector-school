@@ -15,7 +15,7 @@ test("starts each module at intermediate difficulty and adjusts from an answer",
   assert.equal(nextDiagnosticItem(groups, [], 1, new Set([rotated.id])).id, first.id);
 });
 
-test("both paths retain coverage and prefer unseen questions at the nearest difficulty over three attempts", () => {
+test("all paths retain coverage and prefer unseen questions at the nearest difficulty over three attempts", () => {
   for (const [path, bank] of Object.entries(diagnosticBank)) {
     const moduleLessons = new Map(bank.map(group => [group.module, new Set(group.items.map(item => item.lesson))]));
     assert.doesNotThrow(() => validateDiagnostic(path, bank, moduleLessons));
@@ -65,4 +65,24 @@ test("placement points to the first evidenced gap, with the final module as the 
     { concept: "Activation functions", lesson: "forward-pass" },
     { concept: "Signed filter responses", lesson: "convolution" },
   ]);
+});
+
+test("a gap in any specialist module routes back to the relevant lesson", () => {
+  for (const path of ["data-science", "deep-learning"]) {
+    const bank = diagnosticBank[path];
+    for (const target of bank) {
+      const answers = [];
+      for (const group of bank) {
+        for (let i = 0; i < group.count; i++) {
+          const item = nextDiagnosticItem(bank, answers, 0);
+          answers.push({ id: item.id, correct: group !== target });
+        }
+      }
+      const result = placementResult(bank, answers);
+      assert.equal(result.suggestedModule, target.module);
+      const gaps = result.evidence.find(group => group.module === target.module).gaps;
+      assert.ok(gaps.length > 0);
+      for (const gap of gaps) assert.ok(target.items.some(item => item.lesson === gap.lesson && item.concept === gap.concept));
+    }
+  }
 });

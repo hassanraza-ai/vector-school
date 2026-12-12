@@ -1,0 +1,69 @@
+---
+title: "Check a generated table against its source"
+summary: "Reconstruct a summary from original rows and catch invented zeros or shifted units."
+module: ai-tools
+order: 4
+level: L0
+priorLessons: [verify-generated-claims]
+objectives:
+  - "Verify an assistant’s total and denominator against source rows and rewrite its claim with missing data visible."
+prerequisites: []
+concepts: [verification, hallucination, data-provenance]
+estimatedMinutes: 15
+sources:
+  - id: google-ai-hallucination
+    use: "Explains why generated facts need independent checks."
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { extensionBank } from "../../lib/extension-questions";
+
+## Quick check
+
+<details>
+  <summary>What makes a check independent of the generated answer?</summary>
+  <p>It uses evidence such as the original records.</p>
+</details>
+
+<details>
+  <summary>Does a blank always mean zero?</summary>
+  <p>A blank can represent an unrecorded value.</p>
+</details>
+
+## Why this matters
+
+An assistant turns a spreadsheet into a polished weekly report. A single silent assumption about a missing day can change a staffing decision.
+
+Before sharing a report, preserve the original file and its date. Identify what each row represents and check whether the displayed units match the source. Trace one reported number back to its rows. For a mean, check both the sum and the number of observations used.
+
+In a spreadsheet assistant, ask for the included row IDs and formula using fictional or approved records. Recalculate in a separate sheet. A second answer from the same tool can repeat the first mistake. <SourceCitation id="google-ai-hallucination" label="Google on hallucinations" />
+
+## Reconstruct a daily average
+
+A desk logged 12 calls Monday, a blank Tuesday and 18 Wednesday. The assistant reports “10 calls per day over three days.” Its implied calculation is 30 divided by 3. Only two days have known counts. Report 15 calls per recorded day, with Tuesday missing. The full three-day average remains unknown.
+
+If the desk confirms it was open and had zero calls Tuesday, record the confirmed zero with its source. The three-day mean of 10 now has support.
+
+### Check a unit change
+
+A transcript lists two waits of 90 and 150 seconds. The generated table labels the mean “120 minutes.” The arithmetic looks familiar. What should the report say?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>The mean is 120 seconds, or two minutes. Preserve the source unit through addition and convert once at the end.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="check-a-generated-table"
+  concept="Check a generated table against its source"
+  practiceTitle="Return a corrected report"
+  predictionPrompt="Would a confirmed zero and an empty cell affect the denominator in the same way?"
+  reflectionPrompt="What source change would make the original four-shift average defensible?"
+  {...extensionBank["check-a-generated-table"]}
+>
+  <p>A volunteer log lists shifts A, B, C and D with 30, 0, blank and 60 minutes. The tool claims a mean of 22.5 minutes across four known shifts. Record the included IDs, corrected calculation and a question for the record keeper.</p>
+</LessonPractice>

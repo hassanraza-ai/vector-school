@@ -1,0 +1,68 @@
+---
+title: Chart route reliability
+summary: Make the denominator visible beside every bar and provide a text equivalent.
+module: analytics-comparison
+order: 3
+level: L2
+priorLessons: [bound-missing-arrivals]
+objectives:
+  - Design a paired comparison that preserves subgroup counts and explains a coverage gap.
+prerequisites: []
+concepts: [sample, baseline]
+estimatedMinutes: 20
+sources:
+  - id: made-with-ml-evaluation
+    use: Made With ML on examining subgroup performance.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { analyticsBank } from "../../lib/analytics-questions";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>What does one of two late mean as a percentage?</summary>
+  <p>50%. That percentage can also describe fifty of a hundred.</p>
+</details>
+
+<details>
+  <summary>Which quantity should set the length of a rate bar?</summary>
+  <p>The rate on a common scale starting at zero.</p>
+</details>
+
+## Why this matters
+
+A manager reading a slide in a meeting and a colleague reading a text transcript should be able to name the same next investigation. A chart of percentages without counts hides how much one recovered reading could matter.
+
+## Read the bars alongside their counts
+
+Open the <a href={academyUrl("route-reliability-chart")}>bus reliability chart</a>. Follow A evening from 2/4 to 4/4 and B morning from 1/4 to 1/2. Both bars grow. Only the first pair shows an increase in the number of confirmed late trips. Label the rule as at least five minutes late among recorded trips. Use separate week labels or patterns so color is optional.
+
+Here is a possible text summary. “A evening rose from two of four recorded trips late to four of four. B morning rose from one of four to one of two, with two times missing this week. Check the evening delays and recover the morning readings.”
+
+Pooling can hide the change. On Route B the baseline has 2/8 recorded late and the current week has 1/6. The pooled rate falls even as the observed morning rate rises. A simple average of the two current period percentages gives 25%, weighting each period equally. The pooled 16.7% weights each recorded trip equally. <SourceCitation id="made-with-ml-evaluation" label="Made With ML on examining subgroup performance" />
+
+### Repair a misleading axis
+
+A slide draws bars for 45% and 50% starting at 40%. How would you describe and redraw the difference?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>The visible lengths suggest a doubling. Use a shared zero to 100% scale and label the five-point increase. Add counts so the reader can assess coverage.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="chart-route-reliability"
+  concept="Chart route reliability"
+  practiceTitle="A labeled chart and text equivalent"
+  predictionPrompt="What could a reader miss if you combined morning and evening into one bar per route?"
+  reflectionPrompt="Which sentence in your text equivalent explains why coverage affects interpretation?"
+  {...analyticsBank["chart-route-reliability"]}
+>
+  <p>Pair weeks within each route and period, show late and recorded counts, and explain the most important gap in words.</p>
+</LessonPractice>

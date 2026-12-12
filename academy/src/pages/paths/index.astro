@@ -8,18 +8,18 @@ import { academyUrl } from "../../lib/routes";
     <h1>Learning paths</h1>
     <p class="lead">Choose where to start based on what you already know and what you want to build.</p>
     <p><a href={academyUrl("path-finder")}>Make a first-week plan with Path Finder</a></p>
-    <p><a href={academyUrl("practice")}>Practise concepts from one or both paths</a></p>
+    <p><a href={academyUrl("practice")}>Practise concepts across paths</a></p>
   </header>
   <PathGrid />
   <section aria-labelledby="upcoming-paths">
-    <h2 id="upcoming-paths">Upcoming paths</h2>
+    <h2 id="upcoming-paths">Career guides</h2>
     <div class="path-grid">
       <article class="card">
-        <h3><a href={academyUrl("paths/previews/data-science-analytics")}>Data Science &amp; Analytics</a></h3>
+        <h3><a href={academyUrl("paths/previews/data-science-analytics")}>What data analysts do</a></h3>
         <p>Audit a transit dataset, compare service reliability, and recommend what to investigate.</p>
       </article>
       <article class="card">
-        <h3><a href={academyUrl("paths/previews/deep-learning-engineer")}>Deep Learning Engineer</a></h3>
+        <h3><a href={academyUrl("paths/previews/deep-learning-engineer")}>What deep learning engineers do</a></h3>
         <p>Trace a network update and evaluate a small image classifier on reserved batches.</p>
       </article>
     </div>

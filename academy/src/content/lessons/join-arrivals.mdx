@@ -1,0 +1,74 @@
+---
+title: Join schedules with corrected readings
+summary: Rank updates within each arrival and retain trips with no observation.
+module: analytics-records
+order: 3
+level: L2
+priorLessons: [clean-arrival-times]
+objectives:
+  - Verify a SQL join that returns one row per scheduled arrival after corrections.
+prerequisites: []
+concepts: [data-provenance, verification]
+estimatedMinutes: 25
+sources:
+  - id: sqlite-window
+    use: SQLite documentation on window functions and row numbering.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { analyticsBank } from "../../lib/analytics-questions";
+
+## Quick check
+
+<details>
+  <summary>Can two readings refer to one trip?</summary>
+  <p>Yes. A corrected timestamp may supersede an earlier reading.</p>
+</details>
+
+<details>
+  <summary>Which column can join these tables?</summary>
+  <p>The shared arrival ID identifies the scheduled event across both tables.</p>
+</details>
+
+## Why this matters
+
+The SQL exercise in the starter uses an alternate three-trip scenario. One receiver sent an update for a01. A second trip, a02, has no reading. Counting joined rows could hide both problems.
+
+## Keep the latest correction
+
+Start `python -m sqlite3 :memory:` with Python 3.13 and paste the contents of `join-arrivals.sql`. A left join keeps every schedule row. A match creates one output per matching observation, and an unmatched trip gets a NULL recorded time.
+
+```sql
+SELECT COUNT(*), COUNT(DISTINCT arrival_id), COUNT(recorded)
+FROM raw_join;
+SELECT COUNT(*), COUNT(DISTINCT arrival_id), COUNT(recorded)
+FROM one_row_per_arrival;
+```
+
+The first result is 4, 3, 3. The two times for a01 both contribute. In this feed higher reading IDs mean newer corrections. The expression `ROW_NUMBER() OVER (PARTITION BY arrival_id ORDER BY reading_id DESC)` starts a fresh ranking for each trip. The view selects position one in the join condition. That retains 08:06 for a01 and preserves a02, giving 3, 3, 2.
+
+Moving the position test into WHERE filters the output after the join. A NULL position fails the test and a02 disappears. The remaining rows falsely suggest complete coverage. <SourceCitation id="sqlite-window" label="SQLite documentation on window functions and row numbering" />
+
+### Add another correction
+
+Run `INSERT INTO observations VALUES (4, 'a03', '08:41');` and repeat both queries. Which counts change?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Raw rows and recorded times rise to five and four. Distinct IDs stay at three. The corrected counts remain three, three and two, with 08:41 replacing 08:38.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="join-arrivals"
+  concept="Join schedules with corrected readings"
+  practiceTitle="A before-and-after SQL audit"
+  predictionPrompt="If updates arrive out of order, what metadata would you want before choosing a winner?"
+  reflectionPrompt="How could you detect a join that lost one trip and duplicated another?"
+  {...analyticsBank["join-arrivals"]}
+>
+  <p>Report rows, unique schedule IDs and recorded times for both views and explain the correction rule.</p>
+</LessonPractice>

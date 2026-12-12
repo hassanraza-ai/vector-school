@@ -1,6 +1,9 @@
 -- Run against an isolated Supabase database after applying the migration.
 -- psql -X -v ON_ERROR_STOP=1 -f supabase/tests/academy_account_progress.sql
 begin;
+-- Exercise underlying RLS independently of the RPC-only production write grants.
+grant insert, update, delete on public.academy_lesson_progress, public.academy_project_progress,
+  public.academy_lesson_notes, public.academy_lesson_review to authenticated;
 
 create function pg_temp.expect_denied(operation text) returns void
 language plpgsql

@@ -22,7 +22,7 @@ lab:
 sources:
   - id: deep-learning-numerical-computation
     use: Background on gradient-based optimization and stationary points.
-version: 0.1.2
+version: 0.1.3
 status: preview
 ---
 
@@ -46,6 +46,10 @@ import LessonCallout from "../../components/LessonCallout.astro";
 ## Why this matters
 
 Suppose a model's training loss goes from 1 to 4 to 16, even though each update is supposed to help. Before adding data or changing the model, investigate the size of each update.
+
+## Choose the objective
+
+The **objective function** gives each setting of the model a score to optimize. In this lab the objective is the training loss, also called the cost. For a model with a penalty on large weights, the objective might include both the loss and that penalty. Check which quantity the optimizer uses before judging an update.
 
 ## Follow the slope
 

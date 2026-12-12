@@ -1,0 +1,70 @@
+---
+title: "Choose an L2 penalty"
+summary: "Trace how a penalty shrinks a slope and select its strength on validation data."
+module: optimization
+order: 5
+level: L2
+priorLessons: [linear-residuals, logistic-scores]
+objectives:
+  - "Compute a penalized objective and choose a penalty using unpenalized validation error."
+prerequisites: []
+concepts: [loss, generalization, training]
+estimatedMinutes: 20
+sources:
+  - id: scikit-learn-linear-models
+    use: "Defines the squared error and L2 penalty in ridge regression."
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { academyUrl } from "../../lib/routes";
+import { extensionBank } from "../../lib/extension-questions";
+
+## Quick check
+
+<details>
+  <summary>What happens to a negative slope when squared?</summary>
+  <p>Its square is positive, so both signs incur a penalty.</p>
+</details>
+
+<details>
+  <summary>Which split guides model selection?</summary>
+  <p>Validation data, with a separate test reserved for the final estimate.</p>
+</details>
+
+## Why this matters
+
+A sensor model fits a tiny training sample perfectly but changes wildly with small input shifts. Penalizing large coefficients can stabilize predictions. Too much shrinkage can also erase a useful signal.
+
+For a line through zero with slope w, use training squared error sum plus `alpha * w**2`. This is ridge regression in one dimension. Alpha controls the cost of a large slope. With several features, rescaling one feature changes the coefficient needed for the same prediction, so fit any scaling on training rows first. <SourceCitation id="scikit-learn-linear-models" label="scikit-learn on ridge regression" />
+
+## Follow a shrinking slope
+
+Train on pairs (1, 4) and (2, 8). The objective is `(4-w)**2 + (8-2*w)**2 + alpha*w**2`. Its derivative is `(10 + 2*alpha)*w - 40`. Setting this to zero gives w = 20 divided by (5 + alpha). At alpha 0 the slope is 4. At alpha 5 it is 2, with training error 20 and penalty 20.
+
+On validation pairs (1, 2) and (2, 4), slope 4 gives squared error sum 20 and slope 2 gives zero. Compare prediction errors alone because the task is accurate prediction. The penalty serves during fitting.
+
+### Increase the penalty again
+
+Set alpha to 15. Use the same numerator of 20 and recompute the slope. Does it beat alpha 5 on those validation rows?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>The slope falls to 1. Validation errors are 1 and 2, so the squared sum is 5. Alpha 5 still wins.</p>
+</details>
+
+<a href={academyUrl("regularization-practice")}>Compare penalty settings on a held-out case</a>
+
+<LessonPractice
+  client:load
+  lessonId="regularization"
+  concept="Choose an L2 penalty"
+  practiceTitle="Stress-test the selection"
+  predictionPrompt="Could the strongest penalty perform worst even on fresh data?"
+  reflectionPrompt="Why would repeatedly consulting a final test invalidate your estimate?"
+  {...extensionBank["regularization"]}
+>
+  <p>Replace validation rows with (1, 4) and (2, 7). Compute errors for slopes 4, 2 and 1. Record the selected penalty and one reason the result could be unstable.</p>
+</LessonPractice>

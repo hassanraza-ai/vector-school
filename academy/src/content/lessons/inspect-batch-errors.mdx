@@ -1,0 +1,79 @@
+---
+title: Inspect errors across batches
+summary: An overall gain can hide regressions on the very images that motivated a more expensive model.
+module: deep-images
+order: 2
+level: L3
+priorLessons: [fit-image-filters]
+objectives:
+  - Audit a grouped split and compare paired failures with denominators.
+prerequisites: []
+concepts: [grouped-splits, error-analysis]
+estimatedMinutes: 25
+sources:
+  - id: made-with-ml-evaluation
+    use: Made With ML on evaluating slices.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { deepBank } from "../../lib/deep-questions";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>Why keep two crops of one image together?</summary>
+  <p>Shared pixels could make a new crop look deceptively familiar.</p>
+</details>
+
+<details>
+  <summary>How many images are wrong if 28 of 32 are correct?</summary>
+  <p>Four images.</p>
+</details>
+
+## Why this matters
+
+An overall gain can hide regressions on the very images that motivated a more expensive model.
+
+## Pair predictions by sample ID
+
+Break aggregate scores down by relevant slices to locate concentrated errors. <SourceCitation id="made-with-ml-evaluation" label="Made With ML on evaluating slices" />
+
+The starter groups 16 images per batch. Training uses batches 0–7 and validation uses 8–9. Reserve 10–12. A future augmentation should inherit the source batch assignment. Check that no original and transformed copy cross the boundary.
+
+```sh
+python train_stripes.py --seed 42 --epochs 10 --rate 0.3
+python train_stripes.py --seed 17 --epochs 10 --rate 0.3
+```
+
+Record both model and detector counts and the first listed error per run. The fixed detector compares adjacent pixel differences horizontally and vertically. Its results should stay fixed. The model seed changes initialization only. The report limits its example list, so use totals for rates.
+
+For a separate example, among 20 images both methods get 15 right, only the model gets three right, only the detector gets one right and both miss one. The model scores 18/20 against 16/20. Inspect the detector-only win as a regression, even though the net gain is two. If that regression is one of just two dim images, collect more dim batches before generalizing.
+
+### Try a variation
+
+Suppose all four model-only wins in another study are crops of one image. How many independent scenes improved?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Only one scene supplies those wins. Report the crops separately from the evidence across scenes.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="inspect-batch-errors"
+  concept="Inspect errors across batches"
+  practiceTitle="Pair predictions by sample ID"
+  predictionPrompt="Can equal totals conceal completely different mistakes?"
+  reflectionPrompt="Which additional batch would test your explanation of an error?"
+  {...deepBank["inspect-batch-errors"]}
+>
+  <p>Among ten cases both methods solve six and each alone solves two. Calculate scores and shared failures. Propose a log entry for a disagreement.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>Both score 8/10 and neither misses a case together with the other. Save sample ID, batch, slice, truth and both predictions for each disagreement.</p>
+  </details>
+</LessonPractice>

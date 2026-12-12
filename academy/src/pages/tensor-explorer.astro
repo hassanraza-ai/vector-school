@@ -1,11 +1,9 @@
 ---
+import PreviewViewport from "../components/PreviewViewport";
 import Layout from "../components/Layout.astro";
 import { academyUrl } from "../lib/routes";
 
-const images = [
-  [[2, 5, 1, 4], [8, 3, 7, 2], [4, 6, 0, 3]],
-  [[4, 9, 0, 8], [6, 1, 5, 2], [3, 7, 4, 1]],
-];
+import { images } from "../lib/preview-models";
 const axes = [
   { name: "image", size: images.length },
   { name: "row", size: images[0].length },
@@ -28,7 +26,7 @@ const columns = images[0][0].map((_, index) => index);
     <p>This batch has shape <code>({axes.map(axis => axis.size).join(", ")})</code>. It contains two images, each with three rows and four columns. Read its indices in the order image, row, column. In NumPy, indices start at zero. <a href="https://numpy.org/doc/2.2/user/basics.indexing.html#single-element-indexing">NumPy indexing reference</a></p>
     <p><code>batch[0, 1, 2]</code> selects image 0, the second row, and the third column. The value is 7. Predict what happens when you change the image to 1 and keep the row and column fixed.</p>
     <div id="tensor-experiment">
-      <form hidden aria-label="Inspect a tensor position">
+      <form data-preview hidden aria-label="Inspect a tensor position">
         <div class="button-row">
           {axes.map(({ name, size }) => (
             <label>
@@ -42,6 +40,7 @@ const columns = images[0][0].map((_, index) => index);
         </div>
         <p role="status"></p>
       </form>
+      <PreviewViewport client:idle id="tensor" objective="Find the corresponding pixel across two images." guide="Image 0 is the lower grid. Rows run toward the front and columns to the right at camera angle 90°. The rod links the matching cells. The raised gold tile marks your selection." />
       <div class="path-grid">
         {images.map((image, index) => (
           <table data-image={index}>
@@ -68,7 +67,7 @@ const columns = images[0][0].map((_, index) => index);
       <summary>Check your prediction</summary>
       <p><code>batch[1, 1, 2]</code> equals 5. Only the image changed. To keep every image at that row and column, write <code>batch[:, 1, 2]</code>. The colon spans the image axis, giving <code>[7, 5]</code>. <a href="https://numpy.org/doc/2.2/user/basics.indexing.html#slicing-and-striding">NumPy slicing reference</a></p>
     </details>
-    <h2>Apply it to a new batch</h2>
+    <h2 id="application" tabindex="-1">Apply it to a new batch</h2>
     <p>These are three 2 × 2 sensor images in order. Find the value at <code>sensors[2, 1, 0]</code>. Then use a slice to get the same row and column from all three images. Explain which index you replaced.</p>
     <pre><code>{`Image 0   Image 1   Image 2
   6  2      3  5      4  7

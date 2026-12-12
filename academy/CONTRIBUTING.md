@@ -84,3 +84,15 @@ Check the path’s required assessment results and application evidence. Review 
 Add a UUID v4, the path ID, hours, result, assessment and capstone pass dates, publication consent date, and issue date to the registry. Include a public capstone URL and its consent date only when the learner agrees. Verify the built link, then share that link with the learner. [Certificate registry](src/content/certificates.json)
 
 For a capstone link withdrawal, remove the URL and its consent date. For a full withdrawal, replace the issued entry with just its original ID and `"status": "revoked"`. Verify the rebuilt page after publication. Use private contact channels to acknowledge the change.
+
+## Run the monthly maintenance review
+
+After the normal frozen install, run `node scripts/report-maintenance.mjs > maintenance.json` from `academy/`. Pass a UTC date such as `2027-06-30` after the script name to forecast deadlines against this checkout. The monthly [source workflow](../.github/workflows/academy-sources.yml) also saves the JSON as `academy-maintenance`. Run `node --test tests/maintenance.test.mjs` after changing the calendar.
+
+1. Start with `ownershipPending`. After a person accepts responsibility, record their agreed public name or handle in `owner` and a link to dated acceptance in `ownerAcceptance` in the path frontmatter. Verify the record against the [ownership checklist](../ai-academy-plan/13-risks-team-and-cost.md#launch-ownership-and-review-record). Presence checks cannot confirm agreement. Keep private evidence out of the report.
+2. Route `reviewPending` lessons to an independent reviewer with the version and review worksheet. Previews have no inferred review date. Source access alone leaves source review pending. Check the claim, link and reuse terms before updating the source register.
+3. Investigate `stale` entries due on or before the report date. Each path lists the earliest known deadline across its lessons and references, including overview citations. The [topic calendar](../ai-academy-plan/05-sources-and-alignment.md#4-review-cadence) uses three months for AI tools and transformer attention, six for deployment and risk audits, 24 for introductory literacy and representations, and 12 for remaining modules. Check the interval mapping when adding a module. Missing reviewers, duplicated material, sustained low completion or unsupported assessment claims warrant an earlier review. Record fixes and rechecks in the pull request and update the public changelog.
+
+### Deprecate a lesson without losing progress
+
+Keep the existing filename, route, assessment IDs, saved evidence and searchable listing. Mark the title as deprecated, explain the effective date and reason at the top of the lesson, and link the replacement when available. Keep the review status accurate. Update incoming prerequisites and navigation as appropriate, increment the version and announce the change in the public changelog. Check the old URL, search results, offline access and a returning learner’s saved progress before merging. If evidence requirements change, document and test the migration separately.

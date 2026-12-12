@@ -1,0 +1,67 @@
+---
+title: "Who pays for a faster service?"
+summary: "Compare staff time, energy use and access across groups before recommending a pilot."
+module: ai-use-case-audit
+order: 2
+level: L0
+priorLessons: [ai-risk-decisions]
+objectives:
+  - "Recommend a limited trial or pause using workload, resource use and a group-specific stop rule."
+prerequisites: []
+concepts: [stakeholder, mitigation, baseline]
+estimatedMinutes: 15
+sources:
+  - id: nist-ai-risk-management-framework
+    use: "Provides a structure for documenting and managing risks to affected groups."
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { extensionBank } from "../../lib/extension-questions";
+
+## Quick check
+
+<details>
+  <summary>Who handles a request the assistant cannot resolve?</summary>
+  <p>Identify the person or team receiving the escalation.</p>
+</details>
+
+<details>
+  <summary>What makes a pause rule usable?</summary>
+  <p>An observable trigger and someone authorized to act.</p>
+</details>
+
+## Why this matters
+
+A library reports faster replies. Evening staff now handle a queue of corrections after their shift. A useful audit follows the work wherever it moves.
+
+Compare both processes over the same number of requests. Include review and repair time. For energy, specify what the meter covers and whether it leaves out remote computing. Keep energy and labor in their own units. Ask the organization’s policy lead which local rules and approvals apply before using real records. <SourceCitation id="nist-ai-risk-management-framework" label="NIST AI Risk Management Framework" />
+
+## Read a pilot log
+
+In a fictional 100-request trial, manual replies take 300 staff minutes. Assisted replies take 160 minutes plus 90 minutes of corrections. The saving is 50 minutes. Local device energy rises from 0.6 to 0.8 kilowatt-hours. Remote energy is unknown.
+
+Five of 20 evening requests miss the response deadline compared with two of 80 daytime requests. The agreed maximum is 10% in each shift. Evening misses reach 25%, so the desk lead pauses automation and restores manual replies. The overall 7% would have concealed the problem.
+
+### Add a misuse case
+
+A visitor tries to obtain another reader’s borrowing history through the assistant. The pilot uses only public schedule information. What should the reviewer test before extending it?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Use fictional requests and verify that private records remain inaccessible. Assign the desk lead to stop the trial on any disclosure and send the incident to the designated reviewer.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="compare-pilot-costs"
+  concept="Who pays for a faster service?"
+  practiceTitle="Write a pilot decision"
+  predictionPrompt="Could the full sample pass while one group fails?"
+  reflectionPrompt="Whose work or resource use is still absent from your comparison?"
+  {...extensionBank["compare-pilot-costs"]}
+>
+  <p>A museum saves 80 guide minutes but adds 55 editing minutes per 100 tours. Local energy rises by 0.3 kilowatt-hours. Captions fail on 3 of 10 accessible tours and 1 of 90 others. The maximum per group is 5%. Write a decision and a condition for restarting.</p>
+</LessonPractice>

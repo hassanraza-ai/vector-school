@@ -6,7 +6,7 @@ Vector School is an open-source, browser-based introduction to artificial intell
 
 ## Academy revamp preview
 
-The new [academy preview](academy/README.md) contains the 24-lesson launch curriculum, five labs, and both capstone previews. The combined build serves the original school alongside the academy so reviewers can test old bookmarks and progress. Follow the [revamp checklist](ai-academy-plan/REVAMP-CHECKLIST.md) and [pilot protocol](academy/PILOT.md) for release evidence.
+The [academy preview](academy/README.md) includes 62 lessons, four capstone projects and twelve interactive labs. Study AI Foundations, Machine Learning Engineering, Data Science & Analytics or Deep Learning Engineering. The combined build serves the original school alongside the academy so reviewers can test old bookmarks and progress. Follow the [revamp checklist](ai-academy-plan/REVAMP-CHECKLIST.md) and [pilot protocol](academy/PILOT.md) for release evidence.
 
 See the [contribution guide](academy/CONTRIBUTING.md) for lesson fixes and proposed additions, and the [community standards](CODE_OF_CONDUCT.md) for sharing and reporting.
 

@@ -1,0 +1,84 @@
+---
+import Layout from "../components/Layout.astro";
+import PreviewViewport from "../components/PreviewViewport";
+import { academyUrl } from "../lib/routes";
+import { experiments } from "../lib/preview-experiments";
+
+export function getStaticPaths() {
+  return (Object.keys(experiments) as (keyof typeof experiments)[]).map(id => ({
+    params: { experiment: id }, props: { id },
+  }));
+}
+const { id } = Astro.props;
+const lab = experiments[id];
+---
+<Layout title={lab.title} description={lab.goal}>
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href={academyUrl("labs")}>Interactive labs</a>
+    <span aria-current="page">{lab.title}</span>
+  </nav>
+  <header class="intro">
+    <p class="label">Lab preview</p>
+    <h1>{lab.title}</h1>
+    <p class="lead">{lab.goal}</p>
+  </header>
+  <article class="lesson">
+    <h2>Predict the result</h2>
+    <p>{lab.setup}</p>
+    <p>{lab.prediction}</p>
+    <h2>Change one setting</h2>
+    <form hidden data-preview aria-label={lab.title}>
+      <div class="button-row">
+        <label>{lab.control}
+          <select name="value">
+            {lab.runs.map(run => <option value={run.value}>{run.label}</option>)}
+          </select>
+        </label>
+        <button type="button" data-reset>Reset setting</button>
+      </div>
+      <p role="status"></p>
+    </form>
+    <PreviewViewport client:idle id={id} objective={lab.goal} guide={lab.guide} />
+    {lab.runs.map(run => (
+      <div data-run={run.value}>
+        <p>{run.summary}</p>
+        <div class="lab-table" role="region" tabindex="0" aria-label={lab.control + " " + run.label}>
+          <table>
+            <caption>{lab.control} · {run.label}</caption>
+            <thead><tr>{lab.headers.map(label => <th scope="col">{label}</th>)}</tr></thead>
+            <tbody>{run.rows.map(([label, ...values]) => (
+              <tr><th scope="row">{label}</th>{values.map(value => <td>{value}</td>)}</tr>
+            ))}</tbody>
+          </table>
+        </div>
+      </div>
+    ))}
+    <p>{lab.explain}</p>
+    <details><summary>Check your prediction</summary><p>{lab.answer}</p></details>
+    <h2 id="application" tabindex="-1">Apply it to a fresh example</h2>
+    <p>{lab.transfer}</p>
+    <details><summary>Show the application answer</summary><p>{lab.solution}</p></details>
+  </article>
+</Layout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("form[data-preview]")!;
+  const select = form.querySelector("select")!;
+  const status = form.querySelector('[role="status"]')!;
+  const runs = document.querySelectorAll<HTMLElement>("[data-run]");
+  function update() {
+    for (const run of runs) {
+      run.hidden = run.dataset.run !== select.value;
+      const summary = run.querySelector("p")!;
+      if (!run.hidden) status.textContent = summary.textContent;
+      summary.hidden = true;
+    }
+  }
+  form.hidden = false;
+  update();
+  form.addEventListener("change", update);
+  form.querySelector("[data-reset]")!.addEventListener("click", () => {
+    form.reset();
+    update();
+  });
+</script>

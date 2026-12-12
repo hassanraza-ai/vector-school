@@ -19,18 +19,20 @@ function availablePath(id: FinderPathId) {
   };
 }
 const catalog: FinderCatalog = {
+  "data-science": availablePath("data-science"),
+  "deep-learning": availablePath("deep-learning"),
   "ai-foundations": availablePath("ai-foundations"),
   "machine-learning-engineer": availablePath("machine-learning-engineer"),
 };
 ---
-<Layout title="Path Finder" description="Compare the two available AI learning paths and make a first-week plan.">
+<Layout title="Path Finder" description="Compare AI learning paths and make a first-week plan.">
   <nav class="crumbs" aria-label="Breadcrumb">
     <a href={academyUrl("paths")}>Learning paths</a>
     <span aria-current="page">Path Finder</span>
   </nav>
   <header class="intro">
     <h1>Find your learning path</h1>
-    <p class="lead">Answer eight questions to compare the two preview paths and plan your first week.</p>
+    <p class="lead">Answer eight questions to get two path recommendations and plan your first week.</p>
     <p>Answers stay on this page. <a href={academyUrl("paths")}>Choose a path directly</a> whenever you prefer.</p>
   </header>
   <PathFinder catalog={catalog} client:load />

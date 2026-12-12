@@ -165,3 +165,70 @@ Use the separate `/lab-study/` flow after the independent lab review and keyboar
 - Retain the initial arm for every comparison, including view switches and unavailable 3D. Report observed pass rates with assigned, observed, and missing counts by arm, and publish the mixed-presentation counts and barriers. Show the range of differences when missing outcomes are treated as failures or passes in the two arms. Report inconclusive and negative results as well as positive ones.
 
 Accept one latest voluntarily shared JSON file per participant. Keep reports, participant codes, and any calendar dates outside the repository. From the private roster, make a JSON object mapping each accepted report’s filename to that participant’s original `2D` or `3D` assignment, for example `{"participant-a.json":"2D","participant-b.json":"3D"}`. Save this file outside the reports folder. Run `node scripts/report-lab-study.mjs path-to-reports --assigned-2d N --assigned-3d N --original-assignments path-to-original-assignments.json` from the academy directory, substituting the arm totals from the full roster, including participants without a shared report. The summary groups both outcomes and presentation use by original assignment, and counts disagreements with the exported arm. Publish aggregates and limitations that protect small groups.
+
+## Four-week cohort pilot
+
+This is a blank protocol for a voluntary study group on one path. A facilitator can run it with guest access, private demonstrations and asynchronous check-ins. The [release pilot](#release-pilot) has its own recruitment, scoring and follow-up windows. Four weeks cannot establish 30-day return.
+
+### Before enrollment
+
+Appoint a volunteer facilitator to lead check-ins and a backup moderator to handle missed reviews, access barriers and conduct reports. Confirm both privately before inviting learners. Choose a path and a realistic project workload. Share the path overview, rubric, weekly time estimates, accessible meeting alternatives and [code of conduct](../CODE_OF_CONDUCT.md). Agree on the same four Monday–Sunday windows and final deadline for everyone.
+
+Copy this worksheet to restricted storage outside the repository. Keep the contacts and consent record separate from the coded progress sheet. Share the retention deadline, who can see each record and a private withdrawal channel before collecting anything.
+
+| Session setup | Record before invitations |
+|---|---|
+| Path, project, preview commit and rubric version | |
+| Facilitator, backup and private reporting channel | |
+| Week dates, timezone and asynchronous deadlines | |
+| Selected lessons and weekly workload including project hours | |
+| Private review method and accessible alternatives | |
+| Data steward, withdrawal instructions and deletion date | |
+
+Offer separate choices in plain language. “Would you like to join this free four-week group? May the facilitator keep a coded record of weekly milestones and include your progress in grouped counts? Would you like to exchange a redacted project excerpt with a peer, or work privately with the facilitator?” Record only affirmative permissions. Learners can study without tracking, decline peer exchange, skip a question or leave at any time. No public repository, account, recording, analytics export or showcase submission is required.
+
+### Weekly goals and check-ins
+
+At each check-in ask “What did you try? What evidence changed your mind? Where did you get stuck? What will you try next?” Accept a private spoken, typed or written response. Offer a catch-up session within the four weeks. For a missed pairing the backup gives the same rubric feedback.
+
+| Week | Goal | Milestone evidence |
+|---|---|---|
+| 1 | Complete the selected entry lesson and scope the capstone. | Show the final reflection or next step and identify one decision, input and rubric criterion. |
+| 2 | Apply a second lesson and produce a first result. | Demonstrate a reproducible calculation, test or source check and describe one limit. |
+| 3 | Review a capstone draft. | Exchange structured feedback with a consenting peer or the facilitator and identify one revision to consider. |
+| 4 | Revise and demonstrate the project privately. | Show the required project artifacts, explain a decision with evidence and describe how you handled the review. |
+
+### Private capstone review
+
+Pair only learners who both opted in. Use synthetic data and remove identifiers, secrets, contact details and file metadata. Share only the excerpt needed for the chosen criterion. A live walkthrough can replace file transfer. Reviewers should assess the work against the published rubric, avoid judging the author and keep the material within the pair. Delete shared excerpts after review. Send conduct concerns privately to the moderator.
+
+Copy one card per criterion. The learner can explain why they declined a suggestion. Give reviewers a private thank-you and check whether the review format worked for them.
+
+| Prompt | Response |
+|---|---|
+| Which criterion and rubric level does the excerpt support? | |
+| Which specific result or step supports your judgment? | |
+| What is unclear or difficult to verify? | |
+| What one change would you try, and how could the author check it? | |
+| Author response — what changed or stayed, why, and what did you verify? | |
+
+### Completion worksheet
+
+Freeze the measurement group at the start of week one. Assign a random code to each enrolled learner who agreed to tracking. Keep a single row per code and record only milestone status. Mark each week **met**, **incomplete** or **unobserved**. A later demonstration before the deadline can fill an earlier gap. Leave the status unobserved when evidence is missing. Keep optional feedback separate and summarize recurring barriers without identifying anecdotes.
+
+| Code | Week 1 | Week 2 | Week 3 | Week 4 | All four met by deadline? |
+|---|---|---|---|---|---|
+| | | | | | |
+
+Report completion as distinct learners meeting all four milestones by the deadline divided by all tracked enrollees at the start whose consent remains in force. Keep no-shows and early departures in that denominator while permission remains. On withdrawal of tracking consent, delete the row and contact link, adjust the denominator and explain the adjustment in aggregate where safe. Report an unavailable rate for a zero denominator. Report late joiners separately. Completion measures participation in the agreed work. Score mastery separately against the rubric and use the [progress definitions](#what-counts-as-progress) for product measures.
+
+| Closeout field | Aggregate result |
+|---|---|
+| Observation dates, path and build | |
+| Tracked denominator and consent exclusions where safe | |
+| Met, incomplete and unobserved counts for each week | |
+| All four met / eligible tracked learners and completion rate | |
+| Common barrier, proposed change, owner and retest date | |
+| Deletion confirmed by steward and date | |
+
+At closeout ask “Which check-in helped you make a change? Which task was hardest to complete privately? What should we change next time?” Publish only grouped results that cannot single anyone out. Suppress small breakdowns, remove private files by the agreed deadline and record the deletion check. Leave the pilot pending until a facilitator has run all four weeks and documented the outcomes.

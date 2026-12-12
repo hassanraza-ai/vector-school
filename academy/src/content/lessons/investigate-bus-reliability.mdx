@@ -1,0 +1,69 @@
+---
+title: Recommend a bus reliability investigation
+summary: Turn an audit, chart and forecast comparison into a defensible next step.
+module: analytics-decisions
+order: 4
+level: L2
+priorLessons: [test-a-schedule]
+project: analytics-study
+objectives:
+  - Defend a single investigation priority with reproducible evidence and a condition for reconsidering it.
+prerequisites: []
+concepts: [verification, stakeholder, baseline]
+estimatedMinutes: 25
+sources:
+  - id: made-with-ml-evaluation
+    use: Made With ML on reporting results across slices.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { analyticsBank } from "../../lib/analytics-questions";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>Which measure determines the investigation priority?</summary>
+  <p>The largest increase in late share among scheduled trips under the five-minute policy.</p>
+</details>
+
+<details>
+  <summary>Why report coverage with the forecast scores?</summary>
+  <p>Scoring covers only recorded outcomes. Missing trips could behave differently.</p>
+</details>
+
+## Why this matters
+
+A team with time for one investigation needs a clear first action. A precise-looking forecast score cannot select the route with the largest increase in delays. Build a short argument whose numbers a reviewer can trace back to trip IDs.
+
+## Draft the first paragraph
+
+“Ask dispatch to review A evening trips a13 through a16. Four of four were at least five minutes late this week, up from two of four. The 50-point rise is confirmed. Ask the recording team for the missing B morning logs b09 and b10 because two late outcomes there would create a tie.”
+
+Explain how the recommendation depends on the policy. At eight minutes A evening rises from 1/4 to 2/4. B morning rises from 0/4 to between 1/4 and 3/4. The higher threshold could give B morning a larger increase. Show both analyses and label the preselected rule.
+
+In a separate paragraph report the reserved-day losses and coverage. State that the comparison evaluates forecasts under existing conditions. Put the proposed timetable trial in its own section. Use the <a href={academyUrl("projects/analytics-study")}>project brief and rubric</a> to check the notebook and memo together. <SourceCitation id="made-with-ml-evaluation" label="Made With ML on reporting results across slices" />
+
+### Rehearse a challenge
+
+A reviewer recovers one punctual B morning trip. Does the original five-minute recommendation survive? State the largest remaining increase on B morning.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Yes. At most two of four are now late, compared with one of four at baseline. The increase cannot exceed 25 points, so A evening leads alone.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="investigate-bus-reliability"
+  concept="Recommend a bus reliability investigation"
+  practiceTitle="A one-page investigation memo"
+  predictionPrompt="Which row in your analysis could most change the memo if its reading were corrected?"
+  reflectionPrompt="What should dispatch inspect before committing to a timetable change?"
+  {...analyticsBank["investigate-bus-reliability"]}
+>
+  <p>Name the first investigation, quantify its evidence, describe a tie condition and propose a separate schedule test.</p>
+</LessonPractice>

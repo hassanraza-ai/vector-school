@@ -1,0 +1,77 @@
+---
+title: "Audit a join before fitting"
+summary: "Use a pandas merge contract and row counts to catch multiplied examples and missing matches."
+module: ml-data-and-framing
+order: 4
+level: L2
+priorLessons: [prepare-reproducible-data]
+objectives:
+  - "Reconcile a left join against unique event IDs and choose a documented response to duplicate lookup keys."
+prerequisites: []
+concepts: [sample, data-provenance]
+estimatedMinutes: 20
+sources:
+  - id: pandas-merge
+    use: "Documents left joins, relationship validation and the merge indicator."
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { extensionBank } from "../../lib/extension-questions";
+
+## Quick check
+
+<details>
+  <summary>What does one event ID identify?</summary>
+  <p>A single observation at the chosen prediction time.</p>
+</details>
+
+<details>
+  <summary>Can two events share a machine ID?</summary>
+  <p>Yes. A machine can produce many events.</p>
+</details>
+
+## Why this matters
+
+A machine with two lookup rows can silently count twice in a training loss. A model trained after this join gives that machine extra influence.
+
+Start with one row per prediction event. A left join keeps unmatched events and emits a row for each match. For many events sharing one machine record, require unique lookup keys. Check missing keys separately because pandas can match null keys on both sides.
+
+Use the indicator to count unmatched rows after validation. A uniqueness check alone cannot prove coverage. <SourceCitation id="pandas-merge" label="pandas merge reference" />
+
+## Reconcile three events
+
+Events e1 and e2 use machine A. Event e3 uses B. The lookup lists A twice and omits B. A left join produces two rows each for e1 and e2 plus one unmatched e3. Five rows represent only three events.
+
+```python
+import pandas as pd
+events = pd.DataFrame(dict(event=["e1","e2","e3"], machine=["A","A","B"]))
+lookup = pd.DataFrame(dict(machine=["A","A"], site=["east","west"]))
+print(events.merge(lookup, how="left", on="machine", indicator=True))
+events.merge(lookup, how="left", on="machine", validate="many_to_one")
+```
+
+The final call intentionally raises a merge error. Find the site effective at prediction time before rerunning. Picking the first row would make the assignment depend on file order.
+
+### Repair the lookup
+
+A dated record confirms A was east for all three timestamps. Replace the lookup with a single A row. How many rows and unmatched events remain?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Three rows remain. The indicator marks e3 as left_only. Report the missing site before deciding whether the model can accept it.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="audit-table-joins"
+  concept="Audit a join before fitting"
+  practiceTitle="Test another relationship"
+  predictionPrompt="Could the merge pass validation and still leave a site missing?"
+  reflectionPrompt="How would you verify that each event contributes exactly once to the loss?"
+  {...extensionBank["audit-table-joins"]}
+>
+  <p>Add event e4 on C and two identical C lookup rows. Predict the unchecked row count with the original A conflict. Run the code and document what evidence would permit collapsing each duplicate pair.</p>
+</LessonPractice>

@@ -44,6 +44,14 @@ const correction = academyIssue(
   `Lesson ${data.title} (${lesson.id})\nVersion ${data.version}\n\n## What should we review?\n\n## Reference or evidence\n`,
 );
 const prerequisites = (await Promise.all(data.priorLessons.map(reference => getEntry(reference)))).filter(entry => entry !== undefined);
+const practiceLabs: Record<string, [route: string, label: string]> = {
+  "base-rates": ["bayesian-updating", "Update a probability after an alert"],
+  "spot-overfitting": ["bias-variance", "Compare bias and variance across samples"],
+  "logistic-scores": ["decision-boundary-practice", "Change the features for a decision boundary"],
+  "pca-projection": ["pca-playground", "Measure variation in a projection"],
+  "evaluate-clusters": ["clustering", "Assign points to their nearest center"],
+};
+const practiceLab = practiceLabs[lesson.id];
 const terms = data.concepts.flatMap(id => Object.hasOwn(glossary, id) ? [{ id, ...glossary[id as keyof typeof glossary] }] : []);
 const evidence = objectiveEvidence[lesson.id];
 const bank = practiceBank[lesson.id];
@@ -97,6 +105,7 @@ const lessonSheet = `
     </section>
     <Content />
     <CodeClipboard />
+    {practiceLab && <p><a href={academyUrl(practiceLab[0])}>Explore the lab · {practiceLab[1]}</a></p>}
     <details id="lesson-evidence">
       <summary>What counts as evidence</summary>
       <p>Use these criteria to check your practice. Recorded lesson mastery requires a correct recall and a correct application answer.</p>

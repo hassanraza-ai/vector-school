@@ -1,0 +1,70 @@
+---
+title: Bound the impact of missing arrivals
+summary: Test how far a rate can move when outcomes are missing.
+module: analytics-comparison
+order: 2
+level: L2
+priorLessons: [compare-late-rates]
+objectives:
+  - Compute extreme scheduled late shares and determine which group could tie the leader.
+prerequisites: []
+concepts: [sampling-bias, target-population]
+estimatedMinutes: 20
+sources:
+  - id: google-ml-selection-bias
+    use: Google ML Crash Course on selection bias.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { analyticsBank } from "../../lib/analytics-questions";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>Which trips are invisible in an observed rate?</summary>
+  <p>Trips without usable arrival times. They still count toward the schedule.</p>
+</details>
+
+<details>
+  <summary>How many possible late counts can two unobserved trips contribute?</summary>
+  <p>Zero, one or two.</p>
+</details>
+
+## Why this matters
+
+A recorder might fail during heavy traffic. If delays and recording failures occur together, the recorded trips may understate lateness. Without a mechanism for the gaps, ask what the schedules alone permit.
+
+## Give every unknown both outcomes
+
+Let N be scheduled arrivals, L known late arrivals and M missing readings. For a nonempty group the minimum share is L/N. For the maximum, add every missing outcome to the numerator to get (L + M)/N. Neither calculation needs a guess about which trips went missing.
+
+B morning has four schedules, one confirmed late trip and two blanks. Its observed rate is 1/2. Across all four scheduled trips the feasible shares are 25%, 50% and 75%. The complete baseline was 1/4. Subtract 25% from each outcome to get 0, +25 or +50 points.
+
+These limits describe the four scheduled events. They provide no confidence level for next month or other stops. If both weeks have gaps, subtract the baseline maximum from the current minimum for the lowest change, then reverse those endpoint choices for the highest.
+
+Try the <a href={academyUrl("arrivals-missing-data")}>missing arrivals exercise</a> before ranking the groups. <SourceCitation id="google-ml-selection-bias" label="Google ML Crash Course on selection bias" />
+
+### Decide if a tie is possible
+
+A evening has a confirmed increase of 50 points. A morning has one known late and one blank out of four against a 25% baseline. Which morning group could tie A evening?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>A morning rises at most 25 points. B morning can match 50 points only if both missing trips were late. Recover those readings to resolve the tie.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="bound-missing-arrivals"
+  concept="Bound the impact of missing arrivals"
+  practiceTitle="A four-row table of possible changes"
+  predictionPrompt="How would the range change if the next recovered B morning trip were on time?"
+  reflectionPrompt="What would you need before applying this result to the entire network?"
+  {...analyticsBank["bound-missing-arrivals"]}
+>
+  <p>Use scheduled denominators at both extremes and identify the exact condition for a tie.</p>
+</LessonPractice>

@@ -1,0 +1,69 @@
+---
+title: "Rehearse a container rollout"
+summary: "Connect a reproducible image to service checks, resource limits and a rollback decision."
+module: ml-deployment
+order: 3
+level: L2
+priorLessons: [plan-for-deployment-failures]
+objectives:
+  - "Specify a versioned container handoff and apply error and latency gates to a trial deployment."
+prerequisites: []
+concepts: [input-contract, monitoring, rollback]
+estimatedMinutes: 20
+sources:
+  - id: docker-build
+    use: "Describes reproducible base images and careful selection of build inputs."
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { extensionBank } from "../../lib/extension-questions";
+
+## Quick check
+
+<details>
+  <summary>What identifies a known working release?</summary>
+  <p>Record its immutable artifact identity, model version and compatible configuration.</p>
+</details>
+
+<details>
+  <summary>What does a valid request test?</summary>
+  <p>It exercises the expected input contract and prediction response.</p>
+</details>
+
+## Why this matters
+
+The same Python model can behave differently when the runtime or preprocessing files change. A release record should let another operator reconstruct the tested combination and restore the previous one.
+
+A container image packages the runtime, application and dependencies into a runnable filesystem with launch instructions. A container is a running instance of that image. Start from a reviewed base pinned by digest, install locked dependencies, copy the service and fitted pipeline, and record the built image digest. Keep secrets outside the image.
+
+Test the image on the target architecture with realistic CPU and memory limits. Compare a known prediction, malformed input handling and startup readiness against the expected contract. A successful build only establishes that the build finished. <SourceCitation id="docker-build" label="Docker build best practices" />
+
+## Decide on a small trial
+
+A service team runs the candidate on 200 valid synthetic requests under a one-CPU limit. Its rule allows at most 1% errors and requires the 95th percentile of successful response times to be at most 250 ms. Three errors yield 1.5%. Latency is 210 ms. Even with acceptable latency, the operator stops the trial.
+
+Restore the prior image by digest with its matching configuration. Replay the known request and repeat the same workload. A recovery sample with one error in 200 and 220 ms at the 95th percentile passes both gates. Keep monitoring after reopening traffic.
+
+### Check the equality case
+
+Another run has two errors in 200 and a 95th percentile of 250 ms. Does it satisfy both rules? What if the memory limit doubled during that run?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Both numbers meet the inclusive limits. More memory changes the trial conditions. Repeat under the intended limit before making a comparison.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="container-release"
+  concept="Rehearse a container rollout"
+  practiceTitle="Write an operator handoff"
+  predictionPrompt="Could an error-free container still fail the trial?"
+  reflectionPrompt="Which missing configuration detail would prevent another operator from reproducing recovery?"
+  {...extensionBank["container-release"]}
+>
+  <p>Release A has one error in 100 and a 230 ms 95th percentile. Release B has zero errors and 280 ms. Use the same gates. Name the version to run, artifacts to retain, operator action and verification requests under the target limits.</p>
+</LessonPractice>

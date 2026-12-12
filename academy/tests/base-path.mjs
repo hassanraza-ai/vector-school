@@ -52,7 +52,11 @@ try {
   const lessonRows = packet.paths.flatMap(path => path.lessons);
   const reviewLessons = new Map(lessonRows.map(row => [row.id, row]));
   assert.equal(reviewLessons.size, lessonRows.length);
-  assert.ok(lessonRows.flatMap(row => row.objectives).length >= 20, "launch review contains at least twenty objectives");
+  assert.ok(lessonRows.length >= 60, "the expansion includes at least sixty assessed lessons");
+  const pathSizes = Object.fromEntries(packet.paths.map(path => [path.id, path.lessons.length]));
+  for (const [id, minimum] of Object.entries({
+    "ai-foundations": 16, "machine-learning-engineer": 26, "data-science": 10, "deep-learning": 10,
+  })) assert.ok(pathSizes[id] >= minimum, `${id} includes its expansion lessons`);
   for (const row of lessonRows) {
     assert.ok(Array.isArray(row.prerequisiteNotes));
     assert.deepEqual(row.priorLessons.map(prerequisite => prerequisite.page), row.prerequisites);
@@ -175,12 +179,16 @@ try {
     assert.ok(await page.locator("main details > summary").count(), "practice includes an offline answer disclosure");
   }
 
-  for (const [title, slug, starter] of [
-    ["Data Science & Analytics", "data-science-analytics", "analytics-study.zip"],
-    ["Deep Learning Engineer", "deep-learning-engineer", "deep-model-evaluation.zip"],
+  for (const [title, slug, starter, path, first] of [
+    ["Data Science & Analytics", "data-science-analytics", "analytics-study.zip", "data-science", "audit-arrivals"],
+    ["Deep Learning Engineer", "deep-learning-engineer", "deep-model-evaluation.zip", "deep-learning", "trace-image-axes"],
   ]) {
     await page.goto(new URL("paths/", home).href);
-    await page.getByRole("region", { name: "Upcoming paths" }).getByRole("link", { name: title }).click();
+    await page.getByRole("link", { name: title, exact: true }).click();
+    assert.equal(new URL(page.url()).pathname, `${base}paths/${path}/`);
+    assert.equal(await page.getByRole("link", { name: "Start this path" }).getAttribute("href"), `${base}lessons/${first}/`);
+    assert.equal(await page.getByRole("link", { name: "Take the placement diagnostic" }).getAttribute("href"), `${base}placement/${path}/`);
+    await page.getByRole("link", { name: /^Explore .* exercises$/ }).click();
     await page.getByRole("heading", { name: title, level: 1 }).waitFor();
     assert.equal(new URL(page.url()).pathname, `${base}paths/previews/${slug}/`);
     for (const name of ["What practitioners do", "Before you start", "Capstone", "Common mistakes", "Advanced practice"]) {
@@ -243,7 +251,7 @@ try {
   for (const path of ["AI Foundations", "Machine Learning Engineer", "Data Science & Analytics", "Deep Learning Engineer"]) {
     await page.getByRole("heading", { name: path, exact: true }).waitFor();
   }
-  const submission = await page.getByRole("link", { name: "Open the GitHub submission form for Bus reliability study" }).getAttribute("href");
+  const submission = await page.getByRole("link", { name: "Open the GitHub submission form for Investigate bus reliability" }).getAttribute("href");
   const submissionDraft = new URL(submission);
   assert.equal(submissionDraft.origin, "https://github.com");
   assert.match(submissionDraft.searchParams.get("body"), /Contact me here about featuring this work\? No/);

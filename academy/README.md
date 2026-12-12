@@ -30,23 +30,25 @@ Run `pnpm package:preview`, `pnpm exec playwright install chromium`, and `pnpm t
 
 See the [legacy migration inventory](LEGACY-MIGRATION.md) for routes, backups, and cutover checks.
 
-The [project briefs](PROJECT-BRIEFS.md) include two browsable previews and three expansion briefs. Use the [pilot protocol](PILOT.md) to evaluate the completed lesson with learners.
+The [project briefs](PROJECT-BRIEFS.md) include four browsable capstones and a proposal for an evaluated AI application. Use the [pilot protocol](PILOT.md) to evaluate the completed lesson with learners.
 
 See the [contribution guide](CONTRIBUTING.md) for lesson metadata, review, and corrections.
 
 ## Study tools
 
-Path Finder compares the two available paths and builds a seven-day starter plan from eight answers. The answers stay in the open page.
+Path Finder compares four available paths and builds a seven-day starter plan from eight answers. The answers stay in the open page.
 
 Open Spaced review from My progress after completing lesson recall and application. A session mixes up to five due ideas. Correct reviews advance through the 1, 3, 7, 21, and 60-day schedule. A missed idea returns the next day. Submitted answers survive a pause, a reload, or an offline session after caching. Existing version 1 backups keep their lesson evidence and seed the schedule from earlier passed reviews.
 
 My progress also shows a suggested next step, due review count, a private weekly goal, capstone rubric milestones, and objective evidence. The suggestion prioritizes a due review, your unfinished lesson, the next module, a capstone milestone, then exploration. Skip a suggestion for the day or restore it from the dashboard. The weekly count uses first lesson mastery from Monday in the browser’s calendar. Suggestions and goals stay in this browser.
 
+Study reminders can export a calendar file or schedule local browser notifications for a daily review and a weekly activity summary. Browser delivery requires permission, a secure context, Web Locks, and an academy tab running at the chosen time. Use the calendar option for reminders while the site is closed.
+
 ### Optional sign-in preview
 
 GitHub sign-in is disabled by default. A test build can enable it with `ACADEMY_SUPABASE_URL` and the browser-safe `ACADEMY_SUPABASE_PUBLISHABLE_KEY`. Configure GitHub in the Supabase project and allow the exact academy `account/` URL for the build’s host and base path. Keep GitHub OAuth secrets in the provider configuration. [Supabase GitHub sign-in setup](https://supabase.com/docs/guides/auth/social-sign-in/auth-github)
 
-The account page manages only the sign-in session. Study work stays in the browser. Run the authorization SQL tests against an isolated fixture database before connecting a test client. [Account schema](../supabase/migrations/20261212073443_academy_account_progress.sql) · [Authorization tests](../supabase/tests/academy_account_progress.sql)
+Sign-in alone keeps study records local. To offer manual sync, apply both academy migrations and set `PUBLIC_ACADEMY_BACKUP_RETENTION` to a truthful description of the provider’s backup policy. Learners compare copies, resolve conflicts and approve the combined record before saving. [Sync, export, and deletion guide](ACCOUNT-SYNC.md) Run the authorization SQL tests against an isolated fixture database before connecting a test client. [Account schema](../supabase/migrations/20261212073443_academy_account_progress.sql) · [Authorization tests](../supabase/tests/academy_account_progress.sql)
 
 ### Optional community discussion
 

@@ -175,7 +175,7 @@ export default function Practice({ lessons, writing, paths }: Props) {
           </select>
           <label htmlFor="practice-path">Learning path</label>
           <select id="practice-path" value={path} disabled={!ready} onChange={event => setPath(event.currentTarget.value)}>
-            <option value="all">Both paths</option>
+            <option value="all">All paths</option>
             {paths.map(({ id, title }) => <option key={id} value={id}>{title}</option>)}
           </select>
           <div className="button-row"><button type="submit" disabled={!ready}>Start practice</button></div>

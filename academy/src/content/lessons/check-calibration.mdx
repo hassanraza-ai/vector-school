@@ -1,0 +1,67 @@
+---
+title: "Check probabilities against outcomes"
+summary: "Build a reliability table and distinguish an accurate ranking from reliable probabilities."
+module: ml-evaluation
+order: 5
+level: L2
+priorLessons: [roc-ranking, logistic-scores]
+objectives:
+  - "Compare average predicted probabilities with observed frequencies in fixed bins and identify a calibration gap."
+prerequisites: []
+concepts: [sample, inference, baseline]
+estimatedMinutes: 20
+sources:
+  - id: scikit-learn-calibration
+    use: "Explains reliability diagrams and fitting calibrators on separate predictions."
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { extensionBank } from "../../lib/extension-questions";
+
+## Quick check
+
+<details>
+  <summary>What does a probability of 0.8 suggest across many similar cases?</summary>
+  <p>About eight events per ten if the model is calibrated.</p>
+</details>
+
+<details>
+  <summary>Can two scores rank cases correctly but exaggerate certainty?</summary>
+  <p>Yes. Ordering does not determine the numerical probabilities.</p>
+</details>
+
+## Why this matters
+
+A dispatcher sums predicted breakdown probabilities to schedule mechanics. A correct ordering helps prioritize visits. Inflated probabilities can still leave an entire shift idle.
+
+A calibrated probability near 0.7 should correspond to an event rate near 70% across comparable predictions. Fix score intervals in advance. For each interval, record the count, average prediction and observed positive share. A reliability diagram plots observed share against mean prediction. Points below the diagonal indicate overprediction in that sample. <SourceCitation id="scikit-learn-calibration" label="scikit-learn on probability calibration" />
+
+## Audit a forecast bin
+
+Four held-out devices receive estimates of 0.6, 0.6, 0.8 and 0.8 in one broad bin. The mean is 0.7. Two devices fail, giving 0.5 observed. Predicted minus observed is +0.2, or 20 percentage points. With just four devices, one extra failure would move the observation by 25 points.
+
+A wide bin can conceal opposite errors inside it. Collect more outcomes before splitting further. If you learn a correction, fit it using predictions from cases excluded from base-model fitting and evaluate the corrected system on separate cases.
+
+### Check the low bin
+
+Twenty devices average 0.15 predicted probability. Five fail. Compute the observed rate and sign of predicted minus observed.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Five in twenty gives 0.25. The difference is −0.10, so this group saw more failures than forecast.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="check-calibration"
+  concept="Check probabilities against outcomes"
+  practiceTitle="Build a reliability table"
+  predictionPrompt="Could opposite errors cancel when summed over all devices?"
+  reflectionPrompt="Which result would change most if one label were corrected?"
+  {...extensionBank["check-calibration"]}
+>
+  <p>Two bins contain 10 and 40 devices. Mean predictions are 0.2 and 0.7. Actual failures are 4 and 26. Report both gaps, expected total failures and observed total. Explain what the total conceals.</p>
+</LessonPractice>

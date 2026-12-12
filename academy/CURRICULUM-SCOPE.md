@@ -1,6 +1,15 @@
 # Launch curriculum and expansion inventory
 
-The preview contains 11 AI Foundations lessons with 200 minutes of lesson work and a 4–6 hour audit, plus 13 Machine Learning Engineer lessons with 265 minutes of lesson work and a 20–40 hour service project. Lesson estimates include the on-page checks and their worked examples. Budget extra time for setup, retries, and project extensions. The longer estimates in the draft describe the full paths. [Draft curriculum](../ai-academy-plan/04-curriculum-and-paths.md) · [Project evidence and briefs](PROJECT-BRIEFS.md)
+The expanded preview has 62 lessons. The original launch slice covers 11 Foundations lessons and 13 ML lessons. The expanded sequence preserves the original IDs and adds new checks without awarding credit for unattempted work.
+
+| Path | Lessons | Lesson time | Capstone time |
+|---|---:|---:|---:|
+| AI Foundations | 16 | 275 min | 4–6 hours |
+| Machine Learning Engineer | 26 | 525 min | 20–40 hours |
+| Data Science & Analytics | 10 | 220 min | 25–35 hours |
+| Deep Learning Engineer | 10 | 250 min | 35–45 hours |
+
+Lesson estimates include the on-page checks and their worked examples. Budget extra time for setup, retries, and project extensions. The longer estimates in the draft describe the full paths. [Draft curriculum](../ai-academy-plan/04-curriculum-and-paths.md) · [Project evidence and briefs](PROJECT-BRIEFS.md)
 
 ## Launch audience and entry points
 
@@ -13,7 +22,7 @@ Both path overviews link to the [readiness exercises](src/pages/readiness.astro)
 
 ## Launch lesson sequence
 
-The preview follows all 24 [launch lesson rows](../ai-academy-plan/REVAMP-CHECKLIST.md#proposed-launch-lessons-and-evidence) in order. Each path ends with its capstone lesson. The [curriculum review inventory](src/pages/content-review.astro) shows the prerequisites and practice evidence in that same order.
+The expanded preview retains all 24 [launch lesson rows](../ai-academy-plan/REVAMP-CHECKLIST.md#proposed-launch-lessons-and-evidence) in order. Each path ends with its capstone lesson. The [curriculum review inventory](src/pages/content-review.astro) shows the prerequisites and practice evidence in that same order.
 
 - With a Foundations beginner, check the transition from the no-code classifier to tracing one forward pass, from similarity to attention, and from claim verification to the audit recommendation. Ask the learner to explain what they carried into each new task and find an earlier lesson if they need a refresher.
 - With a Python-capable ML learner, check that they can reuse the leakage check and first fitted model when choosing grouped folds, carry evaluation evidence into pipeline and model comparisons, and use threshold, inference, and rollback evidence in the service capstone.
@@ -21,6 +30,8 @@ The preview follows all 24 [launch lesson rows](../ai-academy-plan/REVAMP-CHECKL
 Record the preview commit, the lesson transition, what the learner could explain or do unaided, and any missing prerequisite or hint. The [pilot guide](PILOT.md#path-overview-usability-check) describes how to record learner observations privately. Learner sequence checks and independent lesson reviews are pending.
 
 ## AI Foundations
+
+The original map below records the launch slice. Five additional lessons now cover choosing rules over learning, interpreting base rates, identifying overfitting, verifying generated tables, and comparing the costs of a pilot. The base-rate lesson links to the Bayesian Updating lab.
 
 | Draft module | Where to study or apply it in the preview | Carry forward |
 |---|---|---|
@@ -32,6 +43,8 @@ Record the preview commit, the lesson transition, what the learner could explain
 | Capstone | Apply the verification and risk work in the library assistant audit. | Add a second audit context and peer feedback after the first rubric is tried with learners. |
 
 ## Machine Learning Engineer
+
+The expanded sequence adds table joins, label design, linear and logistic models, regularization, ranking, calibration, uncertainty, ablation, boosting, PCA, anomaly detection, and container release. The original carry-forward column below preserves the scope decision for comparison.
 
 | Draft module | Where to study or apply it in the preview | Carry forward |
 |---|---|---|

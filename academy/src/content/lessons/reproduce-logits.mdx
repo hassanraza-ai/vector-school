@@ -1,0 +1,86 @@
+---
+title: Reproduce logits before training
+summary: Two implementations can predict the same label while disagreeing on every score used to train the model.
+module: deep-tensors
+order: 2
+level: L3
+priorLessons: [trace-image-axes]
+objectives:
+  - Verify matching hidden values, raw scores and loss on fixed inputs.
+prerequisites: []
+concepts: [logits, cross-entropy]
+estimatedMinutes: 25
+sources:
+  - id: deep-learning-feedforward-networks
+    use: Deep Learning, chapter 6 on feedforward computation.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { deepBank } from "../../lib/deep-questions";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>What shape results from multiplying a 4 × 64 matrix by a 64 × 16 matrix?</summary>
+  <p>Four rows of sixteen values.</p>
+</details>
+
+<details>
+  <summary>What does a rectifier pass for −3?</summary>
+  <p>Zero. It keeps only positive inputs.</p>
+</details>
+
+## Why this matters
+
+Two implementations can predict the same label while disagreeing on every score used to train the model.
+
+## Check the first divergent layer
+
+A dense layer multiplies inputs by weights and adds a bias to each output. A rectified linear unit (ReLU) clips negative hidden values to zero. The final linear layer produces raw scores called logits. <SourceCitation id="deep-learning-feedforward-networks" label="Deep Learning, chapter 6 on feedforward computation" />
+
+For input (2, 1), hidden weights with rows (1, −1) and (0, 1), and zero biases, the hidden sums are (2, −1). After clipping, (2, 0) times the identity output matrix produces logits (2, 0). Softmax normalizes exponentials across classes. For label zero the loss is the negative natural log of its probability, about 0.127.
+
+Run this in the stripe starter to compare a hand calculation with the supplied implementation.
+
+```python
+import numpy as np
+from train_stripes import forward, cross_entropy
+
+x = np.array([[2., 1.]])
+p = [np.array([[1., -1.], [0., 1.]]), np.zeros(2), np.eye(2), np.zeros(2)]
+h, z = forward(x, p)
+np.testing.assert_allclose(h, [[2., 0.]])
+np.testing.assert_allclose(z, [[2., 0.]])
+print(cross_entropy(x, np.array([0]), p))
+```
+
+For the full network, trace 64 pixels to 16 hidden units to two scores. Copy the same float64 arrays when porting to another library. A shared random seed alone cannot guarantee identical weights. Compare the normalized input first, then hidden values, then logits and finally the mean loss.
+
+### Try a variation
+
+Add 3 to both logits. How does the probability change?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Both exponentials pick up the same factor, which cancels. The raw scores change but the probability stays fixed.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="reproduce-logits"
+  concept="Reproduce logits before training"
+  practiceTitle="Check the first divergent layer"
+  predictionPrompt="What happens if the first logit falls to zero?"
+  reflectionPrompt="Which intermediate values would reveal a missing rectifier?"
+  {...deepBank["reproduce-logits"]}
+>
+  <p>Set the first output weight to zero and recompute both scores and the loss for label zero.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>Both scores are zero, so the classes each receive half the probability. The loss rises to about 0.693 even if a tie-break still picks class zero.</p>
+  </details>
+</LessonPractice>

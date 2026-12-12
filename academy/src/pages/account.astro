@@ -14,7 +14,7 @@ if (config) Astro.csp?.insertDirective(`connect-src 'self' ${config.origin}`);
   <article class="lesson">
     {config ? (
       <>
-        <p>Sign in with GitHub if you want to use an account. GitHub and Supabase handle sign-in, and this browser saves the resulting session. Lesson progress and notes stay on this device.</p>
+        <p>Sign in with GitHub if you want to use an account. GitHub and Supabase handle sign-in, and this browser saves the resulting session. Signing in alone leaves your progress and notes on this device.</p>
         <AccountSignIn client:load />
       </>
     ) : <p>Account sign-in is unavailable in this build.</p>}

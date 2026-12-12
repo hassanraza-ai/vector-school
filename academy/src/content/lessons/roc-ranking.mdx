@@ -1,0 +1,69 @@
+---
+title: "Read ROC AUC as a ranking"
+summary: "Count positive–negative pairs and test whether a useful ranking fits the review budget."
+module: ml-evaluation
+order: 4
+level: L2
+priorLessons: [evaluate-classifier]
+objectives:
+  - "Calculate binary ROC AUC including ties and evaluate one threshold under a capacity constraint."
+prerequisites: []
+concepts: [recall, precision, false-negative]
+estimatedMinutes: 20
+sources:
+  - id: scikit-learn-roc
+    use: "Defines ROC area from prediction scores."
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { extensionBank } from "../../lib/extension-questions";
+
+## Quick check
+
+<details>
+  <summary>What is a true positive?</summary>
+  <p>A positive case that the policy flags.</p>
+</details>
+
+<details>
+  <summary>Does changing a cutoff refit the scores?</summary>
+  <p>No. It changes which scores trigger action.</p>
+</details>
+
+## Why this matters
+
+A team can review one parcel per hour. A model may rank almost every damaged parcel above intact ones and still send too many items to the desk.
+
+For each cutoff, the ROC curve plots true positive rate against false positive rate. Divide true alerts by all positives and false alerts by all negatives. Sweeping the cutoff traces different operating points.
+
+For ordinary binary AUC, compare each positive score with each negative score. Assign one point for a higher positive score, half for a tie and zero for a loss. Divide by the number of pairs. This ranking measure leaves the operating cutoff open. <SourceCitation id="scikit-learn-roc" label="scikit-learn on ROC AUC" />
+
+## Count four pairs
+
+Positives score 0.9 and 0.4. Negatives score 0.6 and 0.4. The first positive earns two points. The second loses once and ties once, earning half a point. AUC is 2.5 divided by 4, or 0.625.
+
+At an inclusive cutoff of 0.6, two alerts yield a true positive rate of 1/2 and false positive rate of 1/2. At 0.9 only one parcel is flagged, with the same true positive rate and no false alarms on this small sample.
+
+### Move the low positive
+
+Raise its score from 0.4 to 0.7. The high positive still wins twice. What happens to AUC and the number of alerts at 0.6?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Both positives now outrank both negatives. AUC reaches 1. The cutoff still admits a negative, giving three alerts and exceeding a one-parcel budget.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="roc-ranking"
+  concept="Read ROC AUC as a ranking"
+  practiceTitle="Select an operating point"
+  predictionPrompt="Could a perfect ranking still produce false alarms?"
+  reflectionPrompt="What workload information would you request alongside AUC?"
+  {...extensionBank["roc-ranking"]}
+>
+  <p>Positive scores are 8, 6 and 3. Negative scores are 7 and 3. Tabulate six pair outcomes. Compare inclusive cutoffs 6 and 8 under a two-alert limit. Report both rates and a limitation of the sample.</p>
+</LessonPractice>

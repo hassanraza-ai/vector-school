@@ -74,6 +74,10 @@ const readingPreferences = `
       import { downloadFile, downloadLink } from "../lib/download";
       import { academyUrl } from "../lib/routes";
 
+      import { startReminders } from "../lib/reminder-notifications";
+
+      startReminders();
+
       if (import.meta.env.PROD && "serviceWorker" in navigator) {
         window.addEventListener("load", () => {
           navigator.serviceWorker.register(`${academyUrl()}service-worker.js`).catch(() => {});

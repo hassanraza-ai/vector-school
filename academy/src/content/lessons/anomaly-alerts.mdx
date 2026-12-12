@@ -1,0 +1,69 @@
+---
+title: "Turn anomaly scores into a review queue"
+summary: "Choose an alert policy under a capacity limit and test whether the same cases recur after refitting."
+module: ml-model-choices
+order: 5
+level: L2
+priorLessons: [pca-projection, evaluate-clusters]
+objectives:
+  - "Apply a score convention and tie rule, then measure overlap and plan a check on unflagged cases."
+prerequisites: []
+concepts: [monitoring, baseline, sample]
+estimatedMinutes: 20
+sources:
+  - id: scikit-learn-outliers
+    use: "Distinguishes finding outliers in a sample from scoring new observations against a reference."
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { extensionBank } from "../../lib/extension-questions";
+
+## Quick check
+
+<details>
+  <summary>Does an unusual reading prove a fault?</summary>
+  <p>No. A rare operating mode can be legitimate.</p>
+</details>
+
+<details>
+  <summary>Why keep a reference period?</summary>
+  <p>It defines the conditions used to judge later observations.</p>
+</details>
+
+## Why this matters
+
+A new shift produces high vibration readings. A detector can highlight unfamiliar conditions, but a technician still has to decide whether they represent damage, changed equipment or a different production mode.
+
+Outlier detection looks for unusual members of a sample that may contain anomalies. Novelty detection fits a reference intended to describe normal behavior and scores new cases. Check which end of the score indicates unusual behavior. Here larger means more unusual.
+
+Fix a workload limit and a tie rule before reading outcomes. Refit on another suitable reference period and compare the selected IDs on the same evaluation set. Stability alone cannot confirm that a single alert represents a real fault. <SourceCitation id="scikit-learn-outliers" label="scikit-learn on outlier and novelty detection" />
+
+## Resolve a tie at capacity
+
+A, B, C and D score 9, 8, 8 and 2. Two reviews are available. Break ties by earlier arrival, with B before C. The queue is A and B. A cutoff of 8 inclusive alone would produce three reviews.
+
+A second fit selects A and C. The intersection contains A and the union contains A, B and C. Jaccard overlap is one third. Inspect whether B and C sit near a fragile boundary. Randomly audit some unflagged cases to learn what the queue misses.
+
+### Reverse score direction
+
+A replacement detector reports smaller values for more unusual cases. A, B, C and D now score 3, 1, 4 and 2. Who gets two reviews?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>B and D have the two smallest values. Reusing the old descending sort would prioritize the opposite end.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="anomaly-alerts"
+  concept="Turn anomaly scores into a review queue"
+  practiceTitle="Compare two queues"
+  predictionPrompt="What would happen if the review list included every tie?"
+  reflectionPrompt="Why might a stable queue still waste technician time?"
+  {...extensionBank["anomaly-alerts"]}
+>
+  <p>With capacity three, descending scores for A through E are 10, 9, 7, 7 and 2. D arrived before C. A second fit selects A, C and D. Write both queues, their overlap and a plan to investigate missed faults without labeling every case.</p>
+</LessonPractice>

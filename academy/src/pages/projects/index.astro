@@ -4,7 +4,7 @@ import Layout from "../../components/Layout.astro";
 import { academyUrl } from "../../lib/routes";
 const { paths, projects } = await loadCurriculum();
 ---
-<Layout title="Project previews" description="Build and evaluate a practical project in either learning path.">
+<Layout title="Project previews" description="Build and evaluate a practical project in each learning path.">
   <header class="intro">
     <h1>Project previews</h1>
     <p class="lead">Use a real decision, starter materials, and a rubric to turn your learning into evidence.</p>
@@ -22,7 +22,7 @@ const { paths, projects } = await loadCurriculum();
     )}
   </div>
   <section aria-labelledby="expansion-projects">
-    <h2 id="expansion-projects">Try an upcoming path</h2>
+    <h2 id="expansion-projects">Download a project starter</h2>
     <div class="path-grid">
       <article class="card">
         <h3>Bus reliability study</h3>

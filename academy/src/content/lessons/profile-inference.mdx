@@ -1,0 +1,79 @@
+---
+title: Profile matched inference workloads
+summary: A fast batch average can conceal slow single-image decisions and substantial conversion costs.
+module: deep-evaluation
+order: 1
+level: L3
+priorLessons: [test-causal-masks]
+objectives:
+  - Compare CPU runtime and memory using matched inputs and measurement boundaries.
+prerequisites: []
+concepts: [profiling, latency]
+estimatedMinutes: 25
+sources:
+  - id: full-stack-deep-learning
+    use: Full Stack Deep Learning on operational constraints.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { deepBank } from "../../lib/deep-questions";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>What is the median of 4, 9 and 5 milliseconds?</summary>
+  <p>Five milliseconds after sorting.</p>
+</details>
+
+<details>
+  <summary>How many bytes do ten float64 weights occupy?</summary>
+  <p>Eighty bytes for the values alone.</p>
+</details>
+
+## Why this matters
+
+A fast batch average can conceal slow single-image decisions and substantial conversion costs.
+
+## State what the clock includes
+
+Operational constraints belong in model selection. <SourceCitation id="full-stack-deep-learning" label="Full Stack Deep Learning on operational constraints" />
+
+Run the starter benchmark on macOS or Linux. Both methods label the same 32 validation images. Model inference includes integer conversion and normalization. Input generation and accuracy scoring are excluded.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 benchmark_stripes.py --epochs 10 --repeats 7 > short.json
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 benchmark_stripes.py --epochs 60 --repeats 7 > long.json
+```
+
+Record CPU, software versions, threads, epoch count and validation counts. Each operation has one warm-up and seven timed repetitions. Compare training times separately from inference. For example, a median of 8 ms for 32 images means 4,000 images per second at that batch rate. Dividing by 32 gives an amortized 0.25 ms per image. A single request may still pay the whole setup cost.
+
+Peak traced allocations come from a separate run and can miss native memory and existing parameters. The dense model stores 64 × 16 + 16 + 16 × 2 + 2 = 1,074 float64 values, or 8,592 bytes. Report storage separately. For a GPU extension, synchronize device work before and after timing, report transfer boundaries and compare equal precision and batch sizes.
+
+### Try a variation
+
+A batch median drops from 8 to 7.8 ms while both ranges span 7–10 ms. What is defensible?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Report both medians and ranges. Repeat under controlled load before claiming a reliable speed gain.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="profile-inference"
+  concept="Profile matched inference workloads"
+  practiceTitle="State what the clock includes"
+  predictionPrompt="Would doubling the batch improve throughput if elapsed time rose by half?"
+  reflectionPrompt="Which costs would disappear if inputs were preconverted for just one model?"
+  {...deepBank["profile-inference"]}
+>
+  <p>Compare 32 images in 8 ms with 64 in 12 ms. State the remaining test for an interactive application.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>Throughput rises from 4,000 to about 5,333 images per second. Measure one-image calls directly to estimate interactive latency.</p>
+  </details>
+</LessonPractice>

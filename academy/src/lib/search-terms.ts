@@ -14,11 +14,18 @@ export function pagefindQuery(term: string) {
 }
 
 export function blendSearchResults<T extends { id: string }>(lists: T[][], limit: number) {
+  // Keep the literal query prominent when the index grows. A lesson matching
+  // several equivalent terms is stronger evidence than a passing mention.
+  const [literal, ...alternatives] = lists;
+  if (!literal) return [];
+  const synonymIds = alternatives.map(results => new Set(results.map(item => item.id)));
+  const support = (item: T) => synonymIds.filter(ids => ids.has(item.id)).length;
+  const ranked = [literal.toSorted((a, b) => support(b) - support(a)), ...alternatives];
   const seen = new Set<string>();
   const blended: T[] = [];
   const depth = Math.max(0, ...lists.map(items => items.length));
   for (let index = 0; index < depth && blended.length < limit; index++) {
-    for (const list of lists) {
+    for (const list of ranked) {
       const item = list[index];
       if (!item || seen.has(item.id)) continue;
       seen.add(item.id);

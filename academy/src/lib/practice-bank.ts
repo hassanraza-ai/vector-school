@@ -1,3 +1,6 @@
+import { analyticsBank } from "./analytics-questions.ts";
+import { deepBank } from "./deep-questions.ts";
+import { extensionBank } from "./extension-questions.ts";
 import { attentionEvidence, aiSystems, classifierEvidence, convolutionEvidence, embeddingEvidence, networkEvidence, samplingGaps } from "./foundations-questions";
 import * as gradient from "./gradient-questions";
 import { monitoringEvidence, serviceCapstoneEvidence, serviceEvidence } from "./ml-deployment-questions";
@@ -13,6 +16,9 @@ type LessonQuestionBank = {
 };
 
 export const practiceBank: Record<string, LessonQuestionBank> = {
+  ...analyticsBank,
+  ...deepBank,
+  ...extensionBank,
   "what-counts-as-ai": aiSystems,
   "sampling-gaps": samplingGaps,
   "classifier-generalization": classifierEvidence,

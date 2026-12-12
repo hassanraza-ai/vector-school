@@ -1,5 +1,6 @@
 ---
 import Layout from "../components/Layout.astro";
+import { experiments } from "../lib/preview-experiments";
 import { loadCurriculum, lessonsInPath } from "../lib/curriculum";
 import { objectiveEvidence } from "../lib/objective-evidence";
 import { academyUrl } from "../lib/routes";
@@ -18,7 +19,7 @@ const entries = paths.sort((a, b) => a.data.order - b.data.order).map(path => ({
 <Layout title="Interactive labs" description="Find a short AI experiment with 2D and 3D views and a shared application check.">
   <header class="intro">
     <h1>Interactive labs</h1>
-    <p class="lead">Predict a result, change one setting, and explain what the numbers show. The launch labs start in 2D and offer an optional 3D view.</p>
+    <p class="lead">Predict a result, change one setting, and explain what the numbers show. All labs start in 2D and offer an optional 3D view.</p>
   </header>
   <article class="lesson">
     {entries.map(({ path, labs }) => (
@@ -40,7 +41,7 @@ const entries = paths.sort((a, b) => a.data.order - b.data.order).map(path => ({
       <ul>
         <li>
           <h3><a href={academyUrl("tensor-explorer")}>Tensor Explorer</a></h3>
-          <p>Read a pixel and a slice from a batch of grayscale images using labeled tables.</p>
+          <p>Read a pixel and a slice from a batch of grayscale images using labeled tables or stacked grids.</p>
         </li>
         <li>
           <h3><a href={academyUrl("backpropagation")}>Trace one backpropagation step</a></h3>
@@ -50,6 +51,12 @@ const entries = paths.sort((a, b) => a.data.order - b.data.order).map(path => ({
           <h3><a href={academyUrl("decision-boundary-practice")}>Separate points with a new feature</a></h3>
           <p>Keep the decision boundary fixed, add a product feature, and compare each point’s distance from the plane.</p>
         </li>
+        {Object.entries(experiments).map(([slug, lab]) => (
+          <li>
+            <h3><a href={academyUrl(slug)}>{lab.title}</a></h3>
+            <p>{lab.goal}</p>
+          </li>
+        ))}
       </ul>
     </section>
   </article>

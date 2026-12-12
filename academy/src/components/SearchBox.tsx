@@ -41,7 +41,7 @@ export default function SearchBox() {
     try {
       const index = await loadIndex();
       const matches = await Promise.all(alternatives.map(term => index.search(pagefindQuery(term))));
-      const first = await Promise.all(blendSearchResults(matches.map(match => match.results.slice(0, 12)), 12).map(result => result.data()));
+      const first = await Promise.all(blendSearchResults(matches.map(match => match.results), 12).map(result => result.data()));
       const linked = first.filter(result => {
         const address = new URL(result.url, window.location.origin);
         return address.origin === window.location.origin && address.pathname.startsWith(academyUrl());

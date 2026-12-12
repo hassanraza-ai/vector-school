@@ -1,3 +1,6 @@
+import { analyticsEvidence } from "./analytics-questions.ts";
+import { deepEvidence } from "./deep-questions.ts";
+import { extensionEvidence } from "./extension-questions.ts";
 type ProjectEvidence = { project: string; criterion: string };
 
 export type ObjectiveEvidence = {
@@ -24,6 +27,9 @@ function service(criterion: string): ProjectEvidence {
 }
 
 export const objectiveEvidence: Record<string, ObjectiveEvidence[]> = {
+  ...analyticsEvidence,
+  ...deepEvidence,
+  ...extensionEvidence,
   "what-counts-as-ai": evidence("classify-a-system", "ai-systems", "A classification with one sentence of evidence.",
     "Name what the system does and identify whether its decision rule was fitted from data.", audit("scope")),
   "sampling-gaps": evidence("identify-missing-cases", "sampling-gap", "A short note on who the collection method misses.",

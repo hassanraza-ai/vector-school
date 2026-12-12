@@ -2,7 +2,7 @@
 import Layout from "../components/Layout.astro";
 import { academyUrl } from "../lib/routes";
 ---
-<Layout title="Study reminders" description="Download optional reminders for your calendar.">
+<Layout title="Study reminders" description="Choose browser notifications or a calendar download.">
   <nav class="crumbs" aria-label="Breadcrumb">
     <a href={academyUrl("progress")}>My progress</a>
     <span aria-current="page">Study reminders</span>
@@ -12,8 +12,9 @@ import { academyUrl } from "../lib/routes";
     <p class="lead">Choose when to revisit spaced review or check your weekly progress.</p>
   </header>
   <section class="lesson" aria-label="Calendar reminders">
-    <p>Download a calendar file and import it into your calendar. Times follow your calendar’s local time. Use your calendar to allow notifications or remove recurring events. If you change the schedule, remove the old events before importing the new file.</p>
-    <p>The weekly reminder opens My progress, where you can see your study summary. Automatic reminder and summary delivery are unavailable.</p>
+    <h2>Browser notifications</h2>
+    <p>Choose a schedule below, then enable notifications and allow site permission when asked. The daily reminder opens Spaced review. The weekly summary shows attempt and lesson counts for the last seven days and may appear on your lock screen.</p>
+    <p>Keep an academy page open at the selected local time. A sleeping device, paused tab or skipped clock time can prevent delivery. Use the calendar file for reminders when the site is closed. Calendar and browser reminders work independently.</p>
     <form id="calendar-reminders" data-review-url={academyUrl("review")} data-progress-url={academyUrl("progress")}>
       <fieldset>
         <legend>Spaced review</legend>
@@ -41,10 +42,18 @@ import { academyUrl } from "../lib/routes";
           <input id="check-in-time" type="time" name="weekly-time" value="18:00" required disabled />
         </div>
       </fieldset>
+      <div class="button-row">
+        <button type="button" id="enable-notifications" disabled>Enable browser notifications</button>
+        <button type="button" id="disable-notifications" hidden>Turn off browser notifications</button>
+      </div>
+      <p id="notification-state" role="status"></p>
+      <h2>Calendar download</h2>
+      <p>Download a calendar file and import it into your calendar. Times follow your calendar’s local time. Use your calendar to allow notifications or remove recurring events. If you change the schedule, remove the old events before importing the new file.</p>
+      <p>The weekly calendar event links to My progress. It contains no study counts.</p>
       <div class="button-row"><button type="submit" disabled>Download calendar file (.ics)</button></div>
-      <p role="status"></p>
+      <p id="download-state" role="status"></p>
     </form>
-    <noscript><p>Enable JavaScript to create a calendar file in this browser.</p></noscript>
+    <noscript><p>Enable JavaScript to set reminders in this browser.</p></noscript>
   </section>
 </Layout>
 
@@ -69,6 +78,8 @@ import { academyUrl } from "../lib/routes";
 
 <script>
   import { downloadFile } from "../lib/download";
+  import { supported } from "../lib/reminder-notifications";
+  import { loadSchedule, reminderKey } from "../lib/study-reminders";
   import { reminderCalendar } from "../lib/reminder-calendar";
 
   const form = document.querySelector<HTMLFormElement>("#calendar-reminders");
@@ -78,7 +89,11 @@ import { academyUrl } from "../lib/routes";
   const weeklyTime = form?.querySelector<HTMLInputElement>('[name="weekly-time"]');
   const weeklyDay = form?.querySelector<HTMLSelectElement>('[name="weekly-day"]');
   const download = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
-  const status = form?.querySelector<HTMLElement>('[role="status"]');
+  const status = form?.querySelector<HTMLElement>("#download-state");
+  const enable = document.querySelector<HTMLButtonElement>("#enable-notifications")!;
+  const disable = document.querySelector<HTMLButtonElement>("#disable-notifications")!;
+  const state = document.querySelector<HTMLElement>("#notification-state")!;
+  const fallback = "Browser notifications are unavailable. Use the calendar download instead.";
   const { reviewUrl, progressUrl } = form?.dataset ?? {};
 
   if (form && review && reviewTime && weekly && weeklyTime && weeklyDay && download && status && reviewUrl && progressUrl) {
@@ -86,12 +101,70 @@ import { academyUrl } from "../lib/routes";
       reviewTime.disabled = !review.checked;
       weeklyDay.disabled = weeklyTime.disabled = !weekly.checked;
       download.disabled = !review.checked && !weekly.checked;
+      enable.disabled = download.disabled || !supported() || Notification.permission === "denied";
     };
     form.addEventListener("change", () => {
       updateControls();
       status.textContent = "";
     });
-    updateControls();
+    const showSchedule = () => {
+      const saved = loadSchedule();
+      disable.hidden = !saved;
+      enable.textContent = saved ? "Save notification schedule" : "Enable browser notifications";
+      if (saved) {
+        review.checked = Boolean(saved.review);
+        weekly.checked = Boolean(saved.weekly);
+        if (saved.review) reviewTime.value = saved.review;
+        if (saved.weekly) {
+          weeklyTime.value = saved.weekly;
+          weeklyDay.selectedIndex = saved.weekday!;
+        }
+      }
+      state.textContent = !supported() ? fallback :
+        Notification.permission === "denied" ? "Notifications blocked. Change site permissions in your browser or use the calendar download." :
+        saved && Notification.permission === "granted" ? "Browser notifications are on. Save any changes to apply them." :
+        "Browser notifications are off.";
+      updateControls();
+    };
+    showSchedule();
+    window.addEventListener("storage", event => {
+      if (event.key === reminderKey || event.key === null) showSchedule();
+    });
+    window.addEventListener("academy-reminder-error", () => { state.textContent = fallback; });
+    enable.addEventListener("click", async () => {
+      if (!form.reportValidity() || (!review.checked && !weekly.checked)) return;
+      const schedule = {
+        review: review.checked ? reviewTime.value : undefined,
+        weekly: weekly.checked ? weeklyTime.value : undefined,
+        weekday: weekly.checked ? weeklyDay.selectedIndex : undefined,
+      };
+      enable.disabled = true;
+      try {
+        const permission = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
+        if (permission !== "granted") {
+          showSchedule();
+          if (permission === "default") state.textContent = "Permission was not granted. Use the calendar download or try again.";
+          return;
+        }
+        localStorage.setItem(reminderKey, JSON.stringify({ ...schedule, sent: loadSchedule()?.sent }));
+        showSchedule();
+        window.dispatchEvent(new Event(reminderKey));
+      } catch {
+        state.textContent = fallback;
+      } finally {
+        updateControls();
+      }
+    });
+    disable.addEventListener("click", () => {
+      try {
+        localStorage.removeItem(reminderKey);
+        showSchedule();
+        window.dispatchEvent(new Event(reminderKey));
+        state.textContent = "Browser notifications are off. Site permission is managed in browser settings. Remove imported events in your calendar.";
+      } catch {
+        state.textContent = "Could not clear this schedule. Block notifications in browser settings.";
+      }
+    });
 
     form.addEventListener("submit", event => {
       event.preventDefault();

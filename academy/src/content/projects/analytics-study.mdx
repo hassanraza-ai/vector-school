@@ -1,0 +1,71 @@
+---
+title: Investigate bus reliability
+path: data-science
+summary: Give a transit team one investigation priority, a reproducible analysis and a plan for testing a schedule change.
+hours: [25, 35]
+starter: analytics-study.zip
+rubric:
+  - id: audit
+    criterion: Data audit
+    emerging: A row is described.
+    developing: Scheduled and observed totals are reported.
+    proficient: A clean run reproduces eight group ledgers, tests the cleaning rule and reconciles the alternate SQL join by ID.
+    exemplary: Injected duplicate, malformed and missing readings trigger documented checks without silently changing the schedule.
+  - id: comparison
+    criterion: Comparable evidence
+    emerging: A rate is displayed.
+    developing: Both weeks appear with a threshold.
+    proficient: A labeled chart pairs like groups, shows counts and denominators and includes an equivalent text summary.
+    exemplary: A pooled comparison demonstrates how changing group weights affects interpretation.
+  - id: uncertainty
+    criterion: Sensitivity to missing readings
+    emerging: Missing times are acknowledged.
+    developing: One group has a range.
+    proficient: Four scheduled-share change ranges identify the tie condition and the eight-minute rerun explains a possible change in priority.
+    exemplary: A recovered-reading scenario recalculates bounds and distinguishes fixed-schedule uncertainty from future sampling variation.
+  - id: prediction
+    criterion: Reserved-day evaluation
+    emerging: A forecast is given.
+    developing: Two historical rules are specified.
+    proficient: Both frozen rules are scored on the same later outcomes with a hand calculation, coverage and fallback documented.
+    exemplary: Both missing outcomes are varied to test whether the score ordering could reverse.
+  - id: decision
+    criterion: Investigation and evaluation plan
+    emerging: A route is named.
+    developing: A group and supporting number are given.
+    proficient: The memo assigns one investigation, specifies evidence that could change it and proposes a concurrent schedule comparison with a confounder.
+    exemplary: A concrete stop condition and passenger outcome guard against a misleading timetable gain.
+---
+
+## Choose one investigation
+
+Dispatch has time to examine one route and period. Prioritize the largest increase in the late share of scheduled trips from baseline to current week. A delay of five minutes or more qualifies. If a tie is possible, name one group with a confirmed increase and explain how to resolve the tie. All records are fictional.
+
+## Reproduce the counts
+
+Extract the starter ZIP. From that folder use Python 3.13 for the standard-library scripts. Open `bus-reliability.ipynb` in Jupyter with a Python kernel. Extend it with your calculations and restart the kernel before running all cells. Preserve the original CSV files.
+
+```sh
+python summarize_arrivals.py arrivals.csv
+python summarize_arrivals.py arrivals.csv --late-minutes 8
+```
+
+1. Check the 32 scheduled IDs, keep a log of cleaning decisions and produce a ledger by week, route and period. Test blank, invalid and boundary times. In a separate exercise run `join-arrivals.sql` as directed in the README. Reconcile the two views and explain why those three example trips stay separate from the weekly totals.
+2. Chart observed rates with fractions, week labels, threshold, a common axis and a text equivalent. For each group separately bound the change in scheduled late share in percentage points. Repeat at eight minutes.
+3. For example, A morning currently has one confirmed late trip, two below threshold and one missing at five minutes. Its observed rate is 1/3. The scheduled share is between 1/4 and 2/4, up zero to 25 points from baseline. Check whether another group could tie your leader.
+
+## Evaluate forecasts separately
+
+Record a pooled historical forecast and a route-by-period forecast, including a fallback for unseen groups. Freeze them before inspecting the two later days. Run the comparison once the rules are written down.
+
+```sh
+python evaluate_arrivals.py arrivals.csv reserved-arrivals.csv
+```
+
+Report both Brier scores on the same 14 recorded outcomes out of 16 schedules. Show one squared error by hand. Identify the two missing outcomes and explain why two days cannot establish future performance.
+
+## Submit a reviewable study
+
+Submit a notebook with saved outputs, a labeled chart and text summary, a README with exact commands and environment versions, and a one-page memo. Lead with one investigation and the responsible team. State a finding that could change the choice and name a source for it. Give a separate plan to evaluate a timetable change with matched dates, an unchanged service, a rider outcome and a possible competing explanation.
+
+For an extension, assign both possible outcomes to each missing reserved trip in turn. Keep the forecasts frozen and check whether any of the four combinations reverses their score ordering.

@@ -1,0 +1,69 @@
+---
+title: "Test a feature by removing it"
+summary: "Compare encoded features against a simpler pipeline on identical development folds."
+module: ml-evaluation
+order: 7
+level: L2
+priorLessons: [build-a-pipeline, measure-score-uncertainty]
+objectives:
+  - "Design a fold-safe ablation and interpret a feature’s incremental value across groups."
+prerequisites: []
+concepts: [pipeline, cross-validation, data-leakage]
+estimatedMinutes: 20
+sources:
+  - id: scikit-learn-pipelines
+    use: "Explains evaluating fitted transformations together with estimators."
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { extensionBank } from "../../lib/extension-questions";
+
+## Quick check
+
+<details>
+  <summary>Which data should define a vocabulary of categories?</summary>
+  <p>Only the training portion of each fold.</p>
+</details>
+
+<details>
+  <summary>Why group by batch?</summary>
+  <p>A batch can share patterns that should stay on one side of a split.</p>
+</details>
+
+## Why this matters
+
+A machine site code improves accuracy. It may encode real differences in equipment or memorize a temporary collection pattern. Removing the code provides a narrower test of what the current pipeline gains.
+
+One-hot encoding gives each known category its own indicator. For east and west, east becomes (1, 0) and west (0, 1). With unknowns ignored and no category dropped, a new site becomes (0, 0). Decide whether to accept that fallback or route the case to review.
+
+An ablation removes a feature or feature group and refits. Drop all indicators for the site together. Keep rows, folds, metric, estimator settings and other features fixed. Fit any learned selection inside each training fold. <SourceCitation id="scikit-learn-pipelines" label="scikit-learn on pipelines" />
+
+## Compare matched folds
+
+The full pipeline scores 0.82, 0.74 and 0.77. Without site it scores 0.78, 0.75 and 0.77. Full minus reduced gives +0.04, −0.01 and 0. The mean gain is one percentage point. Inspect unseen-site counts in fold two before adding a permanent dependency.
+
+The result measures incremental predictive value given the remaining inputs. Another feature could encode the same information. A small change cannot establish that site has no relationship to the outcome.
+
+### Spot the confound
+
+A teammate removes site and changes the tree depth from 3 to 8. The score rises. What comparison is missing?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Refit the reduced pipeline at depth 3 on the same folds, or compare both feature sets at depth 8. The original contrast combines two changes.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="feature-ablation"
+  concept="Test a feature by removing it"
+  practiceTitle="Write a feature decision"
+  predictionPrompt="Can the mean stay unchanged while the worst fold improves?"
+  reflectionPrompt="What additional test could reveal that a second feature duplicates supplier information?"
+  {...extensionBank["feature-ablation"]}
+>
+  <p>Full scores are 0.81, 0.79 and 0.73. Removing supplier gives 0.78, 0.79 and 0.76. Calculate the paired differences and choose a pipeline under a minimum fold score of 0.75. Specify a test for a new supplier.</p>
+</LessonPractice>

@@ -7,7 +7,8 @@ const output = resolve("dist");
 const shellFiles = [
   "index.html", "404.html", "app.webmanifest", "icon.svg", "labs/index.html", "changelog/index.html",
   "review/index.html", "practice/index.html", "reminders/index.html", "tensor-explorer/index.html", "backpropagation/index.html",
-  "paths/index.html", "paths/ai-foundations/index.html", "paths/machine-learning-engineer/index.html",
+  "progress/index.html", "paths/index.html", "path-finder/index.html", "glossary/index.html", "sources/index.html",
+  "pca-playground/index.html", "bias-variance/index.html", "bayesian-updating/index.html", "clustering/index.html",
   "paths/previews/data-science-analytics/index.html", "paths/previews/deep-learning-engineer/index.html",
   "arrivals-missing-data/index.html", "route-reliability-chart/index.html", "readiness/index.html",
   "base-rate-practice/index.html", "regularization-practice/index.html", "decision-boundary-practice/index.html",
@@ -28,16 +29,17 @@ const bundledFiles = await readdir(resolve(output, "_astro"));
 const readingAssets = bundledFiles
   .filter(file => /\.(css|js|woff2)$/.test(file) && !file.startsWith("LabScenes.") && !isAccountAuthAsset(file))
   .map(file => `_astro/${file}`);
-const lessonRoutes = (await readdir(resolve(output, "lessons"), { withFileTypes: true }))
-  .filter(entry => entry.isDirectory())
-  .map(entry => `lessons/${entry.name}/index.html`);
-const projectRoutes = (await readdir(resolve(output, "projects"), { withFileTypes: true }))
-  .filter(entry => entry.isDirectory())
-  .map(entry => `projects/${entry.name}/index.html`);
+async function sectionRoutes(section) {
+  const entries = await readdir(resolve(output, section), { withFileTypes: true });
+  return entries.filter(entry => entry.isDirectory() && entry.name !== "previews")
+    .map(entry => `${section}/${entry.name}/index.html`);
+}
+const [lessonRoutes, projectRoutes, pathRoutes, moduleRoutes, placementRoutes] =
+  await Promise.all(["lessons", "projects", "paths", "modules", "placement"].map(sectionRoutes));
 const starterFiles = (await readdir(resolve(output, "starters"), { recursive: true, withFileTypes: true }))
   .filter(entry => entry.isFile() && /\.(csv|ipynb|md|py|txt|zip)$/.test(entry.name))
   .map(entry => relative(output, resolve(entry.parentPath, entry.name)).split(sep).join("/"));
-const files = [...shellFiles, ...readingAssets, ...lessonRoutes, "projects/index.html", ...projectRoutes, ...starterFiles].sort();
+const files = [...shellFiles, ...readingAssets, ...pathRoutes, ...moduleRoutes, ...placementRoutes, ...lessonRoutes, "projects/index.html", ...projectRoutes, ...starterFiles].sort();
 const version = createHash("sha256");
 
 for (const file of files) {

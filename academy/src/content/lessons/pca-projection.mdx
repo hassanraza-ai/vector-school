@@ -1,0 +1,69 @@
+---
+title: "Trace what PCA leaves behind"
+summary: "Project centered measurements onto one axis and measure the information lost."
+module: ml-model-choices
+order: 4
+level: L2
+priorLessons: [evaluate-clusters]
+objectives:
+  - "Compute a one-component projection and reconstruction error and identify a signal the projection discards."
+prerequisites: []
+concepts: [projection, euclidean-distance, training]
+estimatedMinutes: 20
+sources:
+  - id: scikit-learn-pca
+    use: "Describes centered linear projection onto high-variance directions."
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { extensionBank } from "../../lib/extension-questions";
+
+## Quick check
+
+<details>
+  <summary>What is the centered value of 9 when the training mean is 6?</summary>
+  <p>Subtract the mean to get 3.</p>
+</details>
+
+<details>
+  <summary>What is the squared length of (3, 4)?</summary>
+  <p>Add the squares to get 25.</p>
+</details>
+
+## Why this matters
+
+Two sensors usually rise together. A single number can summarize that shared movement. A fault that pushes them in opposite directions may disappear from the summary.
+
+Principal component analysis (PCA) finds perpendicular directions of high variance in centered training data. Choose units deliberately. Centering alone does not equalize feature scales. Fit any scaling, mean and directions on training rows, then reuse them on new rows.
+
+To project, multiply each centered coordinate by its matching unit-axis weight and add. To reconstruct from one component, multiply that score by the axis and restore the mean. Compare this point with the original. <SourceCitation id="scikit-learn-pca" label="scikit-learn on principal component analysis" />
+
+## Compress two channels
+
+Suppose the training mean is (10, 20) and the first fitted unit axis is (0.6, 0.8). For (13, 24), the centered pair is (3, 4). The score is 1.8 + 3.2 = 5. Multiplying 5 by the axis recovers (3, 4), so reconstruction is exact.
+
+For (14, 17), the centered pair is (4, −3). Its score is 2.4 − 2.4 = 0. Reconstruction gives the mean. Squared error is 16 + 9 = 25. The compressed score cannot distinguish this deviation from an ordinary mean reading.
+
+### Reverse the axis
+
+Replace the axis with (−0.6, −0.8). What happens to the first reading’s score and reconstruction?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>The score becomes −5. Both signs reverse in the reconstruction, so the recovered point stays (13, 24).</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="pca-projection"
+  concept="Trace what PCA leaves behind"
+  practiceTitle="Check a hidden fault"
+  predictionPrompt="Could two distinct readings land on the same projected coordinate?"
+  reflectionPrompt="Which downstream decision might depend on the discarded direction?"
+  {...extensionBank["pca-projection"]}
+>
+  <p>Project (17, 21) and (13, 24) using the original mean and axis. Compare their scores, reconstructed points and squared errors. Propose a validation check before clustering on this component alone.</p>
+</LessonPractice>

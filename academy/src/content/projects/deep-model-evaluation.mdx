@@ -1,0 +1,56 @@
+---
+title: Evaluate a deep model against a stripe detector
+path: deep-learning
+summary: Decide whether a trained image classifier earns its extra cost on synthetic inspection batches.
+hours: [35, 45]
+starter: deep-model-evaluation.zip
+rubric:
+  - id: split
+    criterion: Split integrity
+    emerging: Reports a score without naming the split.
+    developing: Lists the splits but leaves the choice of settings unclear.
+    proficient: Keeps batches intact, selects on validation and evaluates a frozen choice once on reserved cases.
+    exemplary: Adds automated overlap checks and distinguishes reproduction from an independent trial.
+  - id: reproduce
+    criterion: Reproducible training
+    emerging: Names an architecture without a runnable entry point.
+    developing: Runs training but omits settings or the environment.
+    proficient: Provides commands, versions, CPU, seed, architecture, optimizer and paired validation curves with a logit check.
+    exemplary: Repeats the run in a clean environment and checks sensitivity to initialization.
+  - id: comparison
+    criterion: Matched comparison
+    emerging: Reports only a model percentage.
+    developing: Includes the detector but omits slice counts or inspected examples.
+    proficient: Compares both methods on identical IDs overall and by contrast, with denominators and inspected failures or evidence of none.
+    exemplary: Reconciles paired wins, regressions and shared failures with totals and shows pixel evidence.
+  - id: cost
+    criterion: Experiment cost
+    emerging: Calls a method fast without a measurement.
+    developing: Records one time without workload or memory boundaries.
+    proficient: Compares two training budgets and validation counts, then reports matched inference ranges, traced peaks and parameter storage.
+    exemplary: Repeats at the intended request size and explains variability and unmeasured memory.
+  - id: limits
+    criterion: Decision and limits
+    emerging: Declares a winner without conditions.
+    developing: Names a limitation without tying it to the decision.
+    proficient: Weighs errors and cost, limits claims to the sampled batches and proposes a test that could reverse the decision.
+    exemplary: Defines a decision threshold and a new independent batch collection protocol before testing.
+---
+
+## Should the station change its detector?
+
+The fixed rule compares horizontal and vertical pixel differences. The candidate learns stripe orientation from synthetic 8 × 8 images. Submit a reproducible comparison to the inspection team. Keeping the rule is a valid conclusion.
+
+## Build the evidence
+
+1. Extract the MIT-licensed starter. Record Python 3.13, dependency versions, CPU and thread settings. Install with `python -m pip install -r requirements.txt`. Inspect the generator and document which batch IDs belong to each split.
+2. Reproduce the forward pass on a fixed input. Save commands and outputs for two learning rates and a controlled L2 comparison. Graph training and validation cross-entropy against epoch. Explain your selection rule. Keep any convolutional extension separate.
+3. Run the two benchmark commands in the starter README. Compare 10 and 60 epochs, then compare detector and model inference on the same 32 validation inputs. Record warm-up, repetitions, units, time ranges, traced allocations and parameter bytes.
+4. Save a dated configuration before evaluating the reserved batches. For example, if you chose the default run, use `python train_stripes.py --epochs 60 --seed 42 --rate 0.3 --l2 0 --held-out`. Generate the matching records with `python stripe_inspection.py --split held-out --output held-out.json`. The README includes a worked result, so disclose any prior exposure.
+5. Reconstruct a missed image for each method as eight rows of pixels. Include its ID, batch, expected orientation and both predictions. If a method made no mistakes, substantiate that with counts. Report the totals and each contrast slice.
+
+## Hand over a model card
+
+Include the intended use, data provenance, training command, split manifest, curves, results table, benchmark reports and inspected errors. Describe what one low-contrast batch leaves unknown. Say whether to retain the detector or test the model further and specify what new evidence would change that choice.
+
+Give a peer a clean copy with relative paths and no local environment files. Ask them to reproduce the counts and explain any timing differences. Treat subsequent changes informed by the reserved cases as exploratory until tested on new batches.

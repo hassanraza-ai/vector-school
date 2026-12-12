@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import AccountSync from "./AccountSync";
+import { baselineKey } from "../lib/account-sync";
 import { academyUrl } from "../lib/routes";
 import type { createAccountAuth } from "../lib/account-auth-client";
 
@@ -6,13 +8,15 @@ type AuthConfig = { origin: string; publishableKey: string };
 
 export default function AccountSignIn() {
   const auth = useRef<ReturnType<typeof createAccountAuth>>(null);
-  const [signedIn, setSignedIn] = useState(false);
+  const [user, setUser] = useState("");
+  const signedIn = Boolean(user);
+  const config = import.meta.env.ACADEMY_ACCOUNT_AUTH as AuthConfig | null;
   const [ready, setReady] = useState(false);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("Checking account session…");
 
   useEffect(() => {
-    const config = import.meta.env.ACADEMY_ACCOUNT_AUTH as AuthConfig | null;
+    let lastUser = "";
     if (!config) return;
 
     let mounted = true;
@@ -36,7 +40,12 @@ export default function AccountSignIn() {
       if (!mounted) return;
       const { data: { subscription } } = client.onAuthStateChange((event, session) => {
         if (!mounted) return;
-        setSignedIn(Boolean(session));
+        const id = session?.user.id ?? "";
+        if (lastUser && lastUser !== id) {
+          try { localStorage.removeItem(baselineKey(origin, lastUser)); } catch { /* storage unavailable */ }
+        }
+        lastUser = id;
+        setUser(id);
         setReady(true);
         if (event === "INITIAL_SESSION" && failed) {
           setMessage("GitHub sign-in could not finish. Try again in this browser.");
@@ -91,6 +100,8 @@ export default function AccountSignIn() {
       <button type="button" disabled={!ready || pending} onClick={changeSession}>
         {signedIn ? "Sign out of this browser" : "Sign in with GitHub"}
       </button>
+      {user && !pending && config && auth.current && import.meta.env.PUBLIC_ACADEMY_BACKUP_RETENTION?.trim() &&
+        <AccountSync key={user} identity={{ ...config, user, auth: auth.current }} />}
     </>
   );
 }

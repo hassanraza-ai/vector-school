@@ -6,6 +6,7 @@ export function getStaticPaths() {
   const previews = [
     {
       id: "data-science-analytics",
+      path: "data-science",
       title: "Data Science & Analytics",
       summary: "Use data to compare real choices, explain uncertainty, and recommend what to do next.",
       work: "Analysts check where data came from, join records, compare groups, and explain which decision the evidence supports.",
@@ -39,6 +40,7 @@ export function getStaticPaths() {
     },
     {
       id: "deep-learning-engineer",
+      path: "deep-learning",
       title: "Deep Learning Engineer",
       summary: "Build neural networks, trace how they learn, and measure when a trained model helps.",
       work: "Deep learning engineers turn data into tensors, train and debug networks, and measure accuracy, resource use, and failure cases before choosing a model.",
@@ -83,7 +85,7 @@ const { preview } = Astro.props;
   <header class="intro">
     <h1>{preview.title}</h1>
     <p class="lead">{preview.summary}</p>
-    <p>This path is in development. The practice and capstone starter below are available now.</p>
+    <p><a href={academyUrl(`paths/${preview.path}`)}>Open the path, lessons, and capstone</a></p>
   </header>
   <article class="lesson">
     <h2>What practitioners do</h2>

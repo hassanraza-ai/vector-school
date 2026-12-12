@@ -29,11 +29,13 @@ export async function getStaticPaths() {
 const { path: { id, data }, modules, projects } = Astro.props;
 const lessons = modules.flatMap(module => module.lessons);
 const minutes = lessons.reduce((total, lesson) => total + lesson.data.estimatedMinutes, 0);
-const extensionPractice = id === "ai-foundations"
-  ? { path: "base-rate-practice", label: "Interpret alerts when cases are rare" }
-  : id === "machine-learning-engineer"
-    ? { path: "regularization-practice", label: "Choose a regularization setting" }
-    : undefined;
+const practiceByPath: Record<string, { path: string; label: string }> = {
+  "ai-foundations": { path: "base-rate-practice", label: "Interpret alerts when cases are rare" },
+  "machine-learning-engineer": { path: "regularization-practice", label: "Choose a regularization setting" },
+  "data-science": { path: "paths/previews/data-science-analytics", label: "Explore the analyst role and bus reliability exercises" },
+  "deep-learning": { path: "paths/previews/deep-learning-engineer", label: "Explore deep learning work and network exercises" },
+};
+const extensionPractice = practiceByPath[id];
 ---
 <Layout title={data.title} description={data.summary}>
   <nav class="crumbs" aria-label="Breadcrumb"><a href={academyUrl("paths")}>Learning paths</a><span aria-current="page">{data.title}</span></nav>
@@ -56,7 +58,7 @@ const extensionPractice = id === "ai-foundations"
         <ul>{data.prerequisites.map(prerequisite => <li>{prerequisite}</li>)}</ul>
       ) : <p>Start here with no coding or AI background.</p>}
       {id === "ai-foundations" && <p>If you want to continue into Machine Learning Engineer, the readiness exercises show how to run a first Python script and compare samples.</p>}
-      <p><a href={academyUrl("readiness")}>{id === "machine-learning-engineer" ? "Check and refresh your Python and statistics" : "Prepare for Machine Learning Engineer with Python and statistics"}</a></p>
+      <p><a href={academyUrl("readiness")}>{id === "ai-foundations" ? "Prepare for Machine Learning Engineer with Python and statistics" : "Check and refresh your Python and statistics"}</a></p>
       <h2>What you’ll build</h2>
       <p>{data.capstone}</p>
       <ul>{data.evidence.map(item => <li>{item}</li>)}</ul>

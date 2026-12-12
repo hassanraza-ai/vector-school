@@ -1,0 +1,83 @@
+---
+title: Count scheduled arrivals
+summary: Check the unit of analysis before summarizing a timetable.
+module: analytics-records
+order: 1
+level: L2
+priorLessons: []
+objectives:
+  - Reconcile scheduled and recorded counts for each route, period and week.
+prerequisites: []
+concepts: [data-provenance, sample]
+estimatedMinutes: 20
+sources:
+  - id: pandas-tabular-data
+    use: Pandas guide to tabular data.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { analyticsBank } from "../../lib/analytics-questions";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>What does a CSV header give you?</summary>
+  <p>Column names. Read the data description to learn what each row represents.</p>
+</details>
+
+<details>
+  <summary>How many records are blank if 12 of 15 have a reading?</summary>
+  <p>Three. Keep all 15 in the inventory.</p>
+</details>
+
+## Why this matters
+
+The transit team can investigate one route and time period. If a broken clock stops sending readings, its route could look unusually reliable. Begin with the published schedule so every expected event has a place in the report.
+
+## Build an inventory in Python
+
+<a href={`${academyUrl()}starters/analytics-study.zip`} download>Download the bus reliability starter</a>. Extract it and keep the original files unchanged. Run this code from the extracted folder in Python 3.13. Leave the reserved days aside until you have written your forecast rule.
+
+```python
+import csv
+from collections import Counter
+
+with open("arrivals.csv", newline="") as source:
+    rows = list(csv.DictReader(source))
+assert len(rows) == len(set(r["arrival_id"] for r in rows))
+assert all(r["arrival_id"].strip() for r in rows)
+def group(r):
+    return r["week"], r["route"], r["period"]
+
+scheduled = Counter(group(r) for r in rows)
+observed = Counter(group(r) for r in rows if r["recorded"].strip())
+for key, n in sorted(scheduled.items()):
+    print(key, n, observed[key], n - observed[key])
+```
+
+Each ID represents one planned arrival at the selected stop. The same clock time appears across weeks. Grouping by time alone would merge distinct trips. Here 32 unique IDs give eight groups of four. Current A morning has four scheduled, three recorded and one missing. If you have pandas installed, compare the two counts with `pd.read_csv("arrivals.csv").groupby(["week", "route", "period"])["recorded"].agg(["size", "count"])` after importing pandas as pd. Size counts rows and count skips missing values. <SourceCitation id="pandas-tabular-data" label="Pandas guide to tabular data" />
+
+### Trace a missing reading
+
+Inspect IDs b09 through b12. How many times can you actually measure a delay? Which file would reveal a missing schedule row?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Only b11 and b12 have recorded times. Compare IDs against an independent timetable export because a unique ID check cannot detect an omitted trip.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="audit-arrivals"
+  concept="Count scheduled arrivals"
+  practiceTitle="A count ledger for eight groups"
+  predictionPrompt="What would change if you counted nonblank recorded times as scheduled trips?"
+  reflectionPrompt="Which group has the weakest coverage and how does that constrain your report?"
+  {...analyticsBank["audit-arrivals"]}
+>
+  <p>Show the row key and verify that observed plus missing equals scheduled in every group.</p>
+</LessonPractice>

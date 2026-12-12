@@ -1,4 +1,5 @@
 ---
+import PreviewViewport from "../components/PreviewViewport";
 import Layout from "../components/Layout.astro";
 import { backpropStep } from "../lib/backpropagation";
 import { academyUrl } from "../lib/routes";
@@ -34,7 +35,7 @@ const rows = [
     <h2>Change one setting</h2>
     <p>Predict whether a larger step lowers the loss further. Change only the rate and compare the two losses. Then start with a negative hidden weight and explain why the gradient stalls even when the loss is positive.</p>
     <div id="backpropagation-exercise">
-      <form hidden aria-label="Compare one backpropagation step">
+      <form data-preview hidden aria-label="Compare one backpropagation step">
         <div class="button-row">
           <label>Starting hidden weight
             <select name="weight"><option value="1">1</option><option value="-1">−1</option></select>
@@ -46,6 +47,8 @@ const rows = [
         </div>
         <p role="status"></p>
       </form>
+      <PreviewViewport client:idle id="backprop" objective="Trace the gradient and compare losses." guide="Follow the branches from the prediction error through the activation to the hidden weight, or directly to the output weight. Labels give loss gradients for the hidden activation h and weights w and v. The two bars show loss before and after the update." />
+      <p data-chain>Activation gradient = 2 × 3 = 6. Hidden weight gradient = 6 × 1 × 2 = 12. Output weight gradient = 2 × 2 = 4.</p>
       <table>
         <caption>One update from the selected starting weights</caption>
         <thead><tr><th scope="col">Reading</th><th scope="col">Value</th></tr></thead>
@@ -60,7 +63,7 @@ const rows = [
       <summary>Check your predictions</summary>
       <p>From <var>w</var> = 1 the gradients are the same at both rates. Rate 0.025 lowers loss from 2 to 0.0018. Rate 0.1 moves <var>w</var> to −0.2 and raises loss to 8. When <var>w</var> starts at −1, the rectifier gives activation 0 and slope 0. The zero slope blocks the hidden weight gradient and the zero activation leaves the output weight gradient at zero as well.</p>
     </details>
-    <h2>Apply it to a fresh example</h2>
+    <h2 id="application" tabindex="-1">Apply it to a fresh example</h2>
     <p>Use input 3, target 3, hidden weight 1, and output weight 2. The prediction is 6. Find both weight gradients and identify which factor would block the hidden weight gradient if its input became negative.</p>
     <details>
       <summary>Show the application answer</summary>
@@ -85,6 +88,13 @@ const rows = [
         const cell = exercise.querySelector(`[data-reading="${key}"]`)!;
         cell.textContent = String(Number(value.toFixed(4)));
       }
+      const residual = reading.prediction - 4;
+      const slope = reading.activation > 0 ? 1 : 0;
+      exercise.querySelector("[data-chain]")!.textContent = [
+        `Activation gradient = ${residual} × 3 = ${reading.gradientAtActivation}.`,
+        `Hidden weight gradient = ${reading.gradientAtActivation} × ${slope} × 2 = ${reading.hiddenGradient}.`,
+        `Output weight gradient = ${residual} × ${reading.activation} = ${reading.outputGradient}.`,
+      ].join(" ");
       status.textContent = `Loss after one update is ${Number(reading.nextLoss.toFixed(4))}.`;
     };
     form.hidden = false;

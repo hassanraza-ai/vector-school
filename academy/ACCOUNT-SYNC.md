@@ -1,23 +1,29 @@
-# Optional account migration
+# Optional account synchronization
 
-Guest study writes to this browser. GitHub sign-in establishes an optional account session. Copying study work to an account requires a separate confirmation after the learner reviews the data.
+Guest study works independently of accounts. The account page supports manual synchronization. Sign-in alone never sends study records. There is no automatic upload, background queue or synchronization on reconnect.
 
-## What to copy
+## Enable a private preview
 
-Use the version 1 backup format for lesson attempts, predictions, reflections, notes, the last lesson location, the review anchor, and project rubric selections and reflections. The migration planner validates the backup and builds a new object from those fields. Reading preferences, legacy backups and workshop code, readiness and path finder answers, study counts, pilot scores, and authentication tokens stay outside the account copy.
+1. On an isolated Supabase instance, apply both files in `supabase/migrations` in timestamp order as the schema owner. Run both SQL files in `supabase/tests` separately with `psql -X -v ON_ERROR_STOP=1 -f FILE`. The suites roll back their fixtures. The older policy suite grants writes inside its test transaction to exercise the underlying RLS policies. The deployed authenticated role can only mutate through `academy_sync`.
+2. Configure GitHub sign-in as described in the academy README. Confirm the audience, provider retention and backup schedule with the operator. Set `PUBLIC_ACADEMY_BACKUP_RETENTION` at build time to the actual public retention description. The privacy page displays that text. Leaving it blank keeps manual sync controls off. This is a UI gate. Only deploy the backend migration where the service is approved.
+3. Test with two separate permanent accounts and two browsers for the same account. Check the privacy page, OAuth callback, owner isolation, conflicts, download, deletion, stale saves, network interruptions and sign-out before enabling real learner data. Local tests use a mocked provider and cannot verify deployed OAuth, provider retention or database configuration.
 
-## Merging edits
+## Using two devices
 
-- For a first copy, compare the device with the account. Keep evidence from both, deduplicate repeated attempts, preserve the latest lesson location, and keep the earlier review anchor. Apply the existing review schedule to the merged evidence.
-- For a later copy, compare the device and account with their last shared snapshot. Keep a change made on one side, including a cleared note or rubric level. Ask the learner which value to keep when both sides change the same note, prediction, reflection, or rubric level differently. Show both values before they choose. The planner returns conflicts with no upload candidate until all decisions are available.
-- Treat a missing lesson or project on one device as missing data. Account-wide deletion is a separate action. On a shared browser, verify the account identity again before showing a previous comparison or accepting a decision.
+Open Account, sign in and choose **Compare copies**. Inspect the browser and account records. Resolve any different edits and review the combined version before choosing **Save combined work to account and browser**. A new device can start with empty progress and follow the same steps. After studying offline, reconnect and compare again. Account operations require a connection. Export guest work from Progress before switching devices or if storage is unreliable.
 
-Use one transaction for an account save. The request needs the last account revision the learner reviewed. If another device writes first, fetch its current snapshot and repeat the comparison. If the response is lost, fetch the current revision before retrying and compare the stored result with the approved copy. Store a new shared snapshot only after the save succeeds. The current planner has no network or storage side effects.
+The version 1 format includes lesson attempts, predictions, reflections, notes, the last lesson location, review anchors, project rubric selections and reflections. Preferences, legacy backups, workshop code, readiness and path finder responses, counts, pilot scores and authentication tokens stay outside the copy. Study counts remain independent of account data.
 
-## Export, deletion, and retention
+A first comparison combines evidence, deduplicates repeated attempts, keeps the latest lesson location and the earlier review anchor. Later comparisons use the last successful shared snapshot for this browser and account. One-sided changes include deliberate clears. Conflicting values require a choice for each field. A missing lesson or project is missing data. Signing out removes the comparison copy, so signing in again starts a fresh comparison.
 
-Keep the version 1 export available in guest mode. Account export should read the account snapshot and produce the same format. Provide a copy before clearing synced data. After a confirmed deletion, invalidate pending writes and their baselines so a stale device cannot restore cleared work. Sign-out discards account-session state and returns the browser to guest study. Keep the original guest copy unless the learner explicitly clears it.
+## Consistency and retention
 
-Store synced study work for as long as the learner keeps it. Account deletion needs confirmation and should remove the account’s study rows. Review provider backup retention before enabling uploads, and explain the actual schedule on the privacy page. Keep analytics independent of sign-in and exclude account identifiers and synced contents from study counts.
+The account page binds requests to the reviewed user. The RPC checks the authenticated owner and permanent-user claim, serializes operations on an owner revision row, and replaces the four study tables atomically. The database limits saves to 5 MiB of serialized JSONB. Invalid saves roll back. A stale revision or lost response triggers a read. Only the exact next revision with the approved result counts as success. Otherwise the learner reviews again. If offline, compare again when connected. Browser changes during a save are preserved and require another comparison.
 
-The migration planner and its tests are available in the branch. Account upload, revision checks, deletion, and cross-device acceptance remain pending.
+**Export account** reads the current account backup. **Download and review deletion** downloads the reviewed version before a separate confirmation. Clearing removes synced study rows and increments a deletion revision, invalidating old baselines and pending writes. Only owner and revision metadata remain until the provider identity is deleted. Provider identity deletion cascades to those rows. Clearing synced work does not close a GitHub or Supabase account. A new explicit save can copy retained guest work back after a warning.
+
+The combined copy is stored as browser guest progress and remains after clearing the account or signing out. Use a private device. Sign out and clear browser work separately on a shared computer. Other devices discard outdated comparisons on their next comparison. Provider backups follow the schedule disclosed on the privacy page.
+
+## Local verification
+
+Run `node --test tests/account*.test.mjs` in the academy directory. Build and package the preview with `ACADEMY_SUPABASE_URL=https://auth.example.test`, `ACADEMY_SUPABASE_PUBLISHABLE_KEY=sb_publishable_fixture` and `PUBLIC_ACADEMY_BACKUP_RETENTION="Fixture only. No backups."`. Run `node tests/account-auth-browser.mjs` with those same variables. The mocked Chromium test uses two independent storage contexts, interrupts a save response, edits offline, resolves a conflict and checks that a stale device cannot silently restore deleted work.

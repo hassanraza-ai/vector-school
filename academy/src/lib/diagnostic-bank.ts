@@ -336,7 +336,327 @@ const engineer: DiagnosticGroup[] = [
   },
 ];
 
+const dataScience: DiagnosticGroup[] = [
+  {
+    module: "analytics-records", count: 6, items: [
+      item("placement-analytics-records-1", "audit-arrivals", "Trip identity", 2,
+        "A run number repeats daily. What distinguishes runs across dates on the same route?", 0, [
+          ["Date and run number", "Each date starts a new set of runs."],
+          ["Run number alone", "A Monday and Tuesday trip can share this number."],
+        ]),
+      item("placement-analytics-records-2", "clean-arrival-times", "Overnight trips", 2,
+        "A bus due at 23:58 arrives at 00:04 the next day. How late is it?", 0, [
+          ["6 minutes", "Two minutes to midnight plus four after it gives six."],
+          ["1,434 minutes", "An absolute clock difference loses the date change."],
+        ]),
+      item("placement-analytics-records-3", "audit-arrivals", "Record grain", 1,
+        "One row describes one bus visiting one stop. What does counting rows measure?", 1, [
+          ["Distinct buses", "A bus can appear in many rows."],
+          ["Stop visits", "A single run can contribute several visits."],
+        ]),
+      item("placement-analytics-records-4", "clean-arrival-times", "Unknown times", 1,
+        "The arrival sensor failed. What should the arrival field hold?", 1, [
+          ["The scheduled time", "That would fabricate a punctual arrival."],
+          ["A missing value", "The actual time is unknown."],
+        ]),
+      item("placement-analytics-records-5", "join-arrivals", "Join multiplicity", 3,
+        "Two trips share route C. A lookup has three rows for C. How many matches does an inner join on route produce for these trips?", 0, [
+          ["6", "Each trip matches each of three rows."],
+          ["2", "That assumes the lookup key is unique."],
+        ]),
+      item("placement-analytics-records-6", "join-arrivals", "Coverage", 3,
+        "The log omits cancelled runs. Which table should anchor a left join to audit every scheduled trip?", 1, [
+          ["The arrival log", "Missing trips cannot be recovered from the left side here."],
+          ["The schedule", "Even trips with no log survive."],
+        ]),
+      item("placement-analytics-records-7", "clean-arrival-times", "Signed delay", 2,
+        "A bus due at 08:22 arrives at 08:19. What is actual minus scheduled in minutes?", 1, [
+          ["3", "This is the absolute difference."],
+          ["−3", "An early arrival gives a negative delay."],
+        ]),
+      item("placement-analytics-records-8", "audit-arrivals", "Repeated observations", 3,
+        "Two conflicting times share a supposedly unique visit key. What should happen before averaging delays?", 1, [
+          ["Count both as separate trips", "This gives a single visit extra weight."],
+          ["Resolve the conflict using source records", "This establishes whether the visit has one valid observation."],
+        ]),
+    ],
+  },
+  {
+    module: "analytics-comparison", count: 6, items: [
+      item("placement-analytics-comparison-1", "compare-late-rates", "Percentage points", 2,
+        "A late rate rises from 20% to 30%. How many percentage points did it increase?", 1, [
+          ["50", "Fifty percent is the relative increase."],
+          ["10", "Subtract twenty from thirty."],
+        ]),
+      item("placement-analytics-comparison-2", "bound-missing-arrivals", "Best case", 2,
+        "Of 50 scheduled runs, 6 are late and 10 unknown. What is the lowest possible full-schedule late rate?", 0, [
+          ["12%", "At least six of the fifty were late."],
+          ["15%", "Six divided by forty describes observed trips only."],
+        ]),
+      item("placement-analytics-comparison-3", "chart-route-reliability", "Rate labels", 1,
+        "Two bars show percentages. What gives readers the size of each sample?", 1, [
+          ["More decimal places", "Precision of display does not show sample size."],
+          ["Observed trip counts", "Counts distinguish small and large samples with equal rates."],
+        ]),
+      item("placement-analytics-comparison-4", "compare-late-rates", "Rate comparison", 1,
+        "A has 12 late trips in 100. B has 9 in 30. Which has a higher rate?", 1, [
+          ["A", "The count is larger because the total is larger."],
+          ["B", "Thirty percent exceeds twelve percent."],
+        ]),
+      item("placement-analytics-comparison-5", "bound-missing-arrivals", "Ranking uncertainty", 3,
+        "A could be 10–25% late. B could be 15–20% late. Can A be ranked as more reliable for every completion of the missing data?", 1, [
+          ["Yes", "A lower minimum does not guarantee a lower rate."],
+          ["No", "A at 25% can be worse than B at 15%."],
+        ]),
+      item("placement-analytics-comparison-6", "chart-route-reliability", "Visual scale", 3,
+        "Bars for 91% and 92% on-time start at 90%. Which revision keeps bar lengths proportional to rates?", 1, [
+          ["Start both at 91%", "The shorter bar vanishes despite high punctuality."],
+          ["Start both at zero", "The lengths then represent the rates themselves."],
+        ]),
+      item("placement-analytics-comparison-7", "compare-late-rates", "Pooled rates", 3,
+        "Monday has 1 late trip in 10 and Tuesday has 9 in 30. What fraction of all trips was late?", 0, [
+          ["25%", "Ten late trips divided by forty trips gives a quarter."],
+          ["20%", "An unweighted daily average treats unequal totals equally."],
+        ]),
+      item("placement-analytics-comparison-8", "bound-missing-arrivals", "Upper bound", 2,
+        "Of 20 trips, 12 arrived on time, 5 late and 3 are unknown. How many could be late at most?", 1, [
+          ["5", "This leaves out every unknown."],
+          ["8", "The three unknowns could all be late."],
+        ]),
+    ],
+  },
+  {
+    module: "analytics-decisions", count: 8, items: [
+      item("placement-analytics-decisions-1", "forecast-arrivals", "Forecast cutoff", 2,
+        "At noon you predict the evening delay. Which input is already available?", 1, [
+          ["The final daily average", "It includes evening outcomes."],
+          ["Morning delays logged by noon", "These observations precede the forecast."],
+        ]),
+      item("placement-analytics-decisions-2", "score-reserved-days", "Binary Brier loss", 2,
+        "A forecast gives 0.6 probability of lateness. The trip is punctual. What is its squared error?", 1, [
+          ["0.16", "This treats the trip as late."],
+          ["0.36", "Square the difference between 0.6 and zero."],
+        ]),
+      item("placement-analytics-decisions-3", "test-a-schedule", "Assignment", 1,
+        "What does random assignment of trial days help reduce?", 0, [
+          ["Selection bias in choosing trial days", "Day selection no longer depends on anticipated traffic."],
+          ["The number of bus stops", "Assignment changes trial allocation only."],
+        ]),
+      item("placement-analytics-decisions-4", "investigate-bus-reliability", "Reproducibility", 1,
+        "What helps another analyst reproduce a late rate?", 0, [
+          ["A cutoff rule and the counts used", "They can reconstruct which trips counted and the denominator."],
+          ["The conclusion alone", "It omits the calculation."],
+        ]),
+      item("placement-analytics-decisions-5", "forecast-arrivals", "Temporal validation", 3,
+        "A forecast will serve future weeks. How should a final test mimic this use?", 0, [
+          ["Reserve the latest weeks and fit on earlier weeks", "This respects the direction of time."],
+          ["Scatter later weeks into training for earlier targets", "Training could see conditions unavailable at forecast time."],
+        ]),
+      item("placement-analytics-decisions-6", "score-reserved-days", "Baseline comparison", 3,
+        "A forecast scores 0.15 Brier loss on sunny days and a baseline scores 0.25 on all days. What supports a fair decision?", 1, [
+          ["Declare a 0.10 gain", "Different test conditions can explain the gap."],
+          ["Score both on the same reserved days", "Weather and cases are then shared."],
+        ]),
+      item("placement-analytics-decisions-7", "test-a-schedule", "Confounding", 3,
+        "Only weekends receive a new schedule and delays fall. What blocks a causal claim?", 1, [
+          ["Delays are measured in minutes", "The unit does not create the comparison bias."],
+          ["Weekend traffic may differ", "The schedule and day type changed together."],
+        ]),
+      item("placement-analytics-decisions-8", "investigate-bus-reliability", "Limits of evidence", 2,
+        "A route has perfect observed punctuality but half the logs are missing. What should a report include?", 0, [
+          ["Observed coverage and possible full-route rates", "This exposes sensitivity to unseen outcomes."],
+          ["A guaranteed 100% on-time claim", "Missing records may hide delays."],
+        ]),
+      item("placement-analytics-decisions-9", "score-reserved-days", "Model selection", 3,
+        "The team chose among ten models using reserved-day errors. What should support its final performance claim?", 0, [
+          ["A further untouched period", "The first period influenced model choice."],
+          ["The best of those ten errors", "Selecting the minimum can favor luck."],
+        ]),
+      item("placement-analytics-decisions-10", "forecast-arrivals", "Pooled baseline", 2,
+        "In earlier records, 9 of 30 trips are late. What probability does a pooled frequency rule predict for a new trip?", 1, [
+          ["0.70", "This is the on-time fraction."],
+          ["0.30", "Divide nine by thirty."],
+        ]),
+    ],
+  },
+];
+
+const deepLearning: DiagnosticGroup[] = [
+  {
+    module: "deep-tensors", count: 4, items: [
+      item("placement-deep-tensors-1", "trace-image-axes", "Batch shape", 2,
+        "A batch in NCHW order has shape (8, 3, 12, 20). How wide is each image?", 0, [
+          ["20 pixels", "W is the last axis."],
+          ["12 pixels", "The third axis gives height."],
+        ]),
+      item("placement-deep-tensors-2", "reproduce-logits", "Linear score", 2,
+        "Inputs [2, 3] meet weights [4, −1] and bias 1. What is the logit?", 1, [
+          ["5", "This omits the bias."],
+          ["6", "Eight minus three plus one gives six."],
+        ]),
+      item("placement-deep-tensors-3", "trace-image-axes", "Channel count", 1,
+        "How many channels describe an RGB image with no alpha channel?", 0, [
+          ["3", "Red, green and blue each have one plane."],
+          ["1", "A single intensity plane describes grayscale."],
+        ]),
+      item("placement-deep-tensors-4", "reproduce-logits", "Output interpretation", 1,
+        "Can an unnormalized class logit be negative?", 1, [
+          ["No", "Probability constraints apply after normalization."],
+          ["Yes", "A raw score need not be a probability."],
+        ]),
+      item("placement-deep-tensors-5", "trace-image-axes", "Axis permutation", 3,
+        "To convert NHWC to NCHW while preserving pixel locations, what is needed?", 1, [
+          ["Only reshape to the target dimensions", "Reshaping can mix spatial positions with channels."],
+          ["Permute the axes to (0, 3, 1, 2)", "The channel axis moves directly after the batch."],
+        ]),
+      item("placement-deep-tensors-6", "reproduce-logits", "Weight orientation", 3,
+        "A (7, 12) input multiplies a weight matrix on the right to yield (7, 4). What shape fits?", 0, [
+          ["(12, 4)", "The shared dimension is twelve and four output columns remain."],
+          ["(4, 12)", "This requires a transpose before multiplication."],
+        ]),
+    ],
+  },
+  {
+    module: "deep-training", count: 4, items: [
+      item("placement-deep-training-1", "check-gradients", "Descent direction", 2,
+        "A weight of 3 has gradient 4. What does one plain gradient descent step with rate 0.1 yield?", 1, [
+          ["3.4", "Adding follows ascent."],
+          ["2.6", "Subtract 0.4 from three."],
+        ]),
+      item("placement-deep-training-2", "compare-loss-curves", "Generalization gap", 2,
+        "Training loss falls while validation loss rises steadily. What should you investigate first?", 1, [
+          ["Too little training in both sets", "Additional training is already worsening validation."],
+          ["Overfitting", "Fit improves only on seen data."],
+        ]),
+      item("placement-deep-training-3", "check-gradients", "Gradient meaning", 1,
+        "What does a loss derivative with respect to a weight describe?", 1, [
+          ["The current loss value", "A slope alone does not specify height."],
+          ["Local sensitivity of loss", "It measures the local slope along that weight."],
+        ]),
+      item("placement-deep-training-4", "compare-loss-curves", "Validation role", 1,
+        "Which split should guide early stopping?", 1, [
+          ["Final test", "Selection would consume the independent test."],
+          ["Validation", "It can guide checkpoint choice."],
+        ]),
+      item("placement-deep-training-5", "check-gradients", "Chain rule", 3,
+        "The derivative of loss with respect to a prediction is −2. The prediction is 3w. What is the loss gradient with respect to w?", 0, [
+          ["−6", "Multiply the local derivatives along the path."],
+          ["1", "Adding derivatives does not compose the operations."],
+        ]),
+      item("placement-deep-training-6", "compare-loss-curves", "Controlled trials", 3,
+        "Two learning rates used different validation splits and seeds. How can the rate comparison improve?", 0, [
+          ["Use one split and matched seeds across rates", "Pairing removes avoidable variation."],
+          ["Keep the best individual run per rate", "The luckiest run may hide instability."],
+        ]),
+    ],
+  },
+  {
+    module: "deep-images", count: 4, items: [
+      item("placement-deep-images-1", "fit-image-filters", "Output extent", 2,
+        "A width-3 filter moves across width 8 at stride 1 without padding. How many positions fit?", 0, [
+          ["6", "Starts zero through five each fit."],
+          ["8", "The last two starts would need padding."],
+        ]),
+      item("placement-deep-images-2", "inspect-batch-errors", "Slice rate", 2,
+        "A batch has 4 errors among 10 dark photos and 6 among 90 bright ones. Which slice has higher error rate?", 1, [
+          ["Bright", "Its larger error count comes from a much larger sample."],
+          ["Dark", "Four in ten exceeds six in ninety."],
+        ]),
+      item("placement-deep-images-3", "fit-image-filters", "Shared weights", 1,
+        "Does a standard convolution learn new weights at every spatial position?", 0, [
+          ["No", "The same kernel is reused across positions."],
+          ["Yes", "Different patches can produce different responses with shared weights."],
+        ]),
+      item("placement-deep-images-4", "inspect-batch-errors", "Label checks", 1,
+        "Which pair reveals a classification mismatch?", 0, [
+          ["Predicted class and reference class", "Compare them for the same image."],
+          ["Prediction and image width", "Width alone gives no target class."],
+        ]),
+      item("placement-deep-images-5", "fit-image-filters", "Kernel parameters", 3,
+        "Four dense 3×3 filters each span three input channels. How many kernel weights, excluding biases?", 0, [
+          ["108", "Multiply four by nine by three."],
+          ["36", "That counts a single input channel."],
+        ]),
+      item("placement-deep-images-6", "inspect-batch-errors", "Repeated samples", 3,
+        "Five misclassified crops came from one frame. What tests performance on new frames?", 0, [
+          ["Split by original frame before cropping", "Related views stay together."],
+          ["Randomly split individual crops", "Sibling crops can leak across sets."],
+        ]),
+    ],
+  },
+  {
+    module: "deep-attention", count: 4, items: [
+      item("placement-deep-attention-1", "shape-attention", "Score shape", 2,
+        "Three queries score five keys. How many entries are in the attention score matrix for one head?", 0, [
+          ["15", "Each query scores every key."],
+          ["8", "Adding lengths misses pairwise comparisons."],
+        ]),
+      item("placement-deep-attention-2", "test-causal-masks", "Visible prefix", 2,
+        "With one-based positions and a causal mask including self, which keys can query 3 see in a four-token sequence?", 1, [
+          ["1 through 2", "That would exclude self."],
+          ["1 through 3", "The prefix includes the current token."],
+        ]),
+      item("placement-deep-attention-3", "shape-attention", "Normalization", 1,
+        "After row-wise softmax, what does a nonempty finite score row sum to?", 0, [
+          ["1", "Each exponential is divided by their sum."],
+          ["0", "Centering scores differs from normalization."],
+        ]),
+      item("placement-deep-attention-4", "test-causal-masks", "Future leakage", 1,
+        "Why mask later tokens when predicting the next token?", 0, [
+          ["They reveal future information", "Later context is unavailable during generation."],
+          ["They increase embedding width", "Sequence length and embedding width are separate."],
+        ]),
+      item("placement-deep-attention-5", "shape-attention", "Head dimension", 3,
+        "A width of 96 splits evenly into eight heads. What is the usual divisor for scaled dot products in one head?", 1, [
+          ["√96", "This uses the entire model width."],
+          ["√12", "Each key has twelve components."],
+        ]),
+      item("placement-deep-attention-6", "test-causal-masks", "Invariance test", 3,
+        "In deterministic causal inference, changing only token 6 alters the logits at position 4. What needs investigation?", 1, [
+          ["Normal access to past tokens", "Past context at position four did not change."],
+          ["Information flowing from future positions", "The earlier prefix was unchanged."],
+        ]),
+    ],
+  },
+  {
+    module: "deep-evaluation", count: 4, items: [
+      item("placement-deep-evaluation-1", "profile-inference", "Throughput", 2,
+        "One batch of 40 images finishes in two seconds. What is throughput?", 1, [
+          ["0.05 images per second", "That number describes seconds per image."],
+          ["20 images per second", "Divide image count by elapsed seconds."],
+        ]),
+      item("placement-deep-evaluation-2", "evaluate-deep-model", "Error tradeoffs", 2,
+        "A candidate improves overall accuracy but doubles errors on low-light images. What should accompany the average?", 0, [
+          ["Slice counts and error rates", "They expose who benefits and where performance regresses."],
+          ["Only the total training loss", "Training fit cannot explain held-out slice outcomes."],
+        ]),
+      item("placement-deep-evaluation-3", "profile-inference", "Timing units", 1,
+        "Which metric measures time until a single request returns?", 0, [
+          ["Request latency", "Measure elapsed time from submission to result."],
+          ["Batch throughput", "It counts work completed per time interval."],
+        ]),
+      item("placement-deep-evaluation-4", "evaluate-deep-model", "Test independence", 1,
+        "Which data should remain untouched until the final model is chosen?", 1, [
+          ["Training data", "Training requires examples to update weights."],
+          ["Test data", "This preserves independent evidence."],
+        ]),
+      item("placement-deep-evaluation-5", "profile-inference", "Matched timing", 3,
+        "Only one benchmark includes normalization. How can timing better represent both full prediction pipelines?", 1, [
+          ["Repeat the mismatched timings more often", "Repeats cannot correct the difference in boundaries."],
+          ["Include required preprocessing for each method on the same raw inputs", "Both measurements then capture the work from raw input to output."],
+        ]),
+      item("placement-deep-evaluation-6", "evaluate-deep-model", "Release criteria", 3,
+        "Release requires accuracy ≥90% and p95 latency ≤50 ms. Accuracy is 94% and p95 is 62 ms. What follows?", 1, [
+          ["Release on accuracy alone", "That ignores the latency requirement."],
+          ["Hold release and investigate tail latency", "Both gates must pass."],
+        ]),
+    ],
+  },
+];
+
 export const diagnosticBank: Record<string, DiagnosticGroup[]> = {
   "ai-foundations": foundations,
   "machine-learning-engineer": engineer,
+  "data-science": dataScience,
+  "deep-learning": deepLearning,
 };

@@ -13,7 +13,9 @@ try {
   const page = await browser.newPage();
   page.setDefaultTimeout(10_000);
   const requests = [];
-  await page.route(`${provider}/**`, async route => {
+  let remote = { revision: 0, cleared: 0, progress: { version: 1, lessons: {} } };
+  let loseResponse = false;
+  const handler = async route => {
     const request = route.request();
     const url = new URL(request.url());
     const headers = {
@@ -25,6 +27,27 @@ try {
     requests.push(url.pathname);
 
     switch (url.pathname) {
+      case "/rest/v1/rpc/academy_sync": {
+        assert.equal(request.headers().authorization, "Bearer fixture-access-token");
+        const body = request.postDataJSON();
+        assert.equal(body.expected_user, "fixture-user");
+        if (body.operation !== "read") {
+          if (body.expected_revision !== remote.revision) return route.fulfill({ status: 409, headers });
+          remote.revision++;
+          if (body.operation === "clear") {
+            remote.cleared = remote.revision;
+            remote.progress = { version: 1, lessons: {} };
+          } else {
+            assert.equal(body.operation, "save");
+            remote.progress = body.payload;
+          }
+          if (loseResponse) {
+            loseResponse = false;
+            return route.abort();
+          }
+        }
+        return route.fulfill({ headers, json: remote });
+      }
       case "/auth/v1/authorize":
         assert.equal(url.searchParams.get("provider"), "github");
         assert.equal(url.searchParams.get("redirect_to"), account.href);
@@ -43,7 +66,8 @@ try {
       default:
         assert.fail(`Unexpected auth request to ${url.pathname}`);
     }
-  });
+  };
+  await page.route(`${provider}/**`, handler);
 
   const worker = await readFile(new URL("../dist/service-worker.js", import.meta.url), "utf8");
   assert.doesNotMatch(worker, /_astro\/(?:AccountSignIn|account-auth-client)\./);
@@ -60,11 +84,82 @@ try {
   await signOut.waitFor();
   assert.equal(page.url(), account.href);
   await page.reload();
+  await signOut.waitFor();
+  assert.deepEqual(requests, ["/auth/v1/authorize", "/auth/v1/token"]);
+  if (process.env.PUBLIC_ACADEMY_BACKUP_RETENTION) {
+    const button = (device, name) => device.getByRole("button", { name });
+    const compare = async device => {
+      await button(device, "Compare copies").click();
+      await device.getByText("Review both copies before saving.").waitFor();
+    };
+    const save = async device => {
+      await button(device, "Save combined work").click();
+      await device.getByText("Account and browser saved.").waitFor();
+    };
+    const guest = (device, notes) => device.evaluate(notes => new Promise((resolve, reject) => {
+      const request = indexedDB.open("vector-school.academy", 1);
+      request.onupgradeneeded = () => request.result.createObjectStore("progress");
+      request.onsuccess = () => {
+        const tx = request.result.transaction("progress", "readwrite");
+        const store = tx.objectStore("progress");
+        if (notes !== undefined) store.put({ version: 1, lessons: { demo: {
+          notes, attempts: [], prediction: "", reflection: "", lastSection: "", lastAccessed: "",
+        } } }, "guest");
+        const read = store.get("guest");
+        tx.oncomplete = () => { request.result.close(); resolve(read.result.lessons.demo.notes); };
+        tx.onabort = () => reject(tx.error);
+      };
+    }), notes);
+    await guest(page, "draft");
+    await compare(page);
+    assert.equal(remote.revision, 0);
+    loseResponse = true;
+    await save(page);
+    assert.equal(remote.revision, 1);
+
+    const other = await browser.newPage();
+    await other.route(`${provider}/**`, handler);
+    await other.goto(account.href);
+    await button(other, "Sign in with GitHub").click();
+    await compare(other);
+    await save(other);
+    assert.equal(await guest(other), "draft");
+    await page.context().setOffline(true);
+    await guest(page, "offline edit");
+    await page.context().setOffline(false);
+    await compare(page);
+    await guest(other, "second device");
+    await compare(other);
+    await save(other);
+    await button(page, "Save combined work").click();
+    await page.getByText(/Save not confirmed/).waitFor();
+    assert.equal(await button(page, "Save combined work").isDisabled(), true);
+    await page.getByLabel(/browser — offline edit/).check();
+    await save(page);
+    assert.equal(remote.progress.lessons.demo.notes, "offline edit");
+    const download = page.waitForEvent("download");
+    await button(page, "Export account").click();
+    assert.deepEqual(JSON.parse(await readFile(await (await download).path(), "utf8")), remote.progress);
+    await compare(other);
+    await compare(page);
+    const backup = page.waitForEvent("download");
+    await button(page, "Download and review deletion").click();
+    await backup;
+    assert.ok(remote.progress.lessons.demo);
+    await button(page, "Confirm deletion").click();
+    await page.getByText("Account work cleared. Browser work kept.").waitFor();
+    await button(other, "Save combined work").click();
+    await other.getByText(/This account was cleared/).waitFor();
+    assert.deepEqual(remote.progress.lessons, {});
+    assert.equal(await guest(page), "offline edit");
+    await other.close();
+  }
   const logout = page.waitForResponse(response => response.url().startsWith(`${provider}/auth/v1/logout`));
   await signOut.press("Enter");
   assert.equal((await logout).status(), 204);
   await signIn.waitFor();
-  assert.deepEqual(requests, ["/auth/v1/authorize", "/auth/v1/token", "/auth/v1/logout"]);
+  assert.equal(requests.at(-1), "/auth/v1/logout");
+  assert.equal(await page.getByText("Manual sync").count(), 0);
   console.log("Account flow completed GitHub PKCE, restored the browser session, and signed out using a mocked provider.");
 } finally {
   await browser?.close();

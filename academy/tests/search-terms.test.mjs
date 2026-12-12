@@ -25,3 +25,13 @@ test("exact-term hits leave space for strong synonym hits", () => {
     "exact-0", "same-loss", "exact-1", "gradient-descent", "cost-example", "exact-2",
   ]);
 });
+
+test("a lesson matching the query and both synonyms survives the result limit", () => {
+  const hits = prefix => Array.from({ length: 15 }, (_, index) => ({ id: `${prefix}-${index}` }));
+  const lesson = { id: "optimization" };
+  const lists = ["objective", "loss", "cost"].map(prefix => [...hits(prefix), lesson]);
+  const results = blendSearchResults(lists, 12);
+  assert.equal(results[0], lesson);
+  assert.equal(results.length, 12);
+  assert.equal(lists[0][0].id, "objective-0");
+});

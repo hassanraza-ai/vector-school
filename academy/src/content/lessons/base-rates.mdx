@@ -1,0 +1,70 @@
+---
+title: "How many alerts can you trust?"
+summary: "Count true and false alarms when the underlying event becomes rare."
+module: ai-literacy
+order: 5
+level: L0
+priorLessons: [classifier-generalization]
+objectives:
+  - "Calculate the share of alerts that are correct and qualify it using the event frequency and sample size."
+prerequisites: []
+concepts: [sample, precision, recall]
+estimatedMinutes: 15
+sources:
+  - id: scikit-learn-precision-and-recall
+    use: "Defines the denominators for precision and recall."
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { academyUrl } from "../../lib/routes";
+import { extensionBank } from "../../lib/extension-questions";
+
+## Quick check
+
+<details>
+  <summary>What is a false alarm?</summary>
+  <p>A system flags a case where the event is absent.</p>
+</details>
+
+<details>
+  <summary>What is 5% of 200?</summary>
+  <p>Five per hundred gives ten cases.</p>
+</details>
+
+## Why this matters
+
+A scanner catches nearly every damaged book. Staff still spend much of the day inspecting intact books. To plan their time, count how many books start in each group.
+
+The **base rate** is the share that actually have damage before scanning. Apply the detection rate to damaged books and the false alarm rate to intact books. Add the two alert counts. Precision divides true alerts by all alerts. Recall divides true alerts by all damaged books. <SourceCitation id="scikit-learn-precision-and-recall" label="scikit-learn on precision and recall" />
+
+## Rebuild the inspection queue
+
+In a fictional set of 1,000 returns, 20 are damaged. The scanner flags 90% of damaged books and 5% of intact books. That gives 18 true alerts and 49 false alarms from 980 intact books. Staff see 67 alerts. About 27% are correct, even though recall is 90%.
+
+These are counts under assumed rates. An estimate based on two checks could move sharply with one more observation. Before promising a workload, report counts and repeat the check across shifts. A tool’s confidence score alone cannot establish the observed success rate.
+
+### Change the mix
+
+A second branch has 100 damaged books per 1,000. Keep the two scanner rates fixed. Start with 90 true alerts. How many false alarms and what precision follow?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Of 900 intact books, 45 trigger alerts. Precision is 90 divided by 135, about 67%. The event became more common even though the two conditional rates stayed fixed.</p>
+</details>
+
+<a href={academyUrl("base-rate-practice")}>Try another alert calculation</a>
+
+<LessonPractice
+  client:load
+  lessonId="base-rates"
+  concept="How many alerts can you trust?"
+  practiceTitle="Estimate the sorting workload"
+  predictionPrompt="If the fraction mislabeled falls, which group could dominate the queue?"
+  reflectionPrompt="What would you measure again if the scanner moved to a different warehouse?"
+  {...extensionBank["base-rates"]}
+>
+  <p>Among 500 parcels, 50 are mislabeled. A check catches 80% of those and flags 10% of the rest. Write the alert count, precision and a reason to repeat the estimate before scheduling staff.</p>
+</LessonPractice>

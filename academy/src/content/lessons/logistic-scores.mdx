@@ -1,0 +1,73 @@
+---
+title: "Turn a logistic score into a decision"
+summary: "Trace a linear score through the sigmoid and compare two action thresholds."
+module: optimization
+order: 4
+level: L2
+priorLessons: [linear-residuals]
+objectives:
+  - "Convert a binary logistic score to a probability estimate and explain a changed decision with fixed weights."
+prerequisites: []
+concepts: [supervised-learning, inference, recall]
+estimatedMinutes: 20
+sources:
+  - id: scikit-learn-linear-models
+    use: "Describes the logistic link for binary classification."
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { extensionBank } from "../../lib/extension-questions";
+
+## Quick check
+
+<details>
+  <summary>Can a linear score be negative?</summary>
+  <p>Yes. The fitted line can cross zero.</p>
+</details>
+
+<details>
+  <summary>What does a threshold do?</summary>
+  <p>It determines when a score triggers an action.</p>
+</details>
+
+## Why this matters
+
+A classifier emits 1.4 for a parcel. Reading this raw value as a probability would imply a 140% chance. Identify the quantity before deciding which parcels to inspect.
+
+Binary logistic regression fits a linear score z on the log-odds scale. The sigmoid maps it to an estimated probability: `p = 1 / (1 + exp(-z))`. At zero the exponential is one, so p is one half. Positive scores give larger estimates. Training favors probabilities that assign more mass to observed labels through a log loss, often with a penalty. <SourceCitation id="scikit-learn-linear-models" label="scikit-learn on logistic regression" />
+
+## Trace the decision boundary
+
+Suppose z = −2 + 0.5x for a vibration reading x. At x = 4, z = 0 and p = 0.5. At x = 6, z = 1 and p is about 0.731. A rule flagging p at least 0.70 sends only the second part for review. Raising the cutoff to 0.75 removes both alerts while leaving the estimated probabilities unchanged.
+
+```python
+from math import exp
+for x in (4, 6):
+    z = -2 + 0.5*x
+    p = 1 / (1 + exp(-z))
+    print(x, round(p, 3), p >= 0.70)
+```
+
+### Move along one feature
+
+At x = 2 the score becomes −1. Use exp(1) about 2.718 to estimate p. Would an inclusive cutoff of 0.25 flag it?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>One divided by 3.718 is about 0.269. The estimate passes 0.25 even though the raw score is negative.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="logistic-scores"
+  concept="Turn a logistic score into a decision"
+  practiceTitle="Locate a boundary"
+  predictionPrompt="Which input will land exactly on the half-probability boundary?"
+  reflectionPrompt="What would you need to observe before interpreting 0.8 as an accurate frequency?"
+  {...extensionBank["logistic-scores"]}
+>
+  <p>Change the score to −3 + x. Evaluate x values 2, 3 and 4. Record scores, probabilities and flags at inclusive cutoffs 0.5 and 0.8. Explain the effect on the review queue.</p>
+</LessonPractice>

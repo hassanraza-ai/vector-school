@@ -1,0 +1,71 @@
+---
+title: Score forecasts on reserved days
+summary: Use squared probability errors and report which outcomes could be evaluated.
+module: analytics-decisions
+order: 2
+level: L2
+priorLessons: [forecast-arrivals]
+objectives:
+  - Compute a Brier score and compare forecasts on the same observed trips with coverage stated.
+prerequisites: []
+concepts: [loss, generalization]
+estimatedMinutes: 25
+sources:
+  - id: brier-score
+    use: Scikit-learn documentation on Brier score loss.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { analyticsBank } from "../../lib/analytics-questions";
+
+## Quick check
+
+<details>
+  <summary>How do we encode a late arrival for scoring?</summary>
+  <p>Use 1 for late and 0 for a recorded trip below the cutoff. Leave missing outcomes unscored.</p>
+</details>
+
+<details>
+  <summary>What does a 75% forecast represent?</summary>
+  <p>A predicted probability of 0.75 for the late outcome.</p>
+</details>
+
+## Why this matters
+
+A hard yes or no would treat 51% and 99% alike at a 50% cutoff. A dispatcher also cares about confidence. Squaring the gap between a probability and the observed outcome gives a larger penalty to a confident error.
+
+## Trace a score from one trip to a batch
+
+For each observed trip, subtract its binary outcome from the forecast and square the difference. Average those losses to get the binary Brier score. Lower scores mean smaller average squared errors.
+
+A evening has four reserved trips, three late. Its 0.75 forecast earns (0.75 − 1)² = 0.0625 three times and (0.75 − 0)² = 0.5625 once. The group mean is (3 × 0.0625 + 0.5625) / 4 = 0.1875.
+
+```sh
+python evaluate_arrivals.py arrivals.csv reserved-arrivals.csv
+```
+
+Across 14 of 16 scheduled trips the pooled rule scores 0.247 and the grouped rule scores 0.205. Weight every scored trip equally. Both missing readings belong to B morning, so that group contributes only two losses. Two days with uneven coverage leave the long-run advantage uncertain. If you revise a rule after this comparison, reserve fresh days for evaluation. <SourceCitation id="brier-score" label="Scikit-learn documentation on Brier score loss" />
+
+### Stress a confident forecast
+
+A probability of 0.9 is assigned to two trips. One is late and one is on time. How does its mean loss compare with a constant 0.5?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>The losses are 0.01 and 0.81, averaging 0.41. A constant 0.5 loses 0.25 on each trip and wins this comparison.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="score-reserved-days"
+  concept="Score forecasts on reserved days"
+  practiceTitle="A reserved-day scorecard"
+  predictionPrompt="If a B morning outcome is recovered, which two predictions must you score?"
+  reflectionPrompt="Why could a lower score on these days fail to repeat next month?"
+  {...analyticsBank["score-reserved-days"]}
+>
+  <p>Show a hand calculation, both average losses, the scored fraction and the location of unobserved outcomes.</p>
+</LessonPractice>

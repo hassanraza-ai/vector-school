@@ -12,7 +12,7 @@ capstone: Audit an AI use case and defend your recommendation.
 evidence:
   - A written audit with verification cases, sources, and the limits of your evidence.
   - A recommendation with a success criterion, a privacy boundary, and an owner for corrections.
-beyondPreview: Later additions will cover more probability, model limitations, and social impacts.
+beyondPreview: Continue into Machine Learning Engineer to build and evaluate a model in Python.
 order: 1
 sources:
   - id: elements-of-ai

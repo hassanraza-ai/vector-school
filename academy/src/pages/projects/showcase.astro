@@ -7,7 +7,7 @@ import { validateProjectShowcase } from "../../lib/project-showcase";
 import { academyUrl } from "../../lib/routes";
 
 const { paths, projects } = await loadCurriculum();
-const curriculumGroups = paths.sort((a, b) => a.data.order - b.data.order).map(path => ({
+const groups = paths.sort((a, b) => a.data.order - b.data.order).map(path => ({
   id: path.id,
   title: path.data.title,
   capstones: projects.filter(project => project.data.path.id === path.id).map(project => ({
@@ -16,30 +16,6 @@ const curriculumGroups = paths.sort((a, b) => a.data.order - b.data.order).map(p
     href: academyUrl(`projects/${project.id}`),
   })),
 })).filter(group => group.capstones.length);
-const previewGroups = [
-  {
-    id: "data-science-analytics",
-    title: "Data Science & Analytics",
-    capstones: [{
-      id: "analytics-study",
-      title: "Bus reliability study",
-      href: academyUrl("paths/previews/data-science-analytics"),
-    }],
-  },
-  {
-    id: "deep-learning-engineer",
-    title: "Deep Learning Engineer",
-    capstones: [{
-      id: "deep-model-evaluation",
-      title: "Deep model evaluation",
-      href: academyUrl("paths/previews/deep-learning-engineer"),
-    }],
-  },
-];
-const groups = [
-  ...curriculumGroups,
-  ...previewGroups.filter(preview => !curriculumGroups.some(group => group.id === preview.id)),
-];
 const entries = validateProjectShowcase(registry, new Set(groups.flatMap(group => group.capstones.map(capstone => capstone.id))));
 
 function removal(listing: string) {

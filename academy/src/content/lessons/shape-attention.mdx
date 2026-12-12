@@ -1,0 +1,83 @@
+---
+title: Trace a transformer attention head
+summary: A transposed attention matrix can mix information across queries while still returning an array of the expected size.
+module: deep-attention
+order: 1
+level: L3
+priorLessons: [inspect-batch-errors]
+objectives:
+  - Derive the shape and weighted output of one attention head.
+prerequisites: []
+concepts: [attention, transformers]
+estimatedMinutes: 25
+sources:
+  - id: attention-is-all-you-need
+    use: Attention Is All You Need, section 3.2.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { deepBank } from "../../lib/deep-questions";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>What must match for a dot product?</summary>
+  <p>Both vectors must have the same width.</p>
+</details>
+
+<details>
+  <summary>What is the average of 2 and 8?</summary>
+  <p>Five, with equal weights.</p>
+</details>
+
+## Why this matters
+
+A transposed attention matrix can mix information across queries while still returning an array of the expected size.
+
+## Trace one query through two keys
+
+In self-attention each token is projected into a query, a key and a value. Multiply queries by transposed keys, divide by the square root of key width, then apply softmax along each query row. Multiply these weights by the values. <SourceCitation id="attention-is-all-you-need" label="Attention Is All You Need, section 3.2" />
+
+Consider one query (2, 0), keys (1, 0) and (0, 1), and scalar values 2 and 8. Raw scores are 2 and 0. Scaling gives roughly 1.414 and 0. The first weight is about 0.804. The result is about 3.17, pulled toward the first value.
+
+```python
+import numpy as np
+q = np.array([[2., 0.]])
+k = np.eye(2)
+v = np.array([[2.], [8.]])
+scores = q @ k.T / np.sqrt(k.shape[1])
+w = np.exp(scores - scores.max(axis=1, keepdims=True))
+w /= w.sum(axis=1, keepdims=True)
+print(w, w @ v)
+```
+
+With three query positions and five source positions, the score matrix is 3 × 5. Values shaped 5 × 4 give outputs shaped 3 × 4. In multi-head attention parallel heads can learn different projections. Their outputs are concatenated along feature width and projected again. Track one batch and one head first.
+
+### Try a variation
+
+Replace the query with (0, 0). What changes?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Both scores become zero. Equal softmax weights return 5 regardless of key direction.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="shape-attention"
+  concept="Trace a transformer attention head"
+  practiceTitle="Trace one query through two keys"
+  predictionPrompt="What happens to shape when only the value width doubles?"
+  reflectionPrompt="What row-sum check could catch normalization over queries?"
+  {...deepBank["shape-attention"]}
+>
+  <p>For six queries, four keys and width-three values, sketch the score and output matrices. Repeat with width-six values.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>Scores stay 6 × 4. Outputs change from 6 × 3 to 6 × 6. Each query mixes the same four rows when only values change.</p>
+  </details>
+</LessonPractice>

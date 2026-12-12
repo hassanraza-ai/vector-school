@@ -1,0 +1,72 @@
+---
+title: Compare like-for-like late rates
+summary: Hold the group and threshold fixed as you compare two weeks.
+module: analytics-comparison
+order: 1
+level: L2
+priorLessons: [join-arrivals]
+objectives:
+  - Calculate a change in observed lateness and distinguish a percentage point from a relative change.
+prerequisites: []
+concepts: [baseline, sample]
+estimatedMinutes: 20
+sources:
+  - id: made-with-ml-evaluation
+    use: Made With ML on evaluating slices.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { analyticsBank } from "../../lib/analytics-questions";
+
+## Quick check
+
+<details>
+  <summary>What is the denominator of an observed late rate?</summary>
+  <p>Count the trips with a usable recorded time in that group.</p>
+</details>
+
+<details>
+  <summary>Is a delay of exactly five minutes late here?</summary>
+  <p>Yes under the default policy. Use the same cutoff for both weeks.</p>
+</details>
+
+## Why this matters
+
+The team wants the biggest increase. The highest current rate alone cannot answer that question. A group with chronic delays could still have improved. Fix a baseline week, a route, a period and a rule before measuring the difference.
+
+## Compare two kinds of change
+
+Run the following in the starter folder.
+
+```sh
+python summarize_arrivals.py arrivals.csv
+python summarize_arrivals.py arrivals.csv --late-minutes 8
+```
+
+At five minutes, A evening goes from 2/4 to 4/4. Subtracting 50% from 100% gives **+50 percentage points**. Dividing that difference by the baseline gives a **100% relative increase**. A zero baseline makes relative growth undefined, while a point difference still works.
+
+At eight minutes, A evening changes from 1/4 to 2/4, a gain of 25 points. Both comparisons describe the same trips. Two current delays of six and seven minutes drop out of the late count under the stricter definition. Retain the original threshold as the primary result and label the second run as a sensitivity check. <SourceCitation id="made-with-ml-evaluation" label="Made With ML on evaluating slices" />
+
+### Check a falling rate
+
+Use B evening at five minutes. One of four was late at baseline and none of four now. Compute both changes.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Zero minus 25% gives −25 points. Relative to a 25% baseline the decrease is 100%. Four observations cannot tell us that the next week will have zero delays.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="compare-late-rates"
+  concept="Compare like-for-like late rates"
+  practiceTitle="A two-week rate comparison"
+  predictionPrompt="How could a higher cutoff change the ordering of the groups?"
+  reflectionPrompt="For which groups does the observed denominator change across weeks?"
+  {...analyticsBank["compare-late-rates"]}
+>
+  <p>Give both fractions, the threshold and the signed change in percentage points for each group.</p>
+</LessonPractice>

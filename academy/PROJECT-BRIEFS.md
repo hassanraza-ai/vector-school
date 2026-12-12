@@ -6,13 +6,13 @@ The launch previews are the [AI use-case audit](src/content/projects/ai-use-case
 
 Use a small public or synthetic dataset of bus arrivals to choose where to investigate unreliable service. Define lateness and the unit of analysis, handle missing arrival records, stratify by route and time, and compare the pattern against a baseline. Produce a reproducible notebook, a chart with a text summary, and a one-page decision memo. Score quality of the data audit, correctness of comparisons, handling of uncertainty, and the explanation of what further data would change the recommendation.
 
-The [analytics study starter](starter-projects/analytics-study/README.md) provides two weeks of synthetic arrivals, a runnable breakdown by route and time period, and a worked scoring example.
+Use the [bus reliability rubric](src/content/projects/analytics-study.mdx) to score the report. The [analytics study starter](starter-projects/analytics-study/README.md) provides two weeks of synthetic arrivals, a runnable breakdown by route and time period, and a worked scoring example.
 
 ## Deep model evaluation
 
 Train a small image classifier for a constrained inspection task using a licensed sample dataset. Start with a simple baseline and a fixed split. Change one training choice at a time on validation data. Freeze the model, then compare it with the baseline on the reserved data. Deliver a runnable training entry point, metrics, a small set of inspected failures, and a model card. Score split integrity, reproducibility, quality of the comparison, and usefulness of the limitations. Provide a CPU-sized version of the exercise.
 
-The [CPU-sized deep model starter](starter-projects/deep-model-evaluation/README.md) generates small images in separate batches, trains a small network, and gives learners paired baseline results, sample-level errors, and a worked scoring example.
+Use the [model evaluation rubric](src/content/projects/deep-model-evaluation.mdx) to score the evidence. The [CPU-sized deep model starter](starter-projects/deep-model-evaluation/README.md) generates small images in separate batches, trains a small network, and gives learners paired baseline results, sample-level errors, and a worked scoring example.
 
 ## Evaluated AI application
 

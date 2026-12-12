@@ -1,0 +1,76 @@
+---
+title: "Measure how much a comparison can move"
+summary: "Resample whole batches to inspect uncertainty in a paired model comparison."
+module: ml-evaluation
+order: 6
+level: L2
+priorLessons: [estimate-generalization, roc-ranking]
+objectives:
+  - "Calculate paired score differences and show how resampling the independent units affects a recommendation."
+prerequisites: []
+concepts: [cross-validation, sample, generalization]
+estimatedMinutes: 20
+sources:
+  - id: scikit-learn-cross-validation
+    use: "Explains why observations sharing a group need special treatment."
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { extensionBank } from "../../lib/extension-questions";
+
+## Quick check
+
+<details>
+  <summary>What makes two scores paired?</summary>
+  <p>Both methods were evaluated on the same cases.</p>
+</details>
+
+<details>
+  <summary>Can one production batch contain correlated measurements?</summary>
+  <p>Yes. Shared operating conditions can affect every part.</p>
+</details>
+
+## Why this matters
+
+One hundred parts from two machines give much less evidence about new machines than a hundred independent machines. Count the units that can vary independently before reporting a gain.
+
+Suppose distinct batches are independent and the goal is average accuracy per batch, weighting batches equally. Compute candidate minus baseline within each batch. A paired cluster bootstrap samples batch IDs with replacement and carries both model results along together. Recompute the mean difference for each draw.
+
+This describes sensitivity to the observed batch mix for fixed models. It cannot recover missing environments or capture every source of training variability. Overlapping training folds also make ordinary fold scores dependent. <SourceCitation id="scikit-learn-cross-validation" label="scikit-learn on grouped validation" />
+
+## Resample three batches
+
+Held-out batches A, B and C have baseline accuracies of 80%, 80% and 90%. Candidate scores are 86%, 83% and 84%. The paired gains are +6, +3 and −6 percentage points. The equal-batch mean gain is one point. A draw A, A, B gives five points. A draw C, C, B gives −3 points.
+
+```python
+from itertools import product
+gains = (6, 3, -6)
+means = [sum(draw)/3 for draw in product(gains, repeat=3)]
+print(len(means), min(means), max(means))
+```
+
+The 27 ordered draws span −6 to +6. These extremes describe this toy resampling distribution. They are not a confidence interval.
+
+### Omit one batch
+
+Drop C from the original data. What is the mean gain? Now drop A instead. How stable is the direction?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Without C the mean is +4.5 points. Without A it is −1.5. The sign depends on which batches are represented.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="measure-score-uncertainty"
+  concept="Measure how much a comparison can move"
+  practiceTitle="Check a release claim"
+  predictionPrompt="Which batch would you expect to have the most influence on the recommendation?"
+  reflectionPrompt="How would a part-weighted target differ if the weakest batch were the largest?"
+  {...extensionBank["measure-score-uncertainty"]}
+>
+  <p>For paired gains of +2, +4, +2 and −4 points, calculate the mean and two four-batch resamples giving opposite signs. Record the sampling unit and a reason to collect further evidence.</p>
+</LessonPractice>

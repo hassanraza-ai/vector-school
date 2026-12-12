@@ -1,0 +1,83 @@
+---
+title: Turn clock times into delay flags
+summary: Apply the five-minute policy to valid times and preserve unknown outcomes.
+module: analytics-records
+order: 2
+level: L2
+priorLessons: [audit-arrivals]
+objectives:
+  - Implement and check a repeatable rule for classifying arrival times.
+prerequisites: []
+concepts: [pipeline, data-provenance]
+estimatedMinutes: 25
+sources:
+  - id: made-with-ml-versioning
+    use: Made With ML on tracking versions of inputs and code.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { analyticsBank } from "../../lib/analytics-questions";
+
+## Quick check
+
+<details>
+  <summary>How many minutes pass from 08:58 to 09:02?</summary>
+  <p>Four. Clock digits use sixty minutes per hour.</p>
+</details>
+
+<details>
+  <summary>What identifies the same trip after cleaning?</summary>
+  <p>Keep the original arrival ID beside every derived value.</p>
+</details>
+
+## Why this matters
+
+An analyst subtracting the integers 902 and 858 reports a 44-minute delay for a four-minute wait. A second analyst replaces a blank with the scheduled time and creates a punctual bus. Both mistakes survive a quick check of the row count.
+
+## Test the rule at the boundary
+
+These fictional trips stay within one local day. Convert both clocks to minutes after midnight. An arrival exactly five minutes behind schedule qualifies. Preserve a blank as unknown. Stop on an invalid clock and log the affected ID for correction before publishing.
+
+```python
+from datetime import datetime
+
+def minutes(value):
+    t = datetime.strptime(value.strip(), "%H:%M")
+    return 60 * t.hour + t.minute
+
+def late(planned, recorded, threshold=5):
+    start = minutes(planned)
+    if not recorded.strip():
+        return None
+    return minutes(recorded) - start >= threshold
+
+assert late("08:20", "08:25") is True
+assert late("08:50", "08:49") is False
+assert late("08:35", " ") is None
+```
+
+Try `late("08:20", "08:79")` separately. A ValueError reveals the bad clock. Record the rule version, original text and reason in a separate log. For overnight trips obtain dates before subtracting. A 00:03 reading after a 23:59 departure needs a day offset. <SourceCitation id="made-with-ml-versioning" label="Made With ML on tracking versions of inputs and code" />
+
+### Replay on a second batch
+
+Apply the function to 09:00, 09:01 and a blank for a planned 08:56. How many enter the observed denominator?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>The delays are four and five minutes. Two enter the denominator and one qualifies as late. The third stays unknown.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="clean-arrival-times"
+  concept="Turn clock times into delay flags"
+  practiceTitle="A cleaning log with boundary tests"
+  predictionPrompt="What happens to the flag for a six-minute delay under an eight-minute threshold?"
+  reflectionPrompt="Which test would catch an accidental change from inclusive to strict comparison?"
+  {...analyticsBank["clean-arrival-times"]}
+>
+  <p>Show the input, rule and result for an early, exact-boundary, blank and malformed reading.</p>
+</LessonPractice>

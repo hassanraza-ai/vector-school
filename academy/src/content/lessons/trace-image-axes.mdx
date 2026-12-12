@@ -1,0 +1,85 @@
+---
+title: Trace an image through a tensor
+summary: Swapping two equal axes keeps the shape intact while turning vertical stripes into horizontal ones.
+module: deep-tensors
+order: 1
+level: L3
+priorLessons: []
+objectives:
+  - Recover a pixel and verify the axis used for normalization.
+prerequisites: [Matrix products and Python indexing.]
+concepts: [tensors, broadcasting]
+estimatedMinutes: 25
+sources:
+  - id: deep-learning-convolutional-networks
+    use: Deep Learning, chapter 9 on spatial structure.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { deepBank } from "../../lib/deep-questions";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>Which index selects the third row in Python?</summary>
+  <p>Index 2 when counting from zero.</p>
+</details>
+
+<details>
+  <summary>How many pixels are in three grayscale images of size 2 × 4?</summary>
+  <p>Each has eight values, so the batch has 24.</p>
+</details>
+
+## Why this matters
+
+Swapping two equal axes keeps the shape intact while turning vertical stripes into horizontal ones.
+
+## Follow a stripe across a row
+
+A tensor is an array indexed along named dimensions. In an image, preserving spatial neighbors lets a filter detect a local pattern at many locations. <SourceCitation id="deep-learning-convolutional-networks" label="Deep Learning, chapter 9 on spatial structure" />
+
+<a href={academyUrl("tensor-explorer")}>Trace a slice in Tensor Explorer</a>, then <a href={academyUrl() + "starters/deep-model-evaluation.zip"} download>download the stripe starter</a>. Run the following in the extracted directory with Python 3.13 after installing its requirements with `python -m pip install -r requirements.txt`.
+
+```python
+import numpy as np
+from stripe_inspection import inspection_images
+
+flat = np.array([x["pixels"] for x in inspection_images("train")])
+batch = flat.reshape(-1, 8, 8)
+assert batch.shape == (128, 8, 8)
+assert batch[1, 2, 5] == flat[1, 21]
+print(batch[1, 2, :])
+```
+
+The generator stores rows consecutively. Two complete rows consume 16 positions. Move five more positions to reach offset 21 in the second image. Its entire third row spans offsets 16 through 23. Transposing the last two axes would fetch offset 42 at that coordinate.
+
+For a diagnostic, subtract each image’s own mean. Use `batch.mean(axis=(1, 2), keepdims=True)`. The result has shape (128, 1, 1), so subtraction repeats one value across each image. A plain length-128 vector aligns to the final axis under broadcasting and fails here. Keep the starter’s fixed division by 255 for actual training.
+
+### Try a variation
+
+Find the offset of row 3, column 1 in a five-column image. What if you mistakenly use height 4 as stride?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>The offset is 16. Using four gives 13 and reads a different pixel.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="trace-image-axes"
+  concept="Trace an image through a tensor"
+  practiceTitle="Follow a stripe across a row"
+  predictionPrompt="If the batch also contains eight images, could an axis mistake pass a shape check?"
+  reflectionPrompt="Which asymmetric test image would expose a transpose?"
+  {...deepBank["trace-image-axes"]}
+>
+  <p>Sketch subtraction of a length-eight vector from an 8 × 8 × 8 batch. Specify which pixels share a value and how to apply one offset per image.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>The last axis aligns with the vector. Every pixel in column zero shares the first value. Reshape to 8 × 1 × 1 for one offset per image.</p>
+  </details>
+</LessonPractice>

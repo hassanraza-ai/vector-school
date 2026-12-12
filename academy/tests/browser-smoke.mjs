@@ -21,6 +21,15 @@ async function assertAccessible(page, state) {
   assert.deepEqual(violations, [], `automated accessibility for ${state}`);
 }
 
+async function followLessons(page, ...ids) {
+  for (const id of ids) {
+    const next = page.locator("#lesson-next").getByRole("link", { name: /^Next · / });
+    assert.equal(await next.getAttribute("href"), `${base}lessons/${id}/`);
+    await next.click();
+    await page.locator(`article[data-study-lesson="${id}"]`).waitFor();
+  }
+}
+
 let browser;
 try {
   browser = await chromium.launch({
@@ -136,7 +145,7 @@ try {
   await staticPage.goto(new URL("labs/", home).href);
   const catalog = staticPage.getByRole("main");
   await catalog.getByRole("heading", { name: "Interactive labs", exact: true }).waitFor();
-  assert.equal(await catalog.getByRole("region", { name: "Lab previews" }).locator("h3 a").count(), 3);
+  assert.equal(await catalog.getByRole("region", { name: "Lab previews" }).locator("h3 a").count(), 7);
   await catalog.getByText("Follow the contour map and compare positions and losses in the step table.", { exact: true }).waitFor();
   for (const [title, readout] of [
     ["Neural Network Builder", "Forward pass readout"],
@@ -217,6 +226,7 @@ try {
   assert.equal((await staticContext.request.get(new URL(codeUri, home).href)).ok(), true);
   await staticPage.getByRole("link", { name: "Next · Frame a prediction problem" }).click();
   await staticPage.getByRole("link", { name: "Next · Prevent data leakage" }).click();
+  await followLessons(staticPage, "audit-table-joins", "design-labels");
   await staticPage.getByRole("link", { name: "Next · Fit a first supervised model" }).click();
   const maeDisclosure = staticPage.getByText("Show the mean absolute error formula", { exact: true });
   await maeDisclosure.press("Enter");
@@ -225,6 +235,7 @@ try {
   await mae.getByText(/number of held-out cases/).waitFor();
   await mae.getByText(/median baseline gives/).waitFor();
   await staticPage.getByRole("link", { name: "Next · Diagnose gradient descent" }).click();
+  await followLessons(staticPage, "linear-residuals", "logistic-scores", "regularization");
   await staticPage.getByRole("link", { name: "Next · Estimate generalization" }).click();
   await staticPage.getByRole("link", { name: "Next · Evaluate a classifier" }).click();
   for (const [label, denominator] of [["Show the precision formula", "FP"], ["Show the recall formula", "FN"]]) {
@@ -236,10 +247,13 @@ try {
   }
   await staticPage.getByRole("link", { name: "scikit-learn on precision and recall", exact: true }).waitFor();
   await staticPage.getByRole("link", { name: "Next · Build a leak-resistant feature pipeline" }).click();
+  await followLessons(staticPage, "roc-ranking", "check-calibration", "measure-score-uncertainty", "feature-ablation");
   await staticPage.getByRole("link", { name: "Next · Compare a tree ensemble to a baseline" }).click();
   await staticPage.getByRole("link", { name: "Next · Evaluate a clustering result" }).click();
+  await followLessons(staticPage, "tune-boosting", "pca-projection", "anomaly-alerts");
   await staticPage.getByRole("link", { name: "Next · Serve a model locally" }).click();
   await staticPage.getByRole("link", { name: "Next · Plan for deployment failures" }).click();
+  await followLessons(staticPage, "container-release");
   await staticPage.getByRole("link", { name: "Next · Build a small ML service" }).click();
   await staticPage.getByText("Rehearse a go or pause decision", { exact: true }).click();
   await staticPage.getByText("assigns the data owner to remove identifiers", { exact: false }).waitFor();
@@ -353,7 +367,7 @@ try {
   const beginner = await foundations.newPage();
   await beginner.goto(home);
   await beginner.getByRole("link", { name: "AI Foundations", exact: true }).click();
-  await beginner.getByText("200 min of available lessons, plus project work.", { exact: true }).waitFor();
+  await beginner.getByText("275 min of available lessons, plus project work.", { exact: true }).waitFor();
   await beginner.getByRole("link", { name: "What counts as AI?", exact: true }).click();
   await beginner.getByText("No prior experience needed.", { exact: true }).waitFor();
   assert.ok(await beginner.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Foundations lesson fits at 320px");
@@ -398,6 +412,7 @@ try {
   await beginner.getByRole("table", { name: "Held-out examples from a new batch" }).waitFor();
   await beginner.getByRole("button", { name: "Reset classifier" }).click();
   assert.equal(await testBatch.isDisabled(), true);
+  await followLessons(beginner, "rules-or-learning", "base-rates", "spot-overfitting");
   await beginner.getByRole("link", { name: "Next · How layers change an output" }).click();
   await beginner.locator("astro-island:not([ssr])").filter({ has: beginner.locator("#lesson-lab") }).waitFor();
   await beginner.getByText("Output score 3", { exact: true }).waitFor();
@@ -446,10 +461,12 @@ try {
   await beginner.getByRole("link", { name: "Next · Verify a generated claim" }).click();
   await beginner.getByText("Compare your verification").click();
   await beginner.getByText("requires advance booking", { exact: false }).first().waitFor();
+  await followLessons(beginner, "check-a-generated-table");
   await beginner.getByRole("link", { name: "Next · Decide who bears the risk" }).click();
   await beginner.getByRole("heading", { name: "Choose who owns the intervention", exact: true }).waitFor();
   await beginner.getByText("Apply the same reasoning to staffing", { exact: true }).click();
   await beginner.getByText("15 minutes of additional work", { exact: false }).waitFor();
+  await followLessons(beginner, "compare-pilot-costs");
   await beginner.getByRole("link", { name: "Next · Audit an AI use case" }).click();
   const capstoneLesson = beginner.url();
   await beginner.getByRole("link", { name: "Take the module check" }).click();
@@ -718,6 +735,9 @@ try {
     "", "paths/ai-foundations/", "paths/machine-learning-engineer/", "modules/ai-use-case-audit/", "modules/ml-evaluation/",
     "lessons/gradient-descent/", "labs/", "projects/ai-use-case-audit/", "projects/ml-service/", "progress/", "pilot/",
     "sources/", "changelog/", "glossary/", "search/", "practice/", "review/", "privacy/",
+    "paths/data-science/", "paths/deep-learning/", "projects/analytics-study/", "projects/deep-model-evaluation/",
+    "lessons/audit-arrivals/", "lessons/trace-image-axes/", "lessons/check-calibration/",
+    "tensor-explorer/", "backpropagation/", "pca-playground/", "bias-variance/", "bayesian-updating/", "clustering/",
     "base-rate-practice/", "regularization-practice/", "decision-boundary-practice/",
   ]) {
     await reader.goto(new URL(route, home).href);
@@ -1396,7 +1416,7 @@ try {
   practiceContext.setDefaultTimeout(10000);
   const practice = await practiceContext.newPage();
   await practice.goto(new URL("paths/", home).href);
-  await practice.getByRole("link", { name: "Practise concepts from one or both paths" }).click();
+  await practice.getByRole("link", { name: "Practise concepts across paths" }).click();
   await practice.getByRole("button", { name: "Start practice", exact: true }).click();
   await practice.getByRole("heading", { name: "Practice item 1 of 5", exact: true }).waitFor();
   await practice.getByRole("link", { name: "What counts as AI?", exact: true }).waitFor();
@@ -1442,7 +1462,7 @@ try {
   await progressPage.goto(pathPage);
   const firstStatus = progressPage.locator('[data-progress-lesson="what-counts-as-ai"]');
   await firstStatus.getByText("Not started", { exact: true }).waitFor();
-  await progressPage.getByText("About 200 min of published lesson work remains", { exact: false }).waitFor();
+  await progressPage.getByText("About 275 min of published lesson work remains", { exact: false }).waitFor();
   await progressPage.goto(firstLesson);
   const recallCheck = progressPage.locator("#retrieval");
   await recallCheck.getByRole("radio", { name: "Its prediction rule was fitted using examples.", exact: true }).check();
@@ -1457,7 +1477,7 @@ try {
   await progressPage.goto(pathPage);
   await firstStatus.getByText("Completed", { exact: true }).waitFor();
   await firstStatus.getByText("Pass application", { exact: false }).waitFor();
-  await progressPage.getByText("About 185 min of published lesson work remains", { exact: false }).waitFor();
+  await progressPage.getByText("About 260 min of published lesson work remains", { exact: false }).waitFor();
   await progressPage.goto(firstLesson);
   await applicationCheck.getByRole("radio", { name: "Machine learning, because a decision rule was fitted from examples.", exact: true }).check();
   await applicationCheck.getByRole("button", { name: "Check my answer" }).click();

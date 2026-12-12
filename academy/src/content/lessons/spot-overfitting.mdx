@@ -1,0 +1,67 @@
+---
+title: "Catch a model learning the wrong pattern"
+summary: "Trace a shortcut from data collection through training, validation and a fresh test."
+module: ai-literacy
+order: 6
+level: L0
+priorLessons: [classifier-generalization]
+objectives:
+  - "Use paired scores and a controlled input change to investigate a possible shortcut."
+prerequisites: []
+concepts: [training, generalization, sample]
+estimatedMinutes: 15
+sources:
+  - id: google-ml-generalization
+    use: "Connects overfitting with poor performance on unseen cases."
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { extensionBank } from "../../lib/extension-questions";
+
+## Quick check
+
+<details>
+  <summary>Which examples change a model during fitting?</summary>
+  <p>The training examples.</p>
+</details>
+
+<details>
+  <summary>When does a test stop being a fresh check?</summary>
+  <p>When its results help choose between versions.</p>
+</details>
+
+## Why this matters
+
+Every photo of a damaged cover came from the repair desk. Its blue mat may be easier to recognize than damage. A model could appear excellent until the desk replaces the mat.
+
+Overfitting occurs when a fitted pattern works too specifically for the training examples. During development, keep a separate validation set for choosing a version. Keep photos of one book together so the model cannot rely on seeing the same cover twice. Save another untouched set for the final estimate. <SourceCitation id="google-ml-generalization" label="Google on generalization" />
+
+## Investigate the widening gap
+
+Version A gets 85 of 100 training photos and 40 of 50 validation photos right. That is 85% and 80%, a five percentage point gap. Version B gets 99 and 35 right on the same sets. Its gap is 99% minus 70%, or 29 points. A is the stronger candidate on validation.
+
+The scores do not identify the cause. Photograph the same held-out book on two mats under identical lighting. A changed prediction suggests reliance on background. Repeat across books, rebalance backgrounds during collection, retrain and validate. After release, sample new returns to see whether performance holds.
+
+### Keep one factor moving
+
+A team suspects that its audio classifier recognizes microphones instead of bird calls. It records a different species on each microphone. Which comparison is missing?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Record the same calls through both microphones under matched conditions. Otherwise the species and microphone change together.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="spot-overfitting"
+  concept="Catch a model learning the wrong pattern"
+  practiceTitle="Plan a shortcut check"
+  predictionPrompt="Could a higher training score hide a worse result for new books?"
+  reflectionPrompt="Which examples must remain unused until you settle on a version?"
+  {...extensionBank["spot-overfitting"]}
+>
+  <p>For two versions, training accuracy rises from 82% to 97% while validation falls from 78% to 72%. All positive examples were scanned in color. Calculate both gaps, select a candidate and specify a paired test for color dependence.</p>
+</LessonPractice>

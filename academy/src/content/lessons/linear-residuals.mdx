@@ -1,0 +1,69 @@
+---
+title: "Read a linear model through its residuals"
+summary: "Compute predictions in the original units and find a pattern hidden by average error."
+module: optimization
+order: 3
+level: L2
+priorLessons: [fit-a-first-model, gradient-descent]
+objectives:
+  - "Calculate signed residuals and use their pattern to qualify a linear fit."
+prerequisites: []
+concepts: [supervised-learning, loss]
+estimatedMinutes: 20
+sources:
+  - id: scikit-learn-linear-regression
+    use: "Explains fitting coefficients by minimizing squared residuals."
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { extensionBank } from "../../lib/extension-questions";
+
+## Quick check
+
+<details>
+  <summary>What is a fitted parameter?</summary>
+  <p>A value chosen from training examples during model fitting.</p>
+</details>
+
+<details>
+  <summary>Can the mean absolute error be negative?</summary>
+  <p>No. Absolute values are nonnegative.</p>
+</details>
+
+## Why this matters
+
+A line predicts packing time from item count. The average signed error is zero but every large order misses its dispatch slot. The direction of the miss matters.
+
+For one input, prediction equals intercept plus slope times input. The intercept gives the fitted value at zero, which may be outside the useful range. The slope gives the predicted change per input unit. Ordinary least squares chooses coefficients to minimize the sum of squared training residuals.
+
+Use observed minus predicted as the residual throughout. A positive value means the job took longer than predicted. Inspect residuals on fresh rows ordered by input size. <SourceCitation id="scikit-learn-linear-regression" label="scikit-learn on ordinary least squares" />
+
+## Trace two orders
+
+A fitted model predicts 3 + 2x minutes for x items. For 2 items, the estimate is 7 minutes and the observation is 5, so the residual is −2. For 8 items, the estimate is 19 and the observation is 21, giving +2. The signed mean is zero, the mean absolute error is 2 minutes and the squared errors sum to 8 square minutes.
+
+These two examples suggest checking larger orders. They cannot establish a systematic trend. Group additional validation orders by size before changing the model.
+
+### Change the intercept
+
+Raise the intercept by one minute. The small order now has residual −3. Find the large-order residual and new squared error sum.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>The large estimate is 20 and the residual is +1. Squaring gives 9 + 1 = 10. Improving the large order increased total squared error on this pair.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="linear-residuals"
+  concept="Read a linear model through its residuals"
+  practiceTitle="Prepare a residual table"
+  predictionPrompt="Which residuals will shrink in magnitude if every prediction rises by one?"
+  reflectionPrompt="What evidence would support a different slope for large jobs?"
+  {...extensionBank["linear-residuals"]}
+>
+  <p>A service predicts 4 + 3x seconds for x files. For 1, 3 and 5 files the observed times are 6, 13 and 22 seconds. Tabulate predictions and residuals, compute squared error sum and propose one slice to inspect.</p>
+</LessonPractice>

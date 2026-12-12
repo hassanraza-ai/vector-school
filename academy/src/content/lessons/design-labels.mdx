@@ -1,0 +1,67 @@
+---
+title: "Define a label you can observe"
+summary: "Separate confirmed outcomes from incomplete follow-up and test a labeling rule across reviewers."
+module: ml-data-and-framing
+order: 5
+level: L2
+priorLessons: [frame-a-prediction, prevent-data-leakage]
+objectives:
+  - "Write a time-bounded label rule and distinguish unknown outcomes from confirmed negatives."
+prerequisites: []
+concepts: [supervised-learning, data-leakage]
+estimatedMinutes: 20
+sources:
+  - id: made-with-ml-product-design
+    use: "Connects prediction targets and product decisions."
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { extensionBank } from "../../lib/extension-questions";
+
+## Quick check
+
+<details>
+  <summary>When can a feature be used?</summary>
+  <p>When its value is available at prediction time.</p>
+</details>
+
+<details>
+  <summary>What event starts a follow-up window?</summary>
+  <p>The specified prediction timestamp for each case.</p>
+</details>
+
+## Why this matters
+
+A quality team predicts returns within seven days. Orders shipped yesterday have few recorded returns because customers have barely received them. Treating every open case as negative rewards recent orders.
+
+Define the prediction time, qualifying event, boundary convention and observation cutoff. Keep a third state for unresolved records. A missing outcome can also reflect selective inspection. If only flagged parts get checked, label availability depends on the existing policy. <SourceCitation id="made-with-ml-product-design" label="Made With ML on product design" />
+
+## Close the window
+
+At dispatch, predict whether a return is logged after dispatch and through hour 168 inclusive. Assume complete logging through hour 240 on a shared clock. An order dispatched at hour 20 and returned at hour 188 is positive because the delay is exactly 168. A dispatch at hour 50 with no return has 190 hours of follow-up, so it is negative. A dispatch at hour 120 with no return has only 120 hours and remains unknown.
+
+For evaluation, freeze a cohort old enough for every window to close. Keeping early positives from newer orders while excluding unresolved peers would skew the measured rate.
+
+### Check reviewer agreement
+
+Two reviewers agree on 17 of 20 cases. All disagreements concern exchanges. What should change before producing training labels?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Record 85% raw agreement. Specify whether an exchange counts and resolve examples at the boundary. Relabel affected cases and repeat a blind check on fresh records.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="design-labels"
+  concept="Define a label you can observe"
+  practiceTitle="Draft a labeling guide"
+  predictionPrompt="Would treating open cases as negative raise or lower the observed positive share?"
+  reflectionPrompt="How could a policy of inspecting only alerts bias the next training set?"
+  {...extensionBank["design-labels"]}
+>
+  <p>Predict repairs within 48 hours after inspection, including hour 48. At hour 100 inspect three records. One starts at 20 and is repaired at 68, another starts at 40 with no repair, and the last starts at 80 with no repair. Assign labels and describe a reviewer check for canceled repairs.</p>
+</LessonPractice>

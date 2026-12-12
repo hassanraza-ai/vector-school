@@ -1,0 +1,98 @@
+---
+title: Fit a convolutional image classifier
+summary: A dense layer learns separate weights for each position. A moving filter can reuse evidence when a stripe shifts.
+module: deep-images
+order: 1
+level: L3
+priorLessons: [compare-loss-curves]
+objectives:
+  - Trace a shared filter and fit a compact CPU classifier with spatial inputs.
+prerequisites: []
+concepts: [convolution, pooling]
+estimatedMinutes: 25
+sources:
+  - id: deep-learning-convolutional-networks
+    use: Deep Learning, chapter 9 on spatial structure.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { deepBank } from "../../lib/deep-questions";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>Which axis indexes grayscale channels in a batch shaped N × 1 × 8 × 8?</summary>
+  <p>The second axis, of length one.</p>
+</details>
+
+<details>
+  <summary>How many times can a width-three filter fit along eight pixels at unit stride?</summary>
+  <p>Six starts, from zero through five.</p>
+</details>
+
+## Why this matters
+
+A dense layer learns separate weights for each position. A moving filter can reuse evidence when a stripe shifts.
+
+## Count responses before fitting
+
+A convolutional layer shares a local set of weights across positions. Pooling combines nearby responses. <SourceCitation id="deep-learning-convolutional-networks" label="Deep Learning, chapter 9 on spatial structure" />
+
+Place a filter with rows (−1, 1) and (−1, 1) over the patch (1, 4), (2, 6). Multiply corresponding entries and sum to get 7. This cross-correlation convention responds to a bright right edge. Reversing the columns gives −7, which a rectifier discards. Separate learned filters can capture opposite polarities.
+
+In the extracted starter folder with NumPy and CPU PyTorch available, train on complete batches and score validation once. Use this as a separate architecture experiment.
+
+```python
+import torch
+from torch import nn
+from train_stripes import images_and_labels, inspection_images
+
+def data(split):
+    x, y = images_and_labels(list(inspection_images(split)))
+    return torch.tensor(x, dtype=torch.float32).reshape(-1, 1, 8, 8), torch.tensor(y, dtype=torch.long)
+
+torch.manual_seed(42)
+x, y = data("train")
+v, labels = data("validation")
+net = nn.Sequential(nn.Conv2d(1, 4, 3), nn.ReLU(),
+                    nn.MaxPool2d(2), nn.Flatten(), nn.Linear(36, 2))
+opt = torch.optim.Adam(net.parameters(), lr=0.01)
+for _ in range(60):
+    opt.zero_grad()
+    nn.functional.cross_entropy(net(x), y).backward()
+    opt.step()
+net.eval()
+with torch.no_grad():
+    print((net(v).argmax(1) == labels).sum().item(), len(labels))
+```
+
+Each of four filters yields a 6 × 6 map. Pooling takes the largest response per nonoverlapping 2 × 2 square, leaving 4 × 3 × 3 features. Record the count out of 32. The optimizer and architecture both differ from the starter, so a score change alone cannot isolate the effect of convolution.
+
+### Try a variation
+
+How many parameters does the convolution learn, including biases?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Four filters each have nine weights and one bias, giving 40. Reusing them at 36 positions adds no parameters.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="fit-image-filters"
+  concept="Fit a convolutional image classifier"
+  practiceTitle="Count responses before fitting"
+  predictionPrompt="What breaks if you remove pooling?"
+  reflectionPrompt="How would you check whether the model handles a one-pixel shift?"
+  {...deepBank["fit-image-filters"]}
+>
+  <p>Compute the new feature width and repair the linear layer. Compare its parameter count with the original.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>Four maps of 36 give width 144. A two-output linear layer now has 290 parameters including biases, up from 74.</p>
+  </details>
+</LessonPractice>

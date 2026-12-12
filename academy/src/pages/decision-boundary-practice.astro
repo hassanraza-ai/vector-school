@@ -1,13 +1,9 @@
 ---
+import PreviewViewport from "../components/PreviewViewport";
 import Layout from "../components/Layout.astro";
 import { academyUrl } from "../lib/routes";
 
-const samples = [
-  { id: "A", x: -1, y: 1, label: "Differ" },
-  { id: "B", x: 1, y: 1, label: "Agree" },
-  { id: "C", x: -1, y: -1, label: "Agree" },
-  { id: "D", x: 1, y: -1, label: "Differ" },
-];
+import { samples } from "../lib/preview-models";
 const xs = [-1, 0, 1];
 const ys = [1, 0, -1];
 const signed = (value: number) => String(value).replace("-", "−");
@@ -19,7 +15,7 @@ const signed = (value: number) => String(value).replace("-", "−");
     <span aria-current="page">Decision boundary practice</span>
   </nav>
   <header class="intro">
-    <p class="label">2D lab preview</p>
+    <p class="label">Lab preview</p>
     <h1>Separate points with a new feature</h1>
     <p class="lead">Test how adding one feature can make a pattern separable with a flat boundary.</p>
   </header>
@@ -59,7 +55,7 @@ const signed = (value: number) => String(value).replace("-", "−");
     <p>Keep the four pairs fixed. Give each point a third coordinate <var>z</var> and use <var>z</var> as the score. The classifier predicts Agree above the plane <var>z</var> = 0, Differ below it, and marks ties on the plane. The flat view starts at <var>z</var> = 0 for every point.</p>
     <p>Before lifting, predict which label goes above the plane when you replace zero with the product <var>x</var> × <var>y</var>. Check which label goes below and how far the nearest point is from the plane.</p>
     <div id="boundary-experiment">
-      <form hidden aria-label="Compare feature lifts">
+      <form data-preview hidden aria-label="Compare feature lifts">
         <div class="button-row">
           <label>Third feature
             <select name="height">
@@ -71,6 +67,7 @@ const signed = (value: number) => String(value).replace("-", "−");
         </div>
         <p role="status"></p>
       </form>
+      <PreviewViewport client:idle id="boundary" objective="Compare signed distances to the zero plane." guide="At angle 90°, x increases rightward and y toward the back. Height is the score z. Rods connect points to the zero grid. Spheres mean Agree and cubes mean Differ." />
       <div class="lab-table" role="region" aria-labelledby="boundary-readings" tabindex="0">
         <table>
           <caption id="boundary-readings">Sensor readings and classifier scores</caption>
@@ -94,15 +91,13 @@ const signed = (value: number) => String(value).replace("-", "−");
       <p>The product makes the relationship between the two readings available as a coordinate. A straight line still cannot split the original four points. This exercise computes the new feature directly. The kernel trick computes dot products in an expanded feature space without constructing the expanded vectors. <a href="https://web.stanford.edu/class/stats202/notes/Support-vector-machines/Kernels.html#kernels-implicit-basis-expansion">Stanford STATS 202 notes on kernels</a></p>
     </details>
 
-    <h2>Apply the rule to fresh readings</h2>
+    <h2 id="application" tabindex="-1">Apply the rule to fresh readings</h2>
     <p>Keep the product feature and the plane fixed. Find the score and prediction for E (−2, 3) and F (−1, −2). Which is nearer to the plane? Then explain what happens for G (0, 3).</p>
     <details>
       <summary>Show the application answer</summary>
       <p>E scores −6 and predicts Differ. F scores 2 and predicts Agree. F is nearer because its distance is 2 units and E’s distance is 6 units. G scores 0 and sits on the plane, so this classifier reports a tie.</p>
     </details>
 
-    <h2>What a 3D view could show</h2>
-    <p>A 3D view could hold the original <var>x</var> and <var>y</var> positions and the plane still while lifting or lowering each point. A side view would reveal each point’s distance to the plane. The same fresh readings can test whether that view helps learners explain the sign and distance without the scene.</p>
   </article>
 </Layout>
 

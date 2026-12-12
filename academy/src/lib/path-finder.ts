@@ -1,6 +1,6 @@
 export const finderQuestions = [
   { id: "interest", label: "What interests you most?", options: {
-    models: "Building models", products: "Building products", research: "Research",
+    analytics: "Data analysis", networks: "Neural networks", models: "Building models", products: "Building products", research: "Research",
     strategy: "Strategy and decisions", creative: "Creative work", robotics: "Robots and control",
   } },
   { id: "python", label: "How comfortable are you with Python?", options: {
@@ -30,7 +30,7 @@ export const finderQuestions = [
 ] as const;
 
 type Preferences = { [Question in typeof finderQuestions[number] as Question["id"]]: keyof Question["options"] };
-export type FinderPathId = "ai-foundations" | "machine-learning-engineer";
+export type FinderPathId = "ai-foundations" | "machine-learning-engineer" | "data-science" | "deep-learning";
 type Lesson = { id: string; title: string; minutes: number };
 export type FinderPath = {
   id: FinderPathId;
@@ -56,6 +56,8 @@ const weekPlans = {
 };
 
 const interests = {
+  analytics: "data analysis",
+  networks: "neural networks",
   models: "building models",
   products: "building products",
   research: "research",
@@ -103,12 +105,35 @@ export function findPaths(answers: Preferences, catalog: FinderCatalog) {
       ? "Practise model evaluation with Python. Compare a baseline on held-out data and turn the result into a local service."
       : "Choose this path if you want to move from evaluating an AI use case to building and operating a model yourself.",
   };
-  const ranked = engineerFirst ? [engineerPick, foundationPick] : [foundationPick, engineerPick];
+  const analyticsPick = {
+    ...catalog["data-science"],
+    gaps,
+    reason: "Investigate bus reliability by cleaning records, comparing late rates and testing whether missing arrivals could change a recommendation. You’ll use CSV tables, proportions and averages.",
+  };
+  const deepPick = {
+    ...catalog["deep-learning"],
+    gaps,
+    reason: "Trace how neural networks process images and sequences, check gradients and measure errors and inference time. Before starting, check that you can multiply matrices, interpret gradients and distinguish training, validation and test sets.",
+  };
+  const prefersNetworks = answers.interest === "networks" || (answers.interest === "research" && answers.work === "build");
+  const prefersAnalysis = answers.interest === "analytics" || answers.work === "analyze";
+  const technicalPick = prefersNetworks ? deepPick : prefersAnalysis ? analyticsPick : engineerPick;
+  const ready = gaps.length === 0 && (prefersNetworks || prefersAnalysis || engineerFirst);
+  const ranked = ready ? [technicalPick, foundationPick] : [foundationPick, technicalPick];
   const path = ranked[0];
   const { blocks, projectMinutes } = weekPlans[answers.hours];
+  // Reserve the project block, wrap-up and at least ten minutes for each study day.
+  let spareMinutes = Number(answers.hours) * 60 - projectMinutes - 10 - blocks.length * 10;
   let position = 0;
   const week = blocks.map((count, index) => {
-    const lessons = path.lessons.slice(position, position + count);
+    const lessons: Lesson[] = [];
+    let available = spareMinutes + 10;
+    for (const lesson of path.lessons.slice(position, position + count)) {
+      if (lesson.minutes > available) break;
+      lessons.push(lesson);
+      available -= lesson.minutes;
+    }
+    spareMinutes = lessons.length ? available : spareMinutes;
     position += lessons.length;
     return {
       day: index + 1,

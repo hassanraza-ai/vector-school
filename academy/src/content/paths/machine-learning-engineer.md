@@ -14,7 +14,7 @@ capstone: Build and evaluate a reproducible model service.
 evidence:
   - A reproducible baseline and held-out evaluation with examples of where the model fails.
   - A runnable local service, input validation tests, and a monitoring and rollback runbook.
-beyondPreview: Later additions will cover calibration, tuning, dimensionality reduction, anomaly detection, and deployment in more depth.
+beyondPreview: Continue into Deep Learning Engineer to compare trained networks on reserved image batches.
 order: 2
 sources:
   - id: ai-data-scientist-roadmap

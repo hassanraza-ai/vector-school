@@ -1,6 +1,6 @@
-# Launch lab specifications
+# Lab specifications
 
-These specifications describe the five scenes already built for the preview. The detailed audit follows scene implementation. Independent review assignments and sign-offs are pending.
+The launch section covers the five lesson scenes. [Seven expansion previews](#expansion-previews) have separate transfer tasks. The detailed audit follows scene implementation. Independent review assignments and sign-offs are pending.
 
 Each lab targets one prediction and an independent transfer question in its lesson. The reading, controls, and assessment are available in the default 2D view. The optional scene tests a spatial or structural explanation using the same experiment data. A learner can skip directly to application. Settings and readings stay in the page when switching views or recovering from a graphics failure. Lab IDs match their lesson slugs. Gradient Descent is L2 and the other four labs are L1.
 
@@ -107,26 +107,68 @@ The project lead is accountable for lab release under the launch ownership plan.
 | Embedding Space | Pending | Pending | Pending | Pending |
 | Attention Explorer | Pending | Pending | Pending | Pending |
 
+## Expansion previews
+
+These candidates are available from [Interactive labs](src/pages/labs.astro). They illustrate spatial relationships for the four paths. Selection is provisional until learners demonstrate transfer and independent reviewers accept each candidate. No candidate awards mastery, writes study events, or contributes to the randomized launch study. A facilitator can record prediction, manipulation, explanation, and unaided transfer separately. Revisit a scene if learners can change the setting but fail to justify the fresh result.
+
+Each preview starts with native controls and a numerical table. The listed initial setting is the reset target. Change one field at a time using Tab and arrow keys or touch. The optional view loads the same demand renderer, quality tiers and camera controls as the launch scenes. An unavailable or lost context leaves the current readings and transfer check intact. No playback or audio is required. The skip link moves to the same worked self-check in either view. Without JavaScript, use the static tables, prediction disclosures and transfer examples. With offline reading installed, the tables and self-checks work without downloading the scene bundle.
+
+[Shared calculations](src/lib/preview-models.ts) · [Four comparison activities](src/lib/preview-experiments.ts) · [Numerical checks](tests/preview-labs.test.mjs) · [Browser checks](tests/preview-labs-browser.mjs). After packaging the preview, run `node tests/preview-labs-browser.mjs` to exercise setting changes, rendering, switching, reset, keyboard transfer and 320 px fallback.
+
+| Candidate | Accuracy | Instruction | Accessibility | Device performance |
+|---|---|---|---|---|
+| Tensor Explorer | Pending | Pending | Pending | Pending |
+| Backpropagation | Pending | Pending | Pending | Pending |
+| Decision Boundary | Pending | Pending | Pending | Pending |
+| PCA | Pending | Pending | Pending | Pending |
+| Bias–Variance | Pending | Pending | Pending | Pending |
+| Bayesian Updating | Pending | Pending | Pending | Pending |
+| Clustering | Pending | Pending | Pending | Pending |
+
 ## Tensor Explorer candidate
 
 Prerequisite: read an indexed row and column in a table. The observable goal is to name the three axes of a batch of grayscale images and predict whether an indexing expression selects one pixel, a single image, or a reading from every image. Use zero-based indices and the order image, row, column throughout. The practice batch contains two images with three rows and four columns each.
 
 - Start and reset at image 0, row 0, column 0. Offer native selects for images 0–1, rows 0–2, and columns 0–3. Show the selected position, its value, and the values at the same position in both images. Keep the source tables available without script, and announce changes through one status element.
 - Ask the learner to predict which coordinate stays fixed when changing the image. Then ask for a fresh pixel and a batch-wide reading at a new position. A successful explanation names the unchanged row and column and identifies which axis a colon keeps.
-- In a 3D comparison, use two offset planes with the same labeled grids and numeric values as the tables. Highlight the selected cell and align the corresponding positions across planes. Keep navigation and scoring available outside the scene. Reuse on-demand rendering, the three existing pixel-ratio caps, and the equivalent table on graphics failure.
+- The 3D comparison uses two stacked grids. Labels give the two aligned values from the tables. Highlight the selected cell and align the corresponding positions across planes. Keep navigation and scoring available outside the scene. Reuse on-demand rendering, the three existing pixel-ratio caps, and the equivalent table on graphics failure.
 - Review whether the spatial view helps learners preserve the coordinate order on a fresh example. Apply the same answer and explanation criteria to both views. Keep study counts local and use the existing learning-event allowlist if the candidate becomes a curriculum lab. Record accuracy, pedagogy, accessibility, and performance reviews before accepting a new scene.
 
 ## Backpropagation Visualizer candidate
 
-Use the [2D practice](src/pages/backpropagation.astro) after a forward pass and a gradient descent update. Ask the learner to trace both weight gradients, identify what blocks the hidden gradient, and compare the effect of a rate change from fixed weights.
+Use the [practice](src/pages/backpropagation.astro) after a forward pass and a gradient descent update. Ask the learner to trace both weight gradients, identify what blocks the hidden gradient, and compare the effect of a rate change from fixed weights.
 
 - Input 2, target 4, and initial output weight 3 stay fixed. Start and reset at hidden weight 1 and rate 0.025. Offer hidden weights ±1 and rates 0.025 and 0.1. Apply both gradients from the same forward pass and report the loss before and after the update.
-- For a scene comparison, make it possible to trace one gradient from loss through activation to a weight. Pair every highlighted edge with its numeric multiplier and keep the table and transfer task available. Use the same fresh example and check whether learners can find both gradients and explain the zero slope.
+- Follow the branches from prediction error to activation and weight gradients. Compare the loss bars from one step. Pair every highlighted edge with its numeric multiplier and keep the table and transfer task available. Use the same fresh example and check whether learners can find both gradients and explain the zero slope.
 
 ## Decision Boundary Lab candidate
 
-Use the [2D practice](src/pages/decision-boundary-practice.astro) after a learner can identify a model’s input features and predicted class. The learner explains why a line cannot separate the four original points, then calculates the class and distance from a fixed plane after adding a feature.
+Use the [practice](src/pages/decision-boundary-practice.astro) after a learner can identify a model’s input features and predicted class. The learner explains why a line cannot separate the four original points, then calculates the class and distance from a fixed plane after adding a feature.
 
 - Start and reset with each point’s third coordinate at zero. Change only the third feature, from zero to the product of the two original coordinates. Keep the classifier’s score equal to the third coordinate and the boundary at zero. The 2D diagram and table identify each point, and the static table shows both states without JavaScript.
 - Before changing the control, ask which pair will move above the plane. Afterward, ask the learner to cite the scores and explain why the label pairs move in opposite directions. A fresh transfer case checks prediction, relative distance, and what happens when a point lies on the plane.
-- A 3D trial would keep the original coordinates and the boundary plane fixed and move the points above or below them. Provide keyboard and touch camera controls and keep the numerical table and transfer task available. Compare both views on the same transfer criteria before investing in a reviewed scene.
+- The 3D view keeps the original coordinates and the boundary plane fixed and moves the points above or below them. Provide keyboard and touch camera controls and keep the numerical table and transfer task available. Compare both views on the same transfer criteria before investing in a reviewed scene.
+
+## PCA Playground candidate
+
+- Start after coordinates and squared distances. Predict which rotation of a line through a centered cloud captures more variance. Choose 90° (reset), 60°, 45°, 30° or 0° from x toward y.
+- Spheres, projected cubes and perpendicular links show the part discarded by compression. Compare signed scores and squared distances in the table. The retained share rises from 2/10.5 to 8/10.5 while vertical variation is always lost.
+- To pass, pick z for uncorrelated axes with variances 2, 3 and 5. Explain why reversing the axis reverses signs while keeping 50% of variance.
+
+## Bias–Variance Tightrope candidate
+
+- Start after means and squared errors. Predict whether matching the true mean suffices. Set model flexibility to low (reset), medium or high. Only the family of predictions changes, with three equally probable training sets and a fixed response mean of 5.
+- Pair prediction and reference heights across training sets to distinguish spread from systematic offset. The table gives predictions and squared errors, with mean, squared bias, variance and mean squared error in the readout. Medium and high both have zero bias but their variances differ by a factor of 16.
+- For a fresh response mean of 8, identify the zero-bias model and explain why predicting 7 consistently gives lower mean squared error than alternating between 6 and 10.
+
+## Bayesian Updating candidate
+
+- Start after percentages. Vary the prior fault rate across 1% (reset), 5%, 10%, 25% and 50%. Predict when most flags indicate faults, holding the conditional flag rates fixed.
+- Compare the batch and the flagged subgroup along the depth axis, split by condition. Heights use square roots for small counts. Use the table’s exact counts for the conditional fraction. At 10% prior, 90 true and 90 false alarms make a flag equally likely to represent either condition.
+- For a fresh detector, explain why 16 true flags among 25 flags give 64%, distinct from the 80% flag rate among faults.
+
+## Nearest-centroid clustering candidate
+
+- Start after Euclidean distances. Set the third-feature multiplier to 1 (reset), 0.5, 1.5 or 2. Predict when scaling all third coordinates changes the nearest center in a k-means assignment step.
+- The linked query and centers show which gap is vertical. The thicker link marks the nearer center. The table gives transformed coordinates and distances. B remains at √8 while A changes from √5 to √17 when the scale doubles.
+- For a new query (0, 1, 2), justify the switch from A to B with distances and explain why scaling every coordinate uniformly would preserve the original choice.

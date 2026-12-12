@@ -1,0 +1,69 @@
+---
+title: "When is a rule enough?"
+summary: "Separate a precise policy from a prediction and limit claims to the tasks tested."
+module: ai-literacy
+order: 4
+level: L0
+priorLessons: [what-counts-as-ai]
+objectives:
+  - "Choose a rule or a learned prediction for each part of a request and bound the evidence for that choice."
+prerequisites: []
+concepts: [machine-learning, baseline]
+estimatedMinutes: 15
+sources:
+  - id: elements-of-ai-course
+    use: "Introduces learning from data as a field within AI."
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { extensionBank } from "../../lib/extension-questions";
+
+## Quick check
+
+<details>
+  <summary>Who sets a fixed borrowing limit?</summary>
+  <p>A person or organization specifies the policy.</p>
+</details>
+
+<details>
+  <summary>Where does a fitted classifier get its decision pattern?</summary>
+  <p>It uses examples during training.</p>
+</details>
+
+## Why this matters
+
+A library pays per request for a tool that decides whether an item can be renewed. One question could be settled by reading a date. Another requires interpreting what a reader meant.
+
+Write down the inputs and ask whether two people following the same written instructions could compute the required answer exactly. If so, start with those instructions as a baseline. If the task involves uncertain patterns, gather representative examples and compare a learned system against the baseline.
+
+A narrow system can perform a specific task well. A claim of general intelligence reaches across tasks, including unfamiliar ones. A score on one task leaves most of that claim untested. <SourceCitation id="elements-of-ai-course" label="Elements of AI on machine learning" />
+
+## Split a renewal request
+
+The policy allows renewal only if the item has no hold and has been renewed fewer than twice. With no hold and one prior renewal, both tests pass. A policy change requires changing the rule. Training on past decisions might preserve the old limit.
+
+Now consider the message “Can I keep this through Friday?” A model could infer renewal intent from labeled messages. Compare it with a keyword search on fresh messages, including indirect requests. Even perfect intent recognition in that set says little about translating a letter.
+
+### Find the boundary
+
+A desk routes messages by language and closes at 6 pm. Which part needs examples if customers supply no language field? What changes if they select a language themselves?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Free text may need a language classifier. A selected language can drive a routing table directly. The closing time remains a schedule rule in either case.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="rules-or-learning"
+  concept="When is a rule enough?"
+  practiceTitle="Write a two-part specification"
+  predictionPrompt="Which task could change overnight after a policy vote?"
+  reflectionPrompt="What evidence would justify replacing the simpler approach?"
+  {...extensionBank["rules-or-learning"]}
+>
+  <p>A museum offers free entry below age 12 and wants to group visitor comments by theme. Specify the inputs for each decision, a baseline, one difficult test case and one capability the test leaves open.</p>
+</LessonPractice>
