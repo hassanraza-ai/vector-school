@@ -7,6 +7,9 @@ from datetime import datetime
 from pathlib import Path
 
 
+HISTORICAL_WEEKS = frozenset({"baseline", "current"})
+
+
 @dataclass
 class Counts:
     scheduled: int = 0
@@ -19,7 +22,7 @@ def minutes(clock):
     return time.hour * 60 + time.minute
 
 
-def summarize(rows, late_minutes):
+def summarize(rows, late_minutes, *, week_labels=HISTORICAL_WEEKS):
     groups = {}
     seen = set()
     for row in rows:
@@ -28,7 +31,7 @@ def summarize(rows, late_minutes):
             raise ValueError("Each scheduled arrival must have a unique ID.")
         seen.add(arrival)
         week, route, period = (row[field].strip() for field in ("week", "route", "period"))
-        if week not in {"baseline", "current"} or not route or not period:
+        if week not in week_labels or not route or not period:
             raise ValueError(f"{arrival} has an invalid week, route, or period.")
         scheduled = minutes(row["scheduled"])
         counts = groups.setdefault((route, period, week), Counts())

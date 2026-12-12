@@ -43,6 +43,20 @@ The raw join yields four rows, three scheduled arrivals, and three observed rows
 
 Add another correction for `a03` and check that only its recorded time changes. Then move `position = 1` from the join condition into a `WHERE` clause. Explain which scheduled arrival disappears and how that would bias a missing-data rate.
 
+## Predict lateness on reserved days
+
+Before opening the reserved file, compare two probability estimates. The baseline uses one historical late rate for all arrivals. The second uses the historical rate for each route and period, with the pooled rate as a fallback for a group with no observed history. Both use the same five-minute lateness definition and the same two historical weeks. Predict where the second approach might improve the most, then score both estimates on two later synthetic days.
+
+```sh
+python evaluate_arrivals.py arrivals.csv reserved-arrivals.csv
+```
+
+The Brier score averages the squared difference between the predicted probability and the observed outcome, which is 1 for late and 0 otherwise. Lower is better. For example, a 75% prediction has squared error 0.0625 when a bus is late and 0.5625 when it is on time. [Brier score reference](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.brier_score_loss.html)
+
+The pooled estimate scores 0.247 and the route-and-period estimate scores 0.205 on 14 observed arrivals. Both missing outcomes come from Route B in the morning. Report coverage alongside the scores and ask what the missing outcomes could change. Two synthetic days can show how to compare estimates. A decision about deployment needs more days and a plan to investigate missing readings.
+
+In your memo, propose a way to test a schedule change separately from forecasting lateness. For example, compare equivalent weekdays before and after the change and track a similar service with no schedule change. State what other changes could affect your interpretation.
+
 ## Worked scoring example
 
 In the current week on Route A in the morning, one of three recorded arrivals is late and one of four scheduled arrivals is missing. The observed late rate is 33.3%. The all-scheduled rate could range from 25% to 50% under the two extremes for the missing arrival. Check the two-week results and compare the other groups before choosing an investigation.
@@ -52,6 +66,7 @@ In the current week on Route A in the morning, one of three recorded arrivals is
 | Data audit | Reproduces all group counts and explains what a missing arrival does to the observed denominator. |
 | Comparison | Uses a fixed definition and compares like-for-like route and time groups against the baseline week. Labels the chart and provides a text equivalent. |
 | Uncertainty | Shows a missing-data range, reports small counts, and explains how changing the threshold affects the finding. |
+| Prediction | Fits both estimates on the historical data, scores them on the same reserved arrivals, and reports how many outcomes could be scored. |
 | Decision | Recommends one feasible next investigation and names a concrete finding that could change the decision. |
 
 For an extension, add a second stop with a different route mix. Add the stop to the grouping keys and show whether pooled and within-group rates lead to the same investigation.

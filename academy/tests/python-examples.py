@@ -119,6 +119,17 @@ class PublishedPythonExamples(unittest.TestCase):
             ).fetchall()
         self.assertEqual(rows, [("a01", "08:06"), ("a02", None), ("a03", "08:39")])
 
+    def test_analytics_predictor_scores_reserved_outcomes_only(self):
+        directory = self.expansion / "analytics-study"
+        output = self.run_example("evaluate_arrivals.py", "arrivals.csv", "reserved-arrivals.csv", directory=directory)
+        self.assertIn("Pooled historical late rate: 37.9% (29 observed)", output)
+        self.assertIn("B | morning | 33.3% | 1 | 2/4", output)
+        self.assertIn("Scored 14 of 16 reserved arrivals.", output)
+        self.assertIn("Brier score: pooled 0.247, route and period 0.205", output)
+        with self.assertRaises(subprocess.CalledProcessError) as rejected:
+            self.run_example("evaluate_arrivals.py", "arrivals.csv", "arrivals.csv", directory=directory)
+        self.assertIn("must have different IDs", rejected.exception.stderr)
+
     def test_deep_model_starter_holds_out_whole_batches(self):
         directory = self.expansion / "deep-model-evaluation"
         batches = set()

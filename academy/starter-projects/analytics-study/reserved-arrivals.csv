@@ -1,0 +1,17 @@
+arrival_id,week,route,period,scheduled,recorded
+h01,future-day-1,A,morning,08:05,08:07
+h02,future-day-1,A,morning,08:20,08:24
+h03,future-day-1,A,evening,17:05,17:16
+h04,future-day-1,A,evening,17:20,17:24
+h05,future-day-1,B,morning,08:05,
+h06,future-day-1,B,morning,08:20,08:23
+h07,future-day-1,B,evening,17:05,17:04
+h08,future-day-1,B,evening,17:20,17:24
+h09,future-day-2,A,morning,08:05,08:13
+h10,future-day-2,A,morning,08:20,08:23
+h11,future-day-2,A,evening,17:05,17:10
+h12,future-day-2,A,evening,17:20,17:30
+h13,future-day-2,B,morning,08:05,08:12
+h14,future-day-2,B,morning,08:20,
+h15,future-day-2,B,evening,17:05,17:12
+h16,future-day-2,B,evening,17:20,17:21

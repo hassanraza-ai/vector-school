@@ -3,7 +3,10 @@ import { zipSync } from "fflate";
 import type { APIRoute } from "astro";
 
 const starters = {
-  "analytics-study": ["README.md", "arrivals.csv", "bus-reliability.ipynb", "join-arrivals.sql", "summarize_arrivals.py"],
+  "analytics-study": [
+    "README.md", "arrivals.csv", "bus-reliability.ipynb", "evaluate_arrivals.py",
+    "join-arrivals.sql", "reserved-arrivals.csv", "summarize_arrivals.py",
+  ],
   "deep-model-evaluation": ["README.md", "requirements.txt", "stripe_inspection.py", "train_stripes.py"],
 };
 
