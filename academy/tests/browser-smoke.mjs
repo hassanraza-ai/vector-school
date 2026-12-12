@@ -718,6 +718,7 @@ try {
     "", "paths/ai-foundations/", "paths/machine-learning-engineer/", "modules/ai-use-case-audit/", "modules/ml-evaluation/",
     "lessons/gradient-descent/", "labs/", "projects/ai-use-case-audit/", "projects/ml-service/", "progress/", "pilot/",
     "sources/", "changelog/", "glossary/", "search/", "practice/", "review/", "privacy/",
+    "base-rate-practice/", "regularization-practice/", "decision-boundary-practice/",
   ]) {
     await reader.goto(new URL(route, home).href);
     if (route === "progress/") {
