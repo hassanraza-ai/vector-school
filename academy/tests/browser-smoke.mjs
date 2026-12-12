@@ -477,6 +477,8 @@ try {
   await moduleCheck.getByText("Module mastery earned.", { exact: false }).waitFor();
   await beginner.reload();
   await moduleCheck.getByText("Module mastery earned.", { exact: false }).waitFor();
+  await moduleCheck.getByText("A housing office tests its online assistant only with desktop users.", { exact: false }).waitFor();
+  await moduleCheck.getByText("A repair cooperative tests an assistant", { exact: false }).waitFor();
   await beginner.goto(capstoneLesson);
   await beginner.getByRole("link", { name: "Open capstone brief" }).click();
   await beginner.getByRole("link", { name: "Download starter material" }).waitFor();
@@ -518,7 +520,13 @@ try {
   await mlCheck.getByText("Recall score: 3 of 5.", { exact: true }).waitFor();
   assert.equal(await mlCheck.getByRole("link", { name: "Data leakage", exact: true }).getAttribute("href"), `${base}lessons/prevent-data-leakage/#retrieval`);
   await mlCheck.getByText("Recall to do · Application to do.", { exact: false }).waitFor();
-  await mlCheck.getByLabel("Hold out whole buildings in each fold and learn replacement values from that fold’s training buildings.", { exact: true }).check();
+  await mlCheck.getByLabel("Split individual readings at random and learn replacement values", { exact: false }).check();
+  await mlCheck.getByRole("button", { name: "Check my answer" }).press("Enter");
+  await mlCheck.getByText("the same building’s readings can still appear on both sides", { exact: false }).waitFor();
+  await mlCheck.getByRole("button", { name: "Try a similar question" }).press("Enter");
+  await beginner.waitForFunction(() => document.activeElement?.matches("#mastery-check legend") &&
+    document.activeElement.textContent.includes("several pages per book"));
+  await mlCheck.getByLabel("Hold out whole books in each fold and learn scaling parameters from that fold’s training books.", { exact: true }).check();
   await mlCheck.getByRole("button", { name: "Check my answer" }).click();
   await mlCheck.getByText("Recall to do · Application passed.", { exact: false }).waitFor();
   await mlCheck.getByRole("button", { name: "Try a different set" }).click();

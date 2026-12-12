@@ -7,14 +7,15 @@ interface Props {
   onAttempt: (attempt: Attempt) => void;
   onHint?: (itemId: string) => void;
   singleAttempt?: boolean;
+  disabled?: boolean;
   concept?: string;
   itemParameter?: "recall" | "apply";
 }
 
-export default function KnowledgeCheck({ questions, onAttempt, onHint, singleAttempt = false, concept, itemParameter }: Props) {
+export default function KnowledgeCheck({ questions, onAttempt, onHint, singleAttempt = false, disabled = false, concept, itemParameter }: Props) {
   const confidenceId = useId();
   const answerId = useId();
-  const [ready, setReady] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState("");
   const [confidence, setConfidence] = useState("");
@@ -28,6 +29,7 @@ export default function KnowledgeCheck({ questions, onAttempt, onHint, singleAtt
   const question = questions[index];
   const graded = checked ? gradeAnswer(question, answer) : undefined;
   const topic = question.concept ?? concept;
+  const ready = hydrated && !disabled;
 
   useEffect(() => {
     if (itemParameter) {
@@ -35,7 +37,7 @@ export default function KnowledgeCheck({ questions, onAttempt, onHint, singleAtt
       const match = questions.findIndex(question => question.id === requested);
       if (match !== -1) setIndex(match);
     }
-    setReady(true);
+    setHydrated(true);
   }, [itemParameter, questions]);
 
   useEffect(() => {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { earnedModuleMastery, scoreModuleForm, shuffleModuleForm, topicsToReview, validateModuleAssessment } from "../src/lib/module-assessment.ts";
+import { earnedModuleMastery, nextModuleAttemptIndex, recallFormId, scoreModuleForm, shuffleModuleForm, topicsToReview, validateModuleAssessment } from "../src/lib/module-assessment.ts";
 import { validateQuestions } from "../src/lib/assessment-validation.ts";
 
 const forms = [[{ id: "q1", correct: 1 }, { id: "q2", correct: 0 }]];
@@ -28,6 +28,17 @@ test("module mastery requires both recall and independent application evidence",
   assert.equal(earnedModuleMastery(assessment, [recall, application]).mastered, true);
 });
 
+test("saved attempts resume with the next recall form and application question independently", () => {
+  const recall = [recallFormId("module-check", 0), recallFormId("module-check", 1)];
+  const application = ["application-1", "application-2"];
+  const history = [attempt(recall[0], false), attempt(application[0], true), attempt(recall[1], true)];
+  assert.equal(nextModuleAttemptIndex(recall, []), 0);
+  assert.equal(nextModuleAttemptIndex(recall, history.slice(0, 2)), 1);
+  assert.equal(nextModuleAttemptIndex(recall, history), 0);
+  assert.equal(nextModuleAttemptIndex(application, history), 1);
+  assert.equal(nextModuleAttemptIndex(application, [history[0]]), 0);
+});
+
 test("review feedback links answered mistakes to the concept without duplicating it", () => {
   const review = { topic: "Leakage", lesson: "prevent-data-leakage" };
   const items = [
@@ -44,16 +55,17 @@ test("module forms require practice links, feedback, and matched authored diffic
   const review = { topic: "Leakage", lesson: "prevent-data-leakage" };
   const check = {
     id: "assessment", threshold: 0.8, forms: [[{ ...item, review }], [{ ...item, id: "second", review }]],
-    application: [{ ...item, id: "application" }],
+    application: [{ ...item, id: "application" }, { ...item, id: "application-retry" }],
   };
   assert.doesNotThrow(() => validateModuleAssessment(check, new Set([review.lesson])));
   assert.throws(() => validateModuleAssessment(check, new Set()), /review lesson in its path/);
-  assert.throws(() => validateModuleAssessment({ ...check, application: [{ ...item, feedback: [] }] }, new Set([review.lesson])), /invalid or duplicate/);
+  assert.throws(() => validateModuleAssessment({ ...check, application: [check.application[0]] }, new Set([review.lesson])), /two application questions/);
+  assert.throws(() => validateModuleAssessment({ ...check, application: [{ ...check.application[0], feedback: [] }, check.application[1]] }, new Set([review.lesson])), /invalid or duplicate/);
   const uneven = { ...check, forms: [check.forms[0], [{ ...check.forms[1][0], review: { ...review, topic: "Metrics" } }]] };
   assert.throws(() => validateModuleAssessment(uneven, new Set([review.lesson])), /same topics, lessons, and authored difficulties/);
   const mismatched = { ...check, forms: [check.forms[0], [{ ...check.forms[1][0], difficulty: 1 }]] };
   assert.throws(() => validateModuleAssessment(mismatched, new Set([review.lesson])), /authored difficulties/);
-  const unrated = { ...check, application: [{ ...check.application[0], difficulty: undefined }] };
+  const unrated = { ...check, application: [{ ...check.application[0], difficulty: undefined }, check.application[1]] };
   assert.throws(() => validateModuleAssessment(unrated, new Set([review.lesson])), /needs an authored difficulty/);
 });
 

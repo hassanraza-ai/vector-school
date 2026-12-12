@@ -35,11 +35,24 @@ export function topicsToReview(questions: ModuleQuestion[], answers: Record<stri
   return [...topics.values()];
 }
 
+export function recallFormId(assessmentId: string, index: number) {
+  return `${assessmentId}-form-${index + 1}`;
+}
+
+export function nextModuleAttemptIndex(itemIds: string[], attempts: Attempt[]) {
+  for (let index = attempts.length - 1; index >= 0; index--) {
+    const itemIndex = itemIds.indexOf(attempts[index].itemId);
+    if (itemIndex !== -1) return (itemIndex + 1) % itemIds.length;
+  }
+  return 0;
+}
+
 export function validateModuleAssessment(assessment: ModuleAssessment, lessonIds: Set<string>) {
   const { id, forms, application, threshold } = assessment;
-  if (!(threshold >= 0.8 && threshold <= 0.9) || forms.length < 2 || forms.some(form => !form.length) || !application.length) {
+  if (!(threshold >= 0.8 && threshold <= 0.9) || forms.length < 2 || forms.some(form => !form.length)) {
     throw new Error(`Module assessment ${id} requires comparable recall forms, an application check, and an 80–90% threshold.`);
   }
+  if (application.length < 2) throw new Error(`Module assessment ${id} needs at least two application questions for retries.`);
   if (forms.some(form => form.length !== forms[0].length)) throw new Error(`Module assessment ${id} has unequal recall forms.`);
   const recall = forms.flat();
   for (const question of [...recall, ...application]) {
@@ -66,7 +79,7 @@ export function validateModuleAssessment(assessment: ModuleAssessment, lessonIds
 
 export function earnedModuleMastery(assessment: ModuleAssessment, attempts: Attempt[]) {
   const correctIds = new Set(attempts.filter(attempt => attempt.correct).map(attempt => attempt.itemId));
-  const recall = assessment.forms.some((_, index) => correctIds.has(`${assessment.id}-form-${index + 1}`));
+  const recall = assessment.forms.some((_, index) => correctIds.has(recallFormId(assessment.id, index)));
   const application = assessment.application.some(question => correctIds.has(question.id));
   return { recall, application, mastered: recall && application };
 }

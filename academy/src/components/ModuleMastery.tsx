@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import KnowledgeCheck from "./KnowledgeCheck";
-import { earnedModuleMastery, scoreModuleForm, shuffleModuleForm, topicsToReview, type ModuleAssessment } from "../lib/module-assessment";
+import { earnedModuleMastery, nextModuleAttemptIndex, recallFormId, scoreModuleForm, shuffleModuleForm, topicsToReview, type ModuleAssessment } from "../lib/module-assessment";
 import { emptyLesson, type Attempt } from "../lib/progress-model";
 import { isProgressTemporary, readProgress, writeProgress } from "../lib/progress";
 import { academyUrl } from "../lib/routes";
@@ -11,6 +11,7 @@ export default function ModuleMastery({ assessment }: { assessment: ModuleAssess
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [form, setForm] = useState(0);
   const [orderedForms, setOrderedForms] = useState(forms);
+  const [applicationQuestions, setApplicationQuestions] = useState(application);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [score, setScore] = useState<number>();
   const [status, setStatus] = useState("");
@@ -32,14 +33,19 @@ export default function ModuleMastery({ assessment }: { assessment: ModuleAssess
     let active = true;
     setOrderedForms(forms.map(questions => shuffleModuleForm(questions)));
     readProgress().then(data => {
-      if (active) setAttempts(data.lessons[id]?.attempts ?? []);
+      if (!active) return;
+      const saved = data.lessons[id]?.attempts ?? [];
+      setAttempts(saved);
+      setForm(nextModuleAttemptIndex(forms.map((_, index) => recallFormId(id, index)), saved));
+      const nextApplication = nextModuleAttemptIndex(application.map(question => question.id), saved);
+      setApplicationQuestions([...application.slice(nextApplication), ...application.slice(0, nextApplication)]);
     }).catch(() => {
       if (active) setStatus("Browser storage is unavailable. You can still complete the check in this tab.");
     }).finally(() => {
       if (active) setReady(true);
     });
     return () => { active = false; };
-  }, [id, forms]);
+  }, [id, forms, application]);
 
   async function record(attempt: Attempt) {
     try {
@@ -76,7 +82,7 @@ export default function ModuleMastery({ assessment }: { assessment: ModuleAssess
     moveFocus.current = true;
     setScore(result);
     void record({
-      itemId: `${id}-form-${form + 1}`,
+      itemId: recallFormId(id, form),
       correct: result >= Math.ceil(questions.length * threshold),
       at: new Date().toISOString(),
     });
@@ -95,7 +101,7 @@ export default function ModuleMastery({ assessment }: { assessment: ModuleAssess
       <p>Get at least {Math.ceil(questions.length * threshold)} of {questions.length} recall questions right and pass the separate application check. You can continue to the project at any time.</p>
       <details>
         <summary>How to use this check</summary>
-        <p>Try both parts independently before comparing explanations with a study partner. Recall retries use a different set of questions. The browser scores these checks for your own study and keeps the results on this device.</p>
+        <p>Try both parts independently before comparing explanations with a study partner. Retries switch versions in each part, including when you return after reviewing a lesson. The browser scores these checks for your own study and keeps the results on this device.</p>
       </details>
       <form className="knowledge-check module-questions" onSubmit={submit}>
         {questions.map((question, questionIndex) => (
@@ -137,7 +143,7 @@ export default function ModuleMastery({ assessment }: { assessment: ModuleAssess
         </div>
       </form>
       <h3>Apply your judgment</h3>
-      <KnowledgeCheck questions={application} onAttempt={attempt => {
+      <KnowledgeCheck questions={applicationQuestions} disabled={!ready} onAttempt={attempt => {
         recordStudyEvent({ name: "quiz_attempted", quizId: id, itemId: attempt.itemId, correct: attempt.correct, confidence: attempt.confidence ?? 0 });
         void record(attempt);
       }} />
