@@ -1,5 +1,6 @@
 import { appendFile, copyFile, cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { auditPublicFiles } from "./check-public-files.mjs";
 import { base, pagesDirectory, previewDirectory } from "./site-paths.mjs";
 
 const source = resolve("..");
@@ -13,6 +14,7 @@ const academyHome = await readFile("dist/index.html", "utf8");
 if (!academyHome.includes(`href="${base}app.webmanifest"`)) {
   throw new Error(`The static build uses a different base path. Build and package with ACADEMY_BASE_PATH=${base}.`);
 }
+await auditPublicFiles("dist");
 
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
@@ -25,5 +27,6 @@ await cp("dist", academy, {
 });
 await copyFile("dist/404.html", resolve(output, "404.html"));
 await writeFile(resolve(output, ".nojekyll"), "");
+await auditPublicFiles(previewDirectory);
 if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `pages_directory=academy/${pagesDirectory}\n`);
 console.log(`Combined preview staged at ${pagesDirectory}/`);
