@@ -1,0 +1,68 @@
+---
+title: Define a workflow outcome
+summary: The clock can stop while the patron is still waiting.
+module: product-discovery
+order: 1
+level: L1
+priorLessons: []
+objectives:
+  - Specify an observable service outcome and identify a gap in the discovery evidence.
+prerequisites: []
+concepts: [stakeholder, baseline, sample]
+estimatedMinutes: 20
+sources:
+  - id: made-with-ml-product-design
+    use: Product design connects a user problem to a measurable success criterion.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { productBank } from "../../lib/product-questions.ts";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>Who waits for a library answer?</summary>
+  <p>The patron waits even while the clerk checks the handbook.</p>
+</details>
+
+<details>
+  <summary>Does a six-minute mean reveal the fraction within four minutes?</summary>
+  <p>No. Two waits of six and a pair of four and eight share a mean but differ on the target.</p>
+</details>
+
+## Why this matters
+
+The clock can stop while the patron is still waiting. A fast draft leaves unanswered questions about lookup, verification and correction. Walk through one request with the clerk and mark each handoff before choosing what to measure.
+
+Product design connects a user problem to a measurable success criterion. <SourceCitation id="made-with-ml-product-design" label="Made With ML on product design" />
+
+## Start and stop the same clock
+
+At a museum, a visitor asks which entrance is open at 10:00. A volunteer drafts directions at 10:01, checks a closure at 10:04 and replies at 10:05. The checked wait is five minutes. A four-minute target fails even though drafting took one minute.
+
+For a shift, divide requests answered correctly within the target by all eligible arrivals. Follow the last arrival for the full target window. Count unresolved cases as misses. Keep a separate error count so fast guesses cannot hide behind a correction.
+
+### Try the next case
+
+Of 12 arrivals, nine received drafts in time. Two of those finished verification late. The other three arrivals missed the deadline. What belongs in the report?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Seven of 12 qualified. Ask when verification stalled and observe another shift before generalizing.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="product-workflow"
+  concept="Define a workflow outcome"
+  practiceTitle="A service outcome statement"
+  predictionPrompt="Which step might dominate if drafting became instant?"
+  reflectionPrompt="What observation would weaken the clerk’s explanation?"
+  {...productBank["product-workflow"]}
+>
+  <p>Use the <a href={`${academyUrl()}starters/product.md`} download>North Quay case packet</a>. Name the user, start and end events, denominator and time target. Quote one observation and ask a follow-up about a missing shift.</p>
+</LessonPractice>

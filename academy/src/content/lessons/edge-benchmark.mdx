@@ -1,0 +1,67 @@
+---
+title: Audit a microcontroller trial
+summary: Apply separate flash, RAM, quality and timing limits to a synthetic device replay.
+module: edge-inference
+order: 3
+level: L3
+priorLessons: [edge-prune]
+project: edge-sorter
+objectives:
+  - Decide whether a firmware candidate meets simultaneous device and quality constraints.
+prerequisites: []
+concepts: [inference, evaluation]
+estimatedMinutes: 25
+sources:
+  - id: edge-micro
+    use: Ground the proposed board trial in microcontroller inference.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/edge-questions";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>How many bytes make a KiB?</summary>
+  <p>One KiB equals 1,024 bytes.</p>
+</details>
+
+<details>
+  <summary>Why replay the same tile IDs for every firmware build?</summary>
+  <p>Different examples could change the difficulty and hide which predictions regressed.</p>
+</details>
+
+## Why this matters
+
+A model can fit in flash and still fail when the device allocates its intermediate tensors. Even a successful inference call tells you little about whether the sorter finishes preprocessing and routing on time.
+
+## Read a simulated board report
+
+A microcontroller inference setup can reserve a block of memory called a tensor arena. <SourceCitation id="edge-micro" label="Microcontroller inference guide" />
+
+Consider a fictional board with 96 KiB of usable flash and 24 KiB of RAM including 6 KiB reserved for the system. The linked image occupies 90 KiB, including model and runtime, leaving 6 KiB flash. The arena reserves 12 KiB. Stack and sensor buffers together peak at 5 KiB outside the arena. Application RAM headroom is 24 − 6 − 12 − 5 = 1 KiB. Do not add intermediate tensors already inside the arena again.
+
+Suppose 19 of 20 tiles are correct against a minimum of 95%. That just passes. Ten sorted, warmed end-to-end times in ms are 2, 2, 3, 3, 3, 3, 4, 4, 5, 8. For nearest-rank p90, round 0.9 × 10 up to rank nine and read 5 ms. A 5 ms p90 target passes. A 5 ms deadline on every call fails. Ten calls provide little information about rare stalls.
+
+For the <a href={academyUrl("projects/edge-sorter")}>tile sorter project</a>, plan to check a linked memory map, record peak stack use and compare predictions with the reference on the same board and clock across builds. Time from available readings through routing. Log initialization separately and repeat across restarts. Keep the supplied simulated logs distinct from any future hardware observations.
+
+### Add a buffer
+
+A 2 KiB output queue now lives outside the arena throughout inference. Can this build still run within budget?
+
+<details>
+  <summary>Recompute the limiting resource</summary>
+  <p>The 17 KiB application peak rises to 19 KiB against 18 KiB available. The extra flash space cannot supply the missing KiB of writable RAM.</p>
+</details>
+
+<LessonPractice client:load lessonId="edge-benchmark" concept="Device evaluation" practiceTitle="Apply all gates" predictionPrompt="Which failure can a fast median hide?" reflectionPrompt="What would you record on a physical device?" {...bank["edge-benchmark"]}>
+  <p>A variant fits memory and gets 20/20 correct. Of ten calls, eight take 3 ms and two take 7 ms. Apply the same p90 target.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>Rank nine takes 7 ms. Hold the build and time preprocessing and inference separately to locate the delay.</p>
+  </details>
+</LessonPractice>

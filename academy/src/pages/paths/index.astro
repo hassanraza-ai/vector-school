@@ -11,6 +11,11 @@ import { academyUrl } from "../../lib/routes";
     <p><a href={academyUrl("practice")}>Practise concepts across paths</a></p>
   </header>
   <PathGrid />
+  <section aria-labelledby="specializations" id="specialization-list">
+    <h2 id="specializations">Specializations</h2>
+    <p>Choose a shorter project sequence after studying its prerequisite path or gaining equivalent experience.</p>
+    <PathGrid specializations />
+  </section>
   <section aria-labelledby="upcoming-paths">
     <h2 id="upcoming-paths">Career guides</h2>
     <div class="path-grid">

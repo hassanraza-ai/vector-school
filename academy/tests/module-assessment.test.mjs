@@ -112,13 +112,17 @@ test("every curriculum module has a matched check and placement coverage in path
   const modules = entries("modules");
   const lessons = entries("lessons");
   assert.deepEqual(Object.keys(assessments).sort(), modules.map(entry => entry.id).sort());
-  for (const { id } of entries("paths")) {
+  for (const { id, field } of entries("paths")) {
     const sequence = modules.filter(module => module.field("path") === id)
       .sort((a, b) => Number(a.field("order")) - Number(b.field("order")));
     const links = new Map(sequence.map(module => [module.id, new Set(
       lessons.filter(lesson => lesson.field("module") === module.id).map(lesson => lesson.id),
     )]));
-    validateDiagnostic(id, diagnosticBank[id], links);
+    if (field("specializationOf")) {
+      assert.ok(entries("paths").some(path => path.id === field("specializationOf") && !path.field("specializationOf")));
+    } else {
+      validateDiagnostic(id, diagnosticBank[id], links);
+    }
     const allLessons = new Set([...links.values()].flatMap(ids => [...ids]));
     for (const module of sequence) {
       const assessment = assessments[module.id];

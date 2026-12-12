@@ -1,0 +1,69 @@
+---
+title: Derive the stability boundary
+summary: Use a signed multiplier to distinguish convergence, oscillation and divergence.
+module: research-design
+order: 2
+level: L4
+priorLessons: [research-claim]
+objectives:
+  - Derive the learning-rate interval for convergence on a positive quadratic.
+prerequisites: []
+concepts: [gradient-descent, learning-rate, loss]
+estimatedMinutes: 25
+sources:
+  - id: deep-learning-numerical-computation
+    use: Deep Learning chapter 4 on gradient descent and curvature
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/research-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>For constant a, what is the derivative of a w² / 2?</summary>
+  <p>It is a w.</p>
+</details>
+
+<details>
+  <summary>What happens when you square −0.5?</summary>
+  <p>You get 0.25, losing the sign.</p>
+</details>
+
+## Why this matters
+
+A trace that crosses zero can signal rapid convergence or a growing error. Gradient descent subtracts a scaled gradient, and curvature influences how far a step can safely travel. <SourceCitation id="deep-learning-numerical-computation" label="Deep Learning chapter 4 on gradient descent and curvature" />
+
+## Reduce the update to one number
+
+Take positive curvature a, fixed rate η and nonzero start w₀. Substitution gives w₁ = w₀ − η a w₀ = (1 − η a)w₀. Write r = 1 − η a. Applying the same map t times gives wₜ = rᵗ w₀ and Lₜ / L₀ = r^(2t).
+
+Convergence requires the magnitude of r to be below one. Solve −1 &lt; 1 − η a &lt; 1 to get 0 &lt; η &lt; 2/a. The upper endpoint flips sign forever. At η = 1/a one update reaches zero exactly. Starting at zero would conceal every instability and make the loss ratio undefined.
+
+## Trace the candidate
+
+At a = 2 and η = 3/8, r = 1/4. From −2 the next states are −1/2, −1/8 and −1/32. Loss falls by a factor of 16 per step, so the final loss is 1/4096 of its initial value.
+
+### Try a variation
+
+At a = 4 keep η = 3/8. Fill in r, the sign after three updates from −2 and the final loss ratio.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>The multiplier is −1/2. Three flips give a positive endpoint of 1/4. The ratio is 1/64.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="research-dynamics"
+  concept="Derive the stability boundary"
+  practiceTitle="A stability table"
+  predictionPrompt="When can crossing the minimum reduce loss?"
+  reflectionPrompt="Why might a loss trace alone conceal a sign error?"
+  {...bank["research-dynamics"]}
+>
+  <p>Derive the open interval and calculate signed multipliers and three-step loss ratios for both rates at curvatures 2, 4 and 6.</p>
+</LessonPractice>

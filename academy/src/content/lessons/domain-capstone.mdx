@@ -1,0 +1,69 @@
+---
+title: Decide where another trial belongs
+summary: Compare a frozen rule with local practice by setting and defend a bounded trial.
+module: domain-adaptation
+order: 3
+level: L3
+priorLessons: [domain-threshold]
+project: domain-transfer
+objectives:
+  - Compare a frozen rule with local practice by setting and defend a bounded trial.
+prerequisites: []
+concepts: [baseline, sample, monitoring]
+estimatedMinutes: 25
+sources:
+  - id: made-with-ml-evaluation
+    use: Evaluation by data slice.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/domain-questions.ts";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>Why freeze a threshold?</summary>
+  <p>Using later outcomes to choose it turns those examples into tuning data.</p>
+</details>
+
+<details>
+  <summary>What must stay the same across two policies?</summary>
+  <p>Use identical photos, reference labels, costs and capacity.</p>
+</details>
+
+## Why this matters
+
+A club might save review time across the archive while missing important detail outdoors. Keep setting labels through evaluation so a curator can decide where the queue helps. <SourceCitation id="made-with-ml-evaluation" label="Evaluation by data slice" />
+
+## Test a proposal in two rooms
+
+In a separate rehearsal, the routine loses eight points in the glasshouse and two in the studio. A frozen model fits both queues. It misses one glasshouse photo with no unnecessary reviews, losing three points. In the studio it misses one photo and calls in two clear ones, losing five.
+
+Across both rooms the model wins by two points, 8 versus 10. Within the studio it loses by three. If a trial requires strict improvement in each participating room, continue only in the glasshouse. Ask the curator to restore the routine there if the next independently labeled batch ties or loses to it.
+
+Glare could explain studio errors, but these counts cannot distinguish glare from different plant species. Photograph the same new leaves with and without glare, vary capture order and have a reviewer label each frame without model scores. Compare missed cases within each pair.
+
+### Try one more case
+
+A third room has routine loss four and model loss four. The model uses one fewer slot. Does the trial expand?
+
+<details>
+  <summary>Compare your reasoning</summary>
+  <p>No. The rule requires a strict loss reduction. Record the spare slot as a separate observation and keep the routine.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="domain-capstone"
+  concept="Decide where another trial belongs"
+  practiceTitle="A curator decision note"
+  predictionPrompt="Could one setting reverse the overall recommendation?"
+  reflectionPrompt="Which fresh comparison could separate lighting from leaf type?"
+  {...bank["domain-capstone"]}
+>
+  <p>Use the <a href={`${academyUrl()}starters/domain.md`} download>leaf archive packet</a>. Apply the locked rule to both later batches. Report losses against arrival order, cite error IDs and name a trial scope, stop trigger and fallback owner.</p>
+</LessonPractice>

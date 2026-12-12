@@ -1,0 +1,70 @@
+---
+title: Match boxes and masks
+summary: Compare a detector and a segmenter when the defect has a thin shape.
+module: vision-features
+order: 3
+level: L3
+priorLessons: [vision-patches]
+objectives:
+  - Calculate box and mask overlap for the same defect.
+prerequisites: [Python indexing and basic tensor operations.]
+concepts: [evaluation, error-analysis]
+estimatedMinutes: 25
+sources:
+  - id: vision-iou
+    use: Torchvision box intersection over union
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/vision-questions.ts";
+
+
+## Quick check
+
+<details>
+  <summary>How many cells lie in two rows of three?</summary>
+  <p>Six cells.</p>
+</details>
+
+<details>
+  <summary>A cell belongs to both shapes. How often does it enter their union?</summary>
+  <p>Once.</p>
+</details>
+
+## Why this matters
+
+A box tells an operator where to look. A segmentation mask marks the exact pixels to repair. A detector can supply a perfect enclosing rectangle while a mask fills in undamaged material.
+
+Box intersection over union (IoU) divides shared area by the area covered by either box. For pixel masks we apply the same ratio to sets of occupied cells. <SourceCitation id="vision-iou" label="Torchvision box intersection over union" />
+
+## Worked example
+
+Number a 3 × 3 grid row by row from zero. The defect occupies the diagonal [0, 4, 8]. A predictor paints all nine pixels. Both tight boxes span the full grid, giving box IoU 9/9. Mask intersection is three, union nine, so mask IoU is 1/3.
+
+For continuous boxes use half-open corners (left, top, right, bottom). Boxes (0, 0, 3, 2) and (1, 0, 4, 2) each cover six units. Shared width is two and height two. Subtract the shared four once from twelve to get eight in the union. IoU is 4/8. Under a single-object rule requiring at least 0.5, this just passes. For multiple predictions, allow each reference at most one match so duplicates cannot earn extra credit.
+
+### Try the next case
+
+Keep the diagonal reference. Predict [0, 4, 5, 8]. The intersection still has three cells. Complete both ratios.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>The union has four cells, giving mask IoU 3/4. Both boxes still span the full grid and score one. A missed positive scores zero. Two empty masks have undefined overlap and need an explicit reporting rule.</p>
+</details>
+
+
+
+<LessonPractice
+  client:load
+  lessonId="vision-localize"
+  concept="Match boxes and masks"
+  practiceTitle="Annotated overlap audit"
+  predictionPrompt="Can a perfect box score hide a poor mask?"
+  reflectionPrompt="Which score would you use to estimate wasted repair material and what else would you count?"
+  {...bank["vision-localize"]}
+>
+  <p>Calculate box and mask overlap for the same defect. Show the two intersections and unions and explain the differing scores.</p>
+</LessonPractice>

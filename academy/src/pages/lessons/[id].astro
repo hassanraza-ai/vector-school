@@ -1,5 +1,6 @@
 ---
 import { getCollection, getEntry, render } from "astro:content";
+import StrictProgression from "../../components/StrictProgression.astro";
 import Layout from "../../components/Layout.astro";
 import StatusBadge from "../../components/StatusBadge.astro";
 import CodeClipboard from "../../components/CodeClipboard.astro";
@@ -72,6 +73,8 @@ const lessonSheet = `
     <a href={academyUrl(`modules/${module.id}`)}>{module.data.title}</a>
     <span aria-current="page">{data.title}</span>
   </nav>
+  <StrictProgression pathId={path.id} order={module.data.order} />
+  <div data-module-content>
   <button id="lesson-focus-toggle" type="button" aria-pressed="false" hidden>Focus mode</button>
   <div class="lesson-layout">
     <aside class="lesson-outline" id="lesson-outline" aria-labelledby="outline-title">
@@ -187,6 +190,7 @@ const lessonSheet = `
   <dialog id="lesson-sheet" class="lesson-sheet">
     <div class="lesson-sheet-controls"><button type="button" autofocus>Close</button></div>
   </dialog>
+  </div>
   <script>
     import { recordStudyEvent } from "../../lib/study-log";
     import { progressChange, readProgress } from "../../lib/progress";

@@ -1,3 +1,17 @@
+import { writing as agentsWriting } from "./agents-questions.ts";
+import { writing as roboticsWriting } from "./robotics-questions.ts";
+import { writing as safetyWriting } from "./safety-questions.ts";
+import { writing as edgeWriting } from "./edge-questions.ts";
+import { writing as mediaWriting } from "./media-questions.ts";
+import { writing as domainWriting } from "./domain-questions.ts";
+import { writing as architectWriting } from "./architect-questions.ts";
+import { writing as dataengWriting } from "./dataeng-questions.ts";
+import { writing as genaiWriting } from "./genai-assessments.ts";
+import { writing as mlopsWriting } from "./mlops-assessments.ts";
+import { writing as visionWriting } from "./vision-assessments.ts";
+import { writing as nlpWriting } from "./nlp-assessments.ts";
+import { writing as productWriting } from "./product-assessments.ts";
+import { writing as researchWriting } from "./research-assessments.ts";
 import type { WrittenPracticeItem } from "./practice";
 
 export const writtenPractice: (WrittenPracticeItem & { lesson: string })[] = [
@@ -73,4 +87,18 @@ export const writtenPractice: (WrittenPracticeItem & { lesson: string })[] = [
     example: "Throughput can hide time spent waiting for a batch. Time single-image requests after warmup on the target device, include preprocessing, and compare the 95th percentile against the response deadline. Also check accuracy on the same held-out images.",
     criteria: ["I distinguished throughput from latency.", "I matched the timing protocol to actual requests.", "I kept a quality check alongside speed."],
   },
+  ...genaiWriting,
+  ...mlopsWriting,
+  ...visionWriting,
+  ...nlpWriting,
+  ...productWriting,
+  ...researchWriting,
+  ...agentsWriting,
+  ...roboticsWriting,
+  ...safetyWriting,
+  ...edgeWriting,
+  ...mediaWriting,
+  ...domainWriting,
+  ...architectWriting,
+  ...dataengWriting,
 ];

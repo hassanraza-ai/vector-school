@@ -1,0 +1,62 @@
+---
+title: Audit a handbook assistant
+path: genai
+summary: Build a local replay harness and advise a librarian whether to pilot a read-only assistant.
+hours: [8, 12]
+starter: genai.md
+rubric:
+  - id: contract
+    criterion: Answer contract
+    emerging: A purpose is stated.
+    developing: A prompt requests a citation.
+    proficient: A versioned prompt specifies both output shapes and tests supported, missing and mismatched questions without leaking labels.
+    exemplary: A parser rejects malformed proposals and tests separately expose a valid-looking but irrelevant answer.
+  - id: retrieval
+    criterion: Retrieval diagnosis
+    emerging: A top result is shown.
+    developing: Passage scores are reported.
+    proficient: The trace explains the tie in e and compares first-place hits before and after normalization on six eligible rows.
+    exemplary: A fresh ambiguous query exposes a limit of the mapping and motivates a clarification rule.
+  - id: support
+    criterion: Claim verification
+    emerging: A source ID appears.
+    developing: A quotation is compared with a draft.
+    proficient: The audit separates the claims in f, cites their evidence or absence and demonstrates a quotation that fails relevance.
+    exemplary: A tested relevance rule rejects the new failure while preserving a supported answer for the same passage.
+  - id: tools
+    criterion: Controller behavior
+    emerging: A tool is described.
+    developing: A successful lookup runs.
+    proficient: Automated tests verify dispatch counts and terminal states for valid, wrong-key, malformed and repeated proposals.
+    exemplary: Tests also cover lookup failure, missing final output and independent budgets across requests.
+  - id: budget
+    criterion: Resource accounting
+    emerging: One duration is recorded.
+    developing: A mean cost is reported.
+    proficient: The ledger reconciles mean credits and nearest-rank p95 for eight requests and recalculates both after a serial retry.
+    exemplary: A sensitivity table finds the first additional delay and spend that would breach each limit.
+  - id: release
+    criterion: Pilot decision
+    emerging: A recommendation is given.
+    developing: A comparison cites one quality metric.
+    proficient: Three runs and separate challenges support a decision against every gate with a named fallback owner and pause trigger.
+    exemplary: A frozen revision faces fresh cases with a documented regression check and explicit limits on generalization.
+---
+
+## Write the decision rule first
+
+The library currently routes questions to staff. Decide whether to advance a candidate to a staff-supervised pilot. This offline exercise uses fictional proposals and simulated usage. It cannot establish live model reliability or service speed.
+
+On the eight fixed requests require at least five correct answers among six answerable questions, two of two unknowns handed off, zero bad answers, at most 170 mean credits per request and nearest-rank p95 at most 500 ms. Also require all controller tests to pass and zero bad answers on separate challenges. Any failure means hold. A handoff on an answerable question reduces useful coverage. An incorrect or irrelevant answer counts as bad.
+
+## Build the local comparison
+
+1. Follow the downloaded Markdown starter and preserve the original script. Record Python version, commands and prompt version. Write the ANSWER and HANDOFF contract and three expected examples. Keep gold IDs outside the controller.
+2. Run loose and strict modes. For each row log the ranked IDs, observed text, proposal, final result and reason. Split f into individual claims. For example, A establishes the 21-day adult book period and leaves renewal unanswered.
+3. In a copy add the movies-to-films mapping to strict mode. Wrap the candidate in the one-read controller from the tool lesson. Simulate a read of the first hit followed by the recorded proposal. Hand off on no hits. Test a valid read, wrong key, malformed proposal and repeated call with assertions on actual lookup counts and terminal states.
+4. Compare top-one hits, correct answers, bad answers and unknown handoffs. Use identical usage records for all three runs. Recalculate mean credits and p95 separately if e adds 40 input tokens, five output tokens and 90 ms. Explain why the retry leaves the request count unchanged.
+5. Freeze the candidate. Run the deposit challenge from the starter and two new labeled cases of your own including a supported control. Keep the challenge results separate. If you revise the policy, preserve its original failures and use fresh examples for the revision.
+
+## Submit for review
+
+Provide the runnable scripts and tests, prompt and version log, a case ledger and a one-page memo. Include each gate, observed value and pass or fail. Name the librarian role responsible for stopping the pilot, specify the trigger and explain how pending requests return to staff. Identify one measurement needed from a future model run before making any claim about real performance.

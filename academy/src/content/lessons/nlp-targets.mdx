@@ -1,0 +1,65 @@
+---
+title: Align next-token targets
+summary: Separate the rows that supply context from the row that predicts a completion.
+module: nlp-adaptation
+order: 1
+level: L3
+priorLessons: [nlp-causal]
+objectives:
+  - Construct shifted targets and select the completion loss.
+prerequisites: []
+concepts: [cross-entropy, data-leakage]
+estimatedMinutes: 20
+sources:
+  - id: nlp-gpt
+    use: Radford et al., equation 1
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/nlp-questions";
+
+## Quick check
+
+<details>
+  <summary>What is visible at the second causal row of ABC?</summary>
+  <p>A and B, including the current token.</p>
+</details>
+
+<details>
+  <summary>Which token immediately follows B in the sequence A B C?</summary>
+  <p>C. A prediction after B should be compared with that next token.</p>
+</details>
+
+## Why this matters
+
+A training run reports nearly perfect predictions. A closer look shows that each scored row already sees the answer. A correct causal mask permits the current token, so label alignment needs its own check.
+
+## Move the label one step forward
+
+Autoregressive pretraining maximizes the log probability of tokens conditioned on preceding context. <SourceCitation id="nlp-gpt" label="Radford et al., equation 1" /> For a sequence START, A, B, yes, a full next-token model could train on three pairs. Write the input rows START, A, B above the target rows A, B, yes. The row for B can see START, A and B. Its label is yes.
+
+The project simplifies this task. It omits START, and its head only predicts yes or no. For AB followed by yes, keep A and B as input, ignore the target B at row A and score yes at row B. The ignored row can still contribute context. If yes has probability 0.8, the one scored loss is −ln(0.8), about 0.223. Averaging over both rows would halve the reported loss by mistake.
+
+### Mask the completion
+
+Write the rows for BAA followed by no, omitting START. Mark the scored row and calculate loss when the model assigns 0.75 to yes.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Inputs B, A, A pair with A, A, no. Score only the last A. The probability of no is 0.25, so the loss is about 1.386. Begin the next event with an empty context.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="nlp-targets"
+  concept="Align next-token targets"
+  practiceTitle="A shifted input and target table"
+  predictionPrompt="What happens if a row is trained to copy its own token?"
+  reflectionPrompt="Where do attention masking and loss selection have different jobs?"
+  {...bank["nlp-targets"]}
+>
+  <p>Place each target one step ahead and count only selected rows.</p>
+</LessonPractice>

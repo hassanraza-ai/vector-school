@@ -20,7 +20,7 @@ export function blendSearchResults<T extends { id: string }>(lists: T[][], limit
   if (!literal) return [];
   const synonymIds = alternatives.map(results => new Set(results.map(item => item.id)));
   const support = (item: T) => synonymIds.filter(ids => ids.has(item.id)).length;
-  const ranked = [literal.toSorted((a, b) => support(b) - support(a)), ...alternatives];
+  const ranked = [[...literal].sort((a, b) => support(b) - support(a)), ...alternatives];
   const seen = new Set<string>();
   const blended: T[] = [];
   const depth = Math.max(0, ...lists.map(items => items.length));

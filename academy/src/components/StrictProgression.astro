@@ -1,0 +1,79 @@
+---
+import { getCollection } from "astro:content";
+import { assessments } from "../lib/module-assessments";
+import { masteryItems } from "../lib/module-assessment";
+import { academyUrl } from "../lib/routes";
+
+interface Props { pathId: string; order?: number }
+const { pathId, order } = Astro.props;
+const modules = (await getCollection("modules", entry => entry.data.path.id === pathId))
+  .sort((a, b) => a.data.order - b.data.order);
+const eligible = modules.length > 1 && modules.every(entry => Object.hasOwn(assessments, entry.id));
+const required = eligible && order !== undefined
+  ? modules.filter(entry => entry.data.order < order).map(entry => ({
+      ...masteryItems(assessments[entry.id]),
+      title: entry.data.title,
+      url: academyUrl(`modules/${entry.id}`) + "#mastery-check",
+    }))
+  : [];
+---
+{eligible && (order === undefined || required.length > 0) && (
+  <section hidden data-strict-path={pathId} data-required={JSON.stringify(required)} aria-label="Module progression">
+    <label><input type="checkbox" /> Require mastery before the next module</label>
+    <p class="muted">For this path in this tab, pass both recall and application before moving on. Turn this off at any time to browse freely.</p>
+    <p hidden data-blocked>Complete the earlier check first. <a></a></p>
+  </section>
+)}
+
+<script>
+  import { readProgress, progressChange } from "../lib/progress";
+  import { checkMasteryItems, type masteryItems } from "../lib/module-assessment";
+
+  type Requirement = ReturnType<typeof masteryItems> & { title: string; url: string };
+  for (const section of document.querySelectorAll<HTMLElement>("[data-strict-path]")) {
+    const key = "vector-school.academy.strict." + section.dataset.strictPath;
+    const required: Requirement[] = JSON.parse(section.dataset.required ?? "[]");
+    const checkbox = section.querySelector("input")!;
+    const notice = section.querySelector<HTMLElement>("[data-blocked]")!;
+    const link = notice.querySelector("a")!;
+    const content = document.querySelector<HTMLElement>("[data-module-content]");
+    let revision = 0;
+
+    async function update() {
+      const current = ++revision;
+      try {
+        const enabled = sessionStorage.getItem(key) === "on";
+        const progress = enabled && required.length ? await readProgress() : undefined;
+        if (current !== revision) return;
+        const missing = progress && required.find(item =>
+          !checkMasteryItems(item, progress.lessons[item.id]?.attempts ?? []).mastered);
+        checkbox.checked = enabled;
+        if (missing) {
+          link.href = missing.url;
+          link.textContent = missing.title;
+        }
+        notice.hidden = !missing;
+        section.hidden = Boolean(content) && !enabled;
+        if (content) content.hidden = Boolean(missing);
+      } catch {
+        section.hidden = true;
+        if (content) content.hidden = false;
+      }
+    }
+
+    checkbox.addEventListener("change", () => {
+      try {
+        if (checkbox.checked) sessionStorage.setItem(key, "on");
+        else sessionStorage.removeItem(key);
+      } catch {
+        section.hidden = true;
+        if (content) content.hidden = false;
+        return;
+      }
+      void update();
+    });
+    void update();
+    window.addEventListener(progressChange, update);
+    window.addEventListener("pageshow", update);
+  }
+</script>

@@ -1,0 +1,76 @@
+---
+title: Trace a convolution
+summary: Locate a surface change and explain why an edge filter can miss a bright tile.
+module: vision-features
+order: 1
+level: L3
+priorLessons: []
+objectives:
+  - Compute a signed feature map using a shared filter.
+prerequisites: [Python indexing and basic tensor operations.]
+concepts: [kernel, stride, convolution]
+estimatedMinutes: 25
+sources:
+  - id: deep-learning-convolutional-networks
+    use: Deep Learning on local connections and parameter sharing
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/vision-questions.ts";
+
+
+## Quick check
+
+<details>
+  <summary>Which positions form the first adjacent pair?</summary>
+  <p>Indices zero and one.</p>
+</details>
+
+<details>
+  <summary>What is the dot product of (2, 7) and (−1, 1)?</summary>
+  <p>Negative two plus seven gives five.</p>
+</details>
+
+## Why this matters
+
+A camera sees both a bright scratch and a patch of glare. An absolute threshold responds to either. A local difference highlights where brightness changes, so its output has a different meaning from the brightness of a pixel.
+
+A convolutional layer reuses kernel weights across spatial positions. We use the common neural network convention of sliding the filter without reversing it, also called cross-correlation. <SourceCitation id="deep-learning-convolutional-networks" label="Deep Learning on local connections and parameter sharing" />
+
+## Worked example
+
+Take a grayscale row [1, 1, 7, 4]. Slide [−1, 1] one place at a time with no padding or bias. Subtract the left value from the right at each start.
+
+| Start | Pair | Response |
+| --- | --- | --- |
+| 0 | 1, 1 | 0 |
+| 1 | 1, 7 | 6 |
+| 2 | 7, 4 | −3 |
+
+The strongest rise starts at index 1. A following ReLU would remove the fall at index 2. With stride two only starts 0 and 2 remain, skipping the rise entirely. A constant row of sevens produces zero everywhere even though every pixel exceeds six.
+
+### Try the next case
+
+Repeat with [3, 3, 9, 6]. The first output is zero. Fill in the other two and identify what changed in the input.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>The remaining outputs are 6 and −3. Adding two to every pixel cancels in each difference. Clipping a saturated pixel would break that argument.</p>
+</details>
+
+
+
+<LessonPractice
+  client:load
+  lessonId="vision-kernels"
+  concept="Trace a convolution"
+  practiceTitle="Signed row trace"
+  predictionPrompt="Which boundary disappears when the stride doubles?"
+  reflectionPrompt="How would you detect a uniformly bright tile alongside a scratch?"
+  {...bank["vision-kernels"]}
+>
+  <p>Compute a signed feature map using a shared filter. List the start indices, signed responses and one missed change at stride two.</p>
+</LessonPractice>

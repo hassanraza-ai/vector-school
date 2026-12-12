@@ -18,6 +18,7 @@ const paths = defineCollection({
     title: required,
     summary: required,
     audience: required,
+    specializationOf: reference("paths").optional(),
     level: required,
     prerequisites: z.array(required),
     outcomes: z.array(required).min(1),

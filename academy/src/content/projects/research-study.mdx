@@ -1,0 +1,51 @@
+---
+title: Reproduce a step-size comparison
+path: research
+summary: Test a mathematical prediction on a quadratic and explain how curvature changes the winning rate.
+hours: [4, 6]
+starter: research.md
+rubric:
+  - id: design
+    criterion: Testable comparison
+    emerging: Names two rates.
+    developing: Adds a metric and budget.
+    proficient: A dated plan specifies the objective, paired grid, strict primary rule, failure handling and separate stress tests.
+    exemplary: A cited paper claim is also translated into a distinct test with an explicit falsifier.
+  - id: theory
+    criterion: Analytical prediction
+    emerging: States an update.
+    developing: Derives a signed multiplier.
+    proficient: Derives the convergence interval and predicts final loss ratios at all three curvatures.
+    exemplary: Solves for the positive curvature where the rates tie and explains its distinction from instability.
+  - id: replay
+    criterion: Reproducible execution
+    emerging: Shows one output.
+    developing: Includes code and commands.
+    proficient: Two clean runs match on all nine keys with versions, a hand trace and a logged sign-error test.
+    exemplary: An independent exact arithmetic implementation verifies every signed state and gap.
+  - id: sensitivity
+    criterion: Controlled extension
+    emerging: Changes an input.
+    developing: Reports gaps for another curvature.
+    proficient: Tallies all three regimes separately and tests a recorded prediction at a fourth curvature with fixed starts, rates and budget.
+    exemplary: A second new curvature distinguishes stable oscillation from increasing loss with full state traces.
+  - id: reporting
+    criterion: Scope and disclosure
+    emerging: Declares a winner.
+    developing: Quotes a primary gap.
+    proficient: The report links the primary verdict to all pairs, explains the reversal and discloses deviations and limits of deterministic evidence.
+    exemplary: Proposes a stochastic follow-up with a pairing unit, a variability measure and a decision rule.
+---
+
+## Review a claim before it travels
+
+A colleague wants to recommend tripling a learning rate because it reduced loss on a toy objective. Supply a reproducible example and specify precisely where that advice fails. This is an original mathematical exercise. The paper used for reading practice supplies no results for this study.
+
+1. Download the Markdown starter and copy out the Python code. Save a dated prediction and derivation before executing it. Identify the primary comparison and any exploratory changes.
+2. Run the script twice as directed. In a separate copy reverse the update sign. At curvature 2 and start −2 the baseline should move to −1.5. A first state of −2.5 exposes the fault immediately. Keep this failure log separate from the scientific results.
+3. Verify the complete key set, both signed endpoints and gap calculations. A zero gap counts as a tie even when signs differ. Add a fourth curvature in a separate run and explain the result using the derivation.
+4. Submit the protocol, script, environment and command log, two original CSV files, extension output, fault log and a one-page report. Use synthetic inputs only and remove personal directory names from logs. Keep everything local for self-review.
+
+## Score the evidence
+
+Give each row the highest fully demonstrated level from 1 to 4, or zero for absent evidence. Record five scores out of four and a total out of 20. Aim for at least three in each row. A missing run requires another run even if the rest of the report scores highly.

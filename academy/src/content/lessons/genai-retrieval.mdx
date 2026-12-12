@@ -1,0 +1,67 @@
+---
+title: Rank handbook passages
+summary: Trace a vocabulary mismatch through top-one retrieval.
+module: genai-grounding
+order: 2
+level: L2
+priorLessons: [genai-contract]
+objectives:
+  - Calculate ranked overlap and the hit rate on answerable requests.
+prerequisites: []
+concepts: [search, baseline, evaluation]
+estimatedMinutes: 20
+sources:
+  - id: rag-paper
+    use: Lewis et al. on retrieval-augmented generation.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/genai-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>How many distinct words are in “loan loan books”?</summary>
+  <p>Two. A set collapses the repeated word.</p>
+</details>
+
+<details>
+  <summary>Which field tells the scorer what should have been retrieved?</summary>
+  <p>The expected source ID on an answerable case.</p>
+</details>
+
+## Why this matters
+
+Retrieval-augmented generation (RAG) conditions generation on material retrieved from an external collection. Lewis and colleagues use a dense index. Our desk uses a small word matcher so you can inspect every score. <SourceCitation id="rag-paper" label="Lewis et al. on retrieval-augmented generation" />
+
+## Follow case e through the index
+
+Read `rank` in the starter. Count distinct terms common to the query and each passage, discard zeros, then order by descending count and ascending ID. The first result is top one. For “loan movies”, A, B and C each share “loan”. D shares nothing. Alphabetical order puts A first although C contains the film policy.
+
+Normalize the whole term “movies” to “films” in a copy before scoring. Now C scores two and A and B score one. Keep the original query in the trace so a reviewer can see the change. Check “movies” in a different context before assuming every use means a circulating film.
+
+Across the original six answerable requests, five expected IDs are first. That gives a hit rate of 5/6. Cases g and h have no correct source and belong in a separate handoff test. A hit says nothing yet about what the assistant wrote.
+
+### Try the next case
+
+For “books loan” score A through D. If the borrower meant child books, does a larger result list resolve the ambiguity?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>A and B score two, C scores one and D scores zero. Returning both rules still leaves the group unknown. Ask staff to clarify.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="genai-retrieval"
+  concept="Rank handbook passages"
+  practiceTitle="A retrieval trace"
+  predictionPrompt="What happens to case e if you increase the list length to three?"
+  reflectionPrompt="Which customer question would still be ambiguous after the change?"
+  {...bank["genai-retrieval"]}
+>
+  <p>Rank the passages for case e before and after normalization and recompute top-one hits over the same answerable cases.</p>
+</LessonPractice>

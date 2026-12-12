@@ -1,0 +1,75 @@
+---
+title: Rehearse a rollback
+summary: A switch reports success but one worker still serves a stale threshold. The incident owner needs evidence before reopening traffic.
+module: mlops-monitoring
+order: 3
+level: L3
+priorLessons: [mlops-drift]
+project: mlops-rehearsal
+objectives:
+  - Verify a rollback with independent identity, service and quality checks.
+prerequisites: []
+concepts: [rollback, monitoring]
+estimatedMinutes: 25
+sources:
+  - id: fsdl-deployment-monitoring
+    use: Full Stack Deep Learning on monitoring deployed models.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank as mlopsBank } from "../../lib/mlops-questions.ts";
+import { academyUrl } from "../../lib/routes.ts";
+
+## Quick check
+
+<details>
+  <summary>What identifies the intended recovery target?</summary>
+  <p>A previously verified manifest and its saved digest.</p>
+</details>
+
+<details>
+  <summary>Can two releases agree on a single ticket?</summary>
+  <p>Yes. Many scores fall on the same side of both cutoffs.</p>
+</details>
+
+## Why this matters
+
+A switch reports success but one worker still serves a stale threshold. The incident owner needs evidence before reopening traffic.
+
+## Verify the release that answered
+
+Continue monitoring after a deployment change. <SourceCitation id="fsdl-deployment-monitoring" label="Full Stack Deep Learning on monitoring deployed models" /> A rollback is another change. For the <a href={academyUrl("projects/mlops-rehearsal")}>ticket router project</a>, name a release owner who can freeze expansion and a dispatch lead who can take tickets manually. Save the stable digest before the experiment.
+
+Consider ten paired labels. Trial misses three urgent requests and control misses one. Excess errors reach the stop threshold of two. Record the window and counts. Stop candidate routing, restore the stable bundle including cutoff and schema, then send the same probes through the active dispatcher. Calling the old function directly would bypass a broken switch.
+
+Suppose all ten routes match control and no call is slow, but one fingerprint is still trial. A score of 95 exceeds both cutoffs. Its matching route conceals the stale worker. Keep the incident open and divert tickets to manual review until every observed release matches, the service gate passes and labeled results match the verified baseline.
+
+In a real fleet, probe each replica and check pending requests. Ten successful synthetic responses only demonstrate recovery for those cases.
+
+### Try a variation
+
+All digests match and paired decisions agree, but two of ten calls exceed 150 ms. Can the owner close?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Keep manual routing available and investigate service latency. Correct versions alone do not satisfy the service gate.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="mlops-rollback"
+  concept="Rehearse a rollback"
+  practiceTitle="Verify the release that answered"
+  predictionPrompt="Which probe might pass even while the wrong cutoff is active?"
+  reflectionPrompt="Who can accept traffic if both releases fail the service gate?"
+  {...mlopsBank["mlops-rollback"]}
+>
+  <p>Write an incident entry for a recovered lane with ten matching digests, no slow calls and just six confirmed outcomes.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>Document version and service recovery separately. Keep quality pending at 6/10, assign the remaining labels to dispatch and require a complete comparison before closure.</p>
+  </details>
+</LessonPractice>

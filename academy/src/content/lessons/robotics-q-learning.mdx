@@ -1,0 +1,75 @@
+---
+title: Trace a Q-learning update
+summary: Follow a docking reward back to an earlier choice and separate training actions from evaluation.
+module: robotics-gridworld
+order: 2
+level: L3
+priorLessons: [robotics-mdp]
+objectives:
+  - Compute continuing and terminal Q-learning updates from a transition log.
+prerequisites: []
+concepts: [q-learning, exploration]
+estimatedMinutes: 25
+sources:
+  - id: sutton-barto
+    use: Apply the off-policy update from section 6.5.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/robotics-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>Why does the table need a turn count?</summary>
+  <p>A failed move may use the last turn and change the reward.</p>
+</details>
+
+<details>
+  <summary>What is the largest value among −2, 3 and 1?</summary>
+  <p>Three, even if the action chosen next earns a different score.</p>
+</details>
+
+## Why this matters
+
+The first east move costs a point. It can still be useful if it leaves the rover near a high reward. A table lets us inspect how the value of that earlier move changes after the rover discovers the dock.
+
+## Back up a reward across two visits
+
+Q(s, a) estimates return after taking action a in state s and then following a greedy policy. Q-learning uses the largest estimated successor action value, even when training explores a different next action. <SourceCitation id="sutton-barto" label="Sutton and Barto, section 6.5" />
+
+For a continuing step, set the target to reward plus discount times the maximum next value. For a terminal step, use the reward alone. Update only the visited entry with `new = old + alpha * (target - old)`. The starter uses discount 1 because the horizon is finite, and alpha 0.25 to move a quarter of the gap.
+
+Start every entry at zero. On a dry east move from (S, 4) to (A, 3), the target is −1 + 0, so the first entry becomes −0.25. East again docks, setting the second entry to 0 + 0.25 × 6 = 1.5. The previous entry stays at −0.25 until another update.
+
+Suppose the same opening move occurs again immediately. The new target is −1 + 1.5 = 0.5. The gap is 0.75, so the opening value becomes −0.25 + 0.1875 = −0.0625. One successful episode has yet to make the opening attractive compared with untried actions.
+
+During training the starter draws a uniform action on 20% of decisions and otherwise takes the largest entry. Ties favor east, then south, then north. For evaluation, disable random exploration and updates. Keep that tie order because unseen states default to three zeros.
+
+### Try a variation
+
+Repeat the opening update with old value −0.0625 and successor maximum 3. What changes?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>The target becomes 2. The gap is 2.0625 and one quarter is 0.515625. The new value is 0.453125.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="robotics-q-learning"
+  concept="Trace a Q-learning update"
+  practiceTitle="Back up a reward across two visits"
+  predictionPrompt="Should a docking reward include the value of a fresh trip?"
+  reflectionPrompt="What would change if unseen entries started at a negative value?"
+  {...bank["robotics-q-learning"]}
+>
+  <p>A failed last command pays −4. The old entry is 2 and alpha is 0.25. A reset puts the rover at a start worth 5. Compute the update.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>The trip ended, so the target is −4. The gap is −6 and the new entry is 0.5. The reset begins a separate trip.</p>
+  </details>
+</LessonPractice>

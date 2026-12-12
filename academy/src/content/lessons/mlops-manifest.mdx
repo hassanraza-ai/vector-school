@@ -1,0 +1,73 @@
+---
+title: Pin the serving bundle
+summary: A dispatcher restores yesterday’s model and still gets different routes because the cutoff lives in a separate configuration.
+module: mlops-release
+order: 1
+level: L3
+priorLessons: []
+objectives:
+  - Identify the dependencies needed to reproduce a served decision.
+prerequisites: []
+concepts: [pipeline, inference]
+estimatedMinutes: 25
+sources:
+  - id: made-with-ml-versioning
+    use: Made With ML on versioning code, data and models.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank as mlopsBank } from "../../lib/mlops-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>What does a classifier threshold control?</summary>
+  <p>Which scores become positive decisions.</p>
+</details>
+
+<details>
+  <summary>Can a branch name point to different code tomorrow?</summary>
+  <p>Yes. Record a fixed revision.</p>
+</details>
+
+## Why this matters
+
+A dispatcher restores yesterday’s model and still gets different routes because the cutoff lives in a separate configuration.
+
+## Trace a decision to a release
+
+Version the code, data and model together so a later investigation can recover their relationship. <SourceCitation id="made-with-ml-versioning" label="Made With ML on versioning code, data and models" /> A release manifest is a list of the exact parts used to serve a prediction. Include the inference script revision, runtime image digest, model digest, training snapshot ID, preprocessing rules and decision configuration. A digest fingerprints bytes. Store the corresponding files too.
+
+Imagine release A uses split1, cutoff 60, schema 1 and a score of 67. Scores at or above the cutoff are urgent. B keeps the model and raises the cutoff to 75. The ticket moves from urgent to routine. Comparing only model names would hide the entire change.
+
+For a retrieval-backed assistant also pin the prompt template, encoder, index snapshot and generation settings. Rebuilding an index may change the passages supplied to a fixed generator. In this drill the score is prerecorded, so the index and encoder are metadata. Replaying it cannot test retrieval quality.
+
+Compare sorted manifests before rollout. Block an unplanned change, even when the smoke example still passes. Keep the known-good digest separately so a mistaken build cannot redefine its own reference.
+
+### Try a variation
+
+A and B both say index=current. The alias moved overnight from i7 to i8. Which entry needs repair?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Resolve each alias at build time and record i7 or i8 with the matching encoder and content digest.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="mlops-manifest"
+  concept="Pin the serving bundle"
+  practiceTitle="Trace a decision to a release"
+  predictionPrompt="Would a ticket scoring 90 expose the cutoff change?"
+  reflectionPrompt="Which dependency could disappear even if its identifier survives?"
+  {...mlopsBank["mlops-manifest"]}
+>
+  <p>Draft two manifest rows for cutoffs 50 and 55 with encoder e2 and index i7. Choose one score that distinguishes the rows and one that cannot.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>Keep all other settings fixed. A score of 52 changes from urgent to routine. Both rows classify 80 as urgent.</p>
+  </details>
+</LessonPractice>

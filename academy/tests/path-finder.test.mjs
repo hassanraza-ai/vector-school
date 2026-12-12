@@ -4,7 +4,7 @@ import { finderQuestions, findPaths, readFinderAnswers } from "../src/lib/path-f
 
 const foundation = "ai-foundations";
 const engineer = "machine-learning-engineer";
-const catalog = Object.fromEntries([foundation, engineer, "data-science", "deep-learning"].map(id => [id, {
+const catalog = Object.fromEntries([foundation, engineer, "data-science", "deep-learning", "genai", "mlops", "vision", "nlp", "product", "research"].map(id => [id, {
   id,
   title: id,
   lessons: Array.from({ length: 11 }, (_, index) => ({ id: `${id}-${index + 1}`, title: `Lesson ${index + 1}`, minutes: 25 })),
@@ -54,7 +54,8 @@ test("calls out the missing prerequisite and keeps the route open", () => {
 });
 
 test("specialist interests lead to the corresponding lessons and stay within budget", () => {
-  for (const [interest, id] of [["networks", "deep-learning"], ["analytics", "data-science"]]) {
+  for (const [interest, id] of [["networks", "deep-learning"], ["analytics", "data-science"],
+    ["genai", "genai"], ["mlops", "mlops"], ["vision", "vision"], ["nlp", "nlp"], ["experiments", "research"]]) {
     const paths = structuredClone(catalog);
     paths[id].lessons.forEach(lesson => { lesson.minutes = 50; });
     const plan = findPaths({ ...beginner, interest, python: "scripts", math: "statistics" }, paths);
@@ -63,4 +64,10 @@ test("specialist interests lead to the corresponding lessons and stay within bud
     assert.ok(plan.week.reduce((total, day) => total + day.minutes, 0) + plan.projectMinutes + 10 <= 180);
     assert.deepEqual(findPaths({ ...beginner, interest }, paths).ranked.map(path => path.id), [foundation, id]);
   }
+});
+
+test("product decisions offer a no-code capstone", () => {
+  const plan = findPaths({ ...beginner, interest: "product", work: "lead" }, catalog);
+  assert.deepEqual(plan.ranked.map(path => path.id), ["product", foundation]);
+  assert.deepEqual(plan.ranked[0].gaps, []);
 });

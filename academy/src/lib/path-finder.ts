@@ -1,5 +1,7 @@
 export const finderQuestions = [
   { id: "interest", label: "What interests you most?", options: {
+    genai: "Building AI applications", mlops: "Operating models", vision: "Computer vision",
+    nlp: "Language models", product: "AI product management", experiments: "Reproducing research",
     analytics: "Data analysis", networks: "Neural networks", models: "Building models", products: "Building products", research: "Research",
     strategy: "Strategy and decisions", creative: "Creative work", robotics: "Robots and control",
   } },
@@ -30,7 +32,8 @@ export const finderQuestions = [
 ] as const;
 
 type Preferences = { [Question in typeof finderQuestions[number] as Question["id"]]: keyof Question["options"] };
-export type FinderPathId = "ai-foundations" | "machine-learning-engineer" | "data-science" | "deep-learning";
+export type FinderPathId = "ai-foundations" | "machine-learning-engineer" | "data-science" | "deep-learning"
+  | "genai" | "mlops" | "vision" | "nlp" | "product" | "research";
 type Lesson = { id: string; title: string; minutes: number };
 export type FinderPath = {
   id: FinderPathId;
@@ -56,6 +59,12 @@ const weekPlans = {
 };
 
 const interests = {
+  genai: "building AI applications",
+  mlops: "operating models",
+  vision: "computer vision",
+  nlp: "language models",
+  product: "product decisions",
+  experiments: "reproducible research",
   analytics: "data analysis",
   networks: "neural networks",
   models: "building models",
@@ -115,10 +124,23 @@ export function findPaths(answers: Preferences, catalog: FinderCatalog) {
     gaps,
     reason: "Trace how neural networks process images and sequences, check gradients and measure errors and inference time. Before starting, check that you can multiply matrices, interpret gradients and distinguish training, validation and test sets.",
   };
+  const specialistPaths = {
+    genai: ["genai", "Build a handbook assistant and check whether its answers are supported by the passages it finds."],
+    mlops: ["mlops", "Practise deploying a ticket router, spotting failures and rolling back a release."],
+    vision: ["vision", "Measure detection errors on video frames and decide whether an inspection app is ready."],
+    nlp: ["nlp", "Work from tokens to a model update and compare checkpoints on reserved examples."],
+    product: ["product", "Turn a workflow problem into a product specification, budget and release decision."],
+    experiments: ["research", "Derive a prediction and challenge it by rerunning a controlled optimizer comparison."],
+  } as const;
+  const preference = Object.hasOwn(specialistPaths, answers.interest)
+    ? specialistPaths[answers.interest as keyof typeof specialistPaths] : undefined;
+  const specialist = preference && {
+    ...catalog[preference[0]], reason: preference[1], gaps: preference[0] === "product" ? [] : gaps,
+  };
   const prefersNetworks = answers.interest === "networks" || (answers.interest === "research" && answers.work === "build");
   const prefersAnalysis = answers.interest === "analytics" || answers.work === "analyze";
-  const technicalPick = prefersNetworks ? deepPick : prefersAnalysis ? analyticsPick : engineerPick;
-  const ready = gaps.length === 0 && (prefersNetworks || prefersAnalysis || engineerFirst);
+  const technicalPick = specialist ?? (prefersNetworks ? deepPick : prefersAnalysis ? analyticsPick : engineerPick);
+  const ready = technicalPick.gaps.length === 0 && (specialist || prefersNetworks || prefersAnalysis || engineerFirst);
   const ranked = ready ? [technicalPick, foundationPick] : [foundationPick, technicalPick];
   const path = ranked[0];
   const { blocks, projectMinutes } = weekPlans[answers.hours];

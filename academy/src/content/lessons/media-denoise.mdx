@@ -1,0 +1,73 @@
+---
+title: Recover a signal from predicted noise
+summary: Calculate a clean estimate and trace prediction error through rounding.
+module: media-studio
+order: 1
+level: L3
+priorLessons: []
+objectives:
+  - Calculate a clean estimate and trace prediction error through rounding.
+prerequisites: []
+concepts: [diffusion, reproducibility]
+estimatedMinutes: 20
+sources:
+  - id: vision-ddpm
+    use: Denoising diffusion probabilistic models.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/media-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>What undoes multiplication by 0.8?</summary>
+  <p>Divide by 0.8.</p>
+</details>
+
+<details>
+  <summary>What does a fixed random seed control?</summary>
+  <p>The starting state of a particular pseudorandom generator.</p>
+</details>
+
+## Why this matters
+
+A rendered square can sit exactly where requested even when the model misses its target. Inspect the value before the renderer snaps it to a pixel.
+
+## Reconstruct one coordinate
+
+During diffusion training a forward process progressively corrupts a clean sample. One training objective asks a network to predict the noise mixed into a sample at a specified time. During generation a sampler starts with noise and uses repeated predictions to move toward a sample. <SourceCitation id="vision-ddpm" label="Denoising diffusion probabilistic models" />
+
+Freeze one time step. Suppose the noisy value is 0.8 times the clean coordinate plus 0.6 times the noise. These coefficients have squared sum one. For clean coordinate 10 and noise 2 the observation is 8 + 1.2 = 9.2. At inference the clean coordinate is hidden.
+
+A network predicts 2.4 units of noise. Subtract the predicted contribution and undo the signal scaling. The estimate is (9.2 − 0.6 × 2.4) / 0.8 = 9.7. Overpredicting noise by 0.4 lowered the estimate by 0.3. Both 9.7 and 10 render at pixel 10.
+
+This calculation estimates the clean endpoint. A sampler may use that estimate to construct another noisy state. In the project a scripted predictor isolates the arithmetic so you can inspect the exact error.
+
+### Try one change
+
+Keep the observation fixed and predict 1.2 instead. Where does the square land?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>(9.2 − 0.72) / 0.8 = 10.6, which rounds to 11. Underestimating the noise leaves extra signal in the estimate.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="media-denoise"
+  concept="Recover a signal from predicted noise"
+  practiceTitle="Reconstruct one coordinate"
+  predictionPrompt="Which direction does the position move if you subtract too much noise?"
+  reflectionPrompt="What would a screenshot hide about the prediction?"
+  {...bank["media-denoise"]}
+>
+  <p>A coordinate of 5 yields an observation of 4.6 with the same weights. Predict noise of 1.2. Report both positions.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>Subtract 0.72 and divide by 0.8 to get 4.85. The rendered position stays at 5 despite an error of −0.15.</p>
+  </details>
+</LessonPractice>

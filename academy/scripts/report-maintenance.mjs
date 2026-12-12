@@ -24,7 +24,9 @@ function dueDate(last, months) {
   return end.toISOString().slice(0, 10);
 }
 
-function interval(module) {
+function interval(module, path) {
+  if (["genai", "nlp", "agents", "media"].includes(path)) return 3;
+  if (["mlops", "safety", "domain"].includes(path)) return 6;
   if (["ai-tools", "deep-attention"].includes(module)) return 3;
   if (["ml-deployment", "ai-use-case-audit"].includes(module)) return 6;
   if (["ai-literacy", "representations"].includes(module)) return 24;
@@ -41,7 +43,7 @@ export function report(asOf, paths, modules, lessons, register) {
   for (const { id, module, status, version, lastReviewed, reviewers, sources } of lessons) {
     const path = byPath.get(parents.get(module));
     if (!path) throw Error(`Missing path for ${id}`);
-    const months = interval(module);
+    const months = interval(module, path.id);
     const reviewed = status === "reviewed" && lastReviewed && reviewers?.some(name => name.trim());
     const nextReview = reviewed ? dueDate(lastReviewed, months) : null;
     if (reviewed && lastReviewed > asOf) throw Error(`Future review for ${id}`);

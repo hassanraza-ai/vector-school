@@ -16,4 +16,14 @@ Use the [model evaluation rubric](src/content/projects/deep-model-evaluation.mdx
 
 ## Evaluated AI application
 
-Prototype a reference question-answering feature over an openly licensed or fictional policy corpus. Build an evaluation set that includes answerable, missing-evidence, and escalation cases. Compare with a direct search baseline and report source support, error types, response latency, and operating cost assumptions. Deliver a runnable demo, public test cases, and a short pilot decision. Score corpus provenance, test coverage, correctness of citations, and how the tool handles unsupported answers.
+Use the [handbook assistant brief and rubric](src/content/projects/genai-desk.mdx) with the [offline replay starter](public/starters/genai.md). Prototype a reference question-answering feature over an openly licensed or fictional policy corpus. Build an evaluation set that includes answerable, missing-evidence, and escalation cases. Compare with a direct search baseline and report source support, error types, response latency, and operating cost assumptions. Deliver a runnable demo, public test cases, and a short pilot decision. Score corpus provenance, test coverage, correctness of citations, and how the tool handles unsupported answers.
+
+## Additional core previews
+
+| Capstone | Decision to defend | Starter |
+|---|---|---|
+| [Ticket router](src/content/projects/mlops-rehearsal.mdx) | Roll forward or roll back using delayed outcomes, response version, and a tested fallback. | [Deployment rehearsal](public/starters/mlops.md) |
+| [Tile inspection](src/content/projects/vision-inspection.mdx) | Approve or hold the inspection app using a frozen threshold and separate video recordings. | [Two-frame inspection](public/starters/vision.md) |
+| [Language checkpoint trial](src/content/projects/nlp-trial.mdx) | Check the pooled result and the legacy slice before accepting a model update. | [Radio trial](public/starters/nlp.md) |
+| [Product specification](src/content/projects/product-spec.mdx) | Evaluate reply suggestions against a baseline, minimum quality and break-even volume. | [Service case register](public/starters/product.md) |
+| [Research reproduction](src/content/projects/research-study.mdx) | Challenge a step-size prediction with matched trials and a negative control. | [Optimizer comparison](public/starters/research.md) |

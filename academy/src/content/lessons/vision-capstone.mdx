@@ -1,0 +1,71 @@
+---
+title: Gate an inspection app
+summary: Combine pixel decisions into a clip alert and apply a predeclared evaluation rule.
+module: vision-evaluation
+project: vision-inspection
+order: 3
+level: L3
+priorLessons: [vision-synthetic]
+objectives:
+  - Score frozen alerts and decide whether the trial gate passes.
+prerequisites: [Python indexing and basic tensor operations.]
+concepts: [precision, recall, false-negative]
+estimatedMinutes: 25
+sources:
+  - id: scikit-learn-precision-and-recall
+    use: Scikit-learn precision and recall
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/vision-questions.ts";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>Which pixels survive intersection of [1, 3] and [3, 5]?</summary>
+  <p>Only pixel 3.</p>
+</details>
+
+<details>
+  <summary>How many decisions correspond to six two-frame recordings?</summary>
+  <p>Six when each clip receives one alert decision.</p>
+</details>
+
+## Why this matters
+
+A temporary reflection can trigger a bright-pixel rule on a clean tile. Require persistence at the same location across both frames. This assumes a stationary camera and aligned tiles. A moving scratch could vanish from the intersection.
+
+Recall divides true positives by all actual positives. Precision divides true positives by all predicted positives. Both denominators here count recordings. <SourceCitation id="scikit-learn-precision-and-recall" label="Scikit-learn precision and recall" />
+
+## Worked example
+
+Consider a practice batch of six clips. Defects occur in A, B and C. Alerts fire on A, C and D. A and C are true positives, B is missed, D is a false alarm and E and F are true negatives. Precision and recall are both 2/3, for different reasons.
+
+The trial requires zero misses and at most one false alarm in six. The false alarm limit passes, but the miss blocks the trial. A predicted pixel elsewhere on a defective tile would count as an alert success even if mask overlap were zero. Report localization separately so the decision does not conceal that error.
+
+### Try the next case
+
+Keep the same defects and add alerts on B and E. True positives rise to three. Finish the table and apply the gate.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Two false alerts and one true negative remain. Recall is 3/3 and precision is 3/5. The false alarm limit now blocks the trial. Changing thresholds after viewing the reserve requires a new independent evaluation.</p>
+</details>
+
+<a href={academyUrl() + "starters/vision.md"} download>Download the inspection starter</a>.
+
+<LessonPractice
+  client:load
+  lessonId="vision-capstone"
+  concept="Gate an inspection app"
+  practiceTitle="Trial decision note"
+  predictionPrompt="What happens when each frame has a bright pixel at a different location?"
+  reflectionPrompt="Which recording would you inspect first to explain a failed limit?"
+  {...bank["vision-capstone"]}
+>
+  <p>Score frozen alerts and decide whether the trial gate passes. Report the four counts, denominators, both limits and one next test with fresh recordings.</p>
+</LessonPractice>

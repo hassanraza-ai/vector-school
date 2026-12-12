@@ -1,0 +1,71 @@
+---
+title: Trace failures without raw prompts
+summary: An assistant exceeds its time budget and the team needs to find the slow stage without copying customer messages into logs.
+module: mlops-monitoring
+order: 1
+level: L3
+priorLessons: [mlops-canary]
+objectives:
+  - Select minimal event fields that distinguish retrieval latency from downstream delay.
+prerequisites: []
+concepts: [latency, monitoring]
+estimatedMinutes: 25
+sources:
+  - id: fsdl-deployment-monitoring
+    use: Full Stack Deep Learning on model monitoring.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank as mlopsBank } from "../../lib/mlops-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>What does end-to-end time measure?</summary>
+  <p>Elapsed time from request arrival to completed response.</p>
+</details>
+
+<details>
+  <summary>Why keep a release identifier?</summary>
+  <p>A shared endpoint may run several versions.</p>
+</details>
+
+## Why this matters
+
+An assistant exceeds its time budget and the team needs to find the slow stage without copying customer messages into logs.
+
+## Follow one synthetic request
+
+Operational monitoring tracks service behavior such as latency. <SourceCitation id="fsdl-deployment-monitoring" label="Full Stack Deep Learning on model monitoring" /> Start with a question. Did retrieval get slower on the new index? Count calls and timeouts by release and time window. Then inspect a small sample of stage timings. A trace links work for one request across stages.
+
+For a serial request record a short-lived random trace ID, release digest, index revision, duration in milliseconds for each stage, total duration and a bounded outcome code. In this exercise exclude message text, returned passages, persistent user IDs and free-form exception strings. Restrict access to on-call staff and discard traces after the one-day drill. Even a random key can link events, so keep the join window short.
+
+Control spends 10 ms queuing, 30 retrieving and 70 generating. Trial spends 10, 90 and 70. The totals move from 110 to 170 ms. Retrieval accounts for the entire 60 ms difference on this pair. Check more matched requests before blaming the index. Overlapping calls require start and end times because adding their durations double counts shared time.
+
+### Try a variation
+
+A 200 ms serial trace shows 15 ms in queue, 45 retrieving and 110 generating. Where should the remaining time go?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Record 30 ms as unattributed. Instrument transport or serialization before assigning it to a stage.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="mlops-telemetry"
+  concept="Trace failures without raw prompts"
+  practiceTitle="Follow one synthetic request"
+  predictionPrompt="Would an average alone identify which request timed out?"
+  reflectionPrompt="Which field would you remove first if a trace could be joined to a person?"
+  {...mlopsBank["mlops-telemetry"]}
+>
+  <p>Design a trace for two attempts on the same fictional request. Distinguish one timeout and one success without recording a prompt.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>Use a scoped request key, attempt number, lane, release, stage times and outcome. Report two attempts and one completed request. Expire the key after the drill.</p>
+  </details>
+</LessonPractice>

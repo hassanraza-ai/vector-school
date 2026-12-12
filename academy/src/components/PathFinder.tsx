@@ -61,7 +61,7 @@ export default function PathFinder({ catalog }: { catalog: FinderCatalog }) {
                     <a href={academyUrl("readiness")}>Try the Python and statistics warm-up</a>
                   </>
                 ) : (
-                  <p>{path.id === "ai-foundations" ? "You can do the lessons and audit without coding." : "Your answers cover the stated Python and statistics prerequisites."}</p>
+                  <p>{path.id === "ai-foundations" ? "You can do the lessons and audit without coding." : "Check the path overview for the full prerequisites before starting."}</p>
                 )}
               </article>
             ))}

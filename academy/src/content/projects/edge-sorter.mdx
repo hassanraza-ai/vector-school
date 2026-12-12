@@ -1,0 +1,46 @@
+---
+title: Choose firmware for a tile sorter
+path: edge
+summary: Compare three classifier variants on the same eight tiles and design a board trial.
+hours: [3, 5]
+starter: edge.md
+rubric:
+  - id: conversion
+    criterion: Numerical trace
+    emerging: Names a precision.
+    developing: Lists codes without a prediction trace.
+    proficient: Reproduces the command, all codes, D products, threshold and changed decision.
+    exemplary: Adds a boundary test that distinguishes two rounding conventions.
+  - id: storage
+    criterion: Sparse representation
+    emerging: Counts only zeros.
+    developing: Counts values but misses metadata.
+    proficient: Prices all three payloads, shows index pairs and verifies decoding by assertion.
+    exemplary: Derives the break-even count and tests a case where sparse storage loses.
+  - id: gates
+    criterion: Device decision
+    emerging: Picks the fastest variant.
+    developing: Checks accuracy and one resource.
+    proficient: Reports miss IDs, accuracy, flash, peak RAM, p90 and maximum for each build and applies both timing policies.
+    exemplary: Independently reconstructs the percentile and explains the effect of one more slow call.
+  - id: replay
+    criterion: Reproducible board trial
+    emerging: Claims a measured speedup from the simulator.
+    developing: Suggests testing on a board without specifying controls.
+    proficient: Separates synthetic evidence from hardware claims and specifies matched inputs, build settings, timing boundaries and memory checks.
+    exemplary: Adds a parity check, cold starts and a specific condition for stopping the trial.
+---
+
+## Which build should reach the bench?
+
+A microcontroller sorts painted tiles while disconnected from the network. Its firmware team has one bench slot. Pick a build for that slot using the fictional records in the starter. A decision to defer is valid if the constraints rule out every candidate.
+
+## Reproduce the comparison
+
+1. Copy the starter script and write down the four acceptance gates before executing it. Save your Python version, command and output.
+2. Explain the change on tile D. Rebuild the pruned weights from stored pairs in a fresh array and test equality. Show which bytes belong to the toy vector and which totals describe complete firmware.
+3. Make one row per build with all errors and budget margins. State whether replacing the percentile target with a deadline changes the recommendation. Label any extra examples as exploratory.
+
+## Write the bench handoff
+
+Specify the board, clock, compiler settings and runtime you would hold fixed. Describe how to replay the exact examples, compare device predictions with the reference, capture peak RAM and time the full route decision. Explain what to do if an operator falls back to a slower implementation. Deliver the script, raw results, decision table and a one-page protocol. The supplied times are fabricated, so keep hardware performance claims pending.

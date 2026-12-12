@@ -1,0 +1,38 @@
+---
+title: Audit a bicycle dock feature feed
+path: dataeng
+summary: Prove that a historical feature table reconstructs live decisions despite duplicate and delayed readings.
+hours: [4, 6]
+starter: dataeng.md
+rubric:
+  - id: replay
+    criterion: Reproducible ingestion
+    emerging: Counts incoming deliveries.
+    developing: Stores one record per event ID.
+    proficient: Preserves earliest availability on replay and demonstrates rejection of conflicting payloads.
+    exemplary: Reverses batch order and checks every persisted field against the original replay.
+  - id: cutoff
+    criterion: Historical reconstruction
+    emerging: Lists dock observations.
+    developing: Matches requests by dock and observation time.
+    proficient: Applies both time boundaries before ranking and matches eight live results by request, event and value.
+    exemplary: Adds an unmatched request and a tied observation, verifies deterministic results and explains a faulty join.
+  - id: watch
+    criterion: Freshness response
+    emerging: Reports an input delay.
+    developing: Calculates age by dock.
+    proficient: Shows all publication decisions, traces a hold and recovery and tests removal of the final delivery.
+    exemplary: Separately tests missing, exactly five minutes old and valid zero cases with an owner and recovery procedure.
+---
+
+## Rebuild the feed
+
+A bike planner uses the last known number of free places at each dock to forecast demand. The training team needs to reproduce what the planner could see. Download the starter, keep its original stream and record the Python and SQLite versions with your run command. Use a fresh in-memory database on each run.
+
+1. Reconcile deliveries with stored events. Run the retry and conflict tests on separate copies. Explain which fields define a repeated payload.
+2. Add a ranked SQL join and an independent Python simulation that processes messages in arrival order. Print one row per request with both selected IDs, free places, age and action. Assert equality by request key. Temporarily remove the availability condition and show the first changed request.
+3. Hold each dock separately when missing or older than five minutes. Record the numerator and denominator of the hold rate at each cutoff. Remove the last message and rerun both implementations. Describe who inspects a stalled feed, what the planner displays and what evidence permits resuming.
+
+## Submit the audit
+
+Provide the runnable script, both ledgers, six scored starter checks and a short incident note. Include one limitation of the simulation, such as losing in-memory state on restart, and a recovery test you would add before deployment.

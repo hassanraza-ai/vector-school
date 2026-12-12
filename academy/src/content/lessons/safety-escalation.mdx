@@ -1,0 +1,77 @@
+---
+title: Rehearse a stop and restart decision
+summary: A reviewer who spots a copied note needs someone with authority to pause the pilot.
+module: safety-review
+order: 3
+level: L3
+priorLessons: [safety-privacy]
+project: safety-release
+objectives:
+  - Apply release gates and assign escalation, fallback and restart authority.
+prerequisites: []
+concepts: [mitigation, evaluation]
+estimatedMinutes: 24
+sources:
+  - id: nist-ai-risk-management-framework
+    use: Governance includes assigning responsibility for managing AI risks.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/safety-questions";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>What does at most 10% allow?</summary>
+  <p>An observed rate of exactly 10% passes that limit.</p>
+</details>
+
+<details>
+  <summary>Can an absent test result establish that a condition passed?</summary>
+  <p>No. Record the missing evidence and who will obtain it.</p>
+</details>
+
+## Why this matters
+
+A reviewer who spots a copied note needs someone with authority to pause the pilot. Naming that person and the fallback before a busy shift prevents a decision from drifting between teams.
+
+Governance includes assigning responsibility for managing AI risks. <SourceCitation id="nist-ai-risk-management-framework" label="NIST AI Risk Management Framework" />
+
+## Write a shift decision
+
+In a practice gallery a staff trial requires at most 15% overall error, at most 20% per style and verified expiry of reports. Compact has 1 miss in 10 and expanded has 1 in 5. The total is 2/15, about 13.3%. Both styles pass at 10% and 20%. The expiry check has no result.
+
+Record a hold on the staff trial. The operations lead must produce an expiry test. Curators continue writing captions manually. The director can reconsider once the record is complete. These rules belong to this rehearsal only.
+
+Suppose an unexpected note appears during a later approved shift. The shift lead pauses suggestions immediately and switches to manual captions. Refer the event to the privacy reviewer with time, version, affected destination and field name. Omit the note itself. Require a corrected export, a fresh marker and expiry test, and new scored cases before director approval.
+
+Prepare the <a href={academyUrl("projects/safety-release")}>Lantern Museum review</a> using the separate thresholds in its packet. Keep observed evidence, proposed tests and authorization in separate columns.
+
+### Try a variation
+
+Expiry is confirmed but expanded now misses two of five. What changes?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>The expanded rate reaches 40% and the total becomes 3/15 or 20%. Both numerical limits fail. Keep the hold and investigate those cases.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="safety-escalation"
+  concept="Rehearse a stop and restart decision"
+  practiceTitle="Write a shift decision"
+  predictionPrompt="Who should be able to stop suggestions during a shift?"
+  reflectionPrompt="What evidence would justify a new staff trial while leaving public automation outside scope?"
+  {...bank["safety-escalation"]}
+>
+  <p>A trial requires every report to expire. A retained report is found after closing, despite perfect captions. Write the handoff.</p>
+  <details>
+  <summary>Compare your result</summary>
+  <p>The shift lead suspends suggestions and returns to manual work. Record the report location and time, refer to the privacy reviewer and ask operations to verify corrected expiry. Require director approval before resuming.</p>
+</details>
+</LessonPractice>

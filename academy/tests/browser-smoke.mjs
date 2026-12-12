@@ -720,7 +720,7 @@ try {
   assert.equal(await reader.locator("html").evaluate(element => getComputedStyle(element).fontSize), "34px");
   await reader.setViewportSize({ width: 640, height: 850 });
   assert.ok(await reader.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "lesson remains usable at double text size");
-  await reader.getByRole("button", { name: "Step optimizer" }).press("Enter");
+  await reader.locator("fieldset.lab-frame-content:enabled").getByRole("button", { name: "Step optimizer" }).press("Enter");
   await reader.getByText("Step 1 · x 1 · y 0 · loss 1", { exact: true }).waitFor();
   await reader.evaluate(axe.source);
   const darkContrast = await reader.evaluate(() => window.axe.run({ runOnly: ["color-contrast"] }));

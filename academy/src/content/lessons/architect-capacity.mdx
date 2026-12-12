@@ -1,0 +1,73 @@
+---
+title: Size and price the ranker
+summary: Calculate surviving throughput and monthly cost under a peak forecast.
+module: architect-design
+order: 2
+level: L3
+priorLessons: [architect-scope]
+objectives:
+  - Calculate surviving throughput and monthly cost under a peak forecast.
+prerequisites: []
+concepts: [inference]
+estimatedMinutes: 25
+sources:
+  - id: made-with-ml-serving
+    use: Made With ML on model serving.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/architect-questions";
+
+## Quick check
+
+<details>
+  <summary>How many attempts follow 20 descriptions with one call each?</summary>
+  <p>Twenty, including calls that time out.</p>
+</details>
+
+<details>
+  <summary>How do you turn 0.4 seconds into milliseconds?</summary>
+  <p>Multiply by 1,000 to get 400 ms.</p>
+</details>
+
+## Why this matters
+
+A monthly invoice tells the museum little about the queue after a tour group arrives. Model peak attempts per second and cumulative billable attempts separately.
+
+## Compare two offers
+
+Treat serving as a system with workload and response constraints. <SourceCitation id="made-with-ml-serving" label="Made With ML on model serving" />
+
+In a rehearsal, 40 requests/s arrive at peak. Half need ranking. One attempt each gives 20 attempts/s. A worker sustaining 10 attempts/s at full load contributes 8 at the chosen 80% planning limit. Divide 20 by 8 and round 2.5 up to three active workers. Pay for four so losing one leaves 24 attempts/s of planned capacity.
+
+At 70 credits per worker per month and 50 shared credits, the pool costs 330 credits/month. A metered offer charges 0.0005 credits per attempt plus the same shared cost. At 500,000 attempts that totals 300. Its quota of 18 attempts/s leaves a peak deficit of two per second. After ten seconds, 20 attempts await service if nothing expires and the excess queues.
+
+With a sufficient quota, the prices tie at 280 divided by 0.0005, or 560,000 attempts per month, while pool size stays fixed. Confirm the latency target with a burst replay. The utilization assumption alone gives no percentile guarantee.
+
+### Try a variation
+
+Peak descriptions rise to 25/s. What happens to the pool and invoice?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Four active workers cover 32/s. Reserve five including the spare for 400 credits/month with shared costs.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="architect-capacity"
+  concept="Size and price the ranker"
+  practiceTitle="Compare two offers"
+  predictionPrompt="Can a cheaper offer fail at peak?"
+  reflectionPrompt="Which assumption moves the break-even volume?"
+  {...bank["architect-capacity"]}
+>
+  <p>A supplier allows 24 attempts/s. At 22 descriptions/s, one in five needs one retry. Estimate demand if that fraction persists at peak.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>Multiply 22 by 1.2 for 26.4 attempts/s on average during the peak. That exceeds quota even before allowing for synchronized retries.</p>
+  </details>
+</LessonPractice>

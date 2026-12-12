@@ -1,6 +1,6 @@
 # Launch curriculum and expansion inventory
 
-The expanded preview has 62 lessons. The original launch slice covers 11 Foundations lessons and 13 ML lessons. The expanded sequence preserves the original IDs and adds new checks without awarding credit for unattempted work.
+The preview includes 98 lessons across ten core paths and 24 more in eight short specializations. These are practice sequences awaiting independent review. The estimates below describe only the available work. The original launch slice covers 11 Foundations lessons and 13 ML lessons. The expanded sequence preserves the original IDs and adds new checks without awarding credit for unattempted work.
 
 | Path | Lessons | Lesson time | Capstone time |
 |---|---:|---:|---:|
@@ -8,6 +8,25 @@ The expanded preview has 62 lessons. The original launch slice covers 11 Foundat
 | Machine Learning Engineer | 26 | 525 min | 20–40 hours |
 | Data Science & Analytics | 10 | 220 min | 25–35 hours |
 | Deep Learning Engineer | 10 | 250 min | 35–45 hours |
+| AI Application / GenAI Engineer | 6 | 135 min | 8–12 hours |
+| MLOps / LLMOps Engineer | 6 | 150 min | 4–6 hours |
+| Computer Vision Engineer | 6 | 150 min | 4–6 hours |
+| NLP & LLM Engineer | 6 | 130 min | 3–5 hours |
+| AI Product Manager | 6 | 135 min | 3–5 hours |
+| AI Researcher | 6 | 150 min | 4–6 hours |
+
+Each specialization builds on a core path or equivalent experience. It includes one module with a two-part check, a project starter and a self-assessment rubric.
+
+| Specialization | Builds on | Lessons | Lesson time | Capstone time |
+|---|---|---:|---:|---:|
+| Agentic AI & Automation | GenAI | 3 | 60 min | 3–5 hours |
+| Reinforcement Learning & Robotics | ML | 3 | 75 min | 5–8 hours |
+| AI Safety, Ethics & Governance | Foundations | 3 | 63 min | 3–5 hours |
+| Edge AI / TinyML | Deep Learning | 3 | 65 min | 3–5 hours |
+| Generative Media | Deep Learning | 3 | 60 min | 3–5 hours |
+| Domain AI | Data Science | 3 | 65 min | 3–5 hours |
+| AI Solutions Architect | MLOps | 3 | 75 min | 6–9 hours |
+| Data Engineering for AI | Data Science | 3 | 75 min | 4–6 hours |
 
 Lesson estimates include the on-page checks and their worked examples. Budget extra time for setup, retries, and project extensions. The longer estimates in the draft describe the full paths. [Draft curriculum](../ai-academy-plan/04-curriculum-and-paths.md) · [Project evidence and briefs](PROJECT-BRIEFS.md)
 

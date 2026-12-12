@@ -1,0 +1,69 @@
+---
+title: Freeze a paired protocol
+summary: Specify matched runs and the handling of failures before collecting results.
+module: research-design
+order: 3
+level: L4
+priorLessons: [research-dynamics]
+objectives:
+  - Design a paired grid that isolates the rate and separates stress tests.
+prerequisites: []
+concepts: [baseline, verification, learning-rate]
+estimatedMinutes: 25
+sources:
+  - id: made-with-ml-versioning
+    use: Made With ML on versioning code and data
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/research-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>Which two rates enter each pair?</summary>
+  <p>Baseline 1/8 and candidate 3/8.</p>
+</details>
+
+<details>
+  <summary>How many updates are budgeted per run?</summary>
+  <p>Three. The initial state is step zero.</p>
+</details>
+
+## Why this matters
+
+A candidate starting closer to zero can win without making better updates. Pairing fixes the starting point and makes the intended difference explicit.
+
+## Write the manifest
+
+Versioning connects a result to particular code and inputs. <SourceCitation id="made-with-ml-versioning" label="Made With ML on versioning code and data" /> For this deterministic study, keep the script revision, interpreter version, exact command and a copy of the constants. There is no random generator to seed. Separate the dated prediction from any later amendments.
+
+Use (curvature, start) as a row key. Each row holds both rates, each run reset to the same start. The primary block is curvature 2. Repeat at 4 and 6 as separate stress blocks. Three starts per block yield nine rows and eighteen runs. Keep every row, including ties. Halt interpretation on missing pairs, nonfinite values or failed trace checks. Log the fault and rerun the complete corrected grid.
+
+## Practice the rule on invented data
+
+Define gap = candidate final loss − baseline final loss. Suppose three primary gaps were −3, −1 and +1. The mean is −1, yet the candidate loses one pair. Our universal prediction fails. Switching to mean loss now would create an exploratory analysis. Preserve both statements with dates.
+
+### Try a variation
+
+A colleague reports nine rows, but the key (4, 1) appears twice. What check should run before counting wins?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Compare the actual key set to the Cartesian product and check row count. A duplicate can replace a missing key. Recover the intended pair before scoring.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="research-protocol"
+  concept="Freeze a paired protocol"
+  practiceTitle="A dated run manifest"
+  predictionPrompt="How could changing both start and rate affect the verdict?"
+  reflectionPrompt="Which edits would require a separately labeled exploratory run?"
+  {...bank["research-protocol"]}
+>
+  <p>List the grid, reset rule, budget, gap direction, primary decision, stress blocks and response to a failed check.</p>
+</LessonPractice>

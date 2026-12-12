@@ -1,3 +1,17 @@
+import { evidence as agentsEvidence } from "./agents-questions.ts";
+import { evidence as roboticsEvidence } from "./robotics-questions.ts";
+import { evidence as safetyEvidence } from "./safety-questions.ts";
+import { evidence as edgeEvidence } from "./edge-questions.ts";
+import { evidence as mediaEvidence } from "./media-questions.ts";
+import { evidence as domainEvidence } from "./domain-questions.ts";
+import { evidence as architectEvidence } from "./architect-questions.ts";
+import { evidence as dataengEvidence } from "./dataeng-questions.ts";
+import { evidence as genaiEvidence } from "./genai-questions.ts";
+import { evidence as mlopsEvidence } from "./mlops-questions.ts";
+import { evidence as visionEvidence } from "./vision-questions.ts";
+import { evidence as nlpEvidence } from "./nlp-questions.ts";
+import { evidence as productEvidence } from "./product-questions.ts";
+import { evidence as researchEvidence } from "./research-questions.ts";
 import { analyticsEvidence } from "./analytics-questions.ts";
 import { deepEvidence } from "./deep-questions.ts";
 import { extensionEvidence } from "./extension-questions.ts";
@@ -27,6 +41,20 @@ function service(criterion: string): ProjectEvidence {
 }
 
 export const objectiveEvidence: Record<string, ObjectiveEvidence[]> = {
+  ...genaiEvidence,
+  ...mlopsEvidence,
+  ...visionEvidence,
+  ...nlpEvidence,
+  ...productEvidence,
+  ...researchEvidence,
+  ...agentsEvidence,
+  ...roboticsEvidence,
+  ...safetyEvidence,
+  ...edgeEvidence,
+  ...mediaEvidence,
+  ...domainEvidence,
+  ...architectEvidence,
+  ...dataengEvidence,
   ...analyticsEvidence,
   ...deepEvidence,
   ...extensionEvidence,

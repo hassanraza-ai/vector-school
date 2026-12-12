@@ -1,0 +1,84 @@
+---
+title: Decide whether a retry earns its cost
+summary: An extra attempt can rescue a label or spend time on a case that still needs a curator. Counting only released labels hides that difference.
+module: agents-gallery
+order: 3
+level: L3
+priorLessons: [agents-state]
+project: agents-gallery-audit
+objectives:
+  - Recommend a limit using paired outcomes, wrong releases and total calls.
+prerequisites: []
+concepts: [evaluation, error-analysis]
+estimatedMinutes: 24
+sources:
+  - id: made-with-ml-evaluation
+    use: Made With ML on evaluation by slice.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/agents-questions";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>How many calls does a timeout consume?</summary>
+  <p>One shared call.</p>
+</details>
+
+<details>
+  <summary>Why replay the same cases?</summary>
+  <p>Matched inputs let us identify which outcomes change.</p>
+</details>
+
+## Why this matters
+
+An extra attempt can rescue a label or spend time on a case that still needs a curator. Counting only released labels hides that difference.
+
+## Reconcile a small rehearsal
+
+Separate performance by case type to find failures hidden by an overall score. <SourceCitation id="made-with-ml-evaluation" label="Made With ML on evaluation by slice" />
+
+Two cases should receive labels and two require referral. Count a correct referral as an exact match. Track the fraction of labelable cases solved separately because referring everything can score well on a collection full of exceptions.
+
+| Case | Expected | Limit two | Limit three | Calls spent |
+| --- | --- | --- | --- | --- |
+| Plain | Drum | Drum | Drum | 2 / 2 |
+| Late read | Vase | REFER | Vase | 2 / 3 |
+| Unknown | REFER | REFER | REFER | 1 / 1 |
+| Two timeouts | REFER | REFER | REFER | 2 / 3 |
+
+The shorter policy gets 3/4 exact and 1/2 labelable cases right in seven calls. The longer one gets 4/4 and 2/2 in nine. Neither releases a wrong label. Two extra calls buy one recovery. One goes to the repeated timeout case where a read finally succeeds but there is no room for review.
+
+With a nine-call ceiling and a goal of maximizing correct labels at zero wrong releases, choose three for this rehearsal. Replaying deterministic fixtures repeatedly supplies no additional independent cases.
+
+Open the <a href={academyUrl("projects/agents-gallery-audit")}>gallery coordinator audit</a> and repeat the accounting for ten cases.
+
+### Complete the trace
+
+The allowance falls to eight calls. Which fixed policy qualifies?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Only the shorter policy fits. It spends seven and misses one label. A selective retry needs its own replay.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="agents-replay"
+  concept="Decide whether a retry earns its cost"
+  practiceTitle="Reconcile a small rehearsal"
+  predictionPrompt="Could equally accurate released labels hide different referral rates?"
+  reflectionPrompt="What new case would challenge the shared catalogue assumption?"
+  {...bank["agents-replay"]}
+>
+  <p>A run returns REFER on six exceptions and two labelable cases. Report exact accuracy, correct label coverage and wrong releases.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>Six of eight match. Zero of two labelable cases are solved. Zero wrong releases alone gives no evidence that the workflow can supply a label.</p>
+  </details>
+</LessonPractice>

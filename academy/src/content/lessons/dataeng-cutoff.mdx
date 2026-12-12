@@ -1,0 +1,88 @@
+---
+title: Reconstruct a feature at forecast time
+summary: A forecast made at minute 8 cannot use a reading delivered at minute 9.
+module: dataeng-pipeline
+order: 2
+level: L3
+priorLessons: [dataeng-replay]
+objectives:
+  - Select the latest eligible measurement per request using observation and availability cutoffs.
+prerequisites: []
+concepts: [data-leakage]
+estimatedMinutes: 25
+sources:
+  - id: sqlite-window
+    use: SQLite on window ranking.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/dataeng-questions";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>What does a left join retain?</summary>
+  <p>Every left row, including a request with no match.</p>
+</details>
+
+<details>
+  <summary>Which event was visible earlier if one arrived at 3 and the other at 9?</summary>
+  <p>The first. Their observation order may differ.</p>
+</details>
+
+## Why this matters
+
+A forecast made at minute 8 cannot use a reading delivered at minute 9. To rebuild training features, filter the history for each request, then use a window function to number the candidates within that request. <SourceCitation id="sqlite-window" label="SQLite on window ranking" />
+
+<a href={`${academyUrl()}starters/dataeng.md`} download>Download the dock feed starter</a> and follow its Python setup.
+
+## Join the two clocks
+
+At dock B, e2 was observed at 2 and delivered at 3. Event e4 was observed at 5 but delivered at 9. Both observations predate minute 8. Only e2 was available then. Append this query to the starter.
+
+```python
+query = """
+WITH ranked AS (
+  SELECT r.req, r.cutoff, e.id, e.free, e.observed,
+         ROW_NUMBER() OVER (
+           PARTITION BY r.req ORDER BY e.observed DESC, e.id DESC
+         ) AS position
+  FROM requests r LEFT JOIN events e
+    ON e.dock = r.dock AND e.observed <= r.cutoff
+                       AND e.arrived <= r.cutoff
+)
+SELECT req, id, free, cutoff - observed AS age
+FROM ranked WHERE position = 1 ORDER BY cutoff, req
+"""
+history = list(db.execute(query))
+print(history)
+```
+
+B8 returns e2, four places and age six. B10 returns e4, zero places and age five. Zero describes a full dock. A missing reading instead produces SQL NULL. Keeping both conditions in the join preserves unmatched requests. Ranking by request gives each forecast its own history, even when several forecasts concern one dock.
+
+The starter rejects future observations at ingestion. Keeping the observation cutoff explicit documents the rule if a different source later permits future effective dates. The ID tie break is a reproducible convention for this exercise.
+
+### Change the ordering
+
+At A10 compare e3 observed at 6 and delivered at 7 with e5 observed at 4 and delivered at 10. Which ordering would return eight places?
+
+<details>
+  <summary>Check your trace</summary>
+  <p>Sorting by arrival picks e5 and eight places. Sorting by observation picks e3 and two places, the more recent measurement.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="dataeng-cutoff"
+  concept="Reconstruct a feature at forecast time"
+  practiceTitle="A request ledger"
+  predictionPrompt="Which request first changes if you drop the arrival filter?"
+  reflectionPrompt="Why could the wrong join still pass a row count check?"
+  {...bank["dataeng-cutoff"]}
+>
+  <p>Compare all eight requests with and without the arrival filter. Record the selected IDs and explain the first difference in cutoff order.</p>
+</LessonPractice>

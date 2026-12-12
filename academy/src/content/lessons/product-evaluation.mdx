@@ -1,0 +1,68 @@
+---
+title: Set release gates
+summary: Two options can share a score while failing different people.
+module: product-launch
+order: 1
+level: L2
+priorLessons: [product-data]
+objectives:
+  - Apply separate overall, exception and time gates on the same cases.
+prerequisites: []
+concepts: [error-analysis, verification, baseline]
+estimatedMinutes: 25
+sources:
+  - id: made-with-ml-evaluation
+    use: Performance on a subset of cases can expose errors hidden by an aggregate metric.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { productBank } from "../../lib/product-questions.ts";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>Does a corrected error count as a first match?</summary>
+  <p>No. Keep the initial result and include correction time.</p>
+</details>
+
+<details>
+  <summary>Does exactly four minutes meet an inclusive four-minute limit?</summary>
+  <p>Yes. Specify boundary behavior before testing.</p>
+</details>
+
+## Why this matters
+
+Two options can share a score while failing different people. Set a separate minimum for a consequential subset. Freeze the denominator and thresholds before inspecting candidate results.
+
+Performance on a subset of cases can expose errors hidden by an aggregate metric. <SourceCitation id="made-with-ml-evaluation" label="Made With ML on evaluation slices" />
+
+## Count the exceptions twice
+
+A venue tests ten requests including two access exceptions. It requires nine correct first actions overall, both exceptions correct and eight timely checked replies. All eight routine actions match and one exception matches. Nine replies are timely.
+
+The sheet reads 9/10 overall, 1/2 exceptions and 9/10 timely. The exception gate blocks the trial. Each exception appears once in the overall count and once in its own report. Adding those reports together would double count cases.
+
+### Try the next case
+
+Move the single error to a routine request. Keep times unchanged. Which verdict changes?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Exceptions rise to 2/2. Overall stays at 9/10 and time at 9/10. All three now pass on this sample.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="product-evaluation"
+  concept="Set release gates"
+  practiceTitle="A paired score sheet"
+  predictionPrompt="Can the faster option still fail?"
+  reflectionPrompt="What extra cases would test the weakest slice?"
+  {...productBank["product-evaluation"]}
+>
+  <p>Use the <a href={`${academyUrl()}starters/product.md`} download>North Quay case packet</a>. Record each expected action, both match and time flags and both workflows’ overall and slice fractions. Mark each gate pass or fail.</p>
+</LessonPractice>

@@ -1,3 +1,17 @@
+import { bank as agentsBank } from "./agents-questions.ts";
+import { bank as roboticsBank } from "./robotics-questions.ts";
+import { bank as safetyBank } from "./safety-questions.ts";
+import { bank as edgeBank } from "./edge-questions.ts";
+import { bank as mediaBank } from "./media-questions.ts";
+import { bank as domainBank } from "./domain-questions.ts";
+import { bank as architectBank } from "./architect-questions.ts";
+import { bank as dataengBank } from "./dataeng-questions.ts";
+import { bank as genaiBank } from "./genai-questions.ts";
+import { bank as mlopsBank } from "./mlops-questions.ts";
+import { bank as visionBank } from "./vision-questions.ts";
+import { bank as nlpBank } from "./nlp-questions.ts";
+import { bank as productBank } from "./product-questions.ts";
+import { bank as researchBank } from "./research-questions.ts";
 import { analyticsBank } from "./analytics-questions.ts";
 import { deepBank } from "./deep-questions.ts";
 import { extensionBank } from "./extension-questions.ts";
@@ -16,6 +30,20 @@ type LessonQuestionBank = {
 };
 
 export const practiceBank: Record<string, LessonQuestionBank> = {
+  ...genaiBank,
+  ...mlopsBank,
+  ...visionBank,
+  ...nlpBank,
+  ...productBank,
+  ...researchBank,
+  ...agentsBank,
+  ...roboticsBank,
+  ...safetyBank,
+  ...edgeBank,
+  ...mediaBank,
+  ...domainBank,
+  ...architectBank,
+  ...dataengBank,
   ...analyticsBank,
   ...deepBank,
   ...extensionBank,

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { accountProgress, planAccountMigration } from "../lib/account-migration";
 import { accountRequest, baselineKey, commit, previousProgress, sameProgress, type Identity, type Mutation, type Snapshot } from "../lib/account-sync";
 import { readProgress, writeProgress, isProgressTemporary } from "../lib/progress";
+import { progressBackup } from "../lib/progress-backup";
 import type { GuestProgress } from "../lib/progress-model";
 import { academyUrl } from "../lib/routes";
 
@@ -10,7 +11,7 @@ type Decisions = NonNullable<Parameters<typeof planAccountMigration>[0]["decisio
 
 function backup(progress: GuestProgress) {
   const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob([JSON.stringify(progress, null, 2)], { type: "application/json" }));
+  link.href = URL.createObjectURL(progressBackup(progress));
   link.download = "academy-account-v1.json";
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 30000);

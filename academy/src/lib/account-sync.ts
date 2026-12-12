@@ -14,8 +14,17 @@ export function snapshot(value: unknown): Snapshot {
   return { revision, cleared, progress: accountProgress(progress) };
 }
 
+const baselinePrefix = "vector-school.academy.sync:";
+
+export function clearSyncBaselines() {
+  for (let index = localStorage.length - 1; index >= 0; index--) {
+    const key = localStorage.key(index);
+    if (key?.startsWith(baselinePrefix)) localStorage.removeItem(key);
+  }
+}
+
 export function baselineKey(origin: string, user: string) {
-  return `vector-school.academy.sync:${origin}:${user}`;
+  return `${baselinePrefix}${origin}:${user}`;
 }
 
 export function previousProgress(key: string, remote: Snapshot) {

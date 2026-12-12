@@ -1,0 +1,67 @@
+---
+title: Measure cost and latency
+summary: Use all requests to estimate mean spend and tail response time.
+module: genai-operations
+order: 2
+level: L3
+priorLessons: [genai-tools]
+objectives:
+  - Compute mean token charges and nearest-rank p95 from a request ledger.
+prerequisites: []
+concepts: [latency, profiling, evaluation]
+estimatedMinutes: 25
+sources:
+  - id: made-with-ml-evaluation
+    use: Made With ML on evaluating slices.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/genai-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>What is the mean of 20 and 40?</summary>
+  <p>Thirty. Divide the sum by two requests.</p>
+</details>
+
+<details>
+  <summary>Does a handoff after generation avoid the generation work?</summary>
+  <p>No. The draft was already produced.</p>
+</details>
+
+## Why this matters
+
+Evaluation by slice can expose differences hidden by aggregate scores. Compare answered requests and handoffs, then include both in the budget. A reader who waits for a handoff still experiences the delay. <SourceCitation id="made-with-ml-evaluation" label="Made With ML on evaluating slices" />
+
+## Reconcile the replay bill
+
+A token is a unit of model input or output. Use fictional prices of one credit per input token and four per output token. The starter records totals across all calls for each request. Case e costs 160 + 4 × 20 = 240 credits even though it ends in handoff. Across eight rows the totals are 920 input and 100 output. The mean is 1,320 / 8 = 165 credits.
+
+Sort end-to-end milliseconds as 200, 220, 260, 280, 310, 340, 390, 480. For nearest-rank p95 take position 0.95 times the count rounded up, starting at one. Position eight gives 480 ms. One slow observation controls this estimate. Avoid promising that future traffic will meet the same limit.
+
+Both policies replay identical timing and token fields. To estimate actual overhead later, time requests from receipt through validation and record the usage from every attempt. Keep the measured run separate from this simulation.
+
+### Try the next case
+
+Suppose case e needs a serial retry with 40 input and 5 output tokens and an extra 90 ms. Recompute the mean cost and p95 without adding another user request.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Add 60 credits to 1,320 and divide by eight for 172.5 credits. Case e now takes 570 ms, still the largest value.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="genai-budget"
+  concept="Measure cost and latency"
+  practiceTitle="A request budget"
+  predictionPrompt="Which policy will look cheaper when both reuse the same usage records?"
+  reflectionPrompt="Which extra measurement would distinguish model time from waiting time?"
+  {...bank["genai-budget"]}
+>
+  <p>Reconcile the eight-row cost and p95, then show the effect of one retry on both metrics using a fixed request denominator.</p>
+</LessonPractice>

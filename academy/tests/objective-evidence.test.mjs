@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
+import { parseFrontmatter } from "astro/markdown";
 import { objectiveEvidence, validateObjectiveEvidence } from "../src/lib/objective-evidence.ts";
 
 const directory = new URL("../src/content/lessons/", import.meta.url);
@@ -45,4 +46,17 @@ test("objective evidence links recall, transfer, and an available rubric criteri
   assert.throws(() => validateObjectiveEvidence("what-counts-as-ai", [], recall, transfer, path), /one evidence record/);
   assert.throws(() => validateObjectiveEvidence("what-counts-as-ai", outcomes, recall, recall, path), /matching recall and application/);
   assert.throws(() => validateObjectiveEvidence("what-counts-as-ai", outcomes, recall, transfer, new Map()), /unavailable capstone criterion/);
+});
+
+test("every project reference uses a current rubric ID", () => {
+  const projects = new URL("../src/content/projects/", import.meta.url);
+  const criteria = new Map(readdirSync(projects).filter(file => file.endsWith(".mdx")).map(file => {
+    const { frontmatter } = parseFrontmatter(readFileSync(new URL(file, projects), "utf8"));
+    return [file.slice(0, -4), new Set(frontmatter.rubric.map(row => row.id))];
+  }));
+  for (const [lesson, rows] of Object.entries(objectiveEvidence)) {
+    for (const { project } of rows) {
+      if (project) assert.ok(criteria.get(project.project)?.has(project.criterion), lesson);
+    }
+  }
 });

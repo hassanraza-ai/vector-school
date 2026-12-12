@@ -1,0 +1,76 @@
+---
+title: Split by recording
+summary: Keep correlated frames and edited copies out of the opposite split.
+module: vision-evaluation
+order: 1
+level: L3
+priorLessons: [vision-localize]
+objectives:
+  - Construct a disjoint manifest for a new-recording evaluation.
+prerequisites: [Python indexing and basic tensor operations.]
+concepts: [grouped-splits, data-leakage]
+estimatedMinutes: 25
+sources:
+  - id: scikit-learn-cross-validation
+    use: Scikit-learn grouped cross-validation
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/vision-questions.ts";
+
+
+## Quick check
+
+<details>
+  <summary>Do two adjacent frames necessarily show two tiles?</summary>
+  <p>One tile can persist across many frames.</p>
+</details>
+
+<details>
+  <summary>What does an empty intersection of ID sets establish?</summary>
+  <p>No listed ID occurs in both sets.</p>
+</details>
+
+## Why this matters
+
+Two frames can show the same scratch under nearly identical lighting. If a model sees one during development, a successful prediction on the other may simply repeat familiar geometry. Decide which future observation the score should represent.
+
+Grouped cross-validation keeps a group together across a training and validation boundary. Here we extend that principle to a fixed reserve of unseen recordings. <SourceCitation id="scikit-learn-cross-validation" label="Scikit-learn grouped cross-validation" />
+
+## Worked example
+
+Suppose A1, A2 and crop A2c come from recording A. B1 and B2 come from B. A proposed development list [A1, B1] and reserve [A2, A2c, B2] share no filenames, yet both recording IDs leak. Put all A derivatives in development and both B frames in reserve.
+
+```python
+dev = [("A1", "A"), ("A2", "A"), ("A2c", "A")]
+reserve = [("B1", "B"), ("B2", "B")]
+assert {r for _, r in dev}.isdisjoint(r for _, r in reserve)
+```
+
+This verifies recorded ancestry only. If A and B show the same tile and the target is unseen tiles, replace the grouping key with tile ID. For a new camera claim, reserve whole cameras.
+
+### Try the next case
+
+A third clip C shows the same physical tile as B. Begin with B in reserve. Where should C and a mirrored C frame go for an unseen-tile claim?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Keep both with B in reserve or exclude them. Count distinct tiles when describing coverage. A mirror creates no new independent tile.</p>
+</details>
+
+
+
+<LessonPractice
+  client:load
+  lessonId="vision-splits"
+  concept="Split by recording"
+  practiceTitle="Recording split manifest"
+  predictionPrompt="Would random frame shuffling protect against a repeated background?"
+  reflectionPrompt="Which grouping key would change if the intended deployment moved to another shop?"
+  {...bank["vision-splits"]}
+>
+  <p>Construct a disjoint manifest for a new-recording evaluation. Assign every derivative to its parent and demonstrate a failed overlap assertion on a deliberately leaked example.</p>
+</LessonPractice>

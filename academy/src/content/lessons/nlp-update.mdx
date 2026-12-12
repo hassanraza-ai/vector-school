@@ -1,0 +1,68 @@
+---
+title: Fine-tune a prediction head
+summary: Use two labeled signals to see how a single gradient step reverses a prediction.
+module: nlp-adaptation
+order: 2
+level: L3
+priorLessons: [nlp-targets]
+objectives:
+  - Calculate one gradient step while keeping the encoder frozen.
+prerequisites: []
+concepts: [gradient-descent, logits]
+estimatedMinutes: 25
+sources:
+  - id: nlp-gpt
+    use: Radford et al., sections 3.1 and 3.2
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/nlp-questions";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>What probability does a sigmoid give at zero?</summary>
+  <p>One half. The denominator is one plus exp(0).</p>
+</details>
+
+<details>
+  <summary>If the loss gradient is positive, which way does a small gradient descent step move the weight?</summary>
+  <p>It decreases the weight by the learning rate times that positive gradient.</p>
+</details>
+
+## Why this matters
+
+A new transmitter reverses a signal convention. The receiver team wants to measure how far a single update moves predictions. The GPT study pretrains a language model and adapts it to labeled tasks. <SourceCitation id="nlp-gpt" label="Radford et al., sections 3.1 and 3.2" /> Our small experiment trains the same binary completion task twice, first on historical events and then on recent events. It isolates a single adjustable weight.
+
+## Differentiate the binary loss
+
+Let x be the final prefix mean and w the weight. The yes probability p is 1 divided by (1 + exp(−wx)). With label y equal to one for yes and zero for no, the negative log probability of the observed word has derivative (p − y)x with respect to w. The feature enters because the logit is wx.
+
+At w = 0, a positive signal x = 1 labeled yes gives (0.5 − 1) times 1, or −0.5. A negative signal x = −1 labeled no also contributes −0.5. Average the two, then subtract the mean times a learning rate of 2. The new weight is 1. The embedding table and visibility rule stay fixed.
+
+### Reverse the convention
+
+Starting at 1, use x = 1 labeled no and x = −1 labeled yes. The yes probabilities are approximately 0.731 and 0.269. Compute the new weight with the same rate.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Both contributions are about 0.731. Subtract 1.462 from 1 to obtain −0.462. Compare with the starter, where each of those feature and label combinations occurs twice.</p>
+</details>
+
+<a href={`${academyUrl()}starters/nlp.md`} download>Download the radio trial starter</a>. Run the Python example locally. Record the original and updated weights before scoring the reserved transmissions.
+
+<LessonPractice
+  client:load
+  lessonId="nlp-update"
+  concept="Fine-tune a prediction head"
+  practiceTitle="A hand calculation of a head update"
+  predictionPrompt="Which parameter can change when the encoder is frozen?"
+  reflectionPrompt="Why might a lower recent loss harm older transmitters?"
+  {...bank["nlp-update"]}
+>
+  <p>Use the signed feature, average contributions and subtract the scaled gradient.</p>
+</LessonPractice>

@@ -1,0 +1,38 @@
+---
+title: Audit a gallery label coordinator
+path: agents
+summary: Decide whether to allow a third call when two simulated agents prepare and check labels.
+hours: [3, 5]
+starter: agents.md
+rubric:
+  - id: contract
+    criterion: Tool contract
+    emerging: Lists roles.
+    developing: Names requests but overlooks the assigned object.
+    proficient: Checks role, phase and assigned key and shows a rejection with zero added calls.
+    exemplary: Tests wrong phase, wrong key and missing entry separately.
+  - id: state
+    criterion: Coordination and stopping
+    emerging: Shows only a final label.
+    developing: Lists calls without tracking evidence.
+    proficient: Traces roles, proposal, shared budget and termination through a timeout and a disagreement.
+    exemplary: Adds assertions for stale proposals and steps after a terminal decision.
+  - id: reliability
+    criterion: Replay decision
+    emerging: States a preferred limit.
+    developing: Gives overall matches without costs.
+    proficient: Reconciles paired changes, correct labels, wrong releases and calls with both ceilings.
+    exemplary: Separates new probes from known fixtures and explains what shared evidence leaves untested.
+---
+
+## Choose a policy for the next rehearsal
+
+The curator wants as many correct labels as possible with zero wrong releases and at most 15 calls across ten cases. REFER sends an object to a person for review.
+
+1. Download the starter and diagram allowed transitions. Contrast a known but unassigned key with an assigned key missing from the catalogue. Predict call counts.
+2. Run both limits. Record the command and Python version. Add a trace showing phase, proposal and calls left. Annotate a disagreement and both delayed cases.
+3. Implement the three probes described in the starter. Record expectations before running them. Test fresh state by following a successful case with a review-only plan. Submit executable assertions.
+4. Make a table by case with expected result, outputs, calls and reasons. Reconcile totals with changed rows. Report exact matches, correct labels among labelable cases, wrong releases and calls separately.
+5. Write a decision for the curator. Repeat under a 14-call ceiling. Explain why agreement cannot establish catalogue accuracy and propose an independent check.
+
+Submit the script, diagram, traces, table and memo together. Label original scores as a reproduction because the starter discloses the expected totals.

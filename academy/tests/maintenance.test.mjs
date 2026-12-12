@@ -24,6 +24,14 @@ test("reviews use calendar months and flag the due day, including leap and short
   assert.equal(calendar("ml-deployment", "2024-02-29", { lastReviewed: "2023-08-31" }).nextReview, "2024-02-29");
 });
 
+test("fast-moving technical paths use shorter review intervals", () => {
+  for (const [id, months] of [["genai", 3], ["nlp", 3], ["mlops", 6], ["research", 12]]) {
+    const result = report("2026-12-12", [{ id, sources: [] }], [{ id: "section", path: id }],
+      [{ id: "lesson", module: "section", status: "preview", sources: [] }], {});
+    assert.equal(result.paths[0].lessons[0].months, months);
+  }
+});
+
 test("pending review and ownership remain distinct from stale sources and duplicate references", () => {
   const path = calendar("ai-tools", "2027-12-31", { status: "preview" });
   assert.equal(path.ownershipPending, true);

@@ -1,0 +1,69 @@
+---
+title: Specify a falsifiable claim
+summary: Separate a published mechanism from the new prediction you intend to test.
+module: research-design
+order: 1
+level: L4
+priorLessons: []
+objectives:
+  - Write a bounded comparison with a result that would refute it.
+prerequisites: []
+concepts: [baseline, loss, verification]
+estimatedMinutes: 25
+sources:
+  - id: attention-is-all-you-need
+    use: Vaswani et al., section 3.2.1 on scaling attention scores
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/research-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>What does a baseline provide?</summary>
+  <p>A reference procedure evaluated under the same conditions.</p>
+</details>
+
+<details>
+  <summary>Can a tie satisfy a strict improvement?</summary>
+  <p>No. Strict improvement excludes equality.</p>
+</details>
+
+## Why this matters
+
+A result can change meaning in a single sentence. “Faster” might refer to seconds, iterations or final error. Each requires a different test.
+
+## Read a mechanism closely
+
+In section 3.2.1 of *Attention Is All You Need*, the authors divide query-key dot products by the square root of the key dimension before softmax. They motivate scaling by discussing large dot products and small gradients. <SourceCitation id="attention-is-all-you-need" label="Vaswani et al., section 3.2.1 on scaling attention scores" />
+
+Make a claim card with three lines. **Method** records that division. **Rationale** records the proposed gradient mechanism. **New prediction** might say that scaling increases the smallest softmax probability on one fixed row of unequal scores. With scores 0 and 4 and dimension 4, the smaller probability rises from 1/(1+exp(4)) to 1/(1+exp(2)). This calculation alone says nothing about translation quality.
+
+## Define the academy experiment
+
+We will test a different scaling decision. On L(w) = a w² / 2 at a = 2, compare gradient descent at rates 1/8 and 3/8 for exactly three updates from each of −2, 1 and 3. Predict strictly lower final loss at 3/8 for every matched start. One tie or larger loss refutes this statement. Archive the prediction even if it fails.
+
+### Try a variation
+
+One pair ties and two improve. Which part of the claim fails? Write a weaker claim and label when you wrote it.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>“Every” fails. A majority improved on these starts. That is a descriptive observation made after seeing the outcomes.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="research-claim"
+  concept="Specify a falsifiable claim"
+  practiceTitle="A claim card"
+  predictionPrompt="What observation would overturn a claim about every start?"
+  reflectionPrompt="What additional evidence would you need to claim faster wall-clock training?"
+  {...bank["research-claim"]}
+>
+  <p>Label a cited method, a proposed mechanism and your own test. State the metric, baseline, domain and rejection rule.</p>
+</LessonPractice>

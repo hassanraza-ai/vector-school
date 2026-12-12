@@ -1,0 +1,73 @@
+---
+title: Define the kiosk search boundary
+summary: Map a visitor task to a baseline, routing contract and acceptance test.
+module: architect-design
+order: 1
+level: L3
+priorLessons: []
+objectives:
+  - Map a visitor task to a baseline, routing contract and acceptance test.
+prerequisites: []
+concepts: [baseline]
+estimatedMinutes: 25
+sources:
+  - id: made-with-ml-product-design
+    use: Made With ML on product design.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/architect-questions";
+
+## Quick check
+
+<details>
+  <summary>What does an exact lookup need?</summary>
+  <p>A unique key and an authoritative record.</p>
+</details>
+
+<details>
+  <summary>What makes two systems comparable?</summary>
+  <p>Run both on the same requests with the same success rule.</p>
+</details>
+
+## Why this matters
+
+A visitor typing an exhibit code has already identified the card. Sending that code to a ranker adds delay and can replace a known answer with a plausible neighbor.
+
+## Trace two requests
+
+Start with user needs and measurable outcomes. <SourceCitation id="made-with-ml-product-design" label="Made With ML on product design" />
+
+A museum wants visitors to find one public exhibit card. Keep ticket purchases outside this service. Define a hit as displaying the expected public ID first. Count browse responses as misses on answerable requests. Track withdrawn displays separately because even a single one blocks the pilot.
+
+For code K7, the kiosk reads the current public snapshot and displays K7 or offers browse if absent. For “blue pottery”, local keyword lookup returns K2. A candidate remote service receives the description and returns ID K7. The kiosk checks membership locally and renders the approved card from its own snapshot. An invalid ID or timeout sends the request to local search, subject to the same membership check.
+
+On 90 codes and ten descriptions, local gets 90 and four right. Hybrid gets 89 and seven. Overall hits rise from 94 to 96, yet the exact route regresses. Keep codes local and rerun both slices. This proposed repair has no measured score yet.
+
+### Try a variation
+
+A remote service sends both a valid ID and an outdated title. Which fields should render?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Read the title from the current local card. Accept only the ID as a lookup key.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="architect-scope"
+  concept="Define the kiosk search boundary"
+  practiceTitle="Trace two requests"
+  predictionPrompt="Which requests merit a remote call?"
+  reflectionPrompt="What would a single overall score conceal?"
+  {...bank["architect-scope"]}
+>
+  <p>A visitor enters a missing code. A remote service can suggest a nearby number. Write the expected route and a test.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>Use local lookup and offer browse. Assert zero remote calls and no substituted card for that code.</p>
+  </details>
+</LessonPractice>

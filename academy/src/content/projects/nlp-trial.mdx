@@ -1,0 +1,43 @@
+---
+title: Compare two language checkpoints
+path: nlp
+summary: Decide whether to replace a radio completion model after a change in signal conventions.
+hours: [3, 5]
+starter: nlp.md
+rubric:
+  - id: trace
+    criterion: Input and visibility
+    emerging: A prefix is recorded.
+    developing: Token counts and embedding values appear.
+    proficient: A boundary example accounts for reserved positions, an indexed matrix shows position addition, and two causal traces verify a stable prefix and a responsive final row.
+    exemplary: An automated test detects an intentionally unmasked calculation and identifies the first affected row.
+  - id: fit
+    criterion: Reproducible adaptation
+    emerging: One weight is listed.
+    developing: Both checkpoints run.
+    proficient: The report reproduces both weights from the specified splits and verifies one gradient contribution and the scoring mask by hand.
+    exemplary: A centered finite difference independently verifies the recent batch gradient with a stated tolerance.
+  - id: decision
+    criterion: Paired evaluation
+    emerging: One mean is reported.
+    developing: Both overall losses are shown.
+    proficient: Six paired losses reconcile with both slice means and the weighted total, and the memo applies both gates and names a limitation.
+    exemplary: A sensitivity analysis finds the legacy mix at which the overall winner changes and explains why the legacy gate still matters.
+---
+
+## Decide what the receiver should suggest
+
+A fictional radio service predicts the last word of a message. New transmitters use a different convention. Keep the original model unless adaptation lowers mean negative log probability across all six reserved transmissions and leaves legacy mean loss unchanged or lower. Record this policy and both learning rates before scoring.
+
+## Build an audit trail
+
+1. Copy the starter into a local Python file. Include a preprocessing example for a six-position window with one start token and one completion slot. Compare four signal pieces with a version where one splits into two. State what you would do with overflow. The start token counts only in this budget example. Leave it out of the model inputs.
+2. As a separate lookup check, reconstruct the AAB input matrix using the width-two token and position tables from the lesson **Look up token embeddings**. Record each ID, lookup, offset and sum. Then switch back to the starter’s scalar table with no position offsets and trace the embedding rows for AAB and AAA. Keep the first two positions identical and check that the third responds. Show how averaging the entire message at every row breaks this test.
+3. Treat each event independently. For AAB followed by yes, mark the final prefix row as scored and the earlier rows as ignored. Keep the completion outside the input. Run the historical step and the recent step, documenting the fixed parameters. Derive the contribution of the first recent event before averaging.
+4. Extend the script to print both losses and their difference by event, by slice and overall. Run the score command once with the settings fixed. Check one loss from the predicted probability. Reconcile the total using the actual slice sizes.
+
+## Submit the decision
+
+Provide your script, Python version, commands, original output, annotated trace and a short recommendation to the receiver team. Explain the effect of the legacy rule, one limitation of the model and one limitation of the sample. Design a follow-up with fresh transmission IDs and a separate check for order-sensitive signals. Keep real communications out of the exercise.
+
+For an extension, let the legacy share vary from zero to one while holding the two within-slice differences fixed. Solve for the share where the weighted difference crosses zero.

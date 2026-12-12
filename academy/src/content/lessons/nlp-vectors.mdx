@@ -1,0 +1,67 @@
+---
+title: Look up token embeddings
+summary: Trace a repeated symbol through the lookup table and diagnose a swapped ID.
+module: nlp-context
+order: 2
+level: L3
+priorLessons: [nlp-budget]
+objectives:
+  - Reconstruct the input matrix from token IDs and position vectors.
+prerequisites: []
+concepts: [embedding, tensors]
+estimatedMinutes: 20
+sources:
+  - id: nlp-gpt
+    use: Radford et al., section 3.1
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/nlp-questions";
+
+## Quick check
+
+<details>
+  <summary>Which row has index 1 in a zero-based table?</summary>
+  <p>The second row. Index zero addresses the first.</p>
+</details>
+
+<details>
+  <summary>Can two occurrences of the same token share an embedding?</summary>
+  <p>Yes. Looking up the same ID in a fixed table gives the same row before context is added.</p>
+</details>
+
+## Why this matters
+
+The radio team updates its token dictionary. Every ID still fits the old embedding table, yet the predictions change. You need to check the meaning of each index before looking at the model score.
+
+## Gather rows before adding position
+
+The original GPT decoder combines token lookups with learned position embeddings at its input. <SourceCitation id="nlp-gpt" label="Radford et al., section 3.1" /> Use a miniature width-two example with IDs 0 for A and 1 for B. The embedding rows are (2, 0) and (0, −1). The first three position vectors are (0, 0), (1, 0) and (0, 1).
+
+For ABA, gather rows 0, 1, 0 to obtain (2, 0), (0, −1), (2, 0). Add positions coordinate by coordinate. The result is (2, 0), (1, −1), (2, 1). This is a three-by-two matrix. The two occurrences of A share their lookup row and receive different position offsets.
+
+If a new dictionary maps A to 1, the first vector becomes (0, −1) even though the matrix shape still passes inspection. Store a known message and its expected IDs beside each checkpoint.
+
+### Reconstruct a second input
+
+Use BBA with the original dictionary. Fill the first two rows, then compute the last. What would change if every position offset were zero?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>The rows are (0, −1), (1, −1), (2, 1). Without offsets the B rows match and the last row returns to (2, 0). The project uses that simpler position-free input.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="nlp-vectors"
+  concept="Look up token embeddings"
+  practiceTitle="An indexed input matrix"
+  predictionPrompt="Do repeated tokens always enter a decoder with identical vectors?"
+  reflectionPrompt="Which intermediate values would expose a changed token dictionary?"
+  {...bank["nlp-vectors"]}
+>
+  <p>Gather rows in sequence order and add each position vector once.</p>
+</LessonPractice>

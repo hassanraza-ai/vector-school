@@ -1,0 +1,68 @@
+---
+title: Estimate net value
+summary: Freed time has value only if the team can use it.
+module: product-launch
+order: 2
+level: L2
+priorLessons: [product-evaluation]
+objectives:
+  - Compute incremental monthly return and test sensitivity to lower volume.
+prerequisites: []
+concepts: [baseline, verification]
+estimatedMinutes: 25
+sources:
+  - id: made-with-ml-product-design
+    use: Business measures help connect model performance to the purpose of the product.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { productBank } from "../../lib/product-questions.ts";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>What is incremental time saved?</summary>
+  <p>Comparator time minus candidate time on the same request.</p>
+</details>
+
+<details>
+  <summary>How many hours are 150 minutes?</summary>
+  <p>Divide by 60 to get 2.5 hours.</p>
+</details>
+
+## Why this matters
+
+Freed time has value only if the team can use it. Ask what work staff would take on. Price a scenario explicitly and keep capacity estimates separate from actual payroll changes.
+
+Business measures help connect model performance to the purpose of the product. <SourceCitation id="made-with-ml-product-design" label="Made With ML on product design" />
+
+## Price one month of work
+
+A booking desk saves three minutes per booking across 200 bookings. That frees 600 minutes, or ten hours. At 18 credits per hour, gross capacity value is 180 credits. Maintenance costs 80 and usage costs 0.20 per booking, giving 120 added spend.
+
+Subtract spend to get 60 net credits. Divide net by spend for a monthly return of 50 percent. Each booking contributes 0.90 in time value less 0.20 usage. To cover 80 fixed credits takes at least 115 bookings because 80 divided by 0.70 exceeds 114.
+
+### Try the next case
+
+At 100 bookings, what changes? Hold the time saving and prices fixed.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Gross falls to 90 and spend to 100. Net is negative ten and return is negative ten percent. Maintenance stays fixed.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="product-economics"
+  concept="Estimate net value"
+  practiceTitle="A two-volume operating estimate"
+  predictionPrompt="Which cost persists when usage falls?"
+  reflectionPrompt="What evidence would justify valuing a freed hour at the stated rate?"
+  {...productBank["product-economics"]}
+>
+  <p>Use the <a href={`${academyUrl()}starters/product.md`} download>North Quay case packet</a>. Average the eight paired time differences. Show capacity value, fixed and usage costs, net and return at both volumes.</p>
+</LessonPractice>

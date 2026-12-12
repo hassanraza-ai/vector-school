@@ -1,0 +1,68 @@
+---
+title: Design a case register
+summary: An answer key can slip into the material shown to a model.
+module: product-discovery
+order: 3
+level: L2
+priorLessons: [product-priority]
+objectives:
+  - Separate permitted inputs from reference actions and reserve independent evaluation cases.
+prerequisites: []
+concepts: [data-provenance, data-minimization, data-leakage]
+estimatedMinutes: 20
+sources:
+  - id: google-ml-dividing-datasets
+    use: Keep final evaluation examples separate from examples used to adjust a model.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { productBank } from "../../lib/product-questions.ts";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>What is a reference action?</summary>
+  <p>The response a reviewer expects under the stated policy.</p>
+</details>
+
+<details>
+  <summary>Why record a policy version?</summary>
+  <p>The same request can require a different action after a change.</p>
+</details>
+
+## Why this matters
+
+An answer key can slip into the material shown to a model. Write a row from the viewpoint of the moment a decision happens. Store later judgments separately and join them by an opaque case ID during scoring.
+
+Keep final evaluation examples separate from examples used to adjust a model. <SourceCitation id="google-ml-dividing-datasets" label="Google on dividing datasets" />
+
+## Separate the prompt from the key
+
+At a gallery the permitted input is synthetic code G4 and guide v2. A curator labels the required action ACCESS DESK. The scorer keeps the label hidden until both systems return an action. The case register records ID, source, permission, version, reviewer and intended deletion date.
+
+If two curators disagree, flag the row for a third reviewer before testing. Record the resolution and rationale. Keep an unresolved case visible in the coverage report and defer the decision if a required slice lacks labels.
+
+### Try the next case
+
+A changed spelling of G4 appears in a tuning set. A proposed final test includes its original incident. How should the split change?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Keep both variants on the tuning side. Reserve a different incident for the final test and record the replacement.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="product-data"
+  concept="Design a case register"
+  practiceTitle="A case register"
+  predictionPrompt="Which field might reveal the intended answer?"
+  reflectionPrompt="How would you handle a policy change midway through scoring?"
+  {...productBank["product-data"]}
+>
+  <p>Use the <a href={`${academyUrl()}starters/product.md`} download>North Quay case packet</a>. Map one code to its expected action, name the label owner, exclude identifying fields and set dispute, deletion and fresh-case rules.</p>
+</LessonPractice>

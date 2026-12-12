@@ -1,0 +1,67 @@
+---
+title: Verify each cited claim
+summary: Separate citation presence, textual support and relevance.
+module: genai-grounding
+order: 3
+level: L2
+priorLessons: [genai-retrieval]
+objectives:
+  - Audit a draft for unsupported additions and irrelevant quotations.
+prerequisites: []
+concepts: [verification, hallucination, error-analysis]
+estimatedMinutes: 20
+sources:
+  - id: google-ai-hallucination
+    use: Google glossary on plausible false output.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/genai-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>What does a top-one hit establish?</summary>
+  <p>The expected passage ranked first.</p>
+</details>
+
+<details>
+  <summary>When can the desk answer?</summary>
+  <p>The passage must cover the question and the response must meet the answer contract.</p>
+</details>
+
+## Why this matters
+
+A real citation can sit beside an invented detail. Plausible details deserve particular attention because a reader may accept them without checking. <SourceCitation id="google-ai-hallucination" label="Google glossary on plausible false output" />
+
+## Split a compound answer
+
+Case f cites A and proposes “adult books loan 21 days renewable”. Underline the loan period and the renewal permission separately. A supports the first claim. It says nothing about renewals. Mark one of two claims supported and the entire proposal unacceptable.
+
+The loose replay checks membership of the citation in retrieved IDs. Strict mode also requires an exact text match. Run both and compare f. Strict mode hands off the whole response, including the useful period. A future repair could draft a new answer from A and validate it again. Count the original failure even if a repair succeeds.
+
+Now replay “room deposit” with D quoted exactly. The strict check accepts the text because the words match D. A relevance check would reject it because a duration cannot settle a deposit. Add a column for the requested property before considering automated acceptance.
+
+### Try the next case
+
+Case h returns “free” with D. Which of retrieval membership, exact quotation and relevance passes?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Only membership passes. The price is absent from the text and the passage covers duration.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="genai-support"
+  concept="Verify each cited claim"
+  practiceTitle="A claim audit"
+  predictionPrompt="Which case can pass a citation check and still invent permission?"
+  reflectionPrompt="What useful answer might exact matching reject?"
+  {...bank["genai-support"]}
+>
+  <p>Show the source span for each supported fact in f, mark the extra claim and supply an exact quote that fails relevance.</p>
+</LessonPractice>

@@ -1,0 +1,73 @@
+---
+title: Gate a canary rollout
+summary: A small rollout can fail badly while the combined dashboard still looks healthy.
+module: mlops-release
+order: 3
+level: L3
+priorLessons: [mlops-contract]
+objectives:
+  - Apply a release rule with distinct service and label requirements.
+prerequisites: []
+concepts: [monitoring, latency]
+estimatedMinutes: 25
+sources:
+  - id: fsdl-deployment-monitoring
+    use: Full Stack Deep Learning on deployment and monitoring.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank as mlopsBank } from "../../lib/mlops-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>What is the denominator of a candidate failure rate?</summary>
+  <p>All eligible candidate requests in the window.</p>
+</details>
+
+<details>
+  <summary>What is a delayed label?</summary>
+  <p>A verified outcome available only after a prediction.</p>
+</details>
+
+## Why this matters
+
+A small rollout can fail badly while the combined dashboard still looks healthy.
+
+## Write the stop rule before rollout
+
+Monitor the deployed service as well as the behavior of its model. <SourceCitation id="fsdl-deployment-monitoring" label="Full Stack Deep Learning on deployment and monitoring" /> A canary sends a limited share of real decisions to a candidate while keeping a stable comparison group. A paired offline replay sends the same cases to both versions without acting on either. The latter gives exact case matching but cannot establish real traffic performance.
+
+Suppose ten of a hundred calls use the candidate. Two take over 150 ms and no control calls do. The pooled slow share is 2%, while the candidate share is 20%. Decide on the candidate window. Keep assignment stable for repeat users and compare similar periods and request types.
+
+For this exercise stop above one slow call per ten candidate calls. Exactly 150 ms is within budget. If service passes but verified outcomes are incomplete, hold. With ten paired labels stop if candidate errors minus control errors reach two. Otherwise continue limited tests. These toy limits come from the exercise, not a production reliability estimate.
+
+Try one slow call, three candidate mistakes and one control mistake with full labels. The service passes. The excess is two, so the quality rule stops rollout.
+
+### Try a variation
+
+One slow call and nine paired labels are available. What if a second call is corrected from 150 to 151 ms?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Hold initially. The correction takes the slow count to two. Stop immediately despite the missing label.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="mlops-canary"
+  concept="Gate a canary rollout"
+  practiceTitle="Write the stop rule before rollout"
+  predictionPrompt="Could a pooled rate dilute a serious candidate regression?"
+  reflectionPrompt="What would make two live lanes difficult to compare?"
+  {...mlopsBank["mlops-canary"]}
+>
+  <p>Score ten paired cases with one slow candidate call, two candidate errors and one control error. Repeat after one more candidate mistake.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>Continue limited testing at excess one. Stop at excess two. Record the window and both denominators.</p>
+  </details>
+</LessonPractice>

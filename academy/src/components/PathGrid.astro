@@ -1,7 +1,10 @@
 ---
 import { getCollection } from "astro:content";
 import { academyUrl } from "../lib/routes";
-const paths = (await getCollection("paths")).sort((a, b) => a.data.order - b.data.order);
+interface Props { specializations?: boolean }
+const { specializations = false } = Astro.props;
+const paths = (await getCollection("paths", path => Boolean(path.data.specializationOf) === specializations))
+  .sort((a, b) => a.data.order - b.data.order);
 ---
 <div class="path-grid">
   {paths.map(({ id, data }) => (

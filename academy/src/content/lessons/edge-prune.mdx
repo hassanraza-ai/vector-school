@@ -1,0 +1,65 @@
+---
+title: Price the zeros after pruning
+summary: Encode surviving weights, reconstruct their positions and check the actual byte savings.
+module: edge-inference
+order: 2
+level: L3
+priorLessons: [edge-quantize]
+objectives:
+  - Calculate when a pruned vector saves bytes and verify its decoded positions.
+prerequisites: []
+concepts: [pruning, quantization]
+estimatedMinutes: 20
+sources:
+  - id: edge-optimization
+    use: Introduce pruning as a model compression technique.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/edge-questions";
+
+## Quick check
+
+<details>
+  <summary>How many payload bytes hold ten dense int8 values?</summary>
+  <p>Ten, including any zeros.</p>
+</details>
+
+<details>
+  <summary>At scale 0.125 and zero point zero, what does code −2 represent?</summary>
+  <p>Multiplying by the scale gives −0.25.</p>
+</details>
+
+## Why this matters
+
+A small weight can matter when a sensor reading is large. Removing it may change decisions. The exporter can also spend more on location data than it saves by dropping weights. Test both the prediction and the representation.
+
+## Pack a ten-element vector
+
+Pruning can introduce sparsity by removing selected weights. <SourceCitation id="edge-optimization" label="Model optimization guide" />
+
+Take codes `[5, 1, 0, -4, 0, 0, -1, 0, 3, 0]`. Set every magnitude of one or less to zero. Seven of ten positions are now zero. A dense loop still visits all ten positions.
+
+Our toy sparse format starts with two one-byte fields for length and survivor count. Each pair uses one unsigned index byte and one signed value byte. Both layouts share an external scale. With zero-based indices the header is (10, 3) and the pairs are (0, 5), (3, −4), (8, 3). Fill ten slots with zeros and scatter the three values into their indexed positions. Compare every slot with the pruned vector before measuring performance.
+
+Total cost is 2 + 2 × 3 = 8 bytes against 10 dense. Four survivors would tie. A device needs a kernel that can consume this format to skip the missing entries directly. Expanding into a dense buffer first costs working memory and decoding time.
+
+### Recover a missing contribution
+
+Only input position 6 is active with value 8. At scale 0.125, what score disappears?
+
+<details>
+  <summary>Trace the signed product</summary>
+  <p>Code −1 contributes −1 × 8 × 0.125 = −1. Removing it raises the score to zero, which could cross a decision threshold.</p>
+</details>
+
+<LessonPractice client:load lessonId="edge-prune" concept="Sparse storage" practiceTitle="Check the break-even point" predictionPrompt="Will half zeros always save space?" reflectionPrompt="What must the runtime support to use the pairs directly?" {...bank["edge-prune"]}>
+  <p>Use the same layout for 16 int8 slots. Find the largest survivor count that saves at least one byte.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>Seven survivors cost 16 bytes, a tie. Six cost 14 bytes and save two.</p>
+  </details>
+</LessonPractice>

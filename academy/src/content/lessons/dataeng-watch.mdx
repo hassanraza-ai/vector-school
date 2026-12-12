@@ -1,0 +1,90 @@
+---
+title: Hold stale features and verify recovery
+summary: A feed can keep receiving messages while one dock falls silent.
+module: dataeng-pipeline
+order: 3
+level: L3
+priorLessons: [dataeng-cutoff]
+project: dataeng-feed
+objectives:
+  - Replay a stream against a freshness rule and demonstrate dock-level recovery.
+prerequisites: []
+concepts: [monitoring]
+estimatedMinutes: 25
+sources:
+  - id: fsdl-deployment-monitoring
+    use: Full Stack Deep Learning on deployment monitoring.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/dataeng-questions";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>How old at minute 8 is an observation from minute 2?</summary>
+  <p>Six minutes, regardless of delivery time.</p>
+</details>
+
+<details>
+  <summary>What fraction is one held dock out of two?</summary>
+  <p>One half, or 50 percent.</p>
+</details>
+
+## Why this matters
+
+A feed can keep receiving messages while one dock falls silent. Monitor freshness for each dock so the planner can suppress an outdated forecast and keep the other dock visible. <SourceCitation id="fsdl-deployment-monitoring" label="Full Stack Deep Learning on deployment monitoring" />
+
+<a href={`${academyUrl()}starters/dataeng.md`} download>Download the dock feed starter</a> and follow its Python setup.
+
+## Simulate the live feature store
+
+Use the stream in arrival order. At each cutoff process every message through that minute before reading state. This simulates a feature store that serves one current measurement per dock. Keep the raw history for reconstruction. Append this after the historical query.
+
+```python
+live, latest = {}, {}
+cursor = 0
+for req, dock, t in requests:
+    while cursor < len(stream) and stream[cursor][0] <= t:
+        _, key, d, seen, count = stream[cursor]
+        candidate = (seen, key, count)
+        if d not in latest or candidate[:2] > latest[d][:2]:
+            latest[d] = candidate
+        cursor += 1
+    if dock in latest:
+        seen, key, count = latest[dock]
+        live[req] = (key, count, t - seen)
+    else:
+        live[req] = (None, None, None)
+    age = live[req][2]
+    print(req, live[req], "hold" if age is None or age > 5 else "publish")
+assert len(history) == len(live) == len(requests)
+assert live == {r: (k, n, a) for r, k, n, a in history}
+```
+
+This simulation assumes validated messages and ascending cutoffs. At 8, A has age two and B has age six. Hold B alone and flag one of two forecasts for the feed operator. At 10, e4 brings B to age five. Resume with zero free places. The delayed A reading e5 cannot displace e3. At 12, A reaches age six and B is just one minute old. A system-wide average of 3.5 minutes would hide A’s failure.
+
+### Simulate a stalled dock
+
+Remove e6 from the stream after the baseline ingestion checks and rebuild both views from empty state. What happens at 12?
+
+<details>
+  <summary>Check your trace</summary>
+  <p>B retains e4 from minute 5, so its age is seven. A is also stale. Both forecasts are held. Adjust the reduced fixture to expect five unique events.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="dataeng-watch"
+  concept="Hold stale features and verify recovery"
+  practiceTitle="A recovery drill"
+  predictionPrompt="Which dock recovers at minute 10 and what measurement proves it?"
+  reflectionPrompt="What evidence would distinguish a stale feed from a full dock?"
+  {...bank["dataeng-watch"]}
+>
+  <p>Record both runs, the owner of each alert and the rule for resuming publication.</p>
+</LessonPractice>

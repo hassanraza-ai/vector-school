@@ -1,3 +1,9 @@
+import { diagnostic as genaiDiagnostic } from "./genai-assessments.ts";
+import { diagnostic as mlopsDiagnostic } from "./mlops-assessments.ts";
+import { diagnostic as visionDiagnostic } from "./vision-assessments.ts";
+import { diagnostic as nlpDiagnostic } from "./nlp-assessments.ts";
+import { diagnostic as productDiagnostic } from "./product-assessments.ts";
+import { diagnostic as researchDiagnostic } from "./research-assessments.ts";
 import { placementItem as item, type DiagnosticGroup } from "./diagnostic.ts";
 
 const foundations: DiagnosticGroup[] = [
@@ -655,6 +661,12 @@ const deepLearning: DiagnosticGroup[] = [
 ];
 
 export const diagnosticBank: Record<string, DiagnosticGroup[]> = {
+  genai: genaiDiagnostic,
+  mlops: mlopsDiagnostic,
+  vision: visionDiagnostic,
+  nlp: nlpDiagnostic,
+  product: productDiagnostic,
+  research: researchDiagnostic,
   "ai-foundations": foundations,
   "machine-learning-engineer": engineer,
   "data-science": dataScience,

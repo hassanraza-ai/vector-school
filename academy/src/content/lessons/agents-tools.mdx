@@ -1,0 +1,75 @@
+---
+title: Check the planner’s next request
+summary: A gallery planner can find a real title and attach it to the wrong object. The coordinator must check which object each agent was asked to inspect.
+module: agents-gallery
+order: 1
+level: L3
+priorLessons: []
+objectives:
+  - Decide whether to dispatch a request using the assigned object and current phase.
+prerequisites: []
+concepts: [input-contract, verification]
+estimatedMinutes: 16
+sources:
+  - id: google-ai-hallucination
+    use: Google on verifying generated claims.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/agents-questions";
+
+## Quick check
+
+<details>
+  <summary>What does a dictionary key identify?</summary>
+  <p>The entry to look up. Two keys can have the same value.</p>
+</details>
+
+<details>
+  <summary>What is a reference answer?</summary>
+  <p>An independently specified expected result used for scoring.</p>
+</details>
+
+## Why this matters
+
+A gallery planner can find a real title and attach it to the wrong object. The coordinator must check which object each agent was asked to inspect.
+
+## Follow a request from plan to observation
+
+A fluent title can be invented. Check generated claims against evidence. <SourceCitation id="google-ai-hallucination" label="Google on verifying generated claims" />
+
+A planner proposes two steps for exhibit D. A reader calls a local lookup and a reviewer repeats the lookup to check the proposal. We replay recorded requests so we can vary one decision at a time. The coordinator alone advances the phase.
+
+Write a tool request as two strings, `(role, key)`. Start in phase read. Require the pair to equal `(phase, assigned_key)` before each call. On mismatch return REFER for human attention. A lookup returns a title, a missing result or a timeout. A missing result ends in REFER.
+
+Suppose D maps to Drum and E maps to Easel. The first request (read, D) passes both checks. Spend one call, save Drum and advance to review. The next request (review, E) has the correct role but the wrong key. Stop with REFER. Total cost stays at one call because the coordinator caught the mistake before lookup.
+
+The planner proposes a sequence. The coordinator decides which steps can actually run. Keep expected answers outside both roles so a replay cannot copy the solution.
+
+### Complete the trace
+
+The assignment is F. The catalogue contains only D and E. What happens on (read, F)?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Spend one lookup, observe a missing entry and return REFER. The contract allows the request.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="agents-tools"
+  concept="Check the planner’s next request"
+  practiceTitle="Follow a request from plan to observation"
+  predictionPrompt="Would a real title for E establish anything about D?"
+  reflectionPrompt="Which pair of keys would reveal a misplaced label?"
+  {...bank["agents-tools"]}
+>
+  <p>G and H both map to Gong. For G the plan starts with (read, H). Give the decision, reason and cost.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>Return REFER for a key mismatch at zero calls. Equal titles cannot establish that G was inspected.</p>
+  </details>
+</LessonPractice>

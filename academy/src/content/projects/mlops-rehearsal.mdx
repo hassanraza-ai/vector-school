@@ -1,0 +1,52 @@
+---
+title: Deploy and monitor a ticket router
+summary: Rehearse a release decision on synthetic tickets and demonstrate that recovery checks catch a stale response.
+path: mlops
+hours: [4, 6]
+starter: mlops.md
+rubric:
+  - id: release
+    criterion: Reproducible release
+    emerging: Names a model.
+    developing: Records both cutoffs.
+    proficient: Rebuilds both bundle fingerprints from pinned settings and records the script digest, interpreter and command.
+    exemplary: A changed index or cutoff fails an identity check against a saved reference.
+  - id: contract
+    criterion: Serving tests
+    emerging: Demonstrates one prediction.
+    developing: Tests both output classes.
+    proficient: Exercises both boundaries and invalid input types on both versions before replay.
+    exemplary: A deliberate comparison fault fails a documented test and blocks replay.
+  - id: signals
+    criterion: Operational evidence
+    emerging: Reports a time.
+    developing: Counts slow requests per release.
+    proficient: Describes permitted fields and retention, reconciles paired IDs and tests one versus two slow calls with labels pending.
+    exemplary: Detects a duplicate event and distinguishes a slow retrieval from time spent elsewhere using synthetic stage timings.
+  - id: quality
+    criterion: Delayed quality
+    emerging: Reports a wrong prediction.
+    developing: Compares final totals.
+    proficient: Gives early and final coverage, paired error counts by length, and a separate input mix comparison.
+    exemplary: Calculates bounds on early errors and explains why a mix change alone cannot establish a cause.
+  - id: recovery
+    criterion: Verified recovery
+    emerging: Recommends a rollback.
+    developing: Changes the active bundle.
+    proficient: Records the trigger, proves recovery by fingerprint, decision and service checks and names an escalation owner.
+    exemplary: Catches a stale event with a matching decision and demonstrates the manual fallback branch.
+---
+
+## Run a small release drill
+
+The dispatch lead wants fewer false alarms without delaying urgent tickets. Download the starter and copy its Python block into a local file. Preserve an unchanged copy. This paired replay duplicates fictional inputs for comparison. A live canary would expose only a limited share of traffic to candidate decisions.
+
+1. Record the command, interpreter version and SHA-256 of the script. Save both printed manifests and digests. Describe how to add an immutable prompt revision and matching index and encoder to a retrieval-backed release. List which settings the simulator actually uses.
+2. Run the contract tests before replay. Replace the inclusive threshold comparison temporarily with a strict one. Capture the failed assertion and restore the original. Explain where a continuous integration job should stop.
+3. Document the synthetic event fields, who can inspect them and when to discard them. Use a lane and window alongside each case ID when combining logs. Add a test with a repeated ID. Report slow calls per ten for each lane. Inject one and then two slow candidate calls as directed in the starter. For the first long case, sketch a synthetic serial trace with 10 ms queue time, 50 ms routing time and the remaining time in retrieval. Compare the original and injected timings.
+4. Implement the starter rules in a function returning stop, hold or continue limited testing. A service breach takes priority over missing labels. For example, one slow call with only five labels means hold. Report early and final decisions, coverage, mistakes by length and the change in long share in percentage points.
+5. Restore the active bundle on stop. Call `dispatch()` again and compare all fingerprints against the saved stable digest. Check decisions, slow counts and final quality against control. In a recovery copy, replace the event for case zero with its trial counterpart so the ID still occurs exactly once. Explain why comparing decisions alone misses this fault.
+
+## Hand off the incident
+
+Submit the script, passing and deliberately failing test output, a scorecard using the starter checklist and a one-page incident record. Include the decision sequence, the owner of manual routing if verification fails and the evidence required to resume. Identify one limitation of synthetic timing and one unanswered question about real urgent tickets. Keep the exercise local and use fictional data throughout.

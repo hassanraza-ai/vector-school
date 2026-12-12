@@ -1,0 +1,76 @@
+---
+title: Decide what the studio can show
+summary: Justify a screening decision using replay evidence, input origins and permitted uses.
+module: media-studio
+order: 3
+level: L3
+priorLessons: [media-inspect]
+project: media-beacon
+objectives:
+  - Justify a screening decision using replay evidence, input origins and permitted uses.
+prerequisites: []
+concepts: [provenance, reproducibility]
+estimatedMinutes: 20
+sources:
+  - id: nist-ai-risk-management-framework
+    use: NIST AI risk management framework.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/media-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>What can matching file hashes tell you?</summary>
+  <p>They provide strong evidence that the file bytes agree.</p>
+</details>
+
+<details>
+  <summary>Can a timing score establish who supplied the sound?</summary>
+  <p>No. Trace the sound to its input record.</p>
+</details>
+
+## Why this matters
+
+A reviewer needs to distinguish a successful replay from authorization for the intended audience. Keep those decisions separate even when the output looks perfect.
+
+## Audit a proposed soundtrack swap
+
+Document the intended context and assign responsibility for unresolved risks. <SourceCitation id="nist-ai-risk-management-framework" label="NIST AI risk management framework" />
+
+A studio has approved its own triangle animation and synthetic chime for a guest screening. The editor records the script revision, command, runtime, operating system, seed, assets and output digests. For a learned pipeline also capture the model revision, prompt, sampler, step count and dependency versions. A seed alone cannot reproduce a changed pipeline.
+
+A second run matches both files. The animation passes every motion check and the chime lands on time. The reviewer can recommend this pair for the named screening. Record the generation method and any manual edits in the program note.
+
+The editor then substitutes a field recording. Its ledger row names the contributor and file digest but lists only internal rehearsals. Hold the new mix for guests. Retain the documented chime or obtain a scope update from the studio and repeat the sound and sync checks on the revised export. A contributor credit does not change the studio record.
+
+Apply this reasoning to the beacon project. Keep the proposed wind recording separate from the two rendered takes.
+
+### Try one change
+
+A new export has the same sheet digest but a different audio digest. Is the replay complete?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Only the sheet matches. Compare sample data and file headers, inspect the sound settings and explain any discrepancy before calling the replay byte-identical.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="media-release"
+  concept="Decide what the studio can show"
+  practiceTitle="Audit a proposed soundtrack swap"
+  predictionPrompt="Which record would you consult before changing audiences?"
+  reflectionPrompt="What would justify reopening a held decision?"
+  {...bank["media-release"]}
+>
+  <p>A guest-approved tone passes every check. The team now proposes a public stream. Write the decision and next action.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>Hold the stream while the studio confirms the expanded use for every input. Keep the guest recommendation scoped to the reviewed files.</p>
+  </details>
+</LessonPractice>

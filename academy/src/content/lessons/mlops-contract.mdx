@@ -1,0 +1,73 @@
+---
+title: Test the serving contract
+summary: A ticket with a missing score silently becomes routine if the service substitutes zero.
+module: mlops-release
+order: 2
+level: L3
+priorLessons: [mlops-manifest]
+objectives:
+  - Design tests that distinguish a valid boundary decision from an invalid request.
+prerequisites: []
+concepts: [inference, pipeline]
+estimatedMinutes: 25
+sources:
+  - id: made-with-ml-serving
+    use: Made With ML on serving predictions.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank as mlopsBank } from "../../lib/mlops-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>Which side includes equality for an inclusive lower bound?</summary>
+  <p>The higher range includes the boundary.</p>
+</details>
+
+<details>
+  <summary>What does a failed assertion indicate?</summary>
+  <p>The observed behavior violates a stated expectation.</p>
+</details>
+
+## Why this matters
+
+A ticket with a missing score silently becomes routine if the service substitutes zero.
+
+## Test both sides of the interface
+
+Serving exposes model inference through an interface that consumers can call. <SourceCitation id="made-with-ml-serving" label="Made With ML on serving predictions" /> Specify what crosses that boundary. Here a request contains one integer score from 0 through 100. Success returns exactly urgent or routine. An invalid request raises a controlled error and creates no automatic route. The caller sends unresolved tickets to a staffed queue.
+
+At cutoff 60, test 59 → routine, 60 → urgent and 61 → urgent. Add 0 and 100 to test the accepted domain. A strict greater-than implementation fails at 60 even if all other rows pass. Repeat around the configured cutoff for every bundle.
+
+Python treats booleans as subclasses of integers. For this narrow contract use `type(score) is int` before checking the range. Reject a numeric string, a missing value and 101. Validate the response vocabulary too. A downstream consumer expecting urgent cannot safely interpret an unexplained code U.
+
+In continuous integration, build once, run the tests against that artifact and stop promotion on failure. Pass the tested digest to the deployment step.
+
+### Try a variation
+
+Cutoff 72. Tests for 71 and 73 pass under both inclusive and strict implementations. Fill the gap.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Send integer 72 and require urgent. Also reject the string representation under this contract.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="mlops-contract"
+  concept="Test the serving contract"
+  practiceTitle="Test both sides of the interface"
+  predictionPrompt="What happens when a valid zero and missing data share a default?"
+  reflectionPrompt="How would you prove a failing contract test blocks release?"
+  {...mlopsBank["mlops-contract"]}
+>
+  <p>For cutoff 85 write expected results for 84, 85, False and 120. Explain where unresolved tickets go.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>Routine, urgent, rejection and rejection. Send the last two for manual handling without saving their payloads.</p>
+  </details>
+</LessonPractice>

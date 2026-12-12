@@ -1,0 +1,67 @@
+---
+title: Audit a language model update
+summary: Compare losses on the same transmissions before deciding whether to replace a checkpoint.
+module: nlp-adaptation
+order: 3
+level: L3
+priorLessons: [nlp-update]
+project: nlp-trial
+objectives:
+  - Apply a paired decision rule to overall and legacy losses.
+prerequisites: []
+concepts: [evaluation, model-card]
+estimatedMinutes: 25
+sources:
+  - id: made-with-ml-evaluation
+    use: Made With ML on slice evaluation
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/nlp-questions";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>Which direction improves negative log probability?</summary>
+  <p>Lower loss means more probability assigned to the observed word.</p>
+</details>
+
+<details>
+  <summary>Why score two checkpoints on the same examples?</summary>
+  <p>It lets us compare each pair directly. A changed mix of examples could otherwise account for the difference.</p>
+</details>
+
+## Why this matters
+
+The receiver team has promised legacy users that their average loss will not rise. Looking at performance by slice can reveal failures hidden in an aggregate metric. <SourceCitation id="made-with-ml-evaluation" label="Made With ML on slice evaluation" /> Compare the same events under both checkpoints. Keep the candidate only if overall mean loss falls and legacy mean loss does not increase.
+
+## Work through a separate rehearsal
+
+Subtract base loss from adapted loss for every transmission. Suppose three new events each change by −0.2 and one legacy event changes by +0.3. The mean change is (−0.6 + 0.3)/4 = −0.075. The overall gate passes. The legacy gate fails, so keep the base model. Giving the two slice means equal weight would answer a different question about a fleet split evenly between conventions.
+
+### Vary the mix
+
+A second rehearsal has two new events averaging −0.3 change and four legacy events averaging +0.2. Compute the overall change and decide whether either gate passes.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>The six differences sum to +0.2. Overall change is about +0.033 and the legacy loss rises. Neither gate passes. A small open fixture cannot establish reliability on future messages.</p>
+</details>
+
+<a href={`${academyUrl()}starters/nlp.md`} download>Download the radio trial starter</a>. Run the Python example locally. Record the original and updated weights before scoring the reserved transmissions.
+
+<LessonPractice
+  client:load
+  lessonId="nlp-audit"
+  concept="Audit a language model update"
+  practiceTitle="A paired loss report and bounded recommendation"
+  predictionPrompt="Can the pooled winner fail the receiver policy?"
+  reflectionPrompt="Which new sample would test whether the decision travels to another fleet?"
+  {...bank["nlp-audit"]}
+>
+  <p>Weight slices by count, apply both gates and name an unsupported claim.</p>
+</LessonPractice>

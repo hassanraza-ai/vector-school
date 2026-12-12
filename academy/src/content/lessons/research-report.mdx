@@ -1,0 +1,72 @@
+---
+title: Publish a reproduction report
+summary: Connect a narrow verdict to inspectable evidence and a meaningful follow-up.
+module: research-reproduction
+order: 3
+level: L5
+priorLessons: [research-sensitivity]
+project: research-study
+objectives:
+  - Defend a scoped verdict using the primary pairs, a reversal and the limitations of replay.
+prerequisites: []
+concepts: [verification, baseline, generalization]
+estimatedMinutes: 25
+sources:
+  - id: made-with-ml-evaluation
+    use: Made With ML on reporting disaggregated performance
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/research-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>What would a tie at curvature 2 do?</summary>
+  <p>It would refute strict improvement for every start.</p>
+</details>
+
+<details>
+  <summary>Is replaying the script another sample of training noise?</summary>
+  <p>No. Every input and update is deterministic.</p>
+</details>
+
+## Why this matters
+
+A reader deciding whether to reuse a rate needs the failure case as much as the successful run. Keep the aggregate verdict connected to condition-level evidence, following the practice of examining disaggregated results. <SourceCitation id="made-with-ml-evaluation" label="Made With ML on reporting disaggregated performance" />
+
+## Write a checkable result
+
+A useful opening might read “On the three specified starts at curvature 2, rate 3/8 had lower loss after three updates in all three pairs. From −2 the gap was −0.7109375. The same comparison tied at curvature 4 and reversed at 6.” Cite your ledger rows and include any failed attempts. If your data disagree with this example, report the disagreement and diagnose it before drawing a conclusion.
+
+## Name the missing evidence
+
+This reproduces an analytic result on a scalar objective. It supplies no estimate of generalization to noisy neural training. A follow-up could use an independently sampled noise sequence per pair, sharing that sequence between rates. Freeze the noise distribution, budget and number of pairs. Report the mean paired gap and spread across independent sequences. Distinguish this proposed study from the completed experiment.
+
+## Assemble the capstone
+
+Follow the research project rubric. Give the reader a path from protocol to code to row keys. Record deviations even when they leave the conclusion unchanged. Keep the submission local and remove identifying paths from terminal logs.
+
+### Try a variation
+
+Rewrite “We proved larger steps train models faster” using one outcome, a budget and a boundary case.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>At curvature 2 the larger rate reduced final loss more on three fixed starts after three steps. At curvature 4 the rates tied. No elapsed times were measured.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="research-report"
+  concept="Publish a reproduction report"
+  practiceTitle="A one-page reproduction report"
+  predictionPrompt="Which claim would a reader be tempted to generalize too far?"
+  reflectionPrompt="What new unit of variation would make uncertainty estimates meaningful?"
+  {...bank["research-report"]}
+>
+  <p>Attach both ledgers, show one gap, report exceptions and state a follow-up decision rule. Score the submission against all five rubric rows.</p>
+</LessonPractice>

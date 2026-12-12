@@ -88,6 +88,37 @@ class PublishedPythonExamples(unittest.TestCase):
         self.assertTrue(expected)
         self.assertEqual(output, expected)
 
+    def test_project_packet_examples(self):
+        # Run exactly the code distributed in each Markdown starter, including
+        # cases where the exercise asks for an explicit evaluation split.
+        cases = [
+            ("agents", [], ["'calls': 13", "'calls': 15", "'correct': 10"]),
+            ("architect", [], ["local 1 code local A 1 40", "outage 10 text timeout J 1 290"]),
+            ("dataeng", [], ["('e1', (2, 'A', 1, 6))", "('e6', (12, 'B', 11, 3))"]),
+            ("edge", [], ["p90 4 max 5", "pruned misses ['C', 'D', 'F', 'G']"]),
+            ("genai", [], ["strict True hits 5 good 4 eligible 6", "p95 ms 480 mean credits 165.0"]),
+            ("media", [], ["first active sample 5600", "first active sample 4000"]),
+            ("mlops", [], ["'labeled': 5", "'mistakes': [1, 5]"]),
+            ("nlp", ["score"], ["r2 new", "r6 legacy"]),
+            ("research", [], ["4,3,0.375,-0.375,0.28125,0.28125,0.0", "102.990234375"]),
+            ("robotics", [], ["learned 0.18 65 100", "fixed 3.0 100 100"]),
+            ("vision", ["dev"], ["threshold 6", "threshold 8"]),
+            ("vision", ["reserve", "6"], ["R2 clear [] reference [4]", "R4 alert [1] reference []"]),
+        ]
+        directory = Path(os.environ.get("ACADEMY_EXPANSION_STARTERS", STARTERS))
+        for name, args, expected in cases:
+            with self.subTest(name=name, args=args), TemporaryDirectory() as work:
+                packet = (directory / f"{name}.md").read_text(encoding="utf-8")
+                self.assertEqual(packet, (STARTERS / f"{name}.md").read_text(encoding="utf-8"))
+                code, = re.findall(r"```python\n(.*?)\n```", packet, re.DOTALL)
+                result = subprocess.run(
+                    [sys.executable, "-I", "-c", code, *args], cwd=work, text=True,
+                    capture_output=True, timeout=20,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                for fragment in expected:
+                    self.assertIn(fragment, result.stdout)
+
     def test_preparing_data(self):
         self.assert_published_output("prepare-reproducible-data", self.run_example("prepare_readings.py"))
 

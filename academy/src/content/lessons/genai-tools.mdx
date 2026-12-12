@@ -1,0 +1,69 @@
+---
+title: Bound an agent loop
+summary: Give a controller authority over one local read and a clear stopping rule.
+module: genai-operations
+order: 1
+level: L3
+priorLessons: [genai-support]
+objectives:
+  - Trace a proposed action through a read-only controller with a one-call limit.
+prerequisites: []
+concepts: [input-contract, mitigation, verification]
+estimatedMinutes: 25
+sources:
+  - id: nist-ai-risk-management-framework
+    use: NIST AI RMF on disengagement and responsibility.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/genai-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>Where does the allowed passage ID come from?</summary>
+  <p>The current request’s top result.</p>
+</details>
+
+<details>
+  <summary>Does quoting a passage prove it answers the request?</summary>
+  <p>No. Check the requested property and scope separately.</p>
+</details>
+
+## Why this matters
+
+NIST MANAGE 2.4 calls for ways to disengage systems and clear responsibility for doing so. At the desk, the application controls when the agent stops and library staff own the handoff. <SourceCitation id="nist-ai-risk-management-framework" label="NIST AI RMF on disengagement and responsibility" />
+
+## Trace the controller before adding a model
+
+An agent proposes a next step, observes a tool result and can propose another step. Simulate the proposals as a fixed list. Allow only a local read of the top ID. Start each request with an empty observation and one read available.
+
+1. In the initial state accept only a handoff or a pair such as `("read", "B")` for the current hit. Reject malformed proposals, unknown actions and other keys before touching the dictionary.
+2. Spend the read allowance before the lookup. On failure stop and hand off. On success store the text and enter the final state.
+3. In the final state accept a handoff or one answer citing the observed ID. Apply the support checks and route uncertainty to staff. A second read or missing final proposal ends in handoff.
+
+For child books, read B succeeds. A repeated read B now ends the run with one lookup and no answer. Even a valid key cannot renew the allowance. Log state, action, outcome and case ID so a reviewer can reconstruct the stop without storing a reader’s personal details.
+
+### Try the next case
+
+For case d the agent proposes read A, then read D. How many lookups execute? Where does the trace end?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Zero. The first key is outside the returned set. The controller stops before dispatch and ignores later proposals.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="genai-tools"
+  concept="Bound an agent loop"
+  practiceTitle="A controller trace"
+  predictionPrompt="What would happen if the agent could reset its own call counter?"
+  reflectionPrompt="How would you prove an invalid request never reached the tool?"
+  {...bank["genai-tools"]}
+>
+  <p>Trace one valid read and answer, a wrong key and a repeated read. Show dispatched counts and the terminal state for each.</p>
+</LessonPractice>

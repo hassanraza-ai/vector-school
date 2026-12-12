@@ -13,6 +13,19 @@ export type ModuleAssessment = {
   threshold: number;
 };
 
+export function moduleItem(
+  id: string,
+  topic: string,
+  lesson: string,
+  difficulty: Difficulty,
+  prompt: string,
+  correct: number,
+  choices: [answer: string, feedback: string][],
+): ModuleQuestion {
+  return { id, prompt, correct, difficulty, options: choices.map(([answer]) => answer),
+    feedback: choices.map(([, explanation]) => explanation), review: { topic, lesson } };
+}
+
 export function scoreModuleForm(questions: Question[], answers: Record<string, string>) {
   return questions.filter(question => answers[question.id] === String(question.correct)).length;
 }
@@ -77,9 +90,21 @@ export function validateModuleAssessment(assessment: ModuleAssessment, lessonIds
   validateQuestions(`Module assessment ${id}`, { recall, application });
 }
 
+export function masteryItems(assessment: ModuleAssessment) {
+  return {
+    id: assessment.id,
+    recall: assessment.forms.map((_, index) => recallFormId(assessment.id, index)),
+    application: assessment.application.map(question => question.id),
+  };
+}
+
 export function earnedModuleMastery(assessment: ModuleAssessment, attempts: Attempt[]) {
+  return checkMasteryItems(masteryItems(assessment), attempts);
+}
+
+export function checkMasteryItems(items: ReturnType<typeof masteryItems>, attempts: Attempt[]) {
   const correctIds = new Set(attempts.filter(attempt => attempt.correct).map(attempt => attempt.itemId));
-  const recall = assessment.forms.some((_, index) => correctIds.has(recallFormId(assessment.id, index)));
-  const application = assessment.application.some(question => correctIds.has(question.id));
+  const recall = items.recall.some(id => correctIds.has(id));
+  const application = items.application.some(id => correctIds.has(id));
   return { recall, application, mastered: recall && application };
 }

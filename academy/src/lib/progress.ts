@@ -1,5 +1,6 @@
-import { emptyProgress, parseProgress, type GuestProgress } from "./progress-model";
-import { addLegacyBackup, type LegacyBackup } from "./legacy-progress";
+import { emptyProgress, parseProgress, type GuestProgress } from "./progress-model.ts";
+import { clearSyncBaselines } from "./account-sync.ts";
+import { addLegacyBackup, type LegacyBackup } from "./legacy-progress.ts";
 
 const databaseName = "vector-school.academy";
 const storeName = "progress";
@@ -161,7 +162,10 @@ async function deleteStored(key: string): Promise<void> {
 
 export async function resetProgress() {
   await pendingWrite;
-  if (!temporary) await deleteStored(progressKey);
+  if (!temporary) {
+    clearSyncBaselines();
+    await deleteStored(progressKey);
+  }
   currentProgress = emptyProgress();
   window.dispatchEvent(new Event(progressChange));
 }

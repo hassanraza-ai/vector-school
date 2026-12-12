@@ -1,7 +1,7 @@
 type LinkedSource = {
   title: string;
   url: string;
-  type: "Course" | "Roadmap" | "Documentation" | "Book chapter" | "Research paper" | "Framework";
+  type: "Course" | "Roadmap" | "Documentation" | "Book chapter" | "Book" | "Research paper" | "Framework";
   accessed: string;
   nextReview: string;
   license?: string;
@@ -320,6 +320,69 @@ export const sourceRegister = {
   "docker-build": {
     title: "Docker, Building best practices",
     url: "https://docs.docker.com/build/building/best-practices/",
+    type: "Documentation",
+    accessed: "2026-12-12",
+    nextReview: "2027-06-12",
+  },
+  "rag-paper": {
+    title: "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+    url: "https://arxiv.org/abs/2005.11401",
+    type: "Research paper",
+    accessed: "2026-12-12",
+    nextReview: "2027-03-12",
+  },
+  "vision-vit": {
+    title: "An Image is Worth 16x16 Words",
+    url: "https://arxiv.org/abs/2010.11929",
+    type: "Research paper",
+    accessed: "2026-12-12",
+    nextReview: "2027-03-12",
+  },
+  "vision-ddpm": {
+    title: "Denoising Diffusion Probabilistic Models",
+    url: "https://arxiv.org/abs/2006.11239",
+    type: "Research paper",
+    accessed: "2026-12-12",
+    nextReview: "2027-03-12",
+  },
+  "vision-iou": {
+    title: "Torchvision, Box intersection over union",
+    url: "https://docs.pytorch.org/vision/stable/generated/torchvision.ops.box_iou.html",
+    type: "Documentation",
+    accessed: "2026-12-12",
+    nextReview: "2027-03-12",
+  },
+  "nlp-bpe": {
+    title: "Neural Machine Translation of Rare Words with Subword Units",
+    url: "https://aclanthology.org/P16-1162/",
+    type: "Research paper",
+    accessed: "2026-12-12",
+    nextReview: "2027-03-12",
+  },
+  "nlp-gpt": {
+    title: "Improving Language Understanding by Generative Pre-Training",
+    url: "https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf",
+    type: "Research paper",
+    accessed: "2026-12-12",
+    nextReview: "2027-03-12",
+  },
+  "sutton-barto": {
+    title: "Reinforcement Learning, An Introduction, Sutton and Barto",
+    url: "https://mitpress.mit.edu/9780262039246/reinforcement-learning/",
+    type: "Book",
+    accessed: "2026-12-12",
+    nextReview: "2027-06-12",
+  },
+  "edge-optimization": {
+    title: "TensorFlow Model Optimization Toolkit",
+    url: "https://www.tensorflow.org/model_optimization/guide",
+    type: "Documentation",
+    accessed: "2026-12-12",
+    nextReview: "2027-06-12",
+  },
+  "edge-micro": {
+    title: "LiteRT for Microcontrollers",
+    url: "https://www.tensorflow.org/lite/microcontrollers/get_started",
     type: "Documentation",
     accessed: "2026-12-12",
     nextReview: "2027-06-12",

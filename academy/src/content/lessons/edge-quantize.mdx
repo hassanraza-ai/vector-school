@@ -1,0 +1,69 @@
+---
+title: Trace an integer prediction
+summary: Follow one weight from a real value to a stored byte and back to a decision.
+module: edge-inference
+order: 1
+level: L3
+priorLessons: []
+objectives:
+  - Trace a symmetric quantizer through a threshold decision and identify lost information.
+prerequisites: [Compute a dot product.]
+concepts: [quantization, inference]
+estimatedMinutes: 20
+sources:
+  - id: edge-optimization
+    use: Set weight quantization in the context of model optimization.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/edge-questions";
+
+## Quick check
+
+<details>
+  <summary>What score do weights (2, −1) give input (3, 4) without bias?</summary>
+  <p>Multiply corresponding entries and sum to get 6 − 4 = 2.</p>
+</details>
+
+<details>
+  <summary>How many bytes hold 32 bits?</summary>
+  <p>Four eight-bit bytes.</p>
+</details>
+
+## Why this matters
+
+A painted tile sorter makes a decision locally for every tile. Storing one byte instead of four per weight frees space for other firmware. A tiny score change can send a borderline tile to the other bin. Keep a trace of both decisions when you convert a classifier.
+
+## Recover the score from integer codes
+
+Quantization is one way to reduce model size. <SourceCitation id="edge-optimization" label="Model optimization guide" />
+
+Use a symmetric grid with zero point zero. Divide each weight by a positive scale, round to the nearest integer with ties to even, then clamp to the range −127 through 127. Multiply the code by the scale to reconstruct its value. This exercise leaves −128 unused.
+
+Take weights (0.74, −0.26), input (1, 1) and an inclusive threshold of 0.50. The original score is 0.48, so the tile goes to bin zero.
+
+1. At scale 0.25 the quotients are 2.96 and −1.04. Store codes (3, −1).
+2. With unit-scale integer inputs and no bias, accumulate 3 − 1 = 2 in a wider integer.
+3. Reconstruct 2 × 0.25 = 0.50. The tile goes to bin one. Equivalently, compare the accumulator directly with 2.
+
+A smaller scale narrows the gaps but also shrinks the range. At scale 0.005 the positive endpoint is 0.635. The first weight would clip there. Compare candidate scales on development examples including large magnitudes and near ties, then freeze the choice before final evaluation.
+
+### Change one input
+
+Keep scale 0.25 and use input (1, 2). Does the decision still flip?
+
+<details>
+  <summary>Compare both scores</summary>
+  <p>The original gives 0.74 − 0.52 = 0.22. The accumulator gives 3 − 2 = 1, worth 0.25. Both remain below 0.50.</p>
+</details>
+
+<LessonPractice client:load lessonId="edge-quantize" concept="Quantization" practiceTitle="Audit a boundary" predictionPrompt="Can rounding a positive weight down change the bin?" reflectionPrompt="Which examples would expose clipping?" {...bank["edge-quantize"]}>
+  <p>Use scale 0.5, weight 1.25, input 2 and threshold 2.5 inclusive. Report the code and both decisions.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>The quotient 2.5 rounds to even code 2. Reconstruction gives weight 1 and score 2. The original score 2.5 passes and the converted score fails.</p>
+  </details>
+</LessonPractice>

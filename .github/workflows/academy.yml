@@ -127,6 +127,7 @@ jobs:
           node tests/lab-study-browser.mjs
           node tests/preview-labs-browser.mjs
           node tests/reminder-browser.mjs
+          node tests/progression-browser.mjs
           node tests/mobile-android.mjs
       - name: Verify custom-domain paths
         if: matrix.suite == 'chromium' && github.event_name != 'workflow_dispatch'

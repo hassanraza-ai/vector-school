@@ -1,0 +1,68 @@
+---
+title: Decide whether to pilot
+summary: Combine policy tests and replay scores into a release recommendation.
+module: genai-operations
+order: 3
+level: L3
+priorLessons: [genai-budget]
+project: genai-desk
+objectives:
+  - Apply pilot gates and defend a decision against a new challenge case.
+prerequisites: []
+concepts: [evaluation, monitoring, rollback]
+estimatedMinutes: 25
+sources:
+  - id: made-with-ml-evaluation
+    use: Made With ML on slice evaluation.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/genai-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>What are the two unknown requests in the fixed replay?</summary>
+  <p>Cases g and h lack an answer in the handbook.</p>
+</details>
+
+<details>
+  <summary>Why can a strict quotation pass on a wrong answer?</summary>
+  <p>The quoted passage can omit the requested property.</p>
+</details>
+
+## Why this matters
+
+A single quality score can bury failures on requests the desk should decline. Slice evaluation lets the team judge answerable questions and unknowns independently. <SourceCitation id="made-with-ml-evaluation" label="Made With ML on slice evaluation" />
+
+## Review the pilot gates
+
+Open the **Audit a handbook assistant** project. Before running the comparison, record its gates. Require at least five correct answers out of six eligible requests, both unknowns deferred, zero bad answers, mean cost at most 170 credits and p95 at most 500 ms. A failed controller test or a bad answer on a challenge case also blocks the pilot.
+
+Loose mode returns four correct answers and two bad ones. Strict mode still returns four correct answers but removes both bad ones. Both cost 165 credits on average with p95 of 480 ms. Hold both versions. The stricter policy improves handoffs but misses the minimum useful answer count.
+
+Try the synonym change from the first module with strict mode. Freeze the candidate before adding “room deposit”. Score this challenge separately. Adding examples after tuning cannot turn the original development set into an independent estimate of production performance.
+
+### Try the next case
+
+The candidate reaches five correct and defers both unknowns on the fixed rows. It quotes D for the deposit question. Does the pilot proceed?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Hold. The new answer gives a duration for a deposit. Route such cases to the librarian, add a relevance check and evaluate again on fresh questions.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="genai-release"
+  concept="Decide whether to pilot"
+  practiceTitle="A pilot decision memo"
+  predictionPrompt="Which gate would an assistant that always hands off fail?"
+  reflectionPrompt="What new evidence would justify revisiting a hold?"
+  {...bank["genai-release"]}
+>
+  <p>Compare the three runs against every gate, explain a challenge failure and name who can pause the pilot and restore manual handling.</p>
+</LessonPractice>

@@ -1,6 +1,7 @@
 import { useEffect, useState, type ChangeEvent } from "react";
 import { clearLegacyArchive, isProgressTemporary, readLegacyBackups, readProgress, resetProgress, saveLegacyBackup, writeProgress } from "../lib/progress";
-import { downloadJson } from "../lib/download";
+import { maxBackupBytes, readBackup, progressBackup } from "../lib/progress-backup";
+import { downloadFile, downloadJson } from "../lib/download";
 import { calendarDay, emptyProgress, mergeProgress, parseProgress, pendingReview, type GuestProgress } from "../lib/progress-model";
 import { isLegacyProgress, legacyBackup, originalProgressKey, type LegacyBackup } from "../lib/legacy-progress";
 import { academyUrl } from "../lib/routes";
@@ -67,8 +68,9 @@ export default function ProgressTools({ destinations, dashboard }: Props) {
   async function exportBackup() {
     try {
       const current = await readProgress();
-      downloadJson(JSON.stringify(current, null, 2), "vector-school-academy-progress.json");
-      setStatus("Backup downloaded.");
+      const file = progressBackup(current);
+      downloadFile(file, "vector-school-academy-progress.json");
+      setStatus(file.size > maxBackupBytes ? "Download requested. This file exceeds the 16 MiB import limit. Keep your browser copy." : "Backup downloaded.");
     } catch {
       setStatus("Could not read browser storage to export a backup.");
     }
@@ -80,9 +82,9 @@ export default function ProgressTools({ destinations, dashboard }: Props) {
     if (!file) return;
     setBusy(true);
     try {
-      if (file.size > 2_000_000) throw new Error("Choose a backup smaller than 2 MB.");
-      const raw: unknown = JSON.parse(await file.text());
+      const raw = await readBackup(file);
       if (isLegacyProgress(raw)) {
+        if (file.size > 2_000_000) throw new Error("Choose an original school backup of 2 MB or less.");
         setArchives(await saveLegacyBackup(legacyBackup(raw, "file")));
         setArchiveStatus("Original school backup archived. Download it here to use it again in the original school.");
         return;
@@ -190,7 +192,7 @@ export default function ProgressTools({ destinations, dashboard }: Props) {
       </section>
       <section className="card progress-card">
         <h2>Clear new lesson progress</h2>
-        <p>{temporary ? "This clears the academy work held on this page." : "This deletes your academy lesson attempts, notes, and project assessments from this browser."}</p>
+        <p>{temporary ? "This clears the academy work held on this page." : "This deletes your academy lesson attempts, notes, and project assessments from this browser. It also removes saved comparisons for all accounts on this browser. Account work stays online."}</p>
         <p>Export a backup first if you want to keep a copy.</p>
         {confirmReset ? (
           <div className="button-row">

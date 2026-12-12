@@ -1,0 +1,70 @@
+---
+title: Audit a deterministic replay
+summary: Compare a loop with a closed-form prediction at every update.
+module: research-reproduction
+order: 1
+level: L4
+priorLessons: [research-protocol]
+objectives:
+  - Diagnose the earliest disagreement between a signed trace and an independent formula.
+prerequisites: []
+concepts: [verification, gradient-descent, loss]
+estimatedMinutes: 25
+sources:
+  - id: made-with-ml-versioning
+    use: Made With ML on tracking versions of artifacts
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { academyUrl } from "../../lib/routes";
+import { bank } from "../../lib/research-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>What is the closed-form signed state?</summary>
+  <p>Multiply the start by the signed multiplier raised to the update count.</p>
+</details>
+
+<details>
+  <summary>Can opposite endpoints have identical loss?</summary>
+  <p>Yes. Squaring removes the sign.</p>
+</details>
+
+## Why this matters
+
+Two executions can agree because they repeat the same bug. Keep the original inputs and code revision alongside each result so discrepancies can be traced. <SourceCitation id="made-with-ml-versioning" label="Made With ML on tracking versions of artifacts" /> Then check the loop against a different computation.
+
+## Trace one row
+
+<a href={`${academyUrl()}starters/research.md`} download>Download the research project starter</a> and follow the terminal instructions with your protocol saved. At curvature 2 from −2 the baseline gradient starts at −4. Subtracting one eighth of that gives −1.5. Continue to −1.125 and −0.84375. Check the last value independently as −2 × (3/4)³. The candidate ends at −0.03125. Squaring gives losses 0.7119140625 and 0.0009765625, so the gap is −0.7109375.
+
+## Break a disposable copy
+
+Change only the subtraction in the loop to addition. The first baseline state becomes −2.5. The exception shows curvature, start, rate, step, observed state and expected state. Keep a log and return to the original script. If the first mismatch appeared only at step two, inspect whether state was carried forward correctly.
+
+Here the small fractions have power-of-two denominators. Exact comparisons work for the supplied grid. For rounded data, predeclare tolerances and record the discrepancy before deciding whether it matters.
+
+### Try a variation
+
+At curvature 4 from 1 the candidate ends at +0.125 in a saved trace. Its loss is 0.03125. Which check fails?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>The signed endpoint should be −0.125 after three flips. The loss is correct. Inspect the first sign mismatch in the trace.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="research-replay"
+  concept="Audit a deterministic replay"
+  practiceTitle="A replay log"
+  predictionPrompt="Which defect could survive a comparison of losses alone?"
+  reflectionPrompt="What does an identical second run establish about correctness?"
+  {...bank["research-replay"]}
+>
+  <p>Trace one pair independently. Record the first mismatch in the fault test, then compare two clean outputs by key and signed value.</p>
+</LessonPractice>

@@ -1,0 +1,73 @@
+---
+title: Measure a cue across frames and sound
+summary: Score shape, loop continuity and sound alignment using a common time axis.
+module: media-studio
+order: 2
+level: L3
+priorLessons: [media-denoise]
+objectives:
+  - Score shape, loop continuity and sound alignment using a common time axis.
+prerequisites: []
+concepts: [evaluation, audio, video]
+estimatedMinutes: 20
+sources:
+  - id: made-with-ml-evaluation
+    use: Made With ML on evaluation.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/media-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>How long is one frame at 20 frames per second?</summary>
+  <p>One twentieth of a second, or 50 ms.</p>
+</details>
+
+<details>
+  <summary>What is the first sample index in a zero-based track?</summary>
+  <p>Zero, corresponding to the start of playback.</p>
+</details>
+
+## Why this matters
+
+A sharp still can hide a jump at the loop seam. A clear tone can arrive too late. Separate the checks so the editor knows which track needs repair.
+
+## Find two faults in a four-frame loop
+
+Define checks for distinct failure modes before looking at the aggregate score. <SourceCitation id="made-with-ml-evaluation" label="Made With ML on evaluation" />
+
+A rehearsal has four frames at 10 frames per second. Require one intact square per frame, five pixels of travel per transition, one continuous 50 ms tone with absolute peak at most 2000 counts and onset within 50 ms of the highlighted frame. Both tracks start at zero.
+
+The sheet shows four complete squares with left edges at 5, 10, 15 and 20 pixels. Shape passes. The three forward moves pass individually, but returning from 20 to 5 jumps 15 pixels. Motion fails.
+
+Frame 2 lights up at 200 ms. At 8000 samples per second, a contiguous run of 400 active samples beginning at index 2160 lasts 50 ms and starts at 270 ms. Its peak is 1000. Sound passes, lag is +70 ms and sync fails. That gives two of four. Listen as well, since a peak test alone cannot establish pleasant sound.
+
+### Try one change
+
+Replace the last position with 10 and start the burst at sample 1200. Keep all other checks unchanged.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>The last two moves now each travel five pixels. Onset is 150 ms, giving −50 ms lag. The inclusive tolerance accepts this early cue. All four checks pass.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="media-inspect"
+  concept="Measure a cue across frames and sound"
+  practiceTitle="Find two faults in a four-frame loop"
+  predictionPrompt="Which defect is invisible when reviewing frames one at a time?"
+  reflectionPrompt="What could change when these tracks are encoded into a movie?"
+  {...bank["media-inspect"]}
+>
+  <p>At 25 frames per second frame 3 turns amber. A 16 kHz track begins its tone at sample 2720. Apply a 40 ms tolerance.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>The cue is at 120 ms and the sound starts at 170 ms. A +50 ms lag misses the limit by 10 ms.</p>
+  </details>
+</LessonPractice>

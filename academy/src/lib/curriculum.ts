@@ -21,6 +21,12 @@ export async function loadCurriculum() {
     getCollection("projects"),
   ]);
   const pathIds = new Set(paths.map(path => path.id));
+  const corePaths = new Set(paths.filter(path => !path.data.specializationOf).map(path => path.id));
+  for (const { id, data } of paths) {
+    if (data.specializationOf && !corePaths.has(data.specializationOf.id)) {
+      throw new Error(`Specialization ${id} needs an available core path as its prerequisite.`);
+    }
+  }
   const lessonIds = new Set(lessons.map(lesson => lesson.id));
   const projectsById = new Map(projects.map(project => [project.id, project]));
   const modulesById = new Map(modules.map(module => [module.id, module]));

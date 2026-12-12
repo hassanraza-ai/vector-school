@@ -1,0 +1,39 @@
+---
+title: Present a museum kiosk design review
+path: architect
+summary: Compare local lookup with remote ranking and advise the museum whether to fund a supervised trial.
+hours: [6, 9]
+starter: architect.md
+rubric:
+  - id: scope
+    criterion: Service boundary
+    emerging: Names a model without a visitor task.
+    developing: Draws the main route but omits a failure path or baseline.
+    proficient: Traces both request types, validates public IDs and states success measures against local lookup.
+    exemplary: Adds a counterexample and a contract test at each component boundary.
+  - id: capacity
+    criterion: Capacity and cost
+    emerging: Gives a price without units.
+    developing: Sizes for normal traffic only.
+    proficient: Computes both forecasts for both suppliers with worker loss, rounding, quota and monthly totals.
+    exemplary: Identifies the first binding constraint as traffic grows and tests a mitigation.
+  - id: release
+    criterion: Delivery and risk
+    emerging: Recommends a launch without evidence.
+    developing: Reports aggregate hits but omits outage behavior.
+    proficient: Reconciles paired changes, checks every gate and names a rollback owner and verification test.
+    exemplary: Demonstrates the withdrawal drill and sets measurable conditions for reopening a paused pilot.
+---
+
+## Should the museum add a remote ranker?
+
+Use the starter packet to prepare a one-page decision for the museum director and a technical appendix for operations. A well-supported hold earns full credit.
+
+1. Draw the local and hybrid routes. Label the data crossing the network, the source of approved cards, the deadline and the action when neither candidate is valid. Explain one task outside the design.
+2. Save your forecast formulas with units. Compare the local baseline, reserved workers and metered service. Show the surviving capacity after a worker fails and the remaining budget in each scenario.
+3. Attach the replay command, Python version and raw output. Tabulate hits by request type with denominators, paired changes by row, withdrawn displays and latency by mode. Explain why this small sample cannot establish production tail latency.
+4. Simulate the withdrawal in isolation. Preserve the original results. Assign an owner to investigate an unexpected display and describe how to verify recovery before restoring traffic.
+
+## Record the decision
+
+Mark every pilot condition pass or fail. Identify the smallest change that could remove each blocking constraint and specify what needs retesting. Plan a sequence from offline replay to supervised kiosk testing with a stop signal, a routing change and a verification query. Distinguish simulated observations from supplier promises.

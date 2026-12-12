@@ -30,13 +30,15 @@ Run `pnpm package:preview`, `pnpm exec playwright install chromium`, and `pnpm t
 
 See the [legacy migration inventory](LEGACY-MIGRATION.md) for routes, backups, and cutover checks.
 
-The [project briefs](PROJECT-BRIEFS.md) include four browsable capstones and a proposal for an evaluated AI application. Use the [pilot protocol](PILOT.md) to evaluate the completed lesson with learners.
+The [project briefs](PROJECT-BRIEFS.md) introduce the initial capstones. The [project collection](src/content/projects/) contains every available rubric and starter reference. Use the [pilot protocol](PILOT.md) to evaluate the completed lesson with learners.
 
 See the [contribution guide](CONTRIBUTING.md) for lesson metadata, review, and corrections.
 
 ## Study tools
 
-Path Finder compares four available paths and builds a seven-day starter plan from eight answers. The answers stay in the open page.
+Path Finder compares ten core path previews and builds a seven-day starter plan from eight answers. The answers stay in the open page. Optional 20-question placement checks recommend a starting module for each core path. Eight short specialization projects link back to their prerequisite paths.
+
+On a core path page, select **Require mastery before the next module** to practise in sequence. This applies only to that path in this browser tab. Each earlier module needs a passing recall form and a correct application answer. You can turn it off from the path or from a blocked lesson or module. Normal browsing stays open by default, including without JavaScript or storage.
 
 Open Spaced review from My progress after completing lesson recall and application. A session mixes up to five due ideas. Correct reviews advance through the 1, 3, 7, 21, and 60-day schedule. A missed idea returns the next day. Submitted answers survive a pause, a reload, or an offline session after caching. Existing version 1 backups keep their lesson evidence and seed the schedule from earlier passed reviews.
 

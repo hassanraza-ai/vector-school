@@ -1,0 +1,76 @@
+---
+title: Replay deliveries without double counting
+summary: A bike dock can resend a reading when its acknowledgment goes missing.
+module: dataeng-pipeline
+order: 1
+level: L3
+priorLessons: []
+objectives:
+  - Verify that replay preserves one immutable record per event and its earliest availability.
+prerequisites: []
+concepts: [data-provenance]
+estimatedMinutes: 25
+sources:
+  - id: made-with-ml-versioning
+    use: Made With ML on versioning data and code.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/dataeng-questions";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>Can two docks report the same count?</summary>
+  <p>Yes. A value alone cannot identify an observation.</p>
+</details>
+
+<details>
+  <summary>What does a dictionary key select?</summary>
+  <p>One stored value. Assigning to the same key replaces it.</p>
+</details>
+
+## Why this matters
+
+A bike dock can resend a reading when its acknowledgment goes missing. A training table built from every delivery would give that observation extra weight. Save the original stream and the version of the ingestion rule together so another analyst can reproduce the table. <SourceCitation id="made-with-ml-versioning" label="Made With ML on versioning data and code" />
+
+<a href={`${academyUrl()}starters/dataeng.md`} download>Download the dock feed starter</a> and follow its Python setup.
+
+## Trace a retry through the warehouse
+
+Treat the SQLite events table as a miniature warehouse. Each row represents a measurement. The raw log keeps each delivery. Times are minutes after 08:00. At minute 2 dock A delivers e1, observed at minute 1 with six free places. At minute 4 it sends the same measurement again.
+
+| Delivery | Stored IDs after delivery | First arrival of e1 |
+| --- | --- | --- |
+| 2 | e1 | 2 |
+| 3 | e1, e2 | 2 |
+| 4 | e1, e2 | 2 |
+
+The payload consists of dock, observation minute and count. Compare it before taking the earlier arrival. An unconditional overwrite would move first availability to 4, erasing evidence that the planner could see e1 at minute 3. If a repeated ID carries a different count, stop the run and preserve the conflicting input for investigation.
+
+Run the starter. Seven deliveries yield six stored events. Replaying the entire batch leaves the dictionary equal to its saved copy. This is idempotence for the stored table. A second run may still write additional log lines. Compare individual fields too when diagnosing a mismatch.
+
+### Reverse the deliveries
+
+Process the minute 4 delivery of e1 first, then the minute 2 delivery. What tuple should remain?
+
+<details>
+  <summary>Check your trace</summary>
+  <p>The stored tuple is (2, A, 1, 6). The payload agrees and the smaller arrival wins even when the file is out of order.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="dataeng-replay"
+  concept="Replay deliveries without double counting"
+  practiceTitle="An ingestion ledger"
+  predictionPrompt="Which stored field could change even if the row count stays at six?"
+  reflectionPrompt="How would you handle two sensors that reuse local event IDs?"
+  {...bank["dataeng-replay"]}
+>
+  <p>Show the before and after states and a separate conflict test.</p>
+</LessonPractice>

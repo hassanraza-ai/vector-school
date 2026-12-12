@@ -9,6 +9,8 @@ interface Props {
 }
 
 export default function PlacementDiagnostic({ groups, modules }: Props) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => { setReady(true); }, []);
   const [started, setStarted] = useState(false);
   const [run, setRun] = useState(0);
   const [responses, setResponses] = useState<DiagnosticResponse[]>([]);
@@ -39,7 +41,7 @@ export default function PlacementDiagnostic({ groups, modules }: Props) {
   return (
     <div className="lesson" data-pagefind-ignore>
       {!started && (
-        <button type="button" onClick={() => setStarted(true)}>Start the {total}-question diagnostic</button>
+        <button type="button" disabled={!ready} onClick={() => setStarted(true)}>Start the {total}-question diagnostic</button>
       )}
       {current && (
         <section aria-labelledby="placement-step">

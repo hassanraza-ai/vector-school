@@ -1,0 +1,77 @@
+---
+title: Decide whether to pilot
+summary: Combine paired errors, outage behavior and delivery gates into a release decision.
+module: architect-design
+order: 3
+level: L3
+priorLessons: [architect-capacity]
+project: architect-catalog
+objectives:
+  - Combine paired errors, outage behavior and delivery gates into a release decision.
+prerequisites: []
+concepts: [evaluation]
+estimatedMinutes: 25
+sources:
+  - id: fsdl-deployment-monitoring
+    use: Full Stack Deep Learning on deployment and monitoring.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/architect-questions";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>What does a paired win mean?</summary>
+  <p>The candidate succeeds where the baseline missed on the same request.</p>
+</details>
+
+<details>
+  <summary>Which observation is nearest-rank p95 for ten sorted times?</summary>
+  <p>The tenth, since 9.5 rounds up.</p>
+</details>
+
+## Why this matters
+
+A fallback can preserve search quality while making visitors wait. A release decision needs evidence for both the normal path and the experience when the remote ranker disappears.
+
+## Rehearse the stop decision
+
+Plan monitoring and recovery alongside deployment. <SourceCitation id="fsdl-deployment-monitoring" label="Full Stack Deep Learning on deployment and monitoring" />
+
+In a rehearsal of 20 descriptions, local finds 13 cards. Hybrid repairs four misses and loses two hits, giving 15. With ranking offline the kiosk recovers all 13 baseline hits. No withdrawn card displays. The service requires p95 at most 300 ms.
+
+During the outage 18 responses take 280 ms and two take 330 ms. Rank 19 gives 330 ms. Hold the pilot even though hits recover. If the remote wait consumes 260 ms and slow local work needs 70 ms, a 220 ms deadline leaves 10 ms of margin in that trace. Shortening the deadline can discard useful replies. Repeat both quality and latency checks before approval.
+
+In a supervised trial, operations can disable remote routing on a breach. Verify a known description against the baseline, check zero outbound calls and confirm timings after switching. If a withdrawn card appears locally too, suspend card display until staff restore and verify the snapshot.
+
+Apply this decision process to the <a href={academyUrl("projects/architect-catalog")}>museum kiosk design review</a> using its separate forecasts and traces.
+
+### Try a variation
+
+Only one response now takes 330 ms and the other 19 take 280 ms. What can you claim?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Rank 19 passes at 280 ms. Report the slowest request too. A tiny rehearsal cannot establish the live tail.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="architect-release"
+  concept="Decide whether to pilot"
+  practiceTitle="Rehearse the stop decision"
+  predictionPrompt="Which failure can survive a routing rollback?"
+  reflectionPrompt="What observation would justify reopening the pilot?"
+  {...bank["architect-release"]}
+>
+  <p>All timing gates pass but one withdrawn card appears after disabling the ranker. Give a containment and verification plan.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>Pause card rendering. Have staff repair the public snapshot and retest the withdrawn ID and a known public ID before resuming.</p>
+  </details>
+</LessonPractice>

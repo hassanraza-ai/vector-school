@@ -1,0 +1,54 @@
+---
+title: Inspect a tile in two frames
+path: vision
+summary: Build a command-line app for a fictional tile line and decide whether its alerts merit a larger trial.
+hours: [4, 6]
+starter: vision.md
+rubric:
+  - id: features
+    criterion: Spatial reasoning
+    emerging: A feature is named.
+    developing: One row is traced.
+    proficient: Verify both signed D1 responses and compare patch counts and dense scores per head for a 48 × 48 image tiled with disjoint square patches of side 8 and then 4. Exclude special tokens.
+    exemplary: Test a brightness offset and explain why the feature and threshold masks respond differently.
+  - id: localization
+    criterion: Localization audit
+    emerging: A mask is shown.
+    developing: One overlap fraction is calculated.
+    proficient: Show box and mask overlap on a case where they differ and report every positive reserve mask IoU including misses.
+    exemplary: Test a boundary pixel and document an empty-union policy.
+  - id: separation
+    criterion: Recording independence
+    emerging: Split names are given.
+    developing: The recording IDs are listed.
+    proficient: Assert unique and disjoint recording IDs, keep frames together and record the threshold choice before reserve scoring.
+    exemplary: Inject a repeated recording under a new frame name and demonstrate rejection.
+  - id: provenance
+    criterion: Generated data controls
+    emerging: An edited example appears.
+    developing: The edit has a parent ID.
+    proficient: Log the contrast edit, verify its mask assumption and report its result outside the primary score with a separate diffusion audit plan.
+    exemplary: Demonstrate a label-breaking edit and a rejection test.
+  - id: gate
+    criterion: Reproducible decision
+    emerging: A decision is given.
+    developing: The app emits per-clip predictions.
+    proficient: A clean run reproduces both dev tables and the frozen reserve counts, recall, precision and decision against both limits.
+    exemplary: Trace a failure to pixel values and propose a fresh recording test with an explicit stop rule.
+---
+
+## Decide whether to run a larger trial
+
+A tile shop can review at most one false alert per six reserve clips. Missing any defective reserve tile blocks the trial. Keep manual inspection in place. This exercise uses fictional grids and cannot justify deployment.
+
+Download the starter and run the dev command. Build on its persistent-pixel baseline. Label a clip defective if the same pixel meets the inclusive brightness cutoff in both frames. Choose between 6 and 8 by fewest missed defective clips, then fewest false alerts, then higher cutoff. Write down the decision before opening reserve results.
+
+## Build the evidence
+
+1. Trace the starter's signed filter and patch budget from the rubric as design alternatives. Explain why a constant bright region can vanish in an edge map.
+2. Add input checks, unique recording checks and tests for a transient flash, a value equal to the cutoff and a moving highlight. Record the frame-to-recording mapping and split. Keep all derivatives with their parent.
+3. Run the contrast edit separately. Document who assigned the assumed mask, what could invalidate it and how you would check generated images for artifacts or copied test examples.
+4. Add a scoring function. Count one outcome per clip and print true positives, false positives, false negatives and true negatives. Divide true positives by all alerts for precision and by all defective tiles for recall. Print “undefined” for zero denominators. Score mask intersection over union on every defective clip, assigning zero for an empty prediction. Show a separate example where identical enclosing boxes hide different masks.
+5. Run the frozen rule once on reserve. Include clip IDs behind each error and a text table of scores. Apply both limits. For a failed gate, identify a specific change to try on development data and a fresh test set for the next decision.
+
+Submit the script, tests, commands and Python version, a dated split and selection log, and a one-page decision note with the two spatial calculations and error table. State which real operating conditions the tiny fixture leaves untested.

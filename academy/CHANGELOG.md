@@ -1,5 +1,11 @@
 # Academy changelog
 
+## Expanded preview
+
+- Brought the catalog to ten core previews and eight project specializations. The 122 lessons share 37 module checks, 18 project rubrics and starter downloads.
+- Added placement to all ten core paths and optional sequential study. Each specialization links to a prerequisite path.
+- Added tab-based study reminders, optional account sync with explicit conflict choices, and a maintenance report. Account and community services require configuration.
+
 ## Revamp preview
 
 - Added AI Foundations and Machine Learning Engineer previews with 24 lessons, a module check per path, and two capstone briefs with starter materials.

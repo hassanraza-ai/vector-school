@@ -1,0 +1,68 @@
+---
+title: Prioritize against a simpler option
+summary: A modest improvement can win when it reaches more people.
+module: product-discovery
+order: 2
+level: L1
+priorLessons: [product-workflow]
+objectives:
+  - Rank two interventions by expected monthly minutes saved and test a reversal.
+prerequisites: []
+concepts: [baseline, verification]
+estimatedMinutes: 20
+sources:
+  - id: made-with-ml-product-design
+    use: A simple baseline gives the team a reference for judging a more complex model.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { productBank } from "../../lib/product-questions.ts";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>What is reach here?</summary>
+  <p>The count of requests that benefit in a month.</p>
+</details>
+
+<details>
+  <summary>Can a forecast establish a realized saving?</summary>
+  <p>No. Check it against observed work.</p>
+</details>
+
+## Why this matters
+
+A modest improvement can win when it reaches more people. Start both estimates from the same manual process. Count only requests that benefit and include time spent checking a suggestion.
+
+A simple baseline gives the team a reference for judging a more complex model. <SourceCitation id="made-with-ml-product-design" label="Made With ML on product design" />
+
+## Compare monthly savings
+
+An archive considers a printed index saving two minutes on 300 searches and suggested keywords saving five minutes on 100. The index frees 600 minutes against 500. The keyword tool ties at 120 searches because 600 divided by five is 120.
+
+This ranking buys a place in a test. Before release, check error costs and accessibility. If staff can use the index today, the relevant additional gain from keywords depends on how they perform against the index.
+
+### Try the next case
+
+Keep the index fixed. At 130 keyword searches, which option leads and by how much?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Keywords free 650 minutes, ahead by 50. Verify that 130 searches really qualify.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="product-priority"
+  concept="Prioritize against a simpler option"
+  practiceTitle="A priority comparison"
+  predictionPrompt="Which option depends more on uptake?"
+  reflectionPrompt="How would you measure reach without counting repeat clicks?"
+  {...productBank["product-priority"]}
+>
+  <p>Use the <a href={`${academyUrl()}starters/product.md`} download>North Quay case packet</a>. Multiply monthly reach by saving for each option, change one assumption to reverse the order and name the comparator.</p>
+</LessonPractice>

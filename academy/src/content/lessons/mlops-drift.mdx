@@ -1,0 +1,71 @@
+---
+title: Separate drift from quality loss
+summary: Long tickets arrive more often and their labels arrive later, making an early accuracy report unusually optimistic.
+module: mlops-monitoring
+order: 2
+level: L3
+priorLessons: [mlops-telemetry]
+objectives:
+  - Distinguish a shift in traffic mix from evidence of worse decisions within a slice.
+prerequisites: []
+concepts: [drift, evaluation]
+estimatedMinutes: 25
+sources:
+  - id: made-with-ml-evaluation
+    use: Made With ML on evaluating data slices.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank as mlopsBank } from "../../lib/mlops-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>How many percentage points separate 20% and 35%?</summary>
+  <p>Fifteen percentage points.</p>
+</details>
+
+<details>
+  <summary>What is a slice?</summary>
+  <p>A subset defined by a shared property such as input length.</p>
+</details>
+
+## Why this matters
+
+Long tickets arrive more often and their labels arrive later, making an early accuracy report unusually optimistic.
+
+## Compare like cases before assigning a cause
+
+Evaluate meaningful slices alongside the aggregate score. <SourceCitation id="made-with-ml-evaluation" label="Made With ML on evaluating data slices" /> Fix a length rule before looking at errors. In the previous window 20 of 100 tickets were long. Now 50 of 100 are long. The long share rose 30 percentage points. This is input drift. It says nothing by itself about whether predictions are correct.
+
+Suppose long tickets have a 20% error rate in both windows and short tickets have zero errors. The total moves from 4 errors to 10 even though each within-group rate is unchanged. Reweight the current rates with the previous mix. Multiplying 0.20 by 0.20 and adding 0.80 times zero returns 4%. The changed mix explains the arithmetic in this example.
+
+If only short labels have arrived, report zero errors on 50 known outcomes and coverage of 50/100. The total error count can still range from zero to 50. Request the missing long outcomes and compare the same cases across releases. Keep a separate alert for changes in input mix.
+
+### Try a variation
+
+There are two errors among eight known labels out of ten requests. Bound the eventual error share.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>At least two and at most four errors are possible. Report 20% to 40% alongside 80% coverage.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="mlops-drift"
+  concept="Separate drift from quality loss"
+  practiceTitle="Compare like cases before assigning a cause"
+  predictionPrompt="Can a stable model show a higher overall error rate?"
+  reflectionPrompt="Which missing labels could reverse a recommendation based on early results?"
+  {...mlopsBank["mlops-drift"]}
+>
+  <p>Compare a window with 10 long tickets in 50 to one with 20 in 50. Long error rates stay at 10% and short rates at zero. Explain the total change.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>Long share rises 20 points. Errors move from one to two, or 2% to 4%. Investigate capacity for long requests while checking for other changes.</p>
+  </details>
+</LessonPractice>

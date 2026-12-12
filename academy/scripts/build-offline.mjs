@@ -55,4 +55,4 @@ await writeFile(resolve(output, "service-worker.js"), [
   `const readingFiles = ${JSON.stringify(routes)};`,
   worker,
 ].join("\n"));
-console.log(`Prepared ${lessonRoutes.length} lessons, ${projectRoutes.length} projects and ${starterFiles.length} starter files for offline use.`);
+console.log(`Prepared ${lessonRoutes.length} lessons, ${projectRoutes.length} project pages and ${starterFiles.length} starter files for offline use.`);

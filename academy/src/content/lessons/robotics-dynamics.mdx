@@ -1,0 +1,77 @@
+---
+title: Stress-test a frozen policy
+summary: Compare a shortcut and a detour on matched trials before choosing a demo route.
+module: robotics-gridworld
+order: 3
+level: L3
+priorLessons: [robotics-q-learning]
+project: robotics-policy-audit
+objectives:
+  - Defend a simulated policy choice using paired returns and docking rates under changed dynamics.
+prerequisites: []
+concepts: [policy-evaluation, distribution-shift]
+estimatedMinutes: 25
+sources:
+  - id: sutton-barto
+    use: Use chapter 3 to interpret policy values under a given transition law.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/robotics-questions.ts";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>What must be disabled during greedy evaluation?</summary>
+  <p>Disable exploration and table updates. Preserve the tie rule.</p>
+</details>
+
+<details>
+  <summary>How much does a four-turn failure earn?</summary>
+  <p>Three ordinary costs and the final penalty give −7.</p>
+</details>
+
+## Why this matters
+
+A dry run can make the shortest route look unbeatable. Changing only the probability of failed motion lets you investigate how much that advantage depends on the surface. Policy value depends on the environment’s transition probabilities. <SourceCitation id="sutton-barto" label="Sutton and Barto, chapter 3" />
+
+## Compare returns on matched episodes
+
+Freeze the table and the fixed detour. For each evaluation seed, restart both policies at S, draw one number per command from the same seeded sequence and change only the slip threshold between surfaces. Routes can still differ. Matching aligns the opportunity for randomness at each turn.
+
+Consider a rehearsal with four seeds. On dry tiles the shortcut always earns 5 and the detour always earns 3. On slick tiles the shortcut docks on turns two, three and four in the first three trials and misses the last. Its returns are 5, 4, 3 and −7. The detour earns 3 each time because its east commands are sheltered.
+
+The paired differences are +2, +1, 0 and −10. Two wins, one tie and one loss give a mean difference of −7/4 = −1.75. The shortcut docks in 3/4 trials and averages 1.25. A single loss costs more than both wins combined. If the rehearsal requires four docks on each surface, choose the detour.
+
+Replay the loss with draws 0.2, 0.8, 0.1 and 0.3 at p = 0.5. Four east attempts would stay at S, advance to A, then stall twice. Check whether the policy actually selects those actions and whether any came from default values. This separates a possible failure story from a logged explanation.
+
+Open the <a href={academyUrl("projects/robotics-policy-audit")}>docking policy audit</a>. Keep each training seed visible. A hundred evaluation runs of one table measure variation in simulated movement. They cannot show how much retraining changes the policy or establish real-world performance.
+
+### Try a variation
+
+Replace the missed run with a turn-four dock. How does the mean paired difference change?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>The last difference rises from −10 to zero. The new mean is 3/4 = 0.75, with four successful arrivals.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="robotics-dynamics"
+  concept="Stress-test a frozen policy"
+  practiceTitle="Compare returns on matched episodes"
+  predictionPrompt="Can the policy with more paired wins have a lower mean return?"
+  reflectionPrompt="Which additional simulated change would challenge the sheltered detour?"
+  {...bank["robotics-dynamics"]}
+>
+  <p>A new policy docks 99 times on dry tiles and 93 times on slick tiles in 100 trials each. The demo needs 95 per surface. Does a pooled score suffice?</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>The pooled 192/200 is 96%, but the slick result falls two short. Keep the qualifying detour and investigate slick failures on separate trials.</p>
+  </details>
+</LessonPractice>

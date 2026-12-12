@@ -1,0 +1,70 @@
+---
+title: Budget patch tokens
+summary: Estimate how patch size affects the number of attention scores per head.
+module: vision-features
+order: 2
+level: L3
+priorLessons: [vision-kernels]
+objectives:
+  - Compare the dense attention budgets of two patch sizes.
+prerequisites: [Python indexing and basic tensor operations.]
+concepts: [attention, transformers, projection]
+estimatedMinutes: 25
+sources:
+  - id: vision-vit
+    use: Vision Transformer patch embeddings
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/vision-questions.ts";
+
+
+## Quick check
+
+<details>
+  <summary>How many disjoint groups of four fit in 16?</summary>
+  <p>Four groups.</p>
+</details>
+
+<details>
+  <summary>Does flattening a 2 × 2 RGB patch discard channels?</summary>
+  <p>No. A complete flattening retains twelve values.</p>
+</details>
+
+## Why this matters
+
+The tile camera has a fixed field of view. Smaller patches give the model more positions to describe a thin scratch, but also more pairs of positions to compare. Count those pairs before choosing the crop.
+
+A Vision Transformer flattens non-overlapping image patches, projects them to embeddings and adds position information. The original classifier also prepends a learned class token. <SourceCitation id="vision-vit" label="Vision Transformer patch embeddings" />
+
+## Worked example
+
+Use a 32 × 48 RGB crop and square patches of side 8. Both axes divide evenly. Four rows times six columns give 24 patches. A patch contains 8 × 8 × 3 = 192 scalars before projection. Channels affect that width, not the number of positions.
+
+For patch-only dense self-attention, each query compares with every key including itself. One head therefore has 24 × 24 = 576 scores. Including a class token would give 25 × 25 = 625. Halving the side to 4 gives 8 × 12 = 96 patches and 9,216 patch-only scores. This counts logical scores, so it cannot by itself predict runtime or allocated memory.
+
+### Try the next case
+
+A 24 × 40 image uses side 8. Start with three patch rows and complete the count. Repeat with side 4. Exclude special tokens.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Three times five gives 15 patches and 225 scores. Six times ten gives 60 patches and 3,600 scores. The score count grows sixteenfold.</p>
+</details>
+
+
+
+<LessonPractice
+  client:load
+  lessonId="vision-patches"
+  concept="Budget patch tokens"
+  practiceTitle="Patch and score ledger"
+  predictionPrompt="What happens to score count when only image width doubles?"
+  reflectionPrompt="What matched experiment could tell you whether finer patches improve scratch recall?"
+  {...bank["vision-patches"]}
+>
+  <p>Compare the dense attention budgets of two patch sizes. State the token convention and separate patch width from the number of positions.</p>
+</LessonPractice>

@@ -1,0 +1,73 @@
+---
+title: Specify an answer contract
+summary: Turn an open question into an answer or a handoff that a program can check.
+module: genai-grounding
+order: 1
+level: L2
+priorLessons: []
+objectives:
+  - Write a prompt with a testable evidence rule and an explicit handoff.
+prerequisites: []
+concepts: [prompt, hallucination, verification]
+estimatedMinutes: 20
+sources:
+  - id: google-ai-hallucination
+    use: Google glossary on hallucination.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/genai-questions.ts";
+
+import { academyUrl } from "../../lib/routes.ts";
+
+## Quick check
+
+<details>
+  <summary>What goes into a prompt?</summary>
+  <p>Instructions and the input or context needed for the task.</p>
+</details>
+
+<details>
+  <summary>What does an ID identify in a dictionary?</summary>
+  <p>A key selects one stored value.</p>
+</details>
+
+## Why this matters
+
+A parent asks how long a child can borrow books. A confident adult loan period could send the family home with the wrong deadline. Generated text can be plausible and false. <SourceCitation id="google-ai-hallucination" label="Google glossary on hallucination" />
+
+## Write two branches for the library desk
+
+<a href={`${academyUrl()}starters/genai.md`} download>Download the local replay</a>. Save the Python block as desk.py and run `python3 desk.py`. It replays fictional drafts so you can test a response policy without a model. Editing a prompt alone will leave these recordings unchanged.
+
+Write prompt v1 for a model that receives a question and one passage.
+
+> Use the supplied handbook passage only. Check the borrower group, item and requested property. If all match, return ANSWER with the passage ID and its exact text. Otherwise return HANDOFF with no claim or citation.
+
+For “child books loan” with B, expect `ANSWER | B | child books loan 14 days`. With A, expect `HANDOFF`. A covers adult books. Even a verbatim quote would answer the wrong question. Keep expected answers separate from model inputs so the test measures the policy.
+
+A parser can enforce the two formats. A reviewer still has to check whether the quoted line resolves the question. Record both checks in different columns.
+
+### Try the next case
+
+The room entry D says “room booking 2 hours”. Fill the expected output for “room fee”. Which property is missing?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>HANDOFF. A duration gives no price. Even zero is a price claim.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="genai-contract"
+  concept="Specify an answer contract"
+  practiceTitle="A versioned prompt and test table"
+  predictionPrompt="What would a rule requiring a citation on every response encourage on an unknown question?"
+  reflectionPrompt="Which failure could pass your format check?"
+  {...bank["genai-contract"]}
+>
+  <p>Specify both output shapes and predict the response to a supported question, a missing fact and a mismatched group.</p>
+</LessonPractice>

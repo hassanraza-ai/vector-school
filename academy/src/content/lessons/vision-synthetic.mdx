@@ -1,0 +1,70 @@
+---
+title: Audit synthetic defects
+summary: Track generated examples and test whether an edit preserves the defect label.
+module: vision-evaluation
+order: 2
+level: L3
+priorLessons: [vision-splits]
+objectives:
+  - Audit a synthetic variant before including it in development.
+prerequisites: [Python indexing and basic tensor operations.]
+concepts: [data-provenance, verification]
+estimatedMinutes: 25
+sources:
+  - id: vision-ddpm
+    use: Denoising diffusion probabilistic models
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/vision-questions.ts";
+
+
+## Quick check
+
+<details>
+  <summary>Does a crop retain the full mask automatically?</summary>
+  <p>Only pixels inside the crop survive and their coordinates may change.</p>
+</details>
+
+<details>
+  <summary>Which split owns a development image after editing?</summary>
+  <p>Its derivatives stay in development.</p>
+</details>
+
+## Why this matters
+
+Rare scratches tempt a team to manufacture more examples. A generated scratch can have a convincing texture while missing the intended location. The image and its annotation need separate checks.
+
+A denoising diffusion model learns a reverse process for a sequence that progressively corrupts data with noise. That training objective alone gives no guarantee that an output preserves a particular pixel annotation. <SourceCitation id="vision-ddpm" label="Denoising diffusion probabilistic models" />
+
+## Worked example
+
+Start with an artificial 2 × 2 row-major image [8, 8, 1, 1] and a reference marking positions 0 and 1. A hand edit reduces the top row to fives. Record parent A, development split, operation, version and assumed unchanged geometry. At cutoff six the predicted mask becomes empty. Retain this as a contrast stress case if inspection confirms the same defect remains visible.
+
+A horizontal move of the defect into a different column would require new coordinates. For a diffusion edit, also log model revision, conditioning and seed. Compare against parent and reserve fingerprints for duplicates, inspect boundaries for artificial seams and have a reviewer redraw uncertain masks. Quarantine unresolved cases. Report stress outcomes separately from observed recordings.
+
+### Try the next case
+
+A generator paints a new spot at position 3 and leaves the old label unchanged. Start the audit log with the parent ID. What evidence is missing?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Record the generator settings and check whether position 3 is damage or texture. Require an updated or independently confirmed mask before training. Keep the derivative outside reserve.</p>
+</details>
+
+
+
+<LessonPractice
+  client:load
+  lessonId="vision-synthetic"
+  concept="Audit synthetic defects"
+  practiceTitle="Synthetic example log"
+  predictionPrompt="Which shortcuts might a model learn from a repeated generation artifact?"
+  reflectionPrompt="What result on fresh captures would challenge a gain seen only on generated cases?"
+  {...bank["vision-synthetic"]}
+>
+  <p>Audit a synthetic variant before including it in development. Record ancestry, the label check and a rejection condition for an edited tile.</p>
+</LessonPractice>

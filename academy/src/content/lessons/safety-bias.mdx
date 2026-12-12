@@ -1,0 +1,73 @@
+---
+title: Find the errors hidden by an average
+summary: A museum can improve its average caption score while visitors at one kind of display see more mistakes.
+module: safety-review
+order: 1
+level: L1
+priorLessons: []
+objectives:
+  - Compare error rates across styles and identify a limit on interpreting the gap.
+prerequisites: []
+concepts: [sampling-bias, evaluation]
+estimatedMinutes: 18
+sources:
+  - id: google-ml-selection-bias
+    use: Selection bias can arise when the way cases enter a sample systematically excludes part of the intended population.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/safety-questions";
+
+## Quick check
+
+<details>
+  <summary>What percentage is one error in five requests?</summary>
+  <p>One divided by five is 0.2, or 20%.</p>
+</details>
+
+<details>
+  <summary>Which answer should count as the reference?</summary>
+  <p>Use an independently checked description of the exhibit.</p>
+</details>
+
+## Why this matters
+
+A museum can improve its average caption score while visitors at one kind of display see more mistakes. The first question for a reviewer is which experiences the score represents.
+
+Selection bias can arise when the way cases enter a sample systematically excludes part of the intended population. <SourceCitation id="google-ml-selection-bias" label="Google on selection bias" />
+
+## Compare two display styles
+
+In a rehearsal, curators check material names. Compact captions miss 2 of 20 and expanded captions miss 2 of 5. There are four errors among 25 requests, so the overall error rate is 16%. Averaging the two style percentages equally would give each style half the weight even though compact requests supplied four fifths of the sample.
+
+Compact errors occur on 10% of requests and expanded errors on 40%. The expanded rate exceeds the compact rate by 30 percentage points. Each additional expanded error would move that rate by 20 points at this sample size.
+
+All five expanded requests came from the ceramics room and all compact requests came from the textiles room. Style and subject changed together. Try the same exhibits in both styles with the same clues and independent references. Record which exhibits fail only in one style. Include other rooms and shifts before generalizing. Nothing in these counts identifies the visitors or establishes why the gap arose.
+
+### Try a variation
+
+Add five correct expanded requests. What happens to the gap?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Expanded errors are now 2/10 or 20%. Compact stays at 10%. The gap falls to 10 points without repairing either original miss.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="safety-bias"
+  concept="Find the errors hidden by an average"
+  practiceTitle="Compare two display styles"
+  predictionPrompt="Can equal numbers of errors imply different error rates?"
+  reflectionPrompt="How would you test whether the subject of the exhibit explains the gap?"
+  {...bank["safety-bias"]}
+>
+  <p>A morning trial misses one of ten short captions and one of four long captions. Report the long minus short gap and name a missing experience.</p>
+  <details>
+  <summary>Compare your result</summary>
+  <p>The rates are 25% and 10%, a 15 percentage point gap. Evening visits are absent. Sample them before extending the claim across shifts.</p>
+</details>
+</LessonPractice>

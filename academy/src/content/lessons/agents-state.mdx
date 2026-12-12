@@ -1,0 +1,82 @@
+---
+title: Carry evidence across agent handoffs
+summary: A reviewer may time out after a successful read. Restarting the plan can spend the remaining calls before the reviewer gets another turn.
+module: agents-gallery
+order: 2
+level: L3
+priorLessons: [agents-tools]
+objectives:
+  - Trace a shared call budget and retained proposal through a retry.
+prerequisites: []
+concepts: [verification, mitigation]
+estimatedMinutes: 20
+sources:
+  - id: made-with-ml-versioning
+    use: Made With ML on versioning.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/agents-questions";
+
+## Quick check
+
+<details>
+  <summary>Who starts a fresh case?</summary>
+  <p>The reader starts with an empty proposal.</p>
+</details>
+
+<details>
+  <summary>What does a rejected request cost?</summary>
+  <p>Zero calls because the lookup never runs.</p>
+</details>
+
+## Why this matters
+
+A reviewer may time out after a successful read. Restarting the plan can spend the remaining calls before the reviewer gets another turn.
+
+## Replay a late review
+
+Record catalogue and policy versions alongside a trace so a later run can use the same inputs. <SourceCitation id="made-with-ml-versioning" label="Made With ML on versioning" />
+
+For each case keep the assigned key, next role, proposal and remaining calls. Only a reviewer observing the same title for that key can finish successfully. Different titles end in REFER immediately. Both agents share one catalogue, so agreement can preserve a catalogue error.
+
+For object P and a three-call limit, follow the state after each observation.
+
+| Observation | Next role | Proposal | Calls left |
+| --- | --- | --- | --- |
+| Start | read | empty | 3 |
+| Reader sees Pinwheel | review | Pinwheel | 2 |
+| Reviewer times out | review | Pinwheel | 1 |
+| Reviewer sees Pinwheel | done | Pinwheel | 0 |
+
+A timeout consumes a call and supplies no new evidence. Keep the phase and proposal. A retry requires another matching step in the plan. Check the limit before dispatch so the final permitted response still counts. If the plan ends without agreement, refer the case. Ignore steps after a terminal decision.
+
+Three calls for each role could spend six on one object. A shared counter keeps the limit independent of the number of agents.
+
+### Complete the trace
+
+Replay P with two calls. When is the last request blocked?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>The timeout leaves zero. The next dispatch is blocked, so return REFER after two calls.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="agents-state"
+  concept="Carry evidence across agent handoffs"
+  practiceTitle="Replay a late review"
+  predictionPrompt="What if the reviewer inherited another object’s proposal?"
+  reflectionPrompt="What must reset for every case?"
+  {...bank["agents-state"]}
+>
+  <p>With four calls available the reader sees Vase, the reviewer sees Violin and a later review would see Vase. Trace the result.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>After two calls the titles disagree. Return REFER with two unused calls. The last review never runs.</p>
+  </details>
+</LessonPractice>

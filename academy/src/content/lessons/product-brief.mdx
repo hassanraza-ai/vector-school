@@ -1,0 +1,69 @@
+---
+title: Defend a release decision
+summary: A recommendation must tell the next shift what to do.
+module: product-launch
+order: 3
+level: L2
+priorLessons: [product-economics]
+project: product-spec
+objectives:
+  - Defend a release decision with a binding gate, named owner, fallback and retest.
+prerequisites: []
+concepts: [stakeholder, monitoring, mitigation]
+estimatedMinutes: 25
+sources:
+  - id: fsdl-deployment-monitoring
+    use: Deployment planning includes monitoring the system after it enters use.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { productBank } from "../../lib/product-questions.ts";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>Can extra savings cancel a required quality failure?</summary>
+  <p>No. Each mandatory condition must pass.</p>
+</details>
+
+<details>
+  <summary>What makes a fallback usable?</summary>
+  <p>Staff need an available alternative and authority to switch.</p>
+</details>
+
+## Why this matters
+
+A recommendation must tell the next shift what to do. Lead with the permitted action, support it with the smallest decisive evidence and distinguish a replay from an observed live result.
+
+Deployment planning includes monitoring the system after it enters use. <SourceCitation id="fsdl-deployment-monitoring" label="Full Stack Deep Learning on monitoring" />
+
+## Write a decision that staff can rehearse
+
+A theatre assistant clears its time target but routes one of three access requests incorrectly. The agreed minimum is three of three. The manager keeps staff on the printed guide, assigns the access lead to review the missed case and asks for new evening cases after the fix.
+
+For a future supervised pilot the lead checks every proposed route before delivery. One missed access referral pauses suggestions immediately. The lead switches to the guide, checks pending replies and logs the policy version. A second reviewer must confirm a fresh passing evaluation before restart.
+
+### Try the next case
+
+A revised assistant passes the original three cases after tuning. What is missing from the restart note?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Those examples informed the fix. Specify independent cases, the unchanged gates and who verifies the results before restart.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="product-brief"
+  concept="Defend a release decision"
+  practiceTitle="A release memo"
+  predictionPrompt="Which single observation could block the pilot?"
+  reflectionPrompt="What would the desk lead do in the first minute after a stop?"
+  {...productBank["product-brief"]}
+>
+  <p>Use the <a href={`${academyUrl()}starters/product.md`} download>North Quay case packet</a>. State the decision and decisive row, assign an owner, specify a stop trigger and fallback and describe a fresh test after revision.</p>
+</LessonPractice>

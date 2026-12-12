@@ -1,0 +1,69 @@
+---
+title: Count subword tokens
+summary: Replay three merges to find the word that pushes a radio message beyond its window.
+module: nlp-context
+order: 1
+level: L3
+priorLessons: []
+objectives:
+  - Budget a tokenized message including reserved positions.
+prerequisites: []
+concepts: [input-contract]
+estimatedMinutes: 20
+sources:
+  - id: nlp-bpe
+    use: Sennrich et al. on subword segmentation
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/nlp-questions";
+
+## Quick check
+
+<details>
+  <summary>How many positions remain after reserving two of eight?</summary>
+  <p>Six. Both reservations consume space even before adding message text.</p>
+</details>
+
+<details>
+  <summary>A code splits into three pieces. How many positions does it occupy?</summary>
+  <p>Three, if the tokenizer gives each piece one ID. A single word can use several positions.</p>
+</details>
+
+## Why this matters
+
+A receiver stores six positions. An operator replaces one familiar word with a rare call sign and the completion disappears. Counting visible words cannot tell you whether the new message fits.
+
+## Replay a merge list
+
+Byte-pair encoding can represent rare words as sequences of smaller units learned from frequent adjacent pairs. <SourceCitation id="nlp-bpe" label="Sennrich et al. on subword segmentation" /> Use a simplified fixed list here. Start each word as characters, keep word boundaries separate and apply each merge in order within each word. Spaces cost nothing in this fixture.
+
+1. Merge s and u into su.
+2. Merge su and n into sun.
+3. Merge r and a into ra.
+
+For **sun ray**, the first word becomes one piece. The second becomes ra and y. Add a start marker and reserve one completion position. That uses five positions and leaves one spare. For **sun rays**, the final s remains separate and fills that spare position. A real tokenizer may encode whitespace or special markers differently. Save its version and actual IDs with your count.
+
+### Try a longer message
+
+Replace rays with rainy. Write the intermediate pieces, add the same reservations and choose a response if the window overflows.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>The second word becomes ra, i, n, y. With sun that makes five pieces plus two reservations. Reject the seven-position request or ask for a shorter message. Dropping the last piece silently changes the word.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="nlp-budget"
+  concept="Count subword tokens"
+  practiceTitle="A token ledger with a boundary test"
+  predictionPrompt="Why can a short call sign overflow a window?"
+  reflectionPrompt="How would you detect a dropped signal before prediction?"
+  {...bank["nlp-budget"]}
+>
+  <p>Count every fragment and reserved position, then identify overflow.</p>
+</LessonPractice>

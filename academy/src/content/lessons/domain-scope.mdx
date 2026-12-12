@@ -1,0 +1,72 @@
+---
+title: Translate a label across collections
+summary: Define a local review target and specify what evidence can establish it.
+module: domain-adaptation
+order: 1
+level: L3
+priorLessons: []
+objectives:
+  - Define a local review target and specify what evidence can establish it.
+prerequisites: []
+concepts: [generalization, data-provenance]
+estimatedMinutes: 20
+sources:
+  - id: google-ml-generalization
+    use: Generalization to unseen examples.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/domain-questions.ts";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>What does a training label record?</summary>
+  <p>A reference judgment about one example under a particular definition.</p>
+</details>
+
+<details>
+  <summary>Can two photos of one leaf be different records?</summary>
+  <p>Yes. The photos can differ in focus even when they show the same leaf.</p>
+</details>
+
+## Why this matters
+
+A museum scores blur on printed captions. A school garden club wants to find leaf images that need another look. Both teams say they care about clarity. A model that generalizes to new captions still needs a local test when the subject and the meaning of clarity change. <SourceCitation id="google-ml-generalization" label="Generalization to unseen examples" />
+
+## Write instructions another reviewer can follow
+
+Start with the action. The club has time to check a few photos before putting them in a teaching archive. Students must be able to follow the central vein with a pointer. Choose one photo as the unit and ask a reviewer to trace the vein from base to tip at normal zoom. Any break in the visible path makes this a positive case for review.
+
+Consider three fictional frames.
+
+- A sharp margin surrounds a vein partly hidden by a twig. Mark 1. A caption blur detector might give it a low score because the edges are crisp.
+- A soft background surrounds a fully visible vein. Mark 0. Background detail plays no part in the task.
+- A flower fills the frame. Route it to the curator outside the leaf queue. Coding it 0 would count an ineligible record as a success.
+
+Have the reviewer work without seeing scores. Include low-scoring frames so you can discover missed positives. If reviewers disagree, save both traces and ask the curator to point out where the path breaks.
+
+### Try one more case
+
+A leaf has a readable specimen tag and an invisible vein tip. How should the club record it?
+
+<details>
+  <summary>Compare your reasoning</summary>
+  <p>Record 1. A legible tag gives evidence about text, while the missing tip prevents a complete trace.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="domain-scope"
+  concept="Translate a label across collections"
+  practiceTitle="A local label guide"
+  predictionPrompt="Which sharp photo might still need review?"
+  reflectionPrompt="How would you discover errors among skipped frames?"
+  {...bank["domain-scope"]}
+>
+  <p>Use the <a href={`${academyUrl()}starters/domain.md`} download>leaf archive packet</a>. Write the unit, positive test, reviewer instructions and exclusion route. Add one borderline case.</p>
+</LessonPractice>

@@ -1,0 +1,39 @@
+---
+title: Audit a simulated docking policy
+path: robotics
+summary: Test whether a shortcut learned on dry tiles earns a place beside a reliable detour when eastward moves can fail.
+hours: [5, 8]
+starter: robotics.md
+rubric:
+  - id: model
+    criterion: Environment contract
+    emerging: Sketches the grid.
+    developing: Lists actions and rewards but leaves deadline behavior ambiguous.
+    proficient: Defines state, actions, slip probabilities, reward precedence and endings with boundary, slip and docking tests.
+    exemplary: Enumerates all legal one-step outcomes and verifies their probabilities and time changes.
+  - id: update
+    criterion: Learning trace
+    emerging: Reports the chosen route.
+    developing: Gives an update without the original table value or target.
+    proficient: Recomputes a continuing and a terminal update from logs and explains exploration, defaults and ties.
+    exemplary: Checks the arithmetic automatically and flags evaluation visits to unseen states.
+  - id: comparison
+    criterion: Paired policy decision
+    emerging: Selects the largest dry score.
+    developing: Shows both surfaces but omits controls or trial counts.
+    proficient: Reports matched returns, wins, ties, losses and docking counts by surface and training seed, then applies a stated rule and explains a replay.
+    exemplary: Reconciles paired differences with means and tests a predicted failure mechanism on new seeds with explicit limits.
+---
+
+## Which route belongs in the simulator demo?
+
+A classroom rover can reach its dock in two commands or take a sheltered four-command path. The operator wants at least 95 docks per 100 trials on **each** surface for **each** trained table. Among eligible policies, prefer the larger worst-surface mean return across all runs. Retain the fixed route on a tie. Record this rule before reviewing outputs. These are sample requirements for a fictional demo.
+
+## Produce a reproducible audit
+
+1. Use the starter to draw both routes. Write a transition table for an east command one tile before the goal on the last turn. Add the missing test cases and show the output.
+2. Record your Python version, command, training budget and seeds. Annotate the two updates requested in the starter. Check whether a slip leads to an unseen state and explain how equal default values would affect the next move.
+3. Freeze each learned policy. Compare it with the fixed detour using the same 100 evaluation seeds per surface. Submit a table with training seed, slip probability, policy, docks, attempts and mean return. Attach paired win, tie and loss counts and one failed episode beside its dry replay.
+4. Apply the operator’s rule and explain whether your choice would change on dry tiles alone. Distinguish repeated draws for one policy from retraining. Describe one feature of real motion the simulator omits.
+
+Give a peer the script, assertions, logs and a one-page decision note. Identify any prior exposure to results. Keep follow-up changes separate and propose a new test that could overturn your recommendation.

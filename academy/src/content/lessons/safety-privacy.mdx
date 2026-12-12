@@ -1,0 +1,73 @@
+---
+title: Trace a field beyond the prompt
+summary: A caption can be correct while a private editorial note travels into a shared report.
+module: safety-review
+order: 2
+level: L2
+priorLessons: [safety-bias]
+objectives:
+  - Specify minimum fields and a test for unwanted copies at two data boundaries.
+prerequisites: []
+concepts: [data-minimization, verification]
+estimatedMinutes: 21
+sources:
+  - id: nist-ai-risk-management-framework
+    use: Privacy is one dimension of trustworthy AI to consider throughout the system lifecycle.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/safety-questions";
+
+## Quick check
+
+<details>
+  <summary>What is a field in a request?</summary>
+  <p>One named value, such as the requested caption style.</p>
+</details>
+
+<details>
+  <summary>What makes a test marker useful?</summary>
+  <p>An invented distinctive value can be recognized if it turns up in an unexpected place.</p>
+</details>
+
+## Why this matters
+
+A caption can be correct while a private editorial note travels into a shared report. A reviewer needs to inspect what crosses each boundary, including what remains after the suggestion disappears.
+
+Privacy is one dimension of trustworthy AI to consider throughout the system lifecycle. <SourceCitation id="nist-ai-risk-management-framework" label="NIST AI Risk Management Framework" />
+
+## Follow a synthetic note
+
+A local form holds exhibit code R, material clue woven fibre, style compact and note TEST-PEAR. The model only needs clue and style for this task. The review team needs only style and a match flag for one shift. Write these permitted field lists before examining a trace.
+
+The outgoing request contains woven fibre and compact. The report contains compact, true and TEST-PEAR. The request passes the field check. The report fails because a separate export copied the note from the original form. Editing the model instruction would leave that export untouched.
+
+Construct each output from its permitted fields. Repeat with TEST-PLUM and inspect both field names and values, including nested text. Check that only the review role can read the report. After shift end, confirm expiry in each agreed storage location. Record a missing receipt as unresolved. A clean screen alone cannot establish removal elsewhere.
+
+### Try a variation
+
+A report now includes a blank note column. Does it pass the field list?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>No. The schema still permits an extra field. Remove it and repeat with a nonempty marker to check the actual values.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="safety-privacy"
+  concept="Trace a field beyond the prompt"
+  practiceTitle="Follow a synthetic note"
+  predictionPrompt="Where could a note appear even if the request is clean?"
+  reflectionPrompt="What would remain unknown if you inspected only the dashboard?"
+  {...bank["safety-privacy"]}
+>
+  <p>Only style and error flag belong in the shift report. A new export adds editor initials. Specify a repair and a test.</p>
+  <details>
+  <summary>Compare your result</summary>
+  <p>Build the report from style and error flag alone. Give the editor field an invented value and verify the exact two fields, their values and removal after the shift.</p>
+</details>
+</LessonPractice>

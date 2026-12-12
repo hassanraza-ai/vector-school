@@ -1,18 +1,34 @@
-import type { Difficulty, ModuleAssessment, ModuleQuestion } from "./module-assessment";
-function moduleItem(
-  id: string,
-  topic: string,
-  lesson: string,
-  difficulty: Difficulty,
-  prompt: string,
-  correct: number,
-  choices: [answer: string, feedback: string][],
-): ModuleQuestion {
-  return { id, prompt, correct, difficulty, options: choices.map(([answer]) => answer),
-    feedback: choices.map(([, explanation]) => explanation), review: { topic, lesson } };
-}
+import { assessments as agentsAssessments } from "./agents-questions.ts";
+import { assessments as roboticsAssessments } from "./robotics-questions.ts";
+import { assessments as safetyAssessments } from "./safety-questions.ts";
+import { assessments as edgeAssessments } from "./edge-questions.ts";
+import { assessments as mediaAssessments } from "./media-questions.ts";
+import { assessments as domainAssessments } from "./domain-questions.ts";
+import { assessments as architectAssessments } from "./architect-questions.ts";
+import { assessments as dataengAssessments } from "./dataeng-questions.ts";
+import { assessments as genaiAssessments } from "./genai-assessments.ts";
+import { assessments as mlopsAssessments } from "./mlops-assessments.ts";
+import { assessments as visionAssessments } from "./vision-assessments.ts";
+import { assessments as nlpAssessments } from "./nlp-assessments.ts";
+import { assessments as productAssessments } from "./product-assessments.ts";
+import { assessments as researchAssessments } from "./research-assessments.ts";
+import { moduleItem, type ModuleAssessment } from "./module-assessment.ts";
 
 export const assessments: Record<string, ModuleAssessment> = {
+  ...genaiAssessments,
+  ...mlopsAssessments,
+  ...visionAssessments,
+  ...nlpAssessments,
+  ...productAssessments,
+  ...researchAssessments,
+  ...agentsAssessments,
+  ...roboticsAssessments,
+  ...safetyAssessments,
+  ...edgeAssessments,
+  ...mediaAssessments,
+  ...domainAssessments,
+  ...architectAssessments,
+  ...dataengAssessments,
   "ai-use-case-audit": {
     id: "module-check-ai-use-case-audit",
     threshold: 0.8,
