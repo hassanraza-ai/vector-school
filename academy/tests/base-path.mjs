@@ -18,7 +18,7 @@ try {
       widgetRequests.push(new URL(route.request().url()));
       return route.fulfill({ contentType: "text/html", body: "<title>Discussion</title><h1>Discussion preview</h1>" });
     });
-    await page.goto(new URL("community/?draft=private#feedback", home));
+    await page.goto(new URL("community/?draft=private#feedback", home).href);
     const discussions = page.getByRole("region", { name: "GitHub Discussions" });
     const toggle = discussions.getByRole("button", { name: "Load discussion from giscus" });
     await toggle.waitFor();
@@ -131,6 +131,19 @@ try {
   assert.equal(await page.evaluate(async () => (await navigator.serviceWorker.ready).scope), home.href);
 
   await context.setOffline(true);
+  await page.goto(new URL("reminders/", home).href);
+  const reminders = page.getByRole("region", { name: "Calendar reminders" });
+  const calendarButton = reminders.getByRole("button", { name: "Download calendar file (.ics)", exact: true });
+  assert.equal(await calendarButton.isDisabled(), true);
+  await reminders.getByRole("checkbox", { name: "Include a daily spaced review reminder" }).check();
+  await reminders.getByLabel("Review time", { exact: true }).fill("07:15");
+  const calendarDownload = page.waitForEvent("download");
+  await calendarButton.press("Enter");
+  const calendar = await calendarDownload;
+  assert.equal(calendar.suggestedFilename(), "vector-school-reminders.ics");
+  const calendarText = await readFile(await calendar.path(), "utf8");
+  assert.match(calendarText, /DTSTART:\d{8}T071500\r\nRRULE:FREQ=DAILY/);
+  assert.doesNotMatch(calendarText, /FREQ=WEEKLY/);
   await page.goto(new URL("labs/", home).href);
   await page.getByRole("link", { name: "Gradient Descent Landscape", exact: true }).click();
   await page.getByRole("table", { name: "Optimizer readings", exact: false }).waitFor();

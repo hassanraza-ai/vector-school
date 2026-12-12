@@ -1,0 +1,111 @@
+---
+import Layout from "../components/Layout.astro";
+import { academyUrl } from "../lib/routes";
+---
+<Layout title="Study reminders" description="Download optional reminders for your calendar.">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href={academyUrl("progress")}>My progress</a>
+    <span aria-current="page">Study reminders</span>
+  </nav>
+  <header class="intro">
+    <h1>Study reminders</h1>
+    <p class="lead">Choose when to revisit spaced review or check your weekly progress.</p>
+  </header>
+  <section class="lesson" aria-label="Calendar reminders">
+    <p>Download a calendar file and import it into your calendar. Times follow your calendar’s local time. Use your calendar to allow notifications or remove recurring events. If you change the schedule, remove the old events before importing the new file.</p>
+    <p>The weekly reminder opens My progress, where you can see your study summary. Automatic reminder and summary delivery are unavailable.</p>
+    <form id="calendar-reminders" data-review-url={academyUrl("review")} data-progress-url={academyUrl("progress")}>
+      <fieldset>
+        <legend>Spaced review</legend>
+        <label class="inline-control"><input type="checkbox" name="review" /> Include a daily spaced review reminder</label>
+        <div class="button-row">
+          <label for="review-reminder-time">Review time</label>
+          <input id="review-reminder-time" type="time" name="review-time" value="18:00" required disabled />
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Weekly check-in</legend>
+        <label class="inline-control"><input type="checkbox" name="weekly" /> Include a weekly check-in reminder</label>
+        <div class="button-row">
+          <label for="check-in-day">Check-in day</label>
+          <select id="check-in-day" name="weekly-day" disabled>
+            <option>Sunday</option>
+            <option selected>Monday</option>
+            <option>Tuesday</option>
+            <option>Wednesday</option>
+            <option>Thursday</option>
+            <option>Friday</option>
+            <option>Saturday</option>
+          </select>
+          <label for="check-in-time">Check-in time</label>
+          <input id="check-in-time" type="time" name="weekly-time" value="18:00" required disabled />
+        </div>
+      </fieldset>
+      <div class="button-row"><button type="submit" disabled>Download calendar file (.ics)</button></div>
+      <p role="status"></p>
+    </form>
+    <noscript><p>Enable JavaScript to create a calendar file in this browser.</p></noscript>
+  </section>
+</Layout>
+
+<style>
+  fieldset {
+    min-inline-size: 0;
+    margin-block-end: 1rem;
+  }
+  input[type="time"] {
+    min-block-size: 44px;
+    max-inline-size: 100%;
+    padding: 0.45rem 0.65rem;
+    border: 1px solid var(--accent);
+    border-radius: 0.35rem;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  input[type="time"]:disabled {
+    opacity: 0.65;
+  }
+</style>
+
+<script>
+  import { downloadFile } from "../lib/download";
+  import { reminderCalendar } from "../lib/reminder-calendar";
+
+  const form = document.querySelector<HTMLFormElement>("#calendar-reminders");
+  const review = form?.querySelector<HTMLInputElement>('[name="review"]');
+  const reviewTime = form?.querySelector<HTMLInputElement>('[name="review-time"]');
+  const weekly = form?.querySelector<HTMLInputElement>('[name="weekly"]');
+  const weeklyTime = form?.querySelector<HTMLInputElement>('[name="weekly-time"]');
+  const weeklyDay = form?.querySelector<HTMLSelectElement>('[name="weekly-day"]');
+  const download = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
+  const status = form?.querySelector<HTMLElement>('[role="status"]');
+  const { reviewUrl, progressUrl } = form?.dataset ?? {};
+
+  if (form && review && reviewTime && weekly && weeklyTime && weeklyDay && download && status && reviewUrl && progressUrl) {
+    const updateControls = () => {
+      reviewTime.disabled = !review.checked;
+      weeklyDay.disabled = weeklyTime.disabled = !weekly.checked;
+      download.disabled = !review.checked && !weekly.checked;
+    };
+    form.addEventListener("change", () => {
+      updateControls();
+      status.textContent = "";
+    });
+    updateControls();
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      try {
+        const origin = window.location.origin;
+        const calendar = reminderCalendar({
+          review: review.checked ? { time: reviewTime.value, url: new URL(reviewUrl, origin) } : undefined,
+          weekly: weekly.checked ? { time: weeklyTime.value, weekday: weeklyDay.selectedIndex, url: new URL(progressUrl, origin) } : undefined,
+        });
+        downloadFile(new Blob([calendar], { type: "text/calendar;charset=utf-8" }), "vector-school-reminders.ics");
+        status.textContent = "Download started. Import the file into your calendar and check that notifications are on.";
+      } catch {
+        status.textContent = "Could not create the calendar file. Check your reminder choices and try again.";
+      }
+    });
+  }
+</script>
