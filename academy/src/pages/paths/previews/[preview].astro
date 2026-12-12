@@ -8,9 +8,11 @@ export function getStaticPaths() {
       id: "data-science-analytics",
       title: "Data Science & Analytics",
       summary: "Use data to compare real choices, explain uncertainty, and recommend what to do next.",
+      work: "Analysts check where data came from, join records, compare groups, and explain which decision the evidence supports.",
       readiness: "Start here if you can read a table and reason about counts, averages, and percentages.",
       refresher: { label: "Practise reading a CSV with Python", path: "readiness" },
       hours: "120–150 hours across the planned path, including 25–35 hours for the capstone.",
+      firstBuild: "Make a table of scheduled, observed, and late bus arrivals by route and time period. Include the number of missing readings.",
       modules: [
         { title: "Python and data cleaning", outcome: "Audit scheduled and recorded arrivals and account for every changed row." },
         { title: "SQL and joining records", outcome: "Join schedules and readings while keeping one row per scheduled arrival." },
@@ -26,15 +28,23 @@ export function getStaticPaths() {
       capstone: "Use Python or a notebook, SQL, and the synthetic bus dataset to recommend which service to investigate. Deliver a route-by-period chart, a missing-data analysis, a held-out forecast comparison, and a decision memo.",
       starter: "analytics-study.zip",
       starterLabel: "Download the bus reliability starter",
-      evidence: "Compare like-for-like groups, name the denominator for each rate, and state what observation could change your recommendation. As a stretch task, add a second stop and compare pooled and within-stop conclusions.",
+      evidence: "Compare like-for-like groups, name the denominator for each rate, and state what observation could change your recommendation. Score both forecasts on the same reserved days and report the number of arrivals with known outcomes.",
+      mistakes: [
+        "Counting duplicate readings as separate scheduled arrivals after a join.",
+        "Treating missing readings as on time or comparing rates that use different denominators.",
+        "Crediting a schedule change for a difference without checking other changes.",
+      ],
+      advanced: "Add a second stop and compare pooled and within-stop conclusions. Then repeat the analysis with a different lateness threshold and explain which conclusions hold.",
     },
     {
       id: "deep-learning-engineer",
       title: "Deep Learning Engineer",
       summary: "Build neural networks, trace how they learn, and measure when a trained model helps.",
+      work: "Deep learning engineers turn data into tensors, train and debug networks, and measure accuracy, resource use, and failure cases before choosing a model.",
       readiness: "Start here if you can fit a baseline, reserve an evaluation set, and read matrix operations and gradients.",
       refresher: { label: "Practise holding out whole batches", path: "lessons/prevent-data-leakage" },
       hours: "150–200 hours across the planned path, including 35–45 hours for the capstone.",
+      firstBuild: "Trace the output and loss of a two-weight network by hand. Check one update on a CPU from the same starting weights.",
       modules: [
         { title: "Tensors and forward passes", outcome: "Trace the axes of an image batch and predict the shape of a selection." },
         { title: "Autodiff and training loops", outcome: "Trace one update and explain how a rectifier can block a gradient." },
@@ -50,7 +60,13 @@ export function getStaticPaths() {
       capstone: "Train a CPU-sized stripe classifier. Deliver a runnable command, a paired comparison with a simple baseline, inspected failures, and a brief model card.",
       starter: "deep-model-evaluation.zip",
       starterLabel: "Download the deep model starter",
-      evidence: "Choose settings on validation data, freeze the choice, and test it on whole reserved batches. Report results by contrast level as well as overall. As a stretch task, repeat the trial with a second seed or profile runtime and memory.",
+      evidence: "Choose settings on validation data, freeze the choice, and test it on whole reserved batches. Compare both approaches on the same images and report results by contrast level as well as overall.",
+      mistakes: [
+        "Swapping tensor axes or letting broadcasting apply an operation along the wrong axis.",
+        "Changing several settings together or consulting reserved batches while tuning.",
+        "Reporting overall accuracy alone when one kind of input accounts for most of the errors.",
+      ],
+      advanced: "Repeat one controlled trial across several seeds. Profile runtime and memory on a stated machine with the same workloads, then document the trade-off for a smaller model.",
     },
   ];
   return previews.map(preview => ({ params: { preview: preview.id }, props: { preview } }));
@@ -69,6 +85,9 @@ const { preview } = Astro.props;
     <p>This path is in development. The practice and capstone starter below are available now.</p>
   </header>
   <article class="lesson">
+    <h2>What practitioners do</h2>
+    <p>{preview.work}</p>
+
     <h2>Before you start</h2>
     <p>{preview.readiness} {preview.hours}</p>
     <p><a href={academyUrl(preview.refresher.path)}>{preview.refresher.label}</a></p>
@@ -79,6 +98,7 @@ const { preview } = Astro.props;
     </ol>
 
     <h2>Practice available now</h2>
+    <p><strong>First build.</strong> {preview.firstBuild}</p>
     <ul>
       {preview.exercises.map(({ label, path }) => <li><a href={academyUrl(path)}>{label}</a></li>)}
     </ul>
@@ -87,5 +107,11 @@ const { preview } = Astro.props;
     <p>{preview.capstone}</p>
     <p>{preview.evidence}</p>
     <p><a href={`${academyUrl()}starters/${preview.starter}`} download>{preview.starterLabel}</a></p>
+
+    <h2>Common mistakes</h2>
+    <ul>{preview.mistakes.map(mistake => <li>{mistake}</li>)}</ul>
+
+    <h2>Advanced practice</h2>
+    <p>{preview.advanced}</p>
   </article>
 </Layout>

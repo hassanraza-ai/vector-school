@@ -68,6 +68,10 @@ try {
     await page.getByRole("region", { name: "Upcoming paths" }).getByRole("link", { name: title }).click();
     await page.getByRole("heading", { name: title, level: 1 }).waitFor();
     assert.equal(new URL(page.url()).pathname, `${base}paths/previews/${slug}/`);
+    for (const name of ["What practitioners do", "Before you start", "Capstone", "Common mistakes", "Advanced practice"]) {
+      await page.getByRole("heading", { name, exact: true }).waitFor();
+    }
+    await page.getByText("First build.", { exact: true }).waitFor();
     const download = page.getByRole("link", { name: /^Download the .* starter$/ });
     assert.equal(await download.getAttribute("href"), `${base}starters/${starter}`);
     const pending = page.waitForEvent("download");
