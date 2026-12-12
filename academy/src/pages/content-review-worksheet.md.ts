@@ -60,6 +60,7 @@ export const GET: APIRoute = async () => {
         "- [ ] Instructional and assessment alignment, including prerequisites and feedback · Evidence or issue …",
         "  - Prerequisites",
         ...(prerequisites.length ? prerequisites : ["No prior experience needed."]).map(text => `    - ${text}`),
+        ...lesson.instruction.map(({ label, href }) => `  - ${label} · ${preview(href)}`),
         `  - Objective evidence ${preview(`${lesson.page}#lesson-evidence`)}`,
         ...lesson.objectives.flatMap(objective => [
           `  - [ ] \`${objective.id}\` ${markdown(objective.outcome)} · Evidence or issue …`,

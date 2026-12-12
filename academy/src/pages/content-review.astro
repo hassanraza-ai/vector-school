@@ -31,6 +31,8 @@ const paths = await contentReviewInventory();
               </ul>
             ) : <p>No prior experience needed.</p>}
             {lesson.lab && <p><a href={lesson.lab}>Open the lab</a> · 2D alternative: {lesson.fallback}</p>}
+            <h3>Lesson sequence</h3>
+            <ol>{lesson.instruction.map(({ label, href }) => <li><a href={href}>{label}</a></li>)}</ol>
             <h3>Objective evidence</h3>
             <ol>{lesson.objectives.map(objective => {
               const id = `review-${lesson.id}-objective-${objective.id}`;

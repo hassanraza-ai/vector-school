@@ -43,6 +43,10 @@ try {
     for (const source of row.sources) {
       assert.equal(source.record, `${base}sources/#source-${source.id}`);
     }
+    assert.deepEqual(row.instruction.map(({ label }) => label), [
+      "Read the prerequisite questions", "Read the opening problem", "Read the worked example",
+      "Try the partly worked example", "Open the reflection prompt", "Check the next step",
+    ]);
   }
   const descent = reviewLessons.get("gradient-descent");
   assert.equal(descent.page, `${base}lessons/gradient-descent/`);
@@ -55,6 +59,8 @@ try {
   await reviewCard.locator("summary").press("Enter");
   await reviewCard.getByRole("link", { name: "Open the lab" }).waitFor();
   await reviewCard.getByRole("heading", { name: "Prerequisites" }).waitFor();
+  assert.equal(await reviewCard.getByRole("link", { name: "Try the partly worked example" }).getAttribute("href"),
+    `${descent.page}#finish-an-update-at-a-different-rate`);
   if (descent.status === "preview") await reviewCard.getByText("Independent reviewer pending.", { exact: true }).waitFor();
   const saddleReview = reviewCard.locator("#review-gradient-descent-objective-recognize-a-saddle");
   assert.equal(await saddleReview.getByRole("link", { name: "Open lesson practice" }).getAttribute("href"),
