@@ -11,6 +11,15 @@ The preview contains 11 AI Foundations lessons with 200 minutes of lesson work a
 
 Both path overviews link to the [readiness exercises](src/pages/readiness.astro). The audience decision and confirmation with representative learners are recorded separately in the launch checklist.
 
+## Launch lesson sequence
+
+The preview follows all 24 [launch lesson rows](../ai-academy-plan/REVAMP-CHECKLIST.md#proposed-launch-lessons-and-evidence) in order. Each path ends with its capstone lesson. The [curriculum review inventory](src/pages/content-review.astro) shows the prerequisites and practice evidence in that same order.
+
+- With a Foundations beginner, check the transition from the no-code classifier to tracing one forward pass, from similarity to attention, and from claim verification to the audit recommendation. Ask the learner to explain what they carried into each new task and find an earlier lesson if they need a refresher.
+- With a Python-capable ML learner, check that they can reuse the leakage check and first fitted model when choosing grouped folds, carry evaluation evidence into pipeline and model comparisons, and use threshold, inference, and rollback evidence in the service capstone.
+
+Record the preview commit, the lesson transition, what the learner could explain or do unaided, and any missing prerequisite or hint. The [pilot guide](PILOT.md#path-overview-usability-check) describes how to record learner observations privately. Learner sequence checks and independent lesson reviews are pending.
+
 ## AI Foundations
 
 | Draft module | Where to study or apply it in the preview | Carry forward |
