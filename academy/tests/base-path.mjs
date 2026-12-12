@@ -134,6 +134,24 @@ try {
   }
 
   await page.goto(new URL("projects/", home).href);
+  await page.getByRole("link", { name: "Browse the project showcase" }).click();
+  await page.getByRole("heading", { name: "Project showcase", level: 1 }).waitFor();
+  assert.equal(new URL(page.url()).pathname, `${base}projects/showcase/`);
+  const registry = JSON.parse(await readFile(new URL("../src/content/project-showcase.json", import.meta.url), "utf8"));
+  assert.equal(await page.locator("li[id^='listing-']").count(), registry.length);
+  assert.equal(await page.locator("#showcase-empty").isVisible(), registry.length === 0);
+  for (const path of ["AI Foundations", "Machine Learning Engineer", "Data Science & Analytics", "Deep Learning Engineer"]) {
+    await page.getByRole("heading", { name: path, exact: true }).waitFor();
+  }
+  const submission = await page.getByRole("link", { name: "Open the GitHub submission form for Bus reliability study" }).getAttribute("href");
+  const submissionDraft = new URL(submission);
+  assert.equal(submissionDraft.origin, "https://github.com");
+  assert.match(submissionDraft.searchParams.get("body"), /Contact me here about featuring this work\? No/);
+  const removal = await page.getByRole("link", { name: "GitHub removal form", exact: true }).getAttribute("href");
+  assert.match(new URL(removal).searchParams.get("body"), /Showcase listing ID/);
+  assert.equal(await page.getByRole("link", { name: /private reporting option/ }).getAttribute("href"),
+    `${base}community/#privacy-reporting`);
+  await page.goto(new URL("projects/", home).href);
   await page.getByRole("link", { name: "Build and evaluate a small ML service" }).click();
   const notebookDownload = page.waitForEvent("download");
   await page.getByRole("link", { name: "Download the guided evaluation notebook" }).click();

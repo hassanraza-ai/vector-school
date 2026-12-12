@@ -9,6 +9,7 @@ test("preview drafts and release forms retain the correct public context", () =>
     ["project", "Share a capstone", { project: "Audit an AI use case" }, "Showcase permission: No"],
     ["accessibility", "Report a lab barrier", { page: "gradient-descent" }, "Accessibility draft"],
     ["proposal", "Propose an exercise", { path: "AI Foundations" }, "Proposal draft"],
+    ["showcase-removal", "Withdraw a listing", { listing: "example-listing" }, "Listing ID or link"],
   ]) {
     const preview = new URL(academyIssue(form, title, fields, draft, false));
     assert.equal(preview.pathname, "/hassanraza-ai/vector-school/issues/new");

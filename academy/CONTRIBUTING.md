@@ -65,4 +65,14 @@ Preview correction links open a draft with the lesson and version. The release b
 
 Use the [source register](SOURCES.md) to review linked references and reuse boundaries. Record permission before adapting any third-party asset.
 
+## Review a showcase listing
+
+Use the capstone rubric to check evidence, claimed results, limitations, and reproducibility. Check that the contributor can share the linked code, data, and images and that the public materials use synthetic or permitted data. Give the learner specific feedback when the evidence needs work.
+
+An invitation to contact a learner starts a conversation. Before proposing a listing, ask the contributor in their project issue to confirm the public title, summary, link, and optional byline. Confirm that any collaborators agree to the material the listing would share. Record the confirmation in the project issue and record the review decision with rubric evidence in the issue or listing pull request. Keep learner records and private material out of both.
+
+Add one record to the showcase registry in a pull request. Use a stable lowercase listing ID, a supported capstone ID, and the confirmed public fields. Set `consentOn` and `reviewedOn` to the confirmation and approval dates in YYYY-MM-DD format. Set `reviewRecord` to the GitHub issue or pull request containing the review. The optional byline is displayed as written. Open the preview to check its path grouping, link, and removal request before merging. [Showcase registry](src/content/project-showcase.json)
+
+For a withdrawal, locate the listing by ID and confirm the request against its original contribution. Remove the registry entry, rebuild, and verify from the published URL that the listing and destination link are gone. Acknowledge the removal in the request. Escalate exposed personal information through the private reporting route in the community standards.
+
 The monthly [source link workflow](../.github/workflows/academy-sources.yml) saves a report of registered references. Use it to investigate missing pages and destinations that require a manual visit. Review claim support and reuse terms separately before changing a source record.

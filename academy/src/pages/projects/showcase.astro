@@ -1,0 +1,115 @@
+---
+import Layout from "../../components/Layout.astro";
+import registry from "../../content/project-showcase.json";
+import { loadCurriculum } from "../../lib/curriculum";
+import { academyIssue, academyProjectIssue } from "../../lib/issues";
+import { validateProjectShowcase } from "../../lib/project-showcase";
+import { academyUrl } from "../../lib/routes";
+
+const { paths, projects } = await loadCurriculum();
+const curriculumGroups = paths.sort((a, b) => a.data.order - b.data.order).map(path => ({
+  id: path.id,
+  title: path.data.title,
+  capstones: projects.filter(project => project.data.path.id === path.id).map(project => ({
+    id: project.id,
+    title: project.data.title,
+    href: academyUrl(`projects/${project.id}`),
+  })),
+})).filter(group => group.capstones.length);
+const previewGroups = [
+  {
+    id: "data-science-analytics",
+    title: "Data Science & Analytics",
+    capstones: [{
+      id: "analytics-study",
+      title: "Bus reliability study",
+      href: academyUrl("paths/previews/data-science-analytics"),
+    }],
+  },
+  {
+    id: "deep-learning-engineer",
+    title: "Deep Learning Engineer",
+    capstones: [{
+      id: "deep-model-evaluation",
+      title: "Deep model evaluation",
+      href: academyUrl("paths/previews/deep-learning-engineer"),
+    }],
+  },
+];
+const groups = [
+  ...curriculumGroups,
+  ...previewGroups.filter(preview => !curriculumGroups.some(group => group.id === preview.id)),
+];
+const entries = validateProjectShowcase(registry, new Set(groups.flatMap(group => group.capstones.map(capstone => capstone.id))));
+
+function removal(listing: string) {
+  return academyIssue(
+    "showcase-removal",
+    "Academy showcase removal request",
+    { listing },
+    `## Showcase listing ID\n${listing}\n`,
+  );
+}
+---
+
+<Layout title="Project showcase" description="Explore reviewed Vector School capstones shared with the learners’ permission.">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href={academyUrl("projects")}>Projects</a>
+    <span aria-current="page">Project showcase</span>
+  </nav>
+  <header class="intro">
+    <h1>Project showcase</h1>
+    <p class="lead">Explore capstones that maintainers reviewed and learners agreed to share here.</p>
+    {entries.length === 0 && <p id="showcase-empty">No projects have been featured yet.</p>}
+  </header>
+
+  <section class="lesson showcase-guidance" aria-labelledby="share-a-capstone">
+    <h2 id="share-a-capstone">Share a capstone</h2>
+    <p>Sharing is optional. Use your capstone’s GitHub submission form to share a public repository or write-up with evidence and limitations. GitHub issues are public, so share only material you have permission to publish.</p>
+    <p>The form defaults to <strong>No</strong> for showcase contact. Choose <strong>Yes</strong> if you want maintainers to contact you in the issue. If they propose a listing, review the title, summary, link, and any optional byline. Reply in the issue to confirm that you agree to publish those details.</p>
+  </section>
+
+  <div class="path-grid">
+    {groups.map(group => (
+      <section class="card" aria-labelledby={`showcase-${group.id}`}>
+        <h2 id={`showcase-${group.id}`}>{group.title}</h2>
+        {group.capstones.map(capstone => {
+          const listings = entries.filter(entry => entry.projectId === capstone.id);
+          return (
+            <div class="showcase-capstone">
+              <p><a href={capstone.href}>{capstone.title}</a></p>
+              <p><a href={academyProjectIssue(capstone.title)} aria-label={`Open the GitHub submission form for ${capstone.title}`}>Open the GitHub submission form</a></p>
+              {listings.length > 0 && (
+                <ul class="showcase-listings">
+                  {listings.map(entry => (
+                    <li id={`listing-${entry.id}`}>
+                      <h3><a href={entry.url}>{entry.title}</a></h3>
+                      {entry.byline && <p class="muted">By {entry.byline}</p>}
+                      <p>{entry.summary}</p>
+                      <p class="muted">Listing ID <code>{entry.id}</code></p>
+                      <p><a href={removal(entry.id)} aria-label={`Request removal on GitHub for ${entry.title}`} aria-describedby="showcase-removal-guidance">Request removal on GitHub</a></p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          );
+        })}
+      </section>
+    ))}
+  </div>
+
+  <section class="lesson showcase-guidance" aria-labelledby="remove-a-listing">
+    <h2 id="remove-a-listing">Remove a listing</h2>
+    <p id="showcase-removal-guidance">You can withdraw consent at any time. The <a href={removal("")}>GitHub removal form</a> is public. Share only the listing ID or its showcase link. For sensitive concerns, use <a href={`${academyUrl("community")}#privacy-reporting`}>the private reporting option on the Community page</a>.</p>
+  </section>
+</Layout>
+
+<style>
+  .showcase-guidance { margin-block: 1.5rem; }
+  .showcase-capstone { overflow-wrap: anywhere; }
+  .showcase-capstone + .showcase-capstone { margin-block-start: 1rem; }
+  .showcase-listings { margin-block-start: 1rem; }
+  .showcase-listings > li { padding-block-start: 0.75rem; border-block-start: 1px solid var(--line); }
+  .showcase-listings h3 { margin-block-start: 0; }
+</style>

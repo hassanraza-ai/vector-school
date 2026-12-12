@@ -1,5 +1,5 @@
 export function academyIssue(
-  form: "content" | "project" | "accessibility" | "proposal",
+  form: "content" | "project" | "accessibility" | "proposal" | "showcase-removal",
   title: string,
   fields: Record<string, string>,
   draft: string,
@@ -14,4 +14,14 @@ export function academyIssue(
     url.searchParams.set("body", draft);
   }
   return url.href;
+}
+
+export function academyProjectIssue(title: string, release?: boolean) {
+  return academyIssue(
+    "project",
+    `Academy project · ${title}`,
+    { project: title },
+    `## Capstone\n${title}\n\n## Public repository or write-up\n\n## Evidence and limits\n\n## Optional showcase\nContact me here about featuring this work? No\n`,
+    release,
+  );
 }

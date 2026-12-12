@@ -1,0 +1,15 @@
+name: Withdraw an academy showcase listing
+description: Ask the maintainers to remove your project from the public showcase.
+title: "Showcase removal: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This request is public. Provide the listing ID or showcase link. Use GitHub's private reporting controls for exposed personal information.
+  - type: input
+    id: listing
+    attributes:
+      label: Showcase listing ID or link
+      description: Find the ID on the project card or copy its link.
+    validations:
+      required: true

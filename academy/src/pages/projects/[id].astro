@@ -6,7 +6,7 @@ import CodeClipboard from "../../components/CodeClipboard.astro";
 import ProjectAssessment from "../../components/ProjectAssessment";
 import { rubricLevels } from "../../lib/progress-model";
 import { academyUrl } from "../../lib/routes";
-import { academyIssue } from "../../lib/issues";
+import { academyProjectIssue } from "../../lib/issues";
 
 export async function getStaticPaths() {
   const { projects } = await loadCurriculum();
@@ -22,12 +22,7 @@ const path = await getEntry(data.path);
 if (!path) throw new Error(`Missing path for project ${project.id}`);
 const { Content } = await render(project);
 const criteria = data.rubric.map(row => ({ id: row.id, label: row.criterion }));
-const submission = academyIssue(
-  "project",
-  `Academy project · ${data.title}`,
-  { project: data.title },
-  `## Capstone\n${data.title}\n\n## Public repository or write-up\n\n## Evidence and limits\n\n## Optional showcase\nContact me here about featuring this work? No\n`,
-);
+const submission = academyProjectIssue(data.title);
 ---
 <Layout title={data.title} description={data.summary}>
   <nav class="crumbs" aria-label="Breadcrumb">
@@ -62,6 +57,7 @@ const submission = academyIssue(
       <h2>Share your project</h2>
       <p>Sharing is optional. If you choose to post, link a repository or public write-up with your evaluation evidence and limitations. Keep private work and personal data out of the public issue.</p>
       <a href={submission} data-study-project-action="submission_draft_opened">Open the GitHub submission form</a>
+      <p><a href={`${academyUrl("projects/showcase")}#share-a-capstone`}>Read how showcase listings are reviewed</a></p>
     </section>
   </article>
   <script>

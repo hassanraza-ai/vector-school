@@ -8,6 +8,7 @@ const { paths, projects } = await loadCurriculum();
   <header class="intro">
     <h1>Project previews</h1>
     <p class="lead">Use a real decision, starter materials, and a rubric to turn your learning into evidence.</p>
+    <p><a href={academyUrl("projects/showcase")}>Browse the project showcase</a></p>
   </header>
   <div class="path-grid">
     {paths.sort((a, b) => a.data.order - b.data.order).flatMap(path =>
