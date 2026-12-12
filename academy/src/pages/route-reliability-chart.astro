@@ -1,0 +1,157 @@
+---
+import Layout from "../components/Layout.astro";
+import { academyUrl } from "../lib/routes";
+import arrivalsCsv from "../../starter-projects/analytics-study/arrivals.csv?raw";
+
+const lateMinutes = 5;
+const weeks = ["baseline", "current"];
+const formatRate = new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 1 });
+const arrivals = arrivalsCsv.trim().split(/\r?\n/).slice(1).map((line) => line.split(","));
+
+function minutes(clock: string) {
+  const [hours, minutes] = clock.split(":").map(Number);
+  return hours * 60 + minutes;
+}
+
+const groups = ["A", "B"].flatMap((route) => ["morning", "evening"].map((period) => ({
+  name: `Route ${route}, ${period}`,
+  rows: weeks.map((week) => {
+    const observed = arrivals.filter(([, arrivalWeek, arrivalRoute, arrivalPeriod, , recorded]) =>
+      arrivalWeek === week && arrivalRoute === route && arrivalPeriod === period && recorded,
+    );
+    const late = observed.filter(([, , , , scheduled, recorded]) =>
+      minutes(recorded) - minutes(scheduled) >= lateMinutes,
+    ).length;
+    const rate = observed.length ? late / observed.length : null;
+    return { week, late, observed: observed.length, rate, label: rate === null ? "Unavailable" : formatRate.format(rate) };
+  }),
+})));
+---
+
+<Layout title="Compare bus reliability across weeks" description="Read a labeled bar chart, check its denominators, and explain where the transit team should investigate.">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href={academyUrl("paths/previews/data-science-analytics")}>Data Science &amp; Analytics</a>
+    <span aria-current="page">Bus reliability chart</span>
+  </nav>
+  <header class="intro">
+    <h1>Compare bus reliability across weeks</h1>
+    <p class="lead">Use a chart and its source counts to explain what changed for the same route and time of day.</p>
+  </header>
+  <article class="lesson">
+    <h2>Compare like for like</h2>
+    <p>Each group below uses the same route and time period in both weeks. An arrival is late when the recorded time is at least {lateMinutes} minutes after the scheduled time. Divide late arrivals by recorded arrivals to get the observed late rate. A missing reading stays out of that denominator.</p>
+
+    <figure class="card reliability-chart" id="route-reliability-chart">
+      <figcaption class="chart-title">Share of recorded arrivals that were late, by route and time period</figcaption>
+      <div class="chart-groups" role="img" aria-label="Four pairs of horizontal bars compare the baseline and current weeks on a 0% to 100% scale. Exact rates and counts appear in the table below.">
+        {groups.map(({ name, rows }) => (
+          <div>
+            <p class="group-title">{name}</p>
+            <div class="chart-ticks"><span>0%</span><span>50%</span><span>100%</span></div>
+            {rows.map(({ week, rate, label }) => (
+              <div class="chart-row">
+                <div class="bar-label"><span class="week">{week}</span><strong>{label}</strong></div>
+                <div class="bar-track">
+                  {rate !== null && <div class="bar-fill" data-week={week} style={`--rate: ${100 * rate}%`}></div>}
+                </div>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </figure>
+
+    <p>Route A’s evening late rate doubled from 50% to 100%, while Route B’s evening late rate fell from 25% to 0%. Both morning rates rose, but the current week has fewer recorded morning arrivals.</p>
+
+    <div class="lab-table">
+      <table id="route-reliability-data">
+        <caption>Observed late arrivals by route, period, and week</caption>
+        <thead>
+          <tr><th scope="col">Route and period</th><th scope="col">Week</th><th scope="col">Late / observed</th><th scope="col">Late rate</th></tr>
+        </thead>
+        <tbody>
+          {groups.flatMap(({ name, rows }) => rows.map(({ week, late, observed, label }) => (
+            <tr><th scope="row">{name}</th><td class="week">{week}</td><td>{late} / {observed}</td><td>{label}</td></tr>
+          )))}
+        </tbody>
+      </table>
+    </div>
+    <p>The chart uses synthetic data from <code>arrivals.csv</code> in the <a href={`${academyUrl()}starters/analytics-study.zip`} download>bus reliability starter</a>.</p>
+
+    <h2>Work a comparison for Route B in the morning</h2>
+    <p>One arrival was recorded late in each week. In the baseline week that was 1 of 4 recorded arrivals, or 25%. In the current week it was 1 of 2, or 50%. The observed rate rose by 25 percentage points. With two current readings missing, the late share of all four scheduled arrivals could be anywhere from 25% to 75%.</p>
+
+    <h2>Choose an investigation</h2>
+    <p>The transit team can investigate one route and time period. Where would you look first for a deterioration supported by complete readings? Write one sentence with comparable rates, their counts, and the evidence you would collect next.</p>
+    <details id="reliability-decision">
+      <summary>Show a model decision</summary>
+      <p>Start with Route A in the evening. Its late rate rose from 2 of 4 (50%) to 4 of 4 (100%), with every scheduled arrival recorded in both weeks. Check another week of evening arrival logs to see whether the increase persists beyond these eight arrivals.</p>
+    </details>
+
+    <h2>Apply it at another stop</h2>
+    <p>At a fictional second stop, Route C in the evening had 2 late arrivals out of 8 recorded in the baseline week and 3 out of 12 in the current week. All scheduled arrivals were recorded. Write a caption that explains what changed in the raw count and in the observed late rate.</p>
+    <details id="reliability-transfer">
+      <summary>Show the transfer answer</summary>
+      <p>One more arrival was late in the current week, but the observed late rate held at 25% (2 of 8 versus 3 of 12). A chart of rates would show two equally long bars because the number of recorded arrivals rose too.</p>
+    </details>
+  </article>
+</Layout>
+
+<style>
+  .reliability-chart {
+    margin-block: 1rem;
+  }
+  .chart-title,
+  .group-title {
+    font-weight: 650;
+  }
+  .chart-groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+    gap: 1rem 1.5rem;
+    margin-block-start: 0.5rem;
+  }
+  .chart-ticks,
+  .bar-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.25rem;
+  }
+  .chart-ticks {
+    color: var(--muted);
+    font-size: 0.85rem;
+    border-block-end: 1px solid var(--line);
+  }
+  .chart-row {
+    margin-block-start: 0.3rem;
+  }
+  .week {
+    text-transform: capitalize;
+  }
+  .bar-track {
+    block-size: 0.75rem;
+    background: var(--quiet-bg);
+  }
+  .bar-fill {
+    block-size: 100%;
+    inline-size: var(--rate);
+    background: var(--accent);
+  }
+  .bar-fill[data-week="baseline"] {
+    background: transparent;
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  @media (forced-colors: active) {
+    .bar-track {
+      outline: 1px solid CanvasText;
+    }
+    .bar-fill {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+    .bar-fill[data-week="baseline"] {
+      outline-color: CanvasText;
+    }
+  }
+</style>

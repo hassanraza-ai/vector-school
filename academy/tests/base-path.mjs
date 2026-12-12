@@ -44,6 +44,21 @@ try {
   await reviewCard.getByRole("link", { name: "Open the lab" }).waitFor();
   assert.equal(await reviewCard.getByRole("link", { name: "Open application check", exact: true }).last().getAttribute("href"),
     `${descent.page}?apply=gradient-transfer-2#application`);
+  const worksheetLink = page.getByRole("link", { name: /Download.*worksheet/i });
+  assert.equal(await worksheetLink.getAttribute("href"), `${base}content-review-worksheet.md`);
+  const worksheet = await page.request.get(new URL("content-review-worksheet.md", home).href);
+  assert.equal(worksheet.status(), 200);
+  const worksheetText = await worksheet.text();
+  let position = 0;
+  for (const row of lessonRows) {
+    const lesson = `Lesson ID \`${row.id}\` · Version \`${row.version}\``;
+    const lessonPosition = worksheetText.indexOf(lesson, position);
+    assert.ok(lessonPosition >= position, `worksheet lists ${row.id} and its version in curriculum order`);
+    position = lessonPosition + lesson.length;
+  }
+  assert.ok(worksheetText.includes(descent.lab));
+  assert.ok(worksheetText.includes(descent.sources[0].claim));
+  assert.ok(worksheetText.includes(descent.objectives[0].application));
   await page.goto(new URL("search/", home).href);
   const search = page.getByRole("searchbox", { name: "Search the academy" });
   await page.locator("astro-island:not([ssr])").filter({ has: search }).waitFor();
@@ -87,6 +102,23 @@ try {
   await missingOutcomes.getByText("Route B would have 1 of 4 scheduled arrivals late (25%).", { exact: true }).waitFor();
   await missingOutcomes.getByRole("combobox", { name: "Missing arrivals counted as late" }).selectOption("2");
   await missingOutcomes.getByText("Route B would have 3 of 4 scheduled arrivals late (75%).", { exact: true }).waitFor();
+
+  const originalViewport = page.viewportSize();
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto(new URL("paths/previews/data-science-analytics/", home).href);
+  await page.getByRole("link", { name: "Compare route reliability in a chart" }).click();
+  await page.getByRole("heading", { name: "Compare bus reliability across weeks", level: 1 }).waitFor();
+  assert.equal(new URL(page.url()).pathname, `${base}route-reliability-chart/`);
+  const chartData = page.getByRole("table", { name: "Observed late arrivals by route, period, and week" });
+  const morning = chartData.getByRole("row").filter({ hasText: "Route B, morning" }).filter({ hasText: "current" });
+  assert.deepEqual(await morning.getByRole("cell").allTextContents(), ["current", "1 / 2", "50%"]);
+  await page.getByText("Show the transfer answer", { exact: true }).press("Enter");
+  await page.getByText("held at 25% (2 of 8 versus 3 of 12)", { exact: false }).waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "the chart and table reflow");
+  if (originalViewport) await page.setViewportSize(originalViewport);
+  await page.goto(new URL("paths/previews/data-science-analytics/", home).href);
+  await page.getByRole("link", { name: "Check Python and statistics readiness" }).click();
+  await page.getByRole("heading", { name: "Python and statistics readiness", level: 1 }).waitFor();
 
   await page.goto(new URL("lessons/evaluate-classifier/", home).href);
   for (const [label, filename, contents] of [

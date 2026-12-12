@@ -10,7 +10,7 @@ export function getStaticPaths() {
       summary: "Use data to compare real choices, explain uncertainty, and recommend what to do next.",
       work: "Analysts check where data came from, join records, compare groups, and explain which decision the evidence supports.",
       readiness: "Start here if you can read a table and reason about counts, averages, and percentages.",
-      refresher: { label: "Practise reading a CSV with Python", path: "readiness" },
+      refresher: { label: "Check Python and statistics readiness", path: "readiness" },
       hours: "120–150 hours across the planned path, including 25–35 hours for the capstone.",
       firstBuild: "Make a table of scheduled, observed, and late bus arrivals by route and time period. Include the number of missing readings.",
       modules: [
@@ -23,6 +23,7 @@ export function getStaticPaths() {
       exercises: [
         { label: "Study how sampling gaps change a conclusion", path: "lessons/sampling-gaps" },
         { label: "Estimate lateness with missing readings", path: "arrivals-missing-data" },
+        { label: "Compare route reliability in a chart", path: "route-reliability-chart" },
         { label: "Practise checking tabular data", path: "lessons/prepare-reproducible-data" },
       ],
       capstone: "Use Python or a notebook, SQL, and the synthetic bus dataset to recommend which service to investigate. Deliver a route-by-period chart, a missing-data analysis, a held-out forecast comparison, and a decision memo.",

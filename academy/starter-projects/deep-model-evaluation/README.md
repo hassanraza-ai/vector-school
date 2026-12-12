@@ -30,6 +30,21 @@ python train_stripes.py --rate 0.3 --l2 0.05 --curve regularized.csv
 
 Each CSV starts at epoch 0 before the first update and ends at epoch 60. Both columns report cross-entropy without the penalty so the runs can be compared on the same scale. Plot training and validation loss against epoch. Verify that the starting losses match, then compare the validation losses at epoch 60. Explain whether the penalty helped on these batches, even if the final accuracy ties. A prediction can retain the correct class while assigning it less probability, which raises its loss.
 
+## Profile runtime and memory
+
+On CPU, compare the 60-epoch run with a 10-epoch run. Keep the seed, rate, L2 penalty, thread settings, and batch sizes fixed. On macOS or Linux, run these commands from the starter folder after installing its requirements.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 benchmark_stripes.py --epochs 60 --repeats 7 > benchmark-60.json
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 benchmark_stripes.py --epochs 10 --repeats 7 > benchmark-10.json
+```
+
+Each report gives the median, minimum, and maximum elapsed time in milliseconds. Training starts from the same fresh weights on all 128 training images each time. The two inference methods read the same 32 validation images in the same order and return orientation labels. Model inference includes conversion from integer pixels to a normalized array. Timing excludes dataset generation, training input conversion, and accuracy scoring. Each operation gets one warm-up, the requested number of timed repetitions, and one separate memory measurement.
+
+`peak_traced_bytes` gives the peak allocation recorded by `tracemalloc` during that memory measurement. It excludes allocations already present when tracing begins, such as inference parameters and inputs, and can miss memory allocated by native libraries. Use `model_parameter_bytes` to report the weight and bias storage separately. These whole-batch measurements describe the supplied implementations on your CPU. For a station that handles one image at a time, repeat the comparison with one image per inference call.
+
+In your model card, record the command, CPU, dependency versions, thread settings, and samples and repetitions per measurement. Compare training time and validation correct counts at the two epoch budgets. Then compare the baseline and the selected model's inference time and traced peak on the same inputs. Use the timing ranges to judge how much confidence to place in small differences. Explain which cost and accuracy trade-off you would accept and what workload you would measure next to check it.
+
 ## Evaluate the frozen choice
 
 Freeze your choice before generating the reserved data.
@@ -52,8 +67,9 @@ Find `12-horizontal-1` and `12-vertical-6` in the reserved JSON. Lay each record
 | Split integrity | Lists the batch assignments and selects the training settings using validation only. Evaluates the frozen choice once on the reserved examples. |
 | Reproducibility | Includes the command, seed, dependencies, and CPU environment. Reproduces the baseline and classifier on the same examples. |
 | Comparison | Reports counts and denominators overall and by contrast. Inspects and identifies examples where each approach fails. |
+| Experiment cost | Reports training time at both epoch budgets and compares inference time and traced memory on the same validation workload. Explains how the costs and validation counts affect the recommendation. |
 | Limitations | States where the evidence supports use and identifies a feasible additional test that could change the recommendation. |
 
 Compare both approaches on the same held-out records. Report the correct count and denominator overall and by contrast slice. Inspect actual failures and explain when a simple baseline is good enough. Treat a tie as a valid result. These synthetic images let you study experimental controls and evaluation, with conclusions limited to the generated examples.
 
-Deliver a runnable training command, comparison table, at least one inspected error or a documented absence of errors for each method, and a brief model card. For a stretch task, choose a second seed or add a new reserved batch with a separate noise setting.
+Deliver a runnable training command, comparison table, at least one inspected error or a documented absence of errors for each method, and a brief model card with benchmark evidence. For a stretch task, choose a second seed or add a new reserved batch with a separate noise setting.

@@ -185,6 +185,26 @@ class PublishedPythonExamples(unittest.TestCase):
         self.assertLess(float(plain_rows[-1]["validation_loss"]), float(plain_rows[0]["validation_loss"]))
         self.assertNotEqual(plain_rows[-1]["validation_loss"], regularized_rows[-1]["validation_loss"])
 
+    def test_deep_model_profiles_comparable_inference_workloads(self):
+        directory = self.expansion / "deep-model-evaluation"
+        profile = json.loads(self.run_example("benchmark_stripes.py", "--repeats", "3", directory=directory))
+        self.assertEqual(profile["evaluation_split"], "validation")
+        self.assertEqual(profile["model_parameter_bytes"], 8592)
+        measurements = [
+            (profile["training"], 128),
+            (profile["inference"]["baseline"], 32),
+            (profile["inference"]["model"], 32),
+        ]
+        for results, samples in measurements:
+            self.assertEqual(results["samples_per_run"], samples)
+            self.assertEqual(results["repeats"], 3)
+            self.assertGreater(results["peak_traced_bytes"], 0)
+            self.assertLessEqual(0, results["min_ms"])
+            self.assertLessEqual(results["min_ms"], results["median_ms"])
+            self.assertLessEqual(results["median_ms"], results["max_ms"])
+        self.assertEqual(profile["inference"]["baseline"]["correct"], 32)
+        self.assertEqual(profile["inference"]["model"]["correct"], 32)
+
     def test_fitting_the_regression(self):
         self.assert_published_output("fit-a-first-model", self.run_example("fit_baseline.py"))
 

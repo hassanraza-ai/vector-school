@@ -39,7 +39,7 @@ Use the correction link on a lesson and include the version, the issue, and the 
 
 For launch review, use the lesson as rendered in the combined preview. Identify the lesson ID, version, and preview commit so a later reviewer can reproduce the result. Record findings against these checks.
 
-Open **Review the curriculum by lesson** from Sources and corrections in the preview to browse the inventory in path and lesson order. The page and its JSON download give the lesson version and review status, expected objective evidence, and direct links to the questions, cited claims, and lab. Include the preview commit when sharing the inventory with a reviewer.
+Open **Review the curriculum by lesson** from Sources and corrections to browse the preview in path and lesson order. Download the Markdown worksheet to record checks and evidence against each lesson version, or use the JSON inventory for processing. Include the preview commit when sharing the evidence.
 
 - Confirm claims and calculations against the cited sources. Check that each citation supports the nearby claim and that any examples or media have a documented source and reuse permission.
 - Try the prerequisite check, worked example, intermediate exercise, independent application, and reflection in order. Check that the application requires the stated skill and that feedback explains mistakes.

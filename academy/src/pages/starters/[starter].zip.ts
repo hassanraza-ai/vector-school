@@ -7,7 +7,7 @@ const starters = {
     "README.md", "arrivals.csv", "bus-reliability.ipynb", "evaluate_arrivals.py",
     "join-arrivals.sql", "reserved-arrivals.csv", "summarize_arrivals.py",
   ],
-  "deep-model-evaluation": ["README.md", "requirements.txt", "stripe_inspection.py", "train_stripes.py"],
+  "deep-model-evaluation": ["README.md", "benchmark_stripes.py", "requirements.txt", "stripe_inspection.py", "train_stripes.py"],
 };
 
 export function getStaticPaths() {
