@@ -290,10 +290,11 @@ class PublishedPythonExamples(unittest.TestCase):
         self.assert_published_output("plan-for-deployment-failures", output)
 
     @contextmanager
-    def serve_capstone(self, *arguments):
+    def serve_capstone(self, *arguments, directory=None, python_flags=()):
+        directory = directory or self.capstone
         with subprocess.Popen(
-            [sys.executable, "-B", "inspection_service.py", *arguments, "--port", "0"],
-            cwd=self.capstone,
+            [sys.executable, "-B", *python_flags, "inspection_service.py", *arguments, "--port", "0"],
+            cwd=directory,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
             text=True,
@@ -332,20 +333,52 @@ class PublishedPythonExamples(unittest.TestCase):
                 self.assertEqual(response.code, 400)
                 self.assertIn("vibration_mm_s", json.load(response)["error"])
 
+    def test_service_leaves_held_out_readings_and_outcomes_out_of_training(self):
+        with TemporaryDirectory() as folder:
+            changed = Path(folder) / "changed-holdout.csv"
+            original = self.capstone / "synthetic-inspection.csv"
+            with original.open(newline="") as source, changed.open("w", newline="") as destination:
+                rows = csv.DictReader(source)
+                writer = csv.DictWriter(destination, fieldnames=rows.fieldnames)
+                writer.writeheader()
+                for row in rows:
+                    if int(row["batch"]) >= 7:
+                        row.update(machine="C", temperature_c="100", vibration_mm_s="19", needs_inspection="")
+                    writer.writerow(row)
+
+            payload = {"machine": "A", "temperature_c": 53, "vibration_mm_s": 2.4}
+            with self.serve_capstone(changed) as address:
+                request = Request(
+                    address + "/predict",
+                    data=json.dumps(payload).encode(),
+                    headers={"Content-Type": "application/json"},
+                )
+                with urlopen(request, timeout=5) as response:
+                    self.assert_published_output("serve-a-model", response.read().decode())
+
     def test_manual_review_works_without_the_model_or_dataset(self):
         payload = {"machine": "A", "temperature_c": 53, "vibration_mm_s": 2.4}
-        with self.serve_capstone("--manual-review", "missing-input.csv") as address:
-            with urlopen(address + "/health", timeout=5) as response:
-                self.assertEqual(json.load(response), {"status": "manual_review"})
-            request = Request(address + "/predict", data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})
-            with self.assertRaises(HTTPError) as error:
-                urlopen(request, timeout=5)
-            with error.exception as response:
-                self.assertEqual(response.code, 503)
-                self.assertEqual(json.load(response), {
-                    "status": "manual_review",
-                    "message": "Send this part to the manual inspection queue.",
-                })
+        with TemporaryDirectory() as folder:
+            directory = Path(folder)
+            copyfile(self.capstone / "inspection_service.py", directory / "inspection_service.py")
+            with self.serve_capstone(
+                "--manual-review", "missing-input.csv", directory=directory, python_flags=("-I", "-S")
+            ) as address:
+                with urlopen(address + "/health", timeout=5) as response:
+                    self.assertEqual(json.load(response), {"status": "manual_review"})
+                request = Request(
+                    address + "/predict",
+                    data=json.dumps(payload).encode(),
+                    headers={"Content-Type": "application/json"},
+                )
+                with self.assertRaises(HTTPError) as error:
+                    urlopen(request, timeout=5)
+                with error.exception as response:
+                    self.assertEqual(response.code, 503)
+                    self.assertEqual(json.load(response), {
+                        "status": "manual_review",
+                        "message": "Send this part to the manual inspection queue.",
+                    })
 
 
 if __name__ == "__main__":

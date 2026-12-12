@@ -22,7 +22,10 @@ Open `http://127.0.0.1:8001/health` while the service runs. The `/predict` route
 
 ## Rehearse manual review
 
-After the simulated confirmed incident, stop the model server and restart with `python inspection_service.py --manual-review`. The health route returns `manual_review`. Prediction requests return HTTP 503 and ask the caller to send the part to manual inspection. Record the trigger and confirm that pending cases have a human owner. Resume the normal server once the designated reviewer accepts an evaluation on fresh batches.
+1. Review each simulated window of 60 requests. Investigate the sensors if more than 10% of requests lack readings. Pause predictions if staff confirm more than three errors. The incident has 9 missing readings and 5 confirmed errors, so the on-duty inspection lead switches to manual inspection and alerts the staff taking over the queue.
+2. Stop the model server and run `python inspection_service.py --manual-review`. Check that the health route returns `manual_review`. Repeat a valid prediction request and record HTTP 503, the instruction to send the part to staff, and the absence of a score.
+3. Write down the trigger, time, model version, and who took responsibility for pending cases. The lead hands those cases to the manual inspection team. In this exercise, the learner records the handoff.
+4. Keep manual inspection active until the designated reviewer accepts an evaluation on fresh batches. Give the reviewer missed cases by machine and the number of alerts the team would need to handle. After approval, stop the fallback server, use the normal startup command, and repeat the health and prediction checks.
 
 ## Turn this folder into your capstone
 
