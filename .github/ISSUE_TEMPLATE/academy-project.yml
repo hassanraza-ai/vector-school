@@ -2,17 +2,27 @@ name: Share an academy project
 description: Share your completed academy project and the evidence behind it.
 title: "Academy project: "
 body:
+  - type: markdown
+    attributes:
+      value: This issue is public. Check the repository or write-up, its attachments, and its history for personal data, credentials, and material you lack permission to share. Keep your private self-assessment in Vector School.
   - type: input
     id: project
     attributes:
-      label: Capstone and public repository or write-up
+      label: Capstone
+    validations:
+      required: true
+  - type: input
+    id: artifact
+    attributes:
+      label: Public repository or write-up URL
+      description: Use the direct link to the work and check that it opens when signed out.
     validations:
       required: true
   - type: textarea
     id: evidence
     attributes:
       label: What did you build and what evidence supports it?
-      description: Include evaluation, limitations, and what you would verify next. Public issues should contain only material you may share.
+      description: Summarize the evaluation, a remaining limitation, and what you would verify next.
     validations:
       required: true
   - type: dropdown

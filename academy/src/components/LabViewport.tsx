@@ -87,7 +87,7 @@ export default function LabViewport({ map, scene, description, objective, labId 
           <p className="muted">Use the arrow keys on the camera controls. {description}</p>
         </>
       ) : map}
-      <p><a href="#application">Go to the application check</a></p>
+      <p><a className="lab-application-link" href="#application">Go to the application check</a></p>
     </>
   );
 }

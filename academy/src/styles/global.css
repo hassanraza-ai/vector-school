@@ -94,6 +94,7 @@ li + li { margin-top: 0.25rem; }
 .code-copy { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-block: 0.5rem; }
 :root[data-reading-face="serif"] .lesson { font-family: Georgia, serif; }
 .references { margin-top: 2rem; border-top: 1px solid var(--line); }
+.project-submission-link, .lab-application-link { display: inline-flex; min-block-size: 44px; min-inline-size: 44px; align-items: center; }
 .site-footer { border-top: 1px solid var(--line); padding-block: 1.25rem; margin-top: 3rem; font-size: 0.9rem; }
 
 @media (max-width: 42rem) {
@@ -168,7 +169,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 .lesson > table { width: 100%; table-layout: fixed; margin-block: 1rem; }
 .lesson > table th, .lesson > table td { padding: 0.5rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; text-align: start; vertical-align: top; }
 
-.lab-controls input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--accent); }
+.lab-controls input[type="range"], .scene-controls input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--accent); }
+.scene-controls input[type="range"] { display: block; }
 .network-map { margin-block: 1rem; }
 .network-map ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr)); gap: 0.5rem; padding: 0; list-style: none; }
 .network-map li { display: grid; gap: 0.15rem; margin: 0; padding: 0.5rem; border: 1px solid var(--line); border-radius: 0.35rem; background: var(--preview-bg); }

@@ -68,7 +68,7 @@ export default function ProjectAssessment({ id, criteria }: Props) {
   return (
     <form className="card self-assessment" data-pagefind-ignore onSubmit={save}>
       <h3>Record a self-assessment</h3>
-      <p>Choose levels using the rubric. Link each judgment to evidence in your own work.</p>
+      <p>Choose levels using the rubric and record the evidence for each judgment. Saving keeps your assessment in this browser. Download a copy for your records.</p>
       <div className="lab-controls">
         {criteria.map(criterion => (
           <div key={criterion.id}>

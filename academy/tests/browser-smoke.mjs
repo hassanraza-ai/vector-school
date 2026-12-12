@@ -497,16 +497,26 @@ try {
   const capstoneExport = beginner.waitForEvent("download");
   await beginner.getByRole("button", { name: "Download self-assessment" }).click();
   assert.equal(JSON.parse(await readFile(await (await capstoneExport).path())).levels.scope, "proficient");
-  const capstoneIssue = new URL(await beginner.getByRole("link", { name: "Open the GitHub submission form" }).getAttribute("href"));
+  const submission = beginner.getByRole("link", { name: "Open the GitHub submission form" });
+  assert.equal(await submission.getAttribute("aria-describedby"), "public-submission");
+  await beginner.locator("#public-submission").getByText("The GitHub issue is public and optional.", { exact: false }).waitFor();
+  const capstoneIssue = new URL(await submission.getAttribute("href"));
   assert.equal(capstoneIssue.pathname, "/hassanraza-ai/vector-school/issues/new");
   if (release) {
     assert.equal(capstoneIssue.searchParams.get("template"), "academy-project.yml");
     assert.equal(capstoneIssue.searchParams.get("project"), "Audit an AI use case");
     assert.equal(capstoneIssue.searchParams.has("body"), false);
+    assert.equal(capstoneIssue.searchParams.has("artifact"), false);
   } else {
     assert.match(capstoneIssue.searchParams.get("body"), /Contact me here about featuring this work\? No/);
   }
   assert.ok(!capstoneIssue.href.includes("My+draft"), "Private capstone notes stay out of the draft issue");
+  await beginner.route(url => url.href === capstoneIssue.href, route => route.fulfill({
+    contentType: "text/html",
+    body: "<title>GitHub draft</title><h1>GitHub draft</h1>",
+  }));
+  await submission.press("Enter");
+  await beginner.getByRole("heading", { name: "GitHub draft", exact: true }).waitFor();
   await beginner.goto(new URL("modules/ml-evaluation/#mastery-check", home).href);
   const mlCheck = beginner.locator("#mastery-check");
   for (const answer of [
@@ -716,6 +726,11 @@ try {
       const bounds = await file.boundingBox();
       assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= 320, "the native file picker stays inside the mobile page");
       await reader.getByRole("button", { name: "Reset progress…" }).click();
+    }
+    if (route === "projects/ai-use-case-audit/") {
+      const submission = reader.getByRole("link", { name: "Open the GitHub submission form" });
+      const bounds = await submission.boundingBox();
+      assert.ok(bounds && bounds.width >= 44 && bounds.height >= 44, "the project submission link has a 44 × 44 px touch target");
     }
     assert.ok(await reader.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${route || "home"} fits at 320 px`);
     await assertAccessible(reader, route === "progress/" ? "progress reset dialog" : route || "home");
@@ -1106,6 +1121,14 @@ try {
     }
     if (id === "gradient-descent") {
       await assertAccessible(labPage, "the open 3D lab and equivalent readings");
+      for (const target of [
+        labPage.getByRole("slider", { name: "Camera angle" }),
+        labPage.getByRole("slider", { name: "Camera distance" }),
+        labPage.getByRole("link", { name: "Go to the application check" }),
+      ]) {
+        const bounds = await target.boundingBox();
+        assert.ok(bounds && bounds.width >= 44 && bounds.height >= 44, "lab camera and application controls have a 44 × 44 px touch target");
+      }
       const quality = labPage.getByLabel("3D quality");
       await quality.selectOption("high");
       await labPage.waitForFunction(() => {

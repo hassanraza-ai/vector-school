@@ -53,10 +53,15 @@ const submission = academyProjectIssue(data.title);
       </div>
       <div class="lesson"><ProjectAssessment id={project.id} criteria={criteria} client:visible /></div>
     </section>
-    <section class="lesson references">
-      <h2>Share your project</h2>
-      <p>Sharing is optional. If you choose to post, link a repository or public write-up with your evaluation evidence and limitations. Keep private work and personal data out of the public issue.</p>
-      <a href={submission} data-study-project-action="submission_draft_opened">Open the GitHub submission form</a>
+    <section class="lesson references" aria-labelledby="share-project">
+      <h2 id="share-project">Share your project</h2>
+      <p id="public-submission">The GitHub issue is public and optional. You can finish the project as a guest and keep your self-assessment in this browser or download it.</p>
+      <ol>
+        <li>Check that your repository or public write-up opens while signed out. Include your evaluation, its limits, and what you would verify next.</li>
+        <li>Review the linked files, images, and repository history for personal data, credentials, and material you lack permission to share.</li>
+        <li>Review the draft on GitHub before submitting. Showcase contact is optional and defaults to No.</li>
+      </ol>
+      <a class="project-submission-link" href={submission} aria-describedby="public-submission" data-study-project-action="submission_draft_opened">Open the GitHub submission form</a>
       <p><a href={`${academyUrl("projects/showcase")}#share-a-capstone`}>Read how showcase listings are reviewed</a></p>
     </section>
   </article>
