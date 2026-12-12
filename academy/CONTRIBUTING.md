@@ -76,3 +76,11 @@ Add one record to the showcase registry in a pull request. Use a stable lowercas
 For a withdrawal, locate the listing by ID and confirm the request against its original contribution. Remove the registry entry, rebuild, and verify from the published URL that the listing and destination link are gone. Acknowledge the removal in the request. Escalate exposed personal information through the private reporting route in the community standards.
 
 The monthly [source link workflow](../.github/workflows/academy-sources.yml) saves a report of registered references. Use it to investigate missing pages and destinations that require a manual visit. Review claim support and reuse terms separately before changing a source record.
+
+## Review a completion certificate
+
+Check the path’s required assessment results and application evidence. Review the individual capstone against its published rubric and record the documented learning hours. Keep the underlying evidence and consent correspondence in a private maintainer record. Confirm separately that the learner agrees to the public certificate fields and, if applicable, its capstone link. [Public criteria](src/pages/certificates/index.astro)
+
+Add a UUID v4, the path ID, hours, result, assessment and capstone pass dates, publication consent date, and issue date to the registry. Include a public capstone URL and its consent date only when the learner agrees. Verify the built link, then share that link with the learner. [Certificate registry](src/content/certificates.json)
+
+For a capstone link withdrawal, remove the URL and its consent date. For a full withdrawal, replace the issued entry with just its original ID and `"status": "revoked"`. Verify the rebuilt page after publication. Use private contact channels to acknowledge the change.

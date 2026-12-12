@@ -1,5 +1,6 @@
 const scope = new URL(self.registration.scope);
 const accountPath = new URL("account/", scope).pathname;
+const certificatePath = new URL("certificates/", scope).pathname;
 const cachePrefix = `vector-school-academy:${scope.pathname}:`;
 const cacheName = cachePrefix + revision;
 
@@ -22,7 +23,7 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
 
   if (request.method !== "GET" || url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return;
-  if (url.pathname === accountPath) return;
+  if (url.pathname === accountPath || url.pathname.startsWith(certificatePath)) return;
   if (request.mode === "navigate") {
     event.respondWith((async () => {
       const cache = await caches.open(cacheName);

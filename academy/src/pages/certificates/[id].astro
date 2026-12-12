@@ -1,0 +1,67 @@
+---
+import { getCollection } from "astro:content";
+import type { InferGetStaticPropsType } from "astro";
+import Layout from "../../components/Layout.astro";
+import registry from "../../content/certificates.json";
+import { validateCertificates } from "../../lib/certificates";
+import { academyUrl } from "../../lib/routes";
+
+export async function getStaticPaths() {
+  const paths = await getCollection("paths");
+  const pathTitles = new Map(paths.map(path => [path.id, path.data.title]));
+  return validateCertificates(registry, new Set(pathTitles.keys())).map(certificate => ({
+    params: { id: certificate.id },
+    props: {
+      certificate,
+      pathTitle: certificate.status === "issued" ? pathTitles.get(certificate.pathId) : undefined,
+    },
+  }));
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { certificate, pathTitle } = Astro.props;
+const title = certificate.status === "issued" ? "Certificate verified" : "Certificate revoked";
+---
+<Layout title={title} description="Check this Vector School completion certificate record.">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href={academyUrl("certificates")}>Completion certificates</a>
+    <span aria-current="page">Verification</span>
+  </nav>
+  <article class="lesson" data-pagefind-ignore="all">
+    <header class="intro">
+      <h1>{title}</h1>
+      {certificate.status === "issued"
+        ? <p class="lead">Vector School recognizes this completion record.</p>
+        : <p class="lead">Vector School has withdrawn this certificate.</p>}
+    </header>
+    <dl>
+      <dt>Certificate ID</dt>
+      <dd><code>{certificate.id}</code></dd>
+      {certificate.status === "issued" && (
+        <>
+          <dt>Learning path</dt>
+          <dd><a href={academyUrl(`paths/${certificate.pathId}`)}>{pathTitle}</a></dd>
+          <dt>Documented learning hours</dt>
+          <dd>{certificate.hours}</dd>
+          <dt>Assessment result</dt>
+          <dd>Passed</dd>
+          <dt>Issue date</dt>
+          <dd><time datetime={certificate.issuedOn}>{certificate.issuedOn}</time></dd>
+          {certificate.capstoneUrl && (
+            <>
+              <dt>Capstone</dt>
+              <dd><a href={certificate.capstoneUrl} rel="noreferrer">View the capstone</a></dd>
+            </>
+          )}
+        </>
+      )}
+    </dl>
+    <p>Check the verification page online for the latest status. Certificates record reviewed learning evidence and confer no accreditation or job guarantee.</p>
+    <p><a href={`${academyUrl("certificates")}#completion-criteria`}>Read the completion criteria</a></p>
+  </article>
+</Layout>
+
+<style>
+  dt { font-weight: 700; }
+  dd { margin: 0 0 0.75rem; overflow-wrap: anywhere; }
+</style>

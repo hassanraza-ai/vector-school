@@ -1,0 +1,81 @@
+---
+import Layout from "../../components/Layout.astro";
+import { academyUrl } from "../../lib/routes";
+---
+<Layout title="Completion certificates" description="Check a Vector School certificate ID and read the completion criteria.">
+  <header class="intro">
+    <h1>Completion certificates</h1>
+    <p class="lead">Check whether a Vector School certificate ID has a current public record.</p>
+  </header>
+  <section class="lesson" aria-labelledby="verify-certificate">
+    <h2 id="verify-certificate">Verify a certificate</h2>
+    <form id="certificate-lookup" class="academy-search" action={academyUrl("certificates")} hidden>
+      <label for="certificate-id">Certificate ID</label>
+      <div class="button-row">
+        <input id="certificate-id" type="text" autocapitalize="off" spellcheck="false" autocomplete="off" required />
+        <button type="submit">Verify</button>
+      </div>
+      <p role="status"></p>
+    </form>
+    <noscript>Open the verification link supplied with the certificate to check it without JavaScript.</noscript>
+  </section>
+  <article class="lesson" aria-labelledby="completion-criteria">
+    <h2 id="completion-criteria">Completion criteria</h2>
+    <ol>
+      <li>Pass each required assessment for the path at its published threshold and complete its required application checks.</li>
+      <li>Complete an individual capstone that meets the published project rubric at the proficient level or higher in each criterion.</li>
+      <li>Have a Vector School maintainer review the documented assessment results and capstone evidence.</li>
+    </ol>
+    <p>Maintainers issue certificates after reviewing the evidence and receiving your consent. Lesson progress, practice badges, and project self-assessments are for tracking your own learning.</p>
+
+    <h2>What a certificate shows</h2>
+    <p>The public record shows an ID, learning path, documented learning hours, a passing assessment result, and the issue date. Static browser assessments are unproctored and cannot establish who answered or whether they received help. The record confirms reviewed completion evidence for the path. It confers no accreditation, professional license, or job guarantee.</p>
+
+    <h2>Publication and consent</h2>
+    <p>Publication requires your agreement to share the certificate fields listed above. You can separately choose whether to include a public capstone link. Anyone with the verification URL can view or copy the details it shows. The record omits your name, contact details, and underlying assessment and review materials.</p>
+    <p>You can withdraw publication or capstone-link consent through the <a href={`${academyUrl("community")}#privacy-reporting`}>private reporting option on the Community page</a>. Share the certificate ID and the change you want. After the change is published, the page removes the capstone link or, if you withdraw the whole record, shows only the ID and revoked status. Copies already made by others may remain available.</p>
+  </article>
+</Layout>
+
+<script>
+  import { normalizeCertificateId } from "../../lib/certificates";
+
+  const form = document.querySelector<HTMLFormElement>("#certificate-lookup");
+  const field = form?.querySelector<HTMLInputElement>("input");
+  const button = form?.querySelector<HTMLButtonElement>("button");
+  const status = form?.querySelector<HTMLElement>("[role='status']");
+
+  if (form && field && button && status) {
+    form.hidden = false;
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (button.disabled) return;
+
+      const id = normalizeCertificateId(field.value);
+      if (!id) {
+        status.textContent = "Unknown certificate ID. Copy the full ID from the certificate and try again.";
+        return;
+      }
+
+      button.disabled = true;
+      status.textContent = "Checking certificate…";
+      try {
+        const url = new URL(`${id}/`, form.action);
+        const response = await fetch(url, { method: "HEAD", cache: "no-store" });
+        if (response.ok) {
+          window.location.assign(url);
+          return;
+        }
+        if (response.status === 404) {
+          status.textContent = "Unknown certificate ID. Check that it matches the certificate.";
+          return;
+        }
+        throw new Error("Certificate record unavailable");
+      } catch {
+        status.textContent = "Verification is unavailable. Check your connection and try again.";
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+</script>
