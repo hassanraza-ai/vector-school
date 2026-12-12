@@ -1,11 +1,12 @@
-import { lazy, useId, useState } from "react";
+import { useId, useState } from "react";
+import { labScenes } from "./lab-scenes";
 import LabFrame from "./LabFrame";
 import LabViewport from "./LabViewport";
 import LessonPractice from "./LessonPractice";
 import { examples, compareExamples, type EmbeddingId } from "../lib/embeddings";
 import { embeddingEvidence } from "../lib/foundations-questions";
 
-const EmbeddingScene = lazy(() => import("./LabScenes").then(module => ({ default: module.EmbeddingScene })));
+const EmbeddingScene = labScenes["embedding-space"];
 
 function EmbeddingLab() {
   const control = useId();

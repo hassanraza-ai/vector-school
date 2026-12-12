@@ -1,11 +1,12 @@
-import { lazy, useId, useState } from "react";
+import { useId, useState } from "react";
+import { labScenes } from "./lab-scenes";
 import LabFrame from "./LabFrame";
 import LabViewport from "./LabViewport";
 import LessonPractice from "./LessonPractice";
 import { networkEvidence } from "../lib/foundations-questions";
 import { forwardPass, type Activation } from "../lib/forward-pass";
 
-const NetworkScene = lazy(() => import("./LabScenes").then(module => ({ default: module.NetworkScene })));
+const NetworkScene = labScenes["forward-pass"];
 
 function NetworkLab() {
   const controls = useId();

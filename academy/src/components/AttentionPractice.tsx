@@ -1,11 +1,12 @@
-import { lazy, useId, useState } from "react";
+import { useId, useState } from "react";
+import { labScenes } from "./lab-scenes";
 import LabFrame from "./LabFrame";
 import LabViewport from "./LabViewport";
 import LessonPractice from "./LessonPractice";
 import { attend, combineValues, queries, type QueryId } from "../lib/attention";
 import { attentionEvidence } from "../lib/foundations-questions";
 
-const AttentionScene = lazy(() => import("./LabScenes").then(module => ({ default: module.AttentionScene })));
+const AttentionScene = labScenes["attention-context"];
 
 function AttentionLab() {
   const control = useId();

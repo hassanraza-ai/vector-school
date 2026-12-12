@@ -1,4 +1,5 @@
-import { lazy, useEffect, useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { labScenes } from "./lab-scenes";
 import GradientPlot from "./GradientPlot";
 import LabFrame from "./LabFrame";
 import LabViewport from "./LabViewport";
@@ -14,7 +15,7 @@ import {
   type SurfaceId,
 } from "../lib/gradient-descent";
 
-const GradientScene = lazy(() => import("./LabScenes").then(module => ({ default: module.GradientScene })));
+const GradientScene = labScenes["gradient-descent"];
 
 export default function GradientLab() {
   const controls = useId();

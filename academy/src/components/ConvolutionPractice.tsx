@@ -1,11 +1,12 @@
-import { lazy, useId, useState } from "react";
+import { useId, useState } from "react";
+import { labScenes } from "./lab-scenes";
 import LabFrame from "./LabFrame";
 import LabViewport from "./LabViewport";
 import LessonPractice from "./LessonPractice";
 import { filterImage, filteredPatch, image, kernels, type KernelId } from "../lib/convolution";
 import { convolutionEvidence } from "../lib/foundations-questions";
 
-const ConvolutionScene = lazy(() => import("./LabScenes").then(module => ({ default: module.ConvolutionScene })));
+const ConvolutionScene = labScenes["convolution"];
 
 function ConvolutionLab() {
   const controls = useId();
