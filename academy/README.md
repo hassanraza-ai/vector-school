@@ -48,6 +48,10 @@ GitHub sign-in is disabled by default. A test build can enable it with `ACADEMY_
 
 The account page manages only the sign-in session. Study work stays in the browser. Run the authorization SQL tests against an isolated fixture database before connecting a test client. [Account schema](../supabase/migrations/20261212073443_academy_account_progress.sql) · [Authorization tests](../supabase/tests/academy_account_progress.sql)
 
+### Optional community discussion
+
+Once GitHub Discussions is enabled and giscus is installed for Vector School, set `ACADEMY_DISCUSSIONS` to a JSON object with the existing public `discussionNumber` and the category slugs in `categories.questions`, `categories.showcase`, `categories.studyGroups`, and `categories.corrections`. The Community page links to each category and opens the embedded thread only after a learner chooses to load it. Learners can sign in and post on GitHub. [giscus setup](https://github.com/giscus/giscus#readme)
+
 ## Verified preview
 
 GitHub Actions checks the frozen build, unit tests, and a Chromium learner flow. The flow covers a 320 px viewport, static reading, keyboard search, the two lab modes, WebGL fallback, completion evidence, offline quizzes, guest backups, original-school history, and project starter files.

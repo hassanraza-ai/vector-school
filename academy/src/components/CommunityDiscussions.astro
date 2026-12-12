@@ -1,0 +1,77 @@
+---
+import { giscusOrigin, readCommunityDiscussions } from "../lib/community-discussions";
+
+const discussion = readCommunityDiscussions(process.env.ACADEMY_DISCUSSIONS);
+if (discussion) Astro.csp?.insertDirective(`frame-src ${giscusOrigin}`);
+---
+
+{discussion && (
+  <section id="community-discussions" aria-labelledby="community-discussions-heading">
+    <h2 id="community-discussions-heading">GitHub Discussions</h2>
+    <ul>
+      {discussion.links.map(({ href, label }) => <li><a href={href} rel="noreferrer">{label}</a></li>)}
+    </ul>
+    <p>You can <a href={discussion.discussion} rel="noreferrer">open the community discussion on GitHub</a> to sign in and post. Posts are public. Keep learner records and private information out of your posts.</p>
+    <div id="discussion-embed" hidden>
+      <p id="discussion-embed-description">Loading the discussion here connects your browser to giscus and sends the address of this page.</p>
+      <button type="button" aria-controls="discussion-frame" aria-describedby="discussion-embed-description" aria-expanded="false">Load discussion from giscus</button>
+      <div id="discussion-frame" data-widget-url={discussion.widget}></div>
+      <p role="status"></p>
+    </div>
+  </section>
+)}
+
+<script>
+  import { giscusOrigin } from "../lib/community-discussions";
+
+  const embed = document.querySelector<HTMLElement>("#discussion-embed");
+  const button = embed?.querySelector<HTMLButtonElement>("button");
+  const container = embed?.querySelector<HTMLElement>("#discussion-frame");
+  const status = embed?.querySelector<HTMLElement>("[role='status']");
+  const source = URL.parse(container?.dataset.widgetUrl ?? "");
+
+  if (embed && button && container && status && source?.origin === giscusOrigin && source.pathname === "/en/widget") {
+    embed.hidden = false;
+    let frame: HTMLIFrameElement | undefined;
+
+    button.addEventListener("click", () => {
+      if (frame) {
+        frame.remove();
+        frame = undefined;
+        status.textContent = "";
+        button.textContent = "Load discussion from giscus";
+        button.setAttribute("aria-expanded", "false");
+        return;
+      }
+
+      const page = new URL(window.location.href);
+      source.searchParams.set("origin", `${page.origin}${page.pathname}`);
+      const iframe = document.createElement("iframe");
+      iframe.title = "Vector School community discussion";
+      iframe.referrerPolicy = "no-referrer";
+      iframe.sandbox.add("allow-scripts", "allow-same-origin");
+      iframe.src = source.href;
+      frame = iframe;
+      container.append(iframe);
+      button.textContent = "Hide discussion";
+      button.setAttribute("aria-expanded", "true");
+    });
+
+    window.addEventListener("message", event => {
+      if (frame && event.source === frame.contentWindow && event.origin === giscusOrigin && typeof event.data?.giscus?.error === "string") {
+        status.textContent = "The embedded discussion is unavailable. Use the GitHub link above to open it.";
+      }
+    });
+  }
+</script>
+
+<style>
+  #discussion-frame :global(iframe) {
+    display: block;
+    inline-size: 100%;
+    block-size: clamp(20rem, 70vh, 40rem);
+    margin-block: 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 0.35rem;
+  }
+</style>

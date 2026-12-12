@@ -132,6 +132,7 @@ jobs:
           ACADEMY_BASE_PATH: /academy/
           ACADEMY_SUPABASE_URL: https://auth.example.test
           ACADEMY_SUPABASE_PUBLISHABLE_KEY: sb_publishable_fixture
+          ACADEMY_DISCUSSIONS: '{"discussionNumber":314,"categories":{"questions":"q-a","showcase":"showcase","studyGroups":"study-groups","corrections":"corrections"}}'
         run: |
           pnpm build
           pnpm test:budgets

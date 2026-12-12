@@ -12,6 +12,26 @@ try {
   page.setDefaultTimeout(15000);
   const home = new URL(preview.home);
 
+  if (process.env.ACADEMY_DISCUSSIONS) {
+    const widgetRequests = [];
+    await page.route("https://giscus.app/**", route => {
+      widgetRequests.push(new URL(route.request().url()));
+      return route.fulfill({ contentType: "text/html", body: "<title>Discussion</title><h1>Discussion preview</h1>" });
+    });
+    await page.goto(new URL("community/?draft=private#feedback", home));
+    const discussions = page.getByRole("region", { name: "GitHub Discussions" });
+    const toggle = discussions.getByRole("button", { name: "Load discussion from giscus" });
+    await toggle.waitFor();
+    assert.equal(await discussions.locator("iframe").count(), 0);
+    assert.equal(widgetRequests.length, 0);
+    await toggle.press("Enter");
+    await page.frameLocator("iframe").getByRole("heading", { name: "Discussion preview" }).waitFor();
+    assert.equal(widgetRequests.length, 1);
+    assert.equal(widgetRequests[0].searchParams.get("origin"), new URL("community/", home).href);
+    await discussions.getByRole("button", { name: "Hide discussion" }).press("Enter");
+    assert.equal(await discussions.locator("iframe").count(), 0);
+  }
+
   await page.goto(home.href);
   await page.getByRole("link", { name: "Original school", exact: true }).click();
   assert.equal(new URL(page.url()).pathname, school);

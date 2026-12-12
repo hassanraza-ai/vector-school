@@ -778,7 +778,9 @@ try {
   assert.match(policy, /script-src 'self' 'wasm-unsafe-eval'[^;]*'sha256-/);
   assert.doesNotMatch(policy, /'unsafe-eval'|script-src [^;]*'unsafe-inline'/);
   assert.match(policy, /object-src 'none'/);
-  assert.match(policy, /frame-src 'none'/);
+  assert.match(policy, /child-src 'none'/);
+  assert.match(policy, /worker-src 'self'/);
+  assert.doesNotMatch(policy, /frame-src[^;]*giscus/);
   await page.keyboard.press("Control+k");
   const searchInput = page.getByRole("searchbox", { name: "Search the academy" });
   await page.locator("astro-island:not([ssr])").filter({ has: searchInput }).waitFor();
