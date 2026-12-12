@@ -69,4 +69,33 @@ In the current week on Route A in the morning, one of three recorded arrivals is
 | Prediction | Fits both estimates on the historical data, scores them on the same reserved arrivals, and reports how many outcomes could be scored. |
 | Decision | Recommends one feasible next investigation and names a concrete finding that could change the decision. |
 
-For an extension, add a second stop with a different route mix. Add the stop to the grouping keys and show whether pooled and within-group rates lead to the same investigation.
+## Test how missing readings affect the investigation priority
+
+The team will investigate the route and period with the largest increase in the late share of **scheduled arrivals**. Start with the five-minute lateness rule and use the starter counts.
+
+```sh
+python summarize_arrivals.py arrivals.csv --late-minutes 5
+```
+
+1. For each group, compute the baseline rate and the lowest and highest possible current rates. Divide by scheduled arrivals in both weeks. For the lower bound, count only the known late arrivals. For the upper bound, add every missing arrival to the known late count.
+2. Subtract the baseline rate from both current bounds. Report the range of changes in percentage points. Which group would you investigate? Can any setting of the missing outcomes produce a tie or a different leader?
+3. Submit a four-row table and two sentences naming the priority and the missing readings that could affect it.
+
+### Check your result
+
+| Group | Baseline late share | Possible current late share | Change in percentage points |
+|---|---|---|---|
+| A morning | 1 of 4 (25%) | 1 to 2 of 4 (25% to 50%) | 0 to +25 |
+| A evening | 2 of 4 (50%) | 4 of 4 (100%) | +50 |
+| B morning | 1 of 4 (25%) | 1 to 3 of 4 (25% to 75%) | 0 to +50 |
+| B evening | 1 of 4 (25%) | 0 of 4 (0%) | −25 |
+
+Investigate Route A in the evening. It has a confirmed increase of 50 percentage points. Route B in the morning can tie if both missing arrivals were late, and no group can exceed that increase. Recover those two morning readings first to learn whether Route A in the evening is the sole priority under this rule.
+
+Award one point for each of the following, up to three points.
+
+- All four rows use scheduled arrivals in both weeks and keep the five-minute rule fixed.
+- All four change ranges are correct and use percentage points.
+- The recommendation identifies Route A in the evening and gives the exact tie condition for Route B in the morning.
+
+For a further extension, add a second stop with a different route mix. Add the stop to the grouping keys and show whether pooled and within-group rates lead to the same investigation.

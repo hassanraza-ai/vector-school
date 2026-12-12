@@ -45,6 +45,24 @@ Each report gives the median, minimum, and maximum elapsed time in milliseconds.
 
 In your model card, record the command, CPU, dependency versions, thread settings, and samples and repetitions per measurement. Compare training time and validation correct counts at the two epoch budgets. Then compare the baseline and the selected model's inference time and traced peak on the same inputs. Use the timing ranges to judge how much confidence to place in small differences. Explain which cost and accuracy trade-off you would accept and what workload you would measure next to check it.
 
+## Stretch · Audit sensitivity to initialization
+
+At a 10-epoch training budget, does your comparison with the fixed detector change when the model starts from different weights? Use the same training and validation batches, 10 epochs, rate 0.3, and no penalty for both models. Change only `--seed`, which initializes the NumPy model weights. The image generator and the detector do not use this seed. Run this comparison on validation data before opening the reserved batches.
+
+```sh
+mkdir -p seed-audit
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python train_stripes.py \
+  --epochs 10 --rate 0.3 --l2 0 --seed 42 --curve seed-audit/seed-42.csv > seed-audit/seed-42.txt
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python train_stripes.py \
+  --epochs 10 --rate 0.3 --l2 0 --seed 17 --curve seed-audit/seed-17.csv > seed-audit/seed-17.txt
+```
+
+Keep both text reports and both CSVs. Each report names the split and settings, gives correct counts out of 32 for both methods, and lists up to five mistakes from either method. Each CSV has `epoch`, `training_loss`, and `validation_loss` columns and 11 data rows from epoch 0 through epoch 10.
+
+Add a two-row table to the model card with the seed, validation loss at epochs 0 and 10, and both methods’ validation correct counts. Include the sample ID and expected, model, and detector labels for one reported mistake per run if available. If a run has no mistakes, record that from its counts. Use the two reports to check that the detector count is identical across runs.
+
+The audit is proficient when someone can rerun both commands and trace each table entry to a saved report or curve. State whether each model trails, ties, or beats the detector, and whether changing the seed changed that conclusion. If the two models have the same correct count, compare their final validation losses and explain what the loss measures beyond the predicted class. Limit the conclusion to these two initializations and validation batches. Name one additional validation-only run that could change your recommendation.
+
 ## Evaluate the frozen choice
 
 Freeze your choice before generating the reserved data.
@@ -72,4 +90,4 @@ Find `12-horizontal-1` and `12-vertical-6` in the reserved JSON. Lay each record
 
 Compare both approaches on the same held-out records. Report the correct count and denominator overall and by contrast slice. Inspect actual failures and explain when a simple baseline is good enough. Treat a tie as a valid result. These synthetic images let you study experimental controls and evaluation, with conclusions limited to the generated examples.
 
-Deliver a runnable training command, comparison table, at least one inspected error or a documented absence of errors for each method, and a brief model card with benchmark evidence. For a stretch task, choose a second seed or add a new reserved batch with a separate noise setting.
+Deliver a runnable training command, comparison table, at least one inspected error or a documented absence of errors for each method, and a brief model card with benchmark evidence.
