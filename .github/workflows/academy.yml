@@ -125,6 +125,7 @@ jobs:
           pnpm test:browser
           node tests/python-browser.mjs
           node tests/lab-study-browser.mjs
+          node tests/mobile-android.mjs
       - name: Verify custom-domain paths
         if: matrix.suite == 'chromium' && github.event_name != 'workflow_dispatch'
         env:
