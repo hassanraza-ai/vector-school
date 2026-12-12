@@ -28,6 +28,17 @@
 - One lesson can be drafted end-to-end in the template.
 - Licensing risks identified.
 
+### Evidence for the exit review
+
+| Area | Evidence and review status |
+|---|---|
+| Launch syllabus and audience | The 24-lesson preview documents entry points, prerequisites, workload, and deferred topics for AI Foundations and Machine Learning Engineer. Audience, scope, and objective approvals are pending. [Launch curriculum and entry points](../academy/CURRICULUM-SCOPE.md#launch-audience-and-entry-points) · [Objective evidence and review worksheet](../academy/src/pages/content-review.astro) |
+| Authoring and vertical slice | The curriculum schema and lesson template are in place. The Gradient Descent paper walkthrough includes worked calculations, the equivalent 2D exercise, and the designated application item. Maintainer approval of the authoring and design materials and independent review of the slice are pending. [Content schema](../academy/src/content.config.ts) · [Lesson template](templates/lesson.mdx) · [Paper review packet](../academy/LAB-SPECS.md#gradient-descent-vertical-slice-paper-review) |
+| Path overview testing | Browser checks cover workload and entry links in the preview. The usability protocol tests whether learners can independently explain outcomes, prerequisites, the first step, capstone, and workload. Sessions with a beginner and a Python-capable learner are pending. [Browser checks](../academy/tests/browser-smoke.mjs) · [Usability protocol](../academy/PILOT.md#path-overview-usability-check) |
+| Project briefs | Five drafts are available, including the AI use-case audit and the small ML service for launch. [Project briefs](../academy/PROJECT-BRIEFS.md) |
+| Sources and migration | The source register records provenance and reuse decisions. The migration inventory records the legacy routes, progress handling, Pages baseline, and rollback procedure. Rollback authority and pilot ownership are pending. [Source and license register](../academy/SOURCES.md) · [Migration and cutover plan](../academy/LEGACY-MIGRATION.md) |
+| Approval tracking | Track outstanding approvals, accountable owners, and independent reviewer coverage in the revamp checklist. Record approved decisions in the decision log. [Phase 0 checklist](REVAMP-CHECKLIST.md#phase-0--validate-the-scope-and-design-the-learning) · [Decision log](14-appendices.md#i-decision-log) |
+
 ## 3. Phase 1 — MVP (weeks 3–10)
 
 ### Week-by-week

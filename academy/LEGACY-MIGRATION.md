@@ -54,24 +54,41 @@ The original inventory preceded the academy’s first vertical slice. These chec
 
 ### Recorded Pages baseline
 
-On 11 December 2026 the Pages API reported a successful legacy build from the repository root on `main` with HTTPS enforced. The deployed source commit was `7ad0754c36e32bf8e448aa2785aa6844caa89a26`, which is present in the repository. Re-read both settings immediately before switching so the rollback record reflects the actual production build at cutover. [Recorded source commit](https://github.com/hassanraza-ai/vector-school/commit/7ad0754c36e32bf8e448aa2785aa6844caa89a26) · [Production school](https://hassanraza-ai.github.io/vector-school/)
+On 12 December 2026, GitHub reported that production Pages was built from the repository root on `main` using branch publishing, with HTTPS enforced. The latest successful build used `7ad0754c36e32bf8e448aa2785aa6844caa89a26` on 8 December 2026. That commit was also the head of `main`. The production URL returned HTTP 200. Re-read the Pages settings and last successful deployment immediately before switching. [Recorded source commit](https://github.com/hassanraza-ai/vector-school/commit/7ad0754c36e32bf8e448aa2785aa6844caa89a26) · [Production school](https://hassanraza-ai.github.io/vector-school/)
+
+The authenticated account `hassanraza-ai` reported repository admin and push access. Actions was enabled. The `github-pages` environment had one protection rule, which allowed deployments from `main` and `gh-pages`. The academy workflow grants its deploy job `pages: write` and `id-token: write` and restricts it to a manual run on `main`. At verification time, `.github/workflows/academy.yml` was absent from `main`. The workflow must reach the default branch before the operator can dispatch it. Repository access establishes who can act, and the release record must also identify who agrees to operate the release and rollback. [Academy release workflow](../.github/workflows/academy.yml)
 
 The local rehearsal replaced the combined preview with a Git archive of that commit on the same origin. Chromium recovered a saved prediction from the version 1 fixture, opened the Gradient Descent experiment and textbook bookmarks, and ran the ML workshop check. The hosted verification remains part of cutover.
 
-Use the read-only commands below with repository access. Keep the results in the release record with the date and confirm who can restore the Pages source.
+Use the read-only commands below with repository access. Keep the results and date in the release record.
 
 ```sh
-gh api repos/hassanraza-ai/vector-school/pages --jq '{build_type, source, html_url, https_enforced}'
+gh api repos/hassanraza-ai/vector-school/pages --jq '{status, build_type, source, html_url, https_enforced}'
 gh api repos/hassanraza-ai/vector-school/pages/builds/latest --jq '{status, commit, updated_at}'
+gh api user --jq '.login'
+gh api repos/hassanraza-ai/vector-school --jq '{default_branch, permissions: {admin: .permissions.admin, push: .permissions.push}}'
+gh api repos/hassanraza-ai/vector-school/actions/permissions --jq '{enabled, allowed_actions}'
+gh api repos/hassanraza-ai/vector-school/environments/github-pages --jq '{name, protection_rules: [.protection_rules[].type], deployment_branch_policy}'
+gh api repos/hassanraza-ai/vector-school/environments/github-pages/deployment-branch-policies --jq '[.branch_policies[] | {name, type}]'
+gh api 'repos/hassanraza-ai/vector-school/contents/.github/workflows/academy.yml?ref=main' --jq '{path, sha}'
 ```
+
+### Release decision record
+
+| Decision | Evidence to record |
+|---|---|
+| Cutover owner | Name and GitHub login of the owner who accepts responsibility for switching the Pages source and dispatching the workflow. Record the release window, candidate commit, artifact, and link to passing checks. Pending acceptance. |
+| Rollback owner | Name and GitHub login of the owner who accepts authority to restore production during the release window. Record their access verification, known-good commit and artifact, approved restore method, and hosted rehearsal result. Pending acceptance and hosted rehearsal. |
+| Pilot facilitator | Name of the facilitator who accepts responsibility for recruiting ten external learners across both launch audiences and arranging consent, sessions, and follow-up. Record the reviewed candidate URL and commit, recruitment dates, and enrollment and completion counts for each audience. Pending assignment and recruitment. [Pilot protocol](PILOT.md#release-pilot) |
+| Pilot findings and release decision | Link the aggregate report with paired pre/post results and denominators, independent application, accessibility findings, attrition, and intent to continue. Link fixes and retest evidence for each release blocker. Record which 7- and 30-day follow-up windows are pending. The cutover owner records the dated go/no-go decision against the pilot and technical gates, including any open item holding the release. Pending pilot evidence and decision. [Release gates](../ai-academy-plan/REVAMP-CHECKLIST.md#10-measure-learning-pilot-the-release-and-deploy) |
 
 ### Cutover and rollback
 
 1. Build and package the combined preview with its default repository base path. The CI browser checks visit original fragment links, execute the workshop runner, and navigate to both schools on one origin.
-2. Before configuring production, record the deployed source commit and current Pages setting, and keep a known-good artifact. Evaluate the release gates in the checklist and confirm with the maintainer that they can restore the prior Pages source.
-3. After the release gates pass, configure the repository's Pages source to GitHub Actions and manually run **Academy preview and release** on `main`. The release requires lesson review records and passing build, browser, link, and Python checks. The workflow uploads the packaged school directory for the configured base. For the default build, the host supplies the outer `/vector-school/` prefix, and the artifact keeps the original entry point alongside `/academy/`. [GitHub Pages workflow guide](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
-4. Verify the academy home and pilot, 404, original bookmarks, same-origin backup archive, workshop execution, and starter downloads from the candidate host. Use `/vector-school/academy/` as the preview entry until the release decision.
-5. To roll back, redeploy the recorded previous artifact or restore the branch-and-root Pages source to the known-good commit using the normal deployment workflow. Check old hash URLs and storage after the rollback. Avoid clearing site data during either operation.
+2. Use a hosted candidate for the pilot and migration rehearsal while production continues serving the original school. Verify the academy home and pilot, guest progress, deep links, search, an accessible lab and exercise, 404, original bookmarks, workshop execution, starter downloads, and version 1 backup import and export. During the rehearsal, keep the candidate and restored build on the same origin to check storage continuity with a synthetic fixture.
+3. Before configuring production, complete the release decision record, re-read the Pages settings and deployed commit, and retain the known-good artifact. Branch publishing deploys the source branch’s current tip. If `main` has moved past the known-good legacy commit, plan a branch pinned to that commit as the legacy restore source, or confirm a deployment path for the retained artifact. Rehearse the chosen method on the candidate host.
+4. After the release gates pass and the workflow is on `main`, configure the repository's Pages source to GitHub Actions and manually run **Academy preview and release** on `main`. The release requires lesson review records and passing build, browser, link, and Python checks. For the default build, the host supplies the outer `/vector-school/` prefix, and the artifact keeps the original entry point alongside `/academy/`. Repeat the hosted smoke checks at the production URL. [GitHub Pages workflow guide](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
+5. If a release blocker is found after switching, the rollback owner restores the approved branch and root or redeploys the approved known-good artifact. Verify the restored build at the production URL, then check original hash URLs, the workshop runner, and saved progress in the existing browser profile. Keep site data intact and record the deployed commit and verification result.
 
 ### Use a different Pages URL
 
