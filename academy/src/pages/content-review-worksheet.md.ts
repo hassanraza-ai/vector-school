@@ -40,7 +40,13 @@ export const GET: APIRoute = async () => {
       );
       if (lesson.lastReviewed && lesson.reviewers) {
         lines.push(`Recorded review on ${lesson.lastReviewed} by ${lesson.reviewers.map(markdown).join(", ")}.`);
+      } else {
+        lines.push("Independent reviewer pending.");
       }
+      const prerequisites = [
+        ...lesson.prerequisiteNotes.map(markdown),
+        ...lesson.priorLessons.map(prerequisite => `${markdown(prerequisite.title)} · ${preview(prerequisite.page)}`),
+      ];
       lines.push(
         "",
         "- **Independent reviewer(s) (GitHub handle)** …",
@@ -49,13 +55,18 @@ export const GET: APIRoute = async () => {
         "",
         "- [ ] Accuracy, citation support, and reuse rights · Evidence or issue …",
         ...lesson.sources.map(source =>
-          `  - [${markdown(source.title)}](<${source.reference}>) · Cited passage ${preview(source.claim)}`,
+          `  - [${markdown(source.title)}](<${source.reference}>) · ${markdown(source.use)} Cited passage ${preview(source.claim)} · Source record ${preview(source.record)}`,
         ),
         "- [ ] Instructional and assessment alignment, including prerequisites and feedback · Evidence or issue …",
+        "  - Prerequisites",
+        ...(prerequisites.length ? prerequisites : ["No prior experience needed."]).map(text => `    - ${text}`),
         `  - Objective evidence ${preview(`${lesson.page}#lesson-evidence`)}`,
-        ...lesson.objectives.map(objective =>
-          `  - \`${objective.id}\` · Recall ${preview(objective.recall)} · Application ${preview(objective.application)}`,
-        ),
+        ...lesson.objectives.flatMap(objective => [
+          `  - [ ] \`${objective.id}\` ${markdown(objective.outcome)} · Evidence or issue …`,
+          `    - Practice ${preview(objective.practice)} · ${markdown(objective.artifact)}`,
+          `    - Recall \`${objective.recallItem}\` ${preview(objective.recall)} · Application \`${objective.transferItem}\` ${preview(objective.application)}`,
+          `    - Acceptance criterion · ${markdown(objective.acceptance)}`,
+        ]),
         "- [ ] Code and lab QA, including 2D equivalence where applicable · Evidence or issue …",
         ...(lesson.lab && lesson.fallback ? [`  - Lab ${preview(lesson.lab)} · 2D alternative ${markdown(lesson.fallback)}`] : []),
         "- [ ] Accessibility, including keyboard and mobile · Device, browser, and evidence or issue …",

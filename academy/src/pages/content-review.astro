@@ -22,19 +22,37 @@ const paths = await contentReviewInventory();
           <details id={`review-${lesson.id}`}>
             <summary>{lesson.title} · {lesson.version} · {lesson.status === "reviewed" ? "Reviewed" : "Awaiting review"}</summary>
             <p>{lesson.module} · <a href={lesson.page}>Open {lesson.title}</a></p>
-            {lesson.lastReviewed && <p>Reviewed on <time datetime={lesson.lastReviewed}>{lesson.lastReviewed}</time> by {lesson.reviewers?.join(", ")}.</p>}
+            {lesson.lastReviewed ? <p>Reviewed on <time datetime={lesson.lastReviewed}>{lesson.lastReviewed}</time> by {lesson.reviewers?.join(", ")}.</p> : <p>Independent reviewer pending.</p>}
+            <h3>Prerequisites</h3>
+            {lesson.prerequisiteNotes.length || lesson.priorLessons.length ? (
+              <ul>
+                {lesson.prerequisiteNotes.map(note => <li>{note}</li>)}
+                {lesson.priorLessons.map(prerequisite => <li><a href={prerequisite.page}>{prerequisite.title}</a></li>)}
+              </ul>
+            ) : <p>No prior experience needed.</p>}
             {lesson.lab && <p><a href={lesson.lab}>Open the lab</a> · 2D alternative: {lesson.fallback}</p>}
             <h3>Objective evidence</h3>
-            <ol>{lesson.objectives.map(objective => (
-              <li>
-                <p><strong>{objective.outcome}</strong></p>
-                <p>{objective.acceptance}</p>
-                <p><a href={objective.recall}>Open recall check</a> · <a href={objective.application}>Open application check</a></p>
-              </li>
-            ))}</ol>
+            <ol>{lesson.objectives.map(objective => {
+              const id = `review-${lesson.id}-objective-${objective.id}`;
+              return (
+                <li id={id}>
+                  <p><strong id={`${id}-outcome`}>{objective.outcome}</strong> · <code>{objective.id}</code></p>
+                  <p><a href={objective.practice} aria-describedby={`${id}-outcome`}>Open lesson practice</a></p>
+                  <p>{objective.artifact} {objective.acceptance}</p>
+                  <p>
+                    <a href={objective.recall} aria-describedby={`${id}-outcome`}>Open recall check</a> <code>{objective.recallItem}</code>
+                    {" · "}
+                    <a href={objective.application} aria-describedby={`${id}-outcome`}>Open application check</a> <code>{objective.transferItem}</code>
+                  </p>
+                </li>
+              );
+            })}</ol>
             <h3>Sources</h3>
             <ul>{lesson.sources.map(source => (
-              <li>{source.use} <a href={source.claim}>Open cited passage</a> · <a href={source.reference}>{source.title}</a></li>
+              <li>
+                {source.use} <a href={source.claim}>Open cited passage</a> · <a href={source.reference}>{source.title}</a>
+                {" · "}<a href={source.record} aria-label={`Source record for ${source.title}`}>Source record</a>
+              </li>
             ))}</ul>
           </details>
         ))}

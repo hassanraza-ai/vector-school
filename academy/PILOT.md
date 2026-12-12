@@ -1,5 +1,27 @@
 # Academy pilot guide
 
+## Path overview usability check
+
+Run a short session with a beginner who has no coding background and a learner who can write and run a basic Python script. Use the same [verified combined preview](README.md#preview-the-combined-site) for both and record its commit. Open each overview directly in a fresh guest profile for each learner. Start the beginner with [AI Foundations](http://127.0.0.1:4321/vector-school/academy/paths/ai-foundations/) and the Python-capable learner with [Machine Learning Engineer](http://127.0.0.1:4321/vector-school/academy/paths/machine-learning-engineer/). Then show each learner the other overview. If the preview uses a different host or base path, use its corresponding `paths/ai-foundations/` and `paths/machine-learning-engineer/` routes.
+
+Ask the same questions on each page. “Imagine you’re deciding whether to take this path. Use the overview and explain in your own words what you’ll be able to do, what you need to know beforehand, where you’d start, what you’ll build, and what the time estimate covers. Show me how you’d take the first step.” Let the learner explore without pointing to a section or link. If an answer is unclear, ask “What on the page led you to that?” or “What would you do next?” Give any directional or content hint only after recording the unaided response. Save feedback until both overviews are scored.
+
+Offer the prompt in writing or read it aloud. Let learners use their usual browser settings, zoom, keyboard, screen reader, or other assistive input, and answer aloud, in writing, or by typing. Allow extra time and record any barrier and where it occurs. These access supports preserve independent scoring when they leave the navigation and interpretation to the learner.
+
+| Check | AI Foundations | Machine Learning Engineer |
+|---|---|---|
+| Outcomes | Explains a concrete skill such as checking an AI claim against evidence or assessing the risk of using AI in a decision. | Explains a concrete skill such as testing how well a baseline generalizes, preventing data leakage, or serving a model and planning for failure. |
+| Prerequisites | Says they can begin without coding or prior AI knowledge. | Names basic Python and basic statistics and can point to the refresher for a gap. |
+| First step | Opens *What counts as AI?* using the path’s start action or the first lesson link. | Opens *Prepare reproducible data* using the start action or first lesson link. If they identify a gap, they can open readiness first and show where the first lesson is on the overview. |
+| Capstone | Describes an AI use-case audit with supporting evidence and a recommendation. | Describes building a small reproducible model service and reporting how it performs on held-out data. |
+| Time estimate | Finds the available lesson minutes and the separate project-hour range, and explains which work each covers. | Finds the available lesson minutes and the separate project-hour range, and explains which work each covers. |
+
+Keep one private observation per learner code and overview. Use a short paraphrase or observed action with each score, and include the route or section for any barrier. Leave out names and contact details.
+
+`Learner code | audience | preview commit | path and order | device and input or assistive technology | outcomes | prerequisites | first step | capstone | time estimate | exact hint if given | barrier and location`
+
+Use **independent pass** for a criterion met using the standard prompt and the site, **assisted** when a directional or content hint was needed to meet it, **incomplete** when a usable attempt missed it, and **unobserved** when there was no usable attempt. Count an overview as independently completed only when all five criteria pass independently. Report those counts by path and audience with the observed denominators and barriers. Keep these usability observations separate from the release pilot scores.
+
 ## Gradient Descent usability check
 
 Run a short lab usability check with 3–5 learners. Use a verified combined preview build from GitHub Actions and record its commit. Include at least one learner who prefers 2D or keyboard input and at least one who is comfortable with introductory machine learning. Record independent instructional and technical review before release.

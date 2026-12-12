@@ -32,6 +32,18 @@ try {
   const lessonRows = packet.paths.flatMap(path => path.lessons);
   const reviewLessons = new Map(lessonRows.map(row => [row.id, row]));
   assert.equal(reviewLessons.size, lessonRows.length);
+  assert.ok(lessonRows.flatMap(row => row.objectives).length >= 20, "launch review contains at least twenty objectives");
+  for (const row of lessonRows) {
+    assert.ok(Array.isArray(row.prerequisiteNotes));
+    assert.deepEqual(row.priorLessons.map(prerequisite => prerequisite.page), row.prerequisites);
+    for (const objective of row.objectives) {
+      assert.equal(objective.practice, `${row.page}#practice`);
+      assert.ok(objective.artifact && objective.recallItem && objective.transferItem && objective.acceptance);
+    }
+    for (const source of row.sources) {
+      assert.equal(source.record, `${base}sources/#source-${source.id}`);
+    }
+  }
   const descent = reviewLessons.get("gradient-descent");
   assert.equal(descent.page, `${base}lessons/gradient-descent/`);
   assert.equal(descent.lab, `${descent.page}#lesson-lab`);
@@ -42,6 +54,11 @@ try {
   const reviewCard = page.locator("#review-gradient-descent");
   await reviewCard.locator("summary").press("Enter");
   await reviewCard.getByRole("link", { name: "Open the lab" }).waitFor();
+  await reviewCard.getByRole("heading", { name: "Prerequisites" }).waitFor();
+  if (descent.status === "preview") await reviewCard.getByText("Independent reviewer pending.", { exact: true }).waitFor();
+  const saddleReview = reviewCard.locator("#review-gradient-descent-objective-recognize-a-saddle");
+  assert.equal(await saddleReview.getByRole("link", { name: "Open lesson practice" }).getAttribute("href"),
+    `${descent.page}#practice`);
   assert.equal(await reviewCard.getByRole("link", { name: "Open application check", exact: true }).last().getAttribute("href"),
     `${descent.page}?apply=gradient-transfer-2#application`);
   const worksheetLink = page.getByRole("link", { name: /Download.*worksheet/i });
@@ -59,6 +76,20 @@ try {
   assert.ok(worksheetText.includes(descent.lab));
   assert.ok(worksheetText.includes(descent.sources[0].claim));
   assert.ok(worksheetText.includes(descent.objectives[0].application));
+
+  await page.goto(new URL("paths/ai-foundations/", home).href);
+  await page.getByText("Start here with no coding or AI background.", { exact: true }).waitFor();
+  assert.equal(await page.getByRole("link", { name: "Start this path" }).getAttribute("href"), `${base}lessons/what-counts-as-ai/`);
+  await page.getByRole("link", { name: "Prepare for Machine Learning Engineer with Python and statistics" }).click();
+  await page.getByRole("heading", { name: "Python and statistics readiness", level: 1 }).waitFor();
+  await page.getByText("Run your first Python script", { exact: true }).press("Enter");
+  const scriptDownload = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download the readiness script" }).click();
+  const script = await scriptDownload;
+  assert.equal(script.suggestedFilename(), "readiness.py");
+  assert.match(await readFile(await script.path(), "utf8"), /readings = \[18, 20, 80, 22\]/);
+  assert.equal(await page.getByRole("link", { name: "Start the first ML lesson" }).getAttribute("href"),
+    `${base}lessons/prepare-reproducible-data/`);
   await page.goto(new URL("search/", home).href);
   const search = page.getByRole("searchbox", { name: "Search the academy" });
   await page.locator("astro-island:not([ssr])").filter({ has: search }).waitFor();

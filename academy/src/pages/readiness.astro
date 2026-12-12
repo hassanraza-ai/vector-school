@@ -1,16 +1,10 @@
 ---
+import { readFile } from "node:fs/promises";
 import Layout from "../components/Layout.astro";
 import CodeClipboard from "../components/CodeClipboard.astro";
 import { academyUrl } from "../lib/routes";
 
-const script = `def average(values):
-    return sum(values) / len(values)
-
-
-readings = [18, 20, 80, 22]
-within_range = [value for value in readings if value <= 30]
-print(within_range)
-print(average(within_range))`;
+const script = (await readFile("public/starters/python/readiness.py", "utf8")).trimEnd();
 ---
 <Layout title="Python and statistics readiness" description="Check the Python and statistics skills used at the start of the Machine Learning Engineer path.">
   <nav class="crumbs" aria-label="Breadcrumb">
@@ -21,12 +15,20 @@ print(average(within_range))`;
   <article class="lesson">
     <header class="intro">
       <h1>Python and statistics readiness</h1>
-      <p class="lead">Try two short exercises before starting the Machine Learning Engineer path. Allow about 15 minutes. You can skip this check and start the path at any time.</p>
+      <p class="lead">Try two short exercises before starting the Machine Learning Engineer path. Allow about 15 minutes for the exercises, plus setup time if you need Python.</p>
     </header>
     <section class="card">
       <h2>Python · filter a list and call a function</h2>
-      <p>Predict the two lines the script prints. Then save it as <code>readiness.py</code> and run <code>python readiness.py</code> from that folder. It uses standard Python with no extra packages.</p>
+      <p>Start with the line named <code>readings</code>. The square brackets hold four values. Circle the values at or below 30, then predict the list and its average. You can do this part with paper or a calculator.</p>
       <pre><code>{script}</code></pre>
+      <details>
+        <summary>Run your first Python script</summary>
+        <ol>
+          <li>Install Python 3 if you need it. <a href="https://www.python.org/downloads/">Python downloads</a></li>
+          <li><a href={`${academyUrl()}starters/python/readiness.py`} download>Download the readiness script</a> and open a terminal in the folder containing it.</li>
+          <li>Run <code>python3 readiness.py</code> on macOS or Linux, or <code>py readiness.py</code> on Windows if the Python launcher is installed. If your installation uses <code>python</code>, run <code>python readiness.py</code>. <a href="https://docs.python.org/3/tutorial/interpreter.html#invoking-the-interpreter">Python interpreter guide</a></li>
+        </ol>
+      </details>
       <details>
         <summary>Check your prediction</summary>
         <pre><code>{`[18, 20, 22]
@@ -44,6 +46,7 @@ print(average(within_range))`;
       </details>
       <p>If the readings came from the same hour, explain what could change overnight and how you would sample it. Revisit <a href={academyUrl("lessons/sampling-gaps")}>Who is missing from the data?</a> for a worked example.</p>
     </section>
+    <p>Once you can run a script and explain how the two groups differ, you’re ready to try the first ML lesson. You can return to these exercises any time.</p>
     <nav class="lesson-navigation" aria-label="After the readiness check">
       <a class="button" href={academyUrl("lessons/prepare-reproducible-data")}>Start the first ML lesson</a>
       <a href={academyUrl("paths/ai-foundations")}>Explore the no-code AI Foundations path</a>

@@ -50,7 +50,8 @@ const minutes = lessons.reduce((total, lesson) => total + lesson.data.estimatedM
       {data.prerequisites.length > 0 ? (
         <ul>{data.prerequisites.map(prerequisite => <li>{prerequisite}</li>)}</ul>
       ) : <p>Start here with no coding or AI background.</p>}
-      <p><a href={academyUrl("readiness")}>{id === "machine-learning-engineer" ? "Check and refresh your Python and statistics" : "Getting ready for the Machine Learning Engineer path"}</a></p>
+      {id === "ai-foundations" && <p>If you want to continue into Machine Learning Engineer, the readiness exercises show how to run a first Python script and compare samples.</p>}
+      <p><a href={academyUrl("readiness")}>{id === "machine-learning-engineer" ? "Check and refresh your Python and statistics" : "Prepare for Machine Learning Engineer with Python and statistics"}</a></p>
       <h2>What you’ll build</h2>
       <p>{data.capstone}</p>
       <ul>{data.evidence.map(item => <li>{item}</li>)}</ul>

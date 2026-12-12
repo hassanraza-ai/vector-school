@@ -2,6 +2,15 @@
 
 The preview contains 11 AI Foundations lessons with 200 minutes of lesson work and a 4–6 hour audit, plus 13 Machine Learning Engineer lessons with 265 minutes of lesson work and a 20–40 hour service project. Lesson estimates include the on-page checks and their worked examples. Budget extra time for setup, retries, and project extensions. The longer estimates in the draft describe the full paths. [Draft curriculum](../ai-academy-plan/04-curriculum-and-paths.md) · [Project evidence and briefs](PROJECT-BRIEFS.md)
 
+## Launch audience and entry points
+
+| Audience | Entry | When to use the bridge |
+|---|---|---|
+| Beginner with no coding or AI background | Start AI Foundations at What counts as AI? The use-case audit can be completed without code. | Move to Python and statistics readiness when ready to try a script and compare samples. |
+| Learner who can run Python scripts and reason about averages, spread, and samples | Start Machine Learning Engineer at Prepare reproducible data. | Use the readiness exercises first to refresh list filtering, functions, averages, and range. |
+
+Both path overviews link to the [readiness exercises](src/pages/readiness.astro). The audience decision and confirmation with representative learners are recorded separately in the launch checklist.
+
 ## AI Foundations
 
 | Draft module | Where to study or apply it in the preview | Carry forward |

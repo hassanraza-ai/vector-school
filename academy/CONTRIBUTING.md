@@ -20,7 +20,7 @@ Run the build before testing search or offline access. Set `ACADEMY_RELEASE_BUIL
 ## Add a lesson
 
 - Choose one observable objective and an application that tests it in a fresh context.
-- Use the [Gradient Descent example](src/content/lessons/gradient-descent.mdx) for the MDX and section structure. The lesson filename becomes its public ID. Use unique order numbers within each module.
+- Follow the lesson scaffold and the Gradient Descent example for MDX order. The lesson filename becomes its public ID. Use unique order numbers within each module. [Lesson scaffold](../ai-academy-plan/templates/lesson.mdx) · [Gradient Descent](src/content/lessons/gradient-descent.mdx)
 - Link existing prerequisite lessons through `priorLessons`. Describe any background the learner needs and include a quick check they can answer.
 - Between the fully worked example and independent practice, give learners a new case with one or two steps still supplied. Ask them to finish the reasoning before revealing the answer in a native disclosure. Keep the practice case distinct from the assessed transfer item.
 - Give each question plausible alternatives and feedback that explains the choices. Keep transfer evidence separate from recall.

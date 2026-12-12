@@ -91,6 +91,9 @@ class PublishedPythonExamples(unittest.TestCase):
     def test_preparing_data(self):
         self.assert_published_output("prepare-reproducible-data", self.run_example("prepare_readings.py"))
 
+    def test_readiness_script_filters_and_averages_readings(self):
+        self.assertEqual(self.run_example("readiness.py"), "[18, 20, 22]\n20.0")
+
     def test_evaluating_the_inspection_rules(self):
         self.assert_published_output("frame-a-prediction", self.run_example("frame_inspection.py"))
 
