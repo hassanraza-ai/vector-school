@@ -122,3 +122,11 @@ Use the [2D practice](src/pages/backpropagation.astro) after a forward pass and 
 
 - Input 2, target 4, and initial output weight 3 stay fixed. Start and reset at hidden weight 1 and rate 0.025. Offer hidden weights ±1 and rates 0.025 and 0.1. Apply both gradients from the same forward pass and report the loss before and after the update.
 - For a scene comparison, make it possible to trace one gradient from loss through activation to a weight. Pair every highlighted edge with its numeric multiplier and keep the table and transfer task available. Use the same fresh example and check whether learners can find both gradients and explain the zero slope.
+
+## Decision Boundary Lab candidate
+
+Use the [2D practice](src/pages/decision-boundary-practice.astro) after a learner can identify a model’s input features and predicted class. The learner explains why a line cannot separate the four original points, then calculates the class and distance from a fixed plane after adding a feature.
+
+- Start and reset with each point’s third coordinate at zero. Change only the third feature, from zero to the product of the two original coordinates. Keep the classifier’s score equal to the third coordinate and the boundary at zero. The 2D diagram and table identify each point, and the static table shows both states without JavaScript.
+- Before changing the control, ask which pair will move above the plane. Afterward, ask the learner to cite the scores and explain why the label pairs move in opposite directions. A fresh transfer case checks prediction, relative distance, and what happens when a point lies on the plane.
+- A 3D trial would keep the original coordinates and the boundary plane fixed and move the points above or below them. Provide keyboard and touch camera controls and keep the numerical table and transfer task available. Compare both views on the same transfer criteria before investing in a reviewed scene.

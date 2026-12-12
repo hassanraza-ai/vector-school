@@ -9,7 +9,7 @@ const shellFiles = [
   "paths/index.html", "paths/ai-foundations/index.html", "paths/machine-learning-engineer/index.html",
   "paths/previews/data-science-analytics/index.html", "paths/previews/deep-learning-engineer/index.html",
   "arrivals-missing-data/index.html", "route-reliability-chart/index.html", "readiness/index.html",
-  "base-rate-practice/index.html", "regularization-practice/index.html",
+  "base-rate-practice/index.html", "regularization-practice/index.html", "decision-boundary-practice/index.html",
 ];
 
 await copyFile("../brand.svg", resolve(output, "icon.svg"));

@@ -36,7 +36,7 @@ const entries = paths.sort((a, b) => a.data.order - b.data.order).map(path => ({
       </section>
     ))}
     <section aria-labelledby="upcoming-labs">
-      <h2 id="upcoming-labs">Practice for upcoming paths</h2>
+      <h2 id="upcoming-labs">Lab previews</h2>
       <ul>
         <li>
           <h3><a href={academyUrl("tensor-explorer")}>Tensor Explorer</a></h3>
@@ -45,6 +45,10 @@ const entries = paths.sort((a, b) => a.data.order - b.data.order).map(path => ({
         <li>
           <h3><a href={academyUrl("backpropagation")}>Trace one backpropagation step</a></h3>
           <p>Follow a gradient through a hidden unit and compare two updates from the same weights.</p>
+        </li>
+        <li>
+          <h3><a href={academyUrl("decision-boundary-practice")}>Separate points with a new feature</a></h3>
+          <p>Keep the decision boundary fixed, add a product feature, and compare each point’s distance from the plane.</p>
         </li>
       </ul>
     </section>

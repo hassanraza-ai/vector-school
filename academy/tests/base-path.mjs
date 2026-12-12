@@ -115,6 +115,20 @@ try {
   await page.getByRole("link", { name: "Gradient Descent Landscape", exact: true }).click();
   await page.getByRole("table", { name: "Optimizer readings", exact: false }).waitFor();
   assert.equal(new URL(page.url()).pathname, `${base}lessons/gradient-descent/`);
+  await page.goto(new URL("labs/", home).href);
+  await page.getByRole("link", { name: "Separate points with a new feature" }).press("Enter");
+  const boundary = page.getByRole("form", { name: "Compare feature lifts" });
+  const feature = boundary.getByRole("combobox", { name: "Third feature" });
+  await boundary.getByText("All four points are on the plane.", { exact: false }).waitFor();
+  await feature.selectOption("lifted");
+  await boundary.getByText("Two points above, two below.", { exact: false }).waitFor();
+  const readings = page.getByRole("table", { name: "Sensor readings and classifier scores" });
+  assert.deepEqual(await readings.getByRole("row").filter({ has: page.getByRole("rowheader", { name: "B", exact: true }) })
+    .getByRole("cell").allTextContents(), ["(1, 1)", "Agree", "1"]);
+  await boundary.getByRole("button", { name: "Reset feature" }).press("Enter");
+  assert.equal(await feature.inputValue(), "flat");
+  await page.getByText("Show the application answer", { exact: true }).press("Enter");
+  await page.getByText("F is nearer because its distance is 2 units", { exact: false }).waitFor();
 
   for (const [path, label, practice] of [
     ["ai-foundations", "Interpret alerts when cases are rare", "base-rate-practice"],

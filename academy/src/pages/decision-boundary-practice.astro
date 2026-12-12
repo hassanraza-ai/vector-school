@@ -1,0 +1,160 @@
+---
+import Layout from "../components/Layout.astro";
+import { academyUrl } from "../lib/routes";
+
+const samples = [
+  { id: "A", x: -1, y: 1, label: "Differ" },
+  { id: "B", x: 1, y: 1, label: "Agree" },
+  { id: "C", x: -1, y: -1, label: "Agree" },
+  { id: "D", x: 1, y: -1, label: "Differ" },
+];
+const xs = [-1, 0, 1];
+const ys = [1, 0, -1];
+const signed = (value: number) => String(value).replace("-", "−");
+---
+
+<Layout title="Separate points with a new feature" description="Compare a straight line with a plane that separates four points after adding a feature.">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href={academyUrl("labs")}>Interactive labs</a>
+    <span aria-current="page">Decision boundary practice</span>
+  </nav>
+  <header class="intro">
+    <p class="label">2D lab preview</p>
+    <h1>Separate points with a new feature</h1>
+    <p class="lead">Test how adding one feature can make a pattern separable with a flat boundary.</p>
+  </header>
+
+  <article class="lesson">
+    <p>Start here after you can <a href={academyUrl("lessons/fit-a-first-model")}>explain how a model turns features into predictions</a>.</p>
+
+    <h2>Try to separate the original points</h2>
+    <p>Two simulated sensors report signed readings <var>x</var> and <var>y</var>. The examples carry the label Agree when the sensors have the same sign and Differ when their signs are opposite. Imagine drawing a straight line with all Agree points on one side and all Differ points on the other.</p>
+    <figure class="card feature-figure" aria-labelledby="feature-caption" aria-describedby="feature-description">
+      <figcaption id="feature-caption">Four sensor pairs in the original feature plane</figcaption>
+      <p id="feature-description">Each label’s pair sits on opposite corners. The table below gives each point’s exact coordinates.</p>
+      <div class="feature-plot" aria-hidden="true">
+        {ys.map(y => (
+          <>
+            <span class="tick"><var>y</var> {signed(y)}</span>
+            {xs.map(x => {
+              const sample = samples.find(point => point.x === x && point.y === y);
+              return (
+                <div class="plot-cell">
+                  {sample && <span class="plot-point" data-label={sample.label}>{sample.id} · {sample.label}</span>}
+                </div>
+              );
+            })}
+          </>
+        ))}
+        <span></span>
+        {xs.map(x => <span class="tick"><var>x</var> {signed(x)}</span>)}
+      </div>
+    </figure>
+    <details>
+      <summary>Why a straight line fails</summary>
+      <p>Connect B to C and A to D. The two segments share the midpoint (0, 0). A straight line’s side is preserved along a segment whose endpoints are on that same side. The shared midpoint would need to be on both sides, so no straight line separates the label pairs.</p>
+    </details>
+
+    <h2>Change only the third feature</h2>
+    <p>Keep the four pairs fixed. Give each point a third coordinate <var>z</var> and use <var>z</var> as the score. The classifier predicts Agree above the plane <var>z</var> = 0, Differ below it, and marks ties on the plane. The flat view starts at <var>z</var> = 0 for every point.</p>
+    <p>Before lifting, predict which label goes above the plane when you replace zero with the product <var>x</var> × <var>y</var>. Check which label goes below and how far the nearest point is from the plane.</p>
+    <div id="boundary-experiment">
+      <form hidden aria-label="Compare feature lifts">
+        <div class="button-row">
+          <label>Third feature
+            <select name="height">
+              <option value="flat">Flat (z = 0)</option>
+              <option value="lifted">Product (z = x × y)</option>
+            </select>
+          </label>
+          <button type="button" data-reset>Reset feature</button>
+        </div>
+        <p role="status"></p>
+      </form>
+      <div class="lab-table" role="region" aria-labelledby="boundary-readings" tabindex="0">
+        <table>
+          <caption id="boundary-readings">Sensor readings and classifier scores</caption>
+          <thead>
+            <tr><th scope="col">Point</th><th scope="col">(x, y)</th><th scope="col">Label</th><th scope="col" data-height="flat">Flat score</th><th scope="col" data-height="lifted">Product score</th></tr>
+          </thead>
+          <tbody>
+            {samples.map(({ id, x, y, label }) => (
+              <tr>
+                <th scope="row">{id}</th><td>({signed(x)}, {signed(y)})</td><td>{label}</td>
+                <td data-height="flat">0</td><td data-height="lifted">{signed(x * y)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <details>
+      <summary>Check the separation and margin</summary>
+      <p>For B, 1 × 1 = 1, and for C, −1 × −1 = 1. Both Agree points sit above the plane. A and D each multiply readings of opposite signs to get −1, so they sit below. Every point is 1 unit from <var>z</var> = 0. The margin, the minimum distance from a sample point to this separating plane, is therefore 1 unit.</p>
+      <p>The product makes the relationship between the two readings available as a coordinate. A straight line still cannot split the original four points. This exercise computes the new feature directly. The kernel trick computes dot products in an expanded feature space without constructing the expanded vectors. <a href="https://web.stanford.edu/class/stats202/notes/Support-vector-machines/Kernels.html#kernels-implicit-basis-expansion">Stanford STATS 202 notes on kernels</a></p>
+    </details>
+
+    <h2>Apply the rule to fresh readings</h2>
+    <p>Keep the product feature and the plane fixed. Find the score and prediction for E (−2, 3) and F (−1, −2). Which is nearer to the plane? Then explain what happens for G (0, 3).</p>
+    <details>
+      <summary>Show the application answer</summary>
+      <p>E scores −6 and predicts Differ. F scores 2 and predicts Agree. F is nearer because its distance is 2 units and E’s distance is 6 units. G scores 0 and sits on the plane, so this classifier reports a tie.</p>
+    </details>
+
+    <h2>What a 3D view could show</h2>
+    <p>A 3D view could hold the original <var>x</var> and <var>y</var> positions and the plane still while lifting or lowering each point. A side view would reveal each point’s distance to the plane. The same fresh readings can test whether that view helps learners explain the sign and distance without the scene.</p>
+  </article>
+</Layout>
+
+<script>
+  const exercise = document.querySelector("#boundary-experiment");
+  const form = exercise?.querySelector("form");
+  const status = form?.querySelector('[role="status"]');
+  const readings = exercise?.querySelectorAll<HTMLElement>("[data-height]");
+
+  if (form && status && readings) {
+    const update = () => {
+      const height = new FormData(form).get("height");
+      readings.forEach(cell => { cell.hidden = cell.dataset.height !== height; });
+      status.textContent = height === "lifted"
+        ? "Two points above, two below. Nearest point: 1 unit from the plane."
+        : "All four points are on the plane. Each score is zero.";
+    };
+    form.hidden = false;
+    update();
+    form.addEventListener("change", update);
+    form.querySelector("[data-reset]")?.addEventListener("click", () => {
+      form.reset();
+      update();
+    });
+  }
+</script>
+
+<style>
+  .feature-figure { margin: 1rem 0; }
+  .feature-figure figcaption { font-weight: 650; }
+  .feature-plot {
+    display: grid;
+    grid-template-columns: 2.5rem repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .tick, .plot-cell {
+    display: grid;
+    place-content: center;
+    grid-auto-flow: column;
+    gap: 0.25rem;
+    text-align: center;
+  }
+  .plot-cell {
+    min-block-size: 3rem;
+    border: 1px solid var(--line);
+    padding: 0.25rem;
+  }
+  .plot-point {
+    padding: 0.15rem 0.25rem;
+    border: 2px solid currentColor;
+    font-weight: 650;
+    font-size: 0.875rem;
+  }
+  .plot-point[data-label="Agree"] { border-radius: 1rem; }
+</style>
