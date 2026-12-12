@@ -50,9 +50,12 @@ export async function servePreview(directory = previewDirectory) {
     server.once("error", reject);
     server.listen(0, "127.0.0.1", resolveListening);
   });
+  let closing;
   return {
     home: `http://127.0.0.1:${server.address().port}${base}`,
     disconnect: () => { responsive = false; },
-    close: () => new Promise((resolveClosing, reject) => server.close(error => error ? reject(error) : resolveClosing())),
+    close: () => closing ??= new Promise((resolveClosing, reject) => {
+      server.close(error => error ? reject(error) : resolveClosing());
+    }),
   };
 }

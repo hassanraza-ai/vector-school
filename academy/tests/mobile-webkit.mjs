@@ -57,14 +57,17 @@ try {
     { itemId: "gradient-transfer-1", correct: true },
   ]);
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
-  preview.disconnect();
+  // Stop the origin so WebKit can use its service worker after a refused connection.
+  await preview.close();
+  await assert.rejects(fetch(preview.home), error => error.cause?.code === "ECONNREFUSED");
   await page.goto(lesson.href);
   await page.getByRole("heading", { name: "Diagnose gradient descent", exact: true }).waitFor();
   await page.locator("#retrieval").getByRole("radio", { name: "These steps reduced the loss." }).check();
   await page.locator("#retrieval").getByRole("button", { name: "Check my answer" }).tap();
   await page.getByText("Lesson mastery earned.", { exact: false }).waitFor();
 
-  await page.goto(new URL("lessons/evaluate-classifier/", preview.home).href);
+  const classifier = await page.goto(new URL("lessons/evaluate-classifier/", preview.home).href);
+  assert.ok(classifier?.ok() && classifier.fromServiceWorker(), "the service worker serves the classifier lesson");
   const precision = page.getByText("Show the precision formula", { exact: true });
   await precision.tap();
   const formula = precision.locator("..").locator("math mfrac");
