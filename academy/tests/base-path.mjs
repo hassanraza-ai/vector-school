@@ -116,6 +116,18 @@ try {
   await page.getByRole("table", { name: "Optimizer readings", exact: false }).waitFor();
   assert.equal(new URL(page.url()).pathname, `${base}lessons/gradient-descent/`);
 
+  for (const [path, label, practice] of [
+    ["ai-foundations", "Interpret alerts when cases are rare", "base-rate-practice"],
+    ["machine-learning-engineer", "Choose a regularization setting", "regularization-practice"],
+  ]) {
+    await page.goto(new URL(`paths/${path}/`, home).href);
+    const link = page.getByRole("link", { name: label, exact: true });
+    await link.press("Enter");
+    assert.equal(new URL(page.url()).pathname, `${base}${practice}/`);
+    await page.getByRole("heading", { level: 1 }).waitFor();
+    assert.ok(await page.locator("main details > summary").count(), "practice includes an offline answer disclosure");
+  }
+
   for (const [title, slug, starter] of [
     ["Data Science & Analytics", "data-science-analytics", "analytics-study.zip"],
     ["Deep Learning Engineer", "deep-learning-engineer", "deep-model-evaluation.zip"],

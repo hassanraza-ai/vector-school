@@ -1,0 +1,59 @@
+---
+import Layout from "../components/Layout.astro";
+import { academyUrl, originalSchoolUrl } from "../lib/routes";
+---
+
+<Layout title="Base rates and alerts · Phase 2 preview" description="Use whole-number counts to work out what an alert tells you when the underlying condition is rare.">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href={academyUrl("paths/ai-foundations")}>AI Foundations</a>
+    <span aria-current="page">Base rates and alerts</span>
+  </nav>
+  <header class="intro">
+    <p class="label">Phase 2 preview</p>
+    <h1>Base rates and alerts</h1>
+    <p class="lead">Estimate how often an alert points to a real problem. Start by choosing which group belongs in the denominator.</p>
+  </header>
+
+  <article class="lesson">
+    <h2>Which group are you counting?</h2>
+    <p>The <strong>base rate</strong> is the share of items with a condition in the whole group. Once an item is flagged, the question changes. To estimate the chance that a randomly chosen flagged item has the condition, divide the number of true alerts by the number of all alerts.</p>
+    <p>Each case uses fictional counts. Review the counting rule in the <a href={`${originalSchoolUrl()}#lesson/probability/theory`}>original Probability from counts lesson</a>.</p>
+
+    <h2>Work through a cracked-tile detector</h2>
+    <p>Inspectors check 1,000 tiles and find cracks in 20. A detector flagged 18 of those cracked tiles. It also flagged 98 intact tiles. What share of flagged tiles were actually cracked?</p>
+    <div class="lab-table" tabindex="0" role="region" aria-label="Tile inspection counts">
+      <table>
+        <caption>Results for 1,000 tiles checked by inspectors</caption>
+        <thead>
+          <tr><th scope="col">Tile condition</th><th scope="col">Flagged</th><th scope="col">Total</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Cracked</th><td>18</td><td>20</td></tr>
+          <tr><th scope="row">Intact</th><td>98</td><td>980</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ol>
+      <li>Before an alert, use <strong>all 1,000 tiles</strong>. There are 20 cracked tiles, so the base rate is 2%.</li>
+      <li>To see how often the detector catches a crack, use <strong>the 20 cracked tiles</strong>. It flagged 18 of them, or 90%.</li>
+      <li>To see how often an alert identifies a crack, use <strong>all 116 flagged tiles</strong>. There are 18 cracked and 98 intact tiles in that group, so 18 of 116 alerts point to a crack, about 16%.</li>
+    </ol>
+    <p>The detector flags 10% of intact tiles. Intact tiles are common in this batch, so even that smaller share produces more false alerts than true alerts.</p>
+
+    <h2>Change the base rate</h2>
+    <p>In a second batch of 1,000 tiles, 200 are cracked. The same detector flags 90% of cracked tiles and 10% of intact tiles. Predict how the share of flagged tiles that are cracked will change. Use whole-number counts to check your prediction.</p>
+    <details>
+      <summary>Check the second batch</summary>
+      <p>The detector flags 180 of 200 cracked tiles and 80 of 800 intact tiles. That makes 260 alerts, of which 180 point to a crack. The share rises from about 16% to about 69%, even though the detector flags the same share within each condition in both batches.</p>
+    </details>
+
+    <h2>Apply it to an archive</h2>
+    <p>An archive checks 500 scanned pages. Exactly 25 need to be rescanned. A tool flags 20 of those 25 pages and also flags 30 pages that passed inspection. The archive would send every flagged page straight to rescanning only if at least half of the alerts identify pages that need it.</p>
+    <p>Find the base rate, then give the fraction of alerts that identify pages needing a rescan. Does the tool meet the archive’s threshold? Write down the two denominators before opening the answer.</p>
+    <details>
+      <summary>Show the application answer</summary>
+      <p>The base rate is 25 of 500, or 5%. The tool raised 20 true alerts and 30 false alerts. Of those 50 alerts, 20 identify a page that needs rescanning. That is 40%, below the 50% threshold. Keep a review step before rescanning flagged pages for this batch.</p>
+      <p>If you got 80%, you divided by the 25 pages that need rescanning. That answers how many of those pages the tool caught. For the archive’s decision, divide by all 50 flagged pages.</p>
+    </details>
+  </article>
+</Layout>

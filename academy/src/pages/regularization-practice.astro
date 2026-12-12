@@ -1,0 +1,86 @@
+---
+import Layout from "../components/Layout.astro";
+import SourceCitation from "../components/SourceCitation.astro";
+import { academyUrl } from "../lib/routes";
+
+type Reading = readonly [speed: number, flow: number];
+const training = [[1, 4], [2, 8]] as const;
+const validation = [[1, 2], [2, 4]] as const;
+const freshValidation = [[1, 4], [2, 7]] as const;
+
+function squaredError(readings: readonly Reading[], slope: number) {
+  return readings.reduce((sum, [speed, flow]) => sum + (slope * speed - flow) ** 2, 0);
+}
+
+const speedSquared = training.reduce((sum, [speed]) => sum + speed ** 2, 0);
+const speedTimesFlow = training.reduce((sum, [speed, flow]) => sum + speed * flow, 0);
+const candidates = [0, 5, 15].map(penalty => {
+  const slope = speedTimesFlow / (speedSquared + penalty);
+  return {
+    penalty,
+    slope,
+    trainingError: squaredError(training, slope),
+    validationError: squaredError(validation, slope),
+  };
+});
+const selected = candidates.reduce((best, candidate) => (
+  candidate.validationError < best.validationError ? candidate : best
+));
+const testReading = [3, 7] as const;
+const testPrediction = selected.slope * testReading[0];
+const testError = squaredError([testReading], selected.slope);
+---
+
+<Layout title="Choose an L2 penalty" description="Fit three slopes on the same training rows, compare validation errors, and score your chosen model on a held-out observation.">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href={academyUrl("paths/machine-learning-engineer")}>Machine Learning Engineer</a>
+    <span aria-current="page">L2 regularization</span>
+  </nav>
+  <header class="intro">
+    <p class="label">Phase 2 preview</p>
+    <h1>Choose an L2 penalty</h1>
+    <p class="lead">See how an L2 penalty changes a fitted slope, then choose how strongly to penalize it using validation data.</p>
+  </header>
+  <article class="lesson">
+    <p>A pump controller predicts water flow from its speed setting. In this fictional example, assume zero speed gives zero flow. Predict the flow as slope <var>w</var> times speed <var>x</var>.</p>
+
+    <h2>Fit on the training rows</h2>
+    <p>The training readings are speed 1 with flow 4 and speed 2 with flow 8. Ordinary least squares chooses the slope with the smallest sum of squared prediction errors. Ridge regression fits by minimizing that sum plus <var>λ</var> × <var>w</var><sup>2</sup>. The penalty makes larger slope magnitudes more costly. <a href="https://scikit-learn.org/stable/modules/linear_model.html#ridge-regression-and-classification">Ridge regression in scikit-learn</a></p>
+    <p>For this model through zero, the fitted slope is the sum of speed times flow divided by the sum of squared speeds plus <var>λ</var>. From the training rows, those two sums are {speedTimesFlow} and {speedSquared}. With <var>λ</var> = 5, the slope is 20 ÷ (5 + 5) = 2. The training error is (2 − 4)<sup>2</sup> + (4 − 8)<sup>2</sup> = 20. The penalty adds 5 × 2<sup>2</sup> = 20, so the objective used for this fit is 40.</p>
+
+    <h2>Choose using the same validation rows</h2>
+    <p>The validation readings are speed 1 with flow 2 and speed 2 with flow 4. Each candidate was fit on the same training readings. Score all three on the same validation readings. The table reports squared prediction errors on both splits. Only fitting uses the extra penalty.</p>
+    <div class="lab-table" tabindex="0" role="region" aria-label="Scrollable model comparison">
+      <table>
+        <caption>Errors across the two training readings and the two validation readings</caption>
+        <thead>
+          <tr><th scope="col">Penalty strength</th><th scope="col">Fitted slope</th><th scope="col">Training error</th><th scope="col">Validation error</th></tr>
+        </thead>
+        <tbody>
+          {candidates.map(({ penalty, slope, trainingError, validationError }) => (
+            <tr><th scope="row">{penalty}</th><td>{slope}</td><td>{trainingError}</td><td>{validationError}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p>Which candidate would you keep? Explain why the candidate with the smallest training error and the candidate with the strongest penalty both lose on these validation rows.</p>
+    <details>
+      <summary>Check your choice</summary>
+      <p>Choose <var>λ</var> = {selected.penalty}. With zero penalty, the model matches both training readings and predicts too much flow on both validation readings. With penalty 15, the slope shrinks to 1 and predicts too little flow on both validation readings. Penalty {selected.penalty} gives the smallest validation error in this comparison.</p>
+    </details>
+
+    <h2>Test after the choice is fixed</h2>
+    <p>Keep test data separate from fitting and tuning so it can serve as an independent check. Once you have picked the candidate using validation, score only that candidate on the reserved reading. <SourceCitation id="scikit-learn-cross-validation" label="scikit-learn on model selection and held-out testing" /></p>
+    <details>
+      <summary>Open the reserved test reading</summary>
+      <p>Its speed is {testReading[0]} and its measured flow is {testReading[1]}. The selected model predicts {testPrediction}, for a squared test error of {testError}. One observation gives very limited evidence about future readings.</p>
+    </details>
+
+    <h2>Apply the rule to a fresh validation set</h2>
+    <p>Imagine a second trial with the same training readings and the same candidate slopes. This time the validation readings are speed 1 with flow {freshValidation[0][1]} and speed 2 with flow {freshValidation[1][1]}. Calculate the validation error for each slope, choose a penalty, and name the next step before reporting a test result.</p>
+    <details>
+      <summary>Check the application answer</summary>
+      <p>The validation errors are {candidates.map(candidate => squaredError(freshValidation, candidate.slope)).join(", ")} for penalties 0, 5, and 15, respectively. Choose zero penalty because its slope of 4 has the smallest validation error. Fix that choice before evaluating it on the new trial’s untouched test readings. L2 shrinks the slope in both trials. Whether that improves validation error depends on the readings.</p>
+    </details>
+  </article>
+</Layout>

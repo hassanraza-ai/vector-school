@@ -6,8 +6,10 @@ const output = resolve("dist");
 const shellFiles = [
   "index.html", "404.html", "app.webmanifest", "icon.svg", "labs/index.html", "changelog/index.html",
   "review/index.html", "practice/index.html", "tensor-explorer/index.html", "backpropagation/index.html",
-  "paths/index.html", "paths/previews/data-science-analytics/index.html", "paths/previews/deep-learning-engineer/index.html",
+  "paths/index.html", "paths/ai-foundations/index.html", "paths/machine-learning-engineer/index.html",
+  "paths/previews/data-science-analytics/index.html", "paths/previews/deep-learning-engineer/index.html",
   "arrivals-missing-data/index.html", "route-reliability-chart/index.html", "readiness/index.html",
+  "base-rate-practice/index.html", "regularization-practice/index.html",
 ];
 
 await copyFile("../brand.svg", resolve(output, "icon.svg"));

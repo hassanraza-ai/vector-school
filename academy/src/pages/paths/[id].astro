@@ -29,6 +29,11 @@ export async function getStaticPaths() {
 const { path: { id, data }, modules, projects } = Astro.props;
 const lessons = modules.flatMap(module => module.lessons);
 const minutes = lessons.reduce((total, lesson) => total + lesson.data.estimatedMinutes, 0);
+const extensionPractice = id === "ai-foundations"
+  ? { path: "base-rate-practice", label: "Interpret alerts when cases are rare" }
+  : id === "machine-learning-engineer"
+    ? { path: "regularization-practice", label: "Choose a regularization setting" }
+    : undefined;
 ---
 <Layout title={data.title} description={data.summary}>
   <nav class="crumbs" aria-label="Breadcrumb"><a href={academyUrl("paths")}>Learning paths</a><span aria-current="page">{data.title}</span></nav>
@@ -75,6 +80,10 @@ const minutes = lessons.reduce((total, lesson) => total + lesson.data.estimatedM
         </section>
       ))}
       <p>{data.beyondPreview}</p>
+      {extensionPractice && <section>
+        <h3>Additional practice preview</h3>
+        <p><a href={academyUrl(extensionPractice.path)}>{extensionPractice.label}</a></p>
+      </section>}
     </section>
   </div>
   <script>
