@@ -1376,7 +1376,8 @@ try {
   await placement.getByRole("link", { name: "AI literacy and evidence", exact: true }).waitFor();
   await placement.getByRole("link", { name: "Learned and written rules", exact: true }).waitFor();
   assert.ok(await placement.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Placement fits at 320 px");
-  await placement.getByRole("button", { name: "Retake the diagnostic" }).click();
+  await placement.getByRole("button", { name: "Retake the diagnostic" }).press("Enter");
+  await placement.waitForFunction(() => document.activeElement?.textContent === "Question 1 of 20");
   assert.notEqual(await placement.locator(".knowledge-check legend").innerText(), firstQuestion);
   await placement.goto(new URL("placement/machine-learning-engineer/", home).href);
   await placement.getByRole("button", { name: "Start the 20-question diagnostic" }).click();

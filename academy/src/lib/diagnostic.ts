@@ -19,7 +19,9 @@ export function placementItem(
   };
 }
 
-export function nextDiagnosticItem(groups: DiagnosticGroup[], responses: DiagnosticResponse[], attempt: number) {
+export function nextDiagnosticItem(
+  groups: DiagnosticGroup[], responses: DiagnosticResponse[], attempt: number, seenInPriorAttempts?: ReadonlySet<string>,
+) {
   const byId = new Map(responses.map(response => [response.id, response]));
   for (const { count, items } of groups) {
     const answered = responses.filter(response => items.some(item => item.id === response.id));
@@ -28,7 +30,9 @@ export function nextDiagnosticItem(groups: DiagnosticGroup[], responses: Diagnos
     for (const { correct } of answered) difficulty = Math.max(1, Math.min(3, difficulty + (correct ? 1 : -1)));
     const available = items.filter(item => !byId.has(item.id));
     const nearest = Math.min(...available.map(item => Math.abs(item.difficulty - difficulty)));
-    const candidates = available.filter(item => Math.abs(item.difficulty - difficulty) === nearest);
+    const nearestItems = available.filter(item => Math.abs(item.difficulty - difficulty) === nearest);
+    const unseen = nearestItems.filter(item => !seenInPriorAttempts?.has(item.id));
+    const candidates = unseen.length ? unseen : nearestItems;
     return candidates[attempt % candidates.length];
   }
 }

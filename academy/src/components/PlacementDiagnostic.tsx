@@ -13,9 +13,10 @@ export default function PlacementDiagnostic({ groups, modules }: Props) {
   const [run, setRun] = useState(0);
   const [responses, setResponses] = useState<DiagnosticResponse[]>([]);
   const [answer, setAnswer] = useState<DiagnosticResponse>();
+  const [seenInPriorAttempts, setSeenInPriorAttempts] = useState<ReadonlySet<string>>(() => new Set());
   const heading = useRef<HTMLHeadingElement>(null);
   const total = groups.reduce((sum, group) => sum + group.count, 0);
-  const current = started ? nextDiagnosticItem(groups, responses, run) : undefined;
+  const current = started ? nextDiagnosticItem(groups, responses, run, seenInPriorAttempts) : undefined;
   const result = started && !current ? placementResult(groups, responses) : undefined;
 
   useEffect(() => {
@@ -29,6 +30,7 @@ export default function PlacementDiagnostic({ groups, modules }: Props) {
   }
 
   function retake() {
+    setSeenInPriorAttempts(seen => new Set([...seen, ...responses.map(response => response.id)]));
     setResponses([]);
     setAnswer(undefined);
     setRun(run + 1);
@@ -63,7 +65,7 @@ export default function PlacementDiagnostic({ groups, modules }: Props) {
           {result.suggestedModule && (
             <p><a className="button" href={academyUrl(`modules/${result.suggestedModule}`)}>{modules[result.suggestedModule]}</a></p>
           )}
-          <p>The suggestion starts at the first module with fewer than 80% correct in this check. If you reach that score in every module, it suggests the final module.</p>
+          <p>You can start in any module. This check suggests the first module with fewer than 80% correct, or the final module if you reach 80% in every module.</p>
           <h3>Topics to revisit</h3>
           {result.evidence.map(({ module, correct, count, gaps }) => (
             <section className="card progress-card" key={module}>
@@ -74,6 +76,7 @@ export default function PlacementDiagnostic({ groups, modules }: Props) {
               ))}</ul>}
             </section>
           ))}
+          <p>While this page is open, retakes prefer questions you haven’t seen at the closest available difficulty. Each module has a limited reserve, so some questions repeat.</p>
           <div className="button-row"><button type="button" onClick={retake}>Retake the diagnostic</button></div>
         </section>
       )}
