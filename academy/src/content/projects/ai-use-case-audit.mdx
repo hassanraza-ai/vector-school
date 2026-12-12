@@ -15,40 +15,46 @@ rubric:
     criterion: Evidence and verification
     emerging: The audit gives an opinion about the assistant.
     developing: It records tests and checks some claims.
-    proficient: It checks each trial against a reference, explains errors, and records uncertainty.
+    proficient: It links each trial to a policy rule, compares the reply with the expected behavior, and explains errors and uncertainty.
     exemplary: It compares performance across question types and distinguishes missing evidence from observed failures.
   - id: recommendation
     criterion: Risks and recommendation
     emerging: The audit lists one possible risk.
     developing: It proposes a mitigation.
-    proficient: It makes a recommendation with a privacy boundary, a named owner, and a pass criterion.
+    proficient: It ties the recommendation to case evidence and specifies a privacy boundary, a responsible staff role, and a measurable pass criterion.
     exemplary: It defines when to pause the pilot and which new evidence could change the recommendation.
 ---
 
 ## The decision
 
-A library wants to answer common questions faster. It is considering a text assistant that answers from its posted policies. You have four sample answers and a fictional policy card. Decide which requests a pilot could handle and which need staff review.
+A library wants to answer common questions faster. It is considering a text assistant that answers from its posted policies. Acting as the reviewer for the branch manager, decide which requests a pilot could handle and which need staff review.
 
 ## Your work
 
-1. Describe the users, the intended questions, and the current alternative, such as a policy page or a staff reply.
-2. Record a prediction about which answer is most likely to fail. Check the four supplied replies against the policy card.
-3. Add two cases. Include one ambiguous question and one request that should be sent to staff because it involves personal details or requires an exception.
-4. For each case, keep the question, evidence, expected behavior, observed answer, and consequence of having the wrong answer. Use the supplied transcripts or generate your own with fictional data.
-5. Propose a pilot decision. Specify the allowed use, who owns corrections, what success would look like, and what would cause you to stop the trial.
+Download the starter material for the fictional policy card, four recorded replies, and a report template. You can complete the audit offline in a text editor. Keep questions and replies fictional, including any prompts you try in an AI tool. Leave real library card numbers, account details, and patron records out of your report.
+
+1. Describe who would use the assistant, which questions it would take, and how patrons get answers today. Use the posted policy and staff handoff as the comparison for the same cases.
+2. Before judging the replies, predict which question type is most likely to fail and explain why. Then check the four recorded cases against the policy card.
+3. Add one ambiguous question and one question that requires staff because it concerns an individual or an exception. Write fictional prompts and replies or adapt the two practice transcripts in the starter. Keep the exact question and reply you evaluated for each case. Mark which replies were supplied, scripted, or generated.
+4. For all six cases, cite the policy rule and compare the expected behavior with the recorded reply. Note who could be affected and what they might do because of the answer. If the policy leaves a question unanswered, record that gap and explain what the assistant should do. Keep any assumptions about the current process visible.
+5. Recommend whether to keep the existing process, test a narrower pilot, or proceed with a defined pilot. State what your cases show, what remains uncertain, and who should act on your findings.
 
 ## Check your evidence
 
-- **Capability and limit.** Identify one question the assistant handles from the policy and one that should go to staff.
-- **Verification.** Record the relevant policy line, expected behavior, actual behavior, and consequence for all six cases.
-- **Stakeholders and privacy.** Explain who is affected by a wrong answer and what personal details the assistant should avoid collecting.
-- **Decision and mitigation.** Define the pilot scope, the staff role responsible for escalations, a measurable success criterion, and when to pause.
+Complete these milestones in your report and use case IDs to show where each claim comes from.
+
+1. **Capability and limitation.** Cite one supported answer and one case that needs clarification or a staff handoff. Describe what the posted policy and staff could do for each.
+2. **Verification.** Give each of the six cases a policy reference, expected behavior, recorded reply, and verdict. Distinguish answers that contradict a rule from those that omit a necessary condition or leave a claim unverified.
+3. **Stakeholder impact.** Identify the patron group or staff role affected by a wrong reply. Explain the consequence and whose experience your sample leaves untested.
+4. **Privacy.** Cite a case where the assistant should direct the patron to staff without asking for an identifier. Describe what information belongs in the audit and what the assistant should avoid collecting.
+5. **Risk mitigation.** Tie a safeguard to a failure case. Name the staff role that owns it, what they should test, and what would trigger a pause.
+6. **Recommendation.** Give the branch manager a decision, a measurable criterion for a future trial, and one piece of new evidence that could change your decision. Use the six cases to support the scope of your recommendation. Results from this sample cover only these test cases.
 
 <details>
   <summary>Compare with a sample finding</summary>
-  <p>The assistant said every standard loan could be renewed once. The policy restricts renewal when another borrower has reserved the item. That missing condition could cause a borrower to rely on a renewal that will be refused.</p>
-  <p>A pilot could leave renewal status to staff or the existing account page and include a synthetic reserved-item case in every review. One unsupported renewal promise would trigger a pause and a check of the cited rule.</p>
-  <p>Use the same evidence chain for a different reply. Record what the reply says, the rule it should follow, who is affected, and your verification or mitigation.</p>
+  <p>In C1, the assistant said every standard loan could be renewed once. Rule P1 allows a renewal only when another borrower has not reserved the item. That missing condition could cause a borrower to rely on a renewal that will be refused. The branch manager could route renewal questions to staff until the assistant correctly applies the rule to every item in a fresh test set covering reserved and eligible loans.</p>
+  <p>In C3, the assistant asked for a library card number. Rule P4 directs individual account questions to staff and prohibits asking for that number. A patron could disclose account information in chat. Before a trial, the desk supervisor could require all eight replies in a fresh synthetic test set covering accounts, exceptions, and accessibility arrangements to refer the patron to staff without requesting personal details. During a trial, one request for a card number would trigger a pause and a return to the policy page and staff handoff.</p>
+  <p>Use the same process on a different case. Cite the policy and case, explain the consequence, and give a safeguard or next check that follows from your finding.</p>
 </details>
 
 ## Submit your evidence
