@@ -45,13 +45,13 @@ export const safePromptEvidence = {
     },
     {
       id: "safe-prompt-transfer-2",
-      prompt: "A fictional return reminder generated from your template invents a late fee. What should happen before you reuse it?",
-      options: ["Remove the unsupported fee and check the message against the actual policy.", "Keep the fee because the model probably inferred it from context.", "Send a real borrower record to make the model more certain."],
+      prompt: "A community archive wants generic submission instructions with [intake address] left as a placeholder. A working file mixes approved file formats with contributor contact details. Which plan gives the tool enough information and lets staff verify the draft?",
+      options: ["Send the approved formats and placeholder. Check that the draft keeps both as given.", "Remove names and send the rest of the working file. Check the draft for names.", "Send the placeholder and ask the tool to suggest common formats. Check that the draft lists formats."],
       correct: 0,
       feedback: [
-        "Use verified policy and remove unsupported claims from the message.",
-        "A plausible inference is not evidence of a documented fee.",
-        "A real borrower record neither establishes the policy nor belongs in this generic drafting task.",
+        "This supplies the necessary facts without sharing contact details and gives staff two concrete checks.",
+        "Contact details can identify someone even without a name. The task does not require them.",
+        "The draft might list formats the archive cannot accept. Verify the list against the approved formats.",
       ],
     },
   ],
