@@ -60,6 +60,23 @@ try {
   await page.getByRole("table", { name: "Optimizer readings", exact: false }).waitFor();
   assert.equal(new URL(page.url()).pathname, `${base}lessons/gradient-descent/`);
 
+  for (const [title, slug, starter] of [
+    ["Data Science & Analytics", "data-science-analytics", "analytics-study.zip"],
+    ["Deep Learning Engineer", "deep-learning-engineer", "deep-model-evaluation.zip"],
+  ]) {
+    await page.goto(new URL("paths/", home).href);
+    await page.getByRole("region", { name: "Upcoming paths" }).getByRole("link", { name: title }).click();
+    await page.getByRole("heading", { name: title, level: 1 }).waitFor();
+    assert.equal(new URL(page.url()).pathname, `${base}paths/previews/${slug}/`);
+    const download = page.getByRole("link", { name: /^Download the .* starter$/ });
+    assert.equal(await download.getAttribute("href"), `${base}starters/${starter}`);
+    const pending = page.waitForEvent("download");
+    await download.click();
+    const file = await pending;
+    assert.equal(file.suggestedFilename(), starter);
+    assert.equal((await readFile(await file.path())).subarray(0, 4).toString("hex"), "504b0304");
+  }
+
   await page.goto(new URL("lessons/evaluate-classifier/", home).href);
   for (const [label, filename, contents] of [
     ["Download the exercise", "inspection_models.py", /^def /m],

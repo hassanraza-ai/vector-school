@@ -11,4 +11,17 @@ import { academyUrl } from "../../lib/routes";
     <p><a href={academyUrl("practice")}>Practise concepts from one or both paths</a></p>
   </header>
   <PathGrid />
+  <section aria-labelledby="upcoming-paths">
+    <h2 id="upcoming-paths">Upcoming paths</h2>
+    <div class="path-grid">
+      <article class="card">
+        <h3><a href={academyUrl("paths/previews/data-science-analytics")}>Data Science &amp; Analytics</a></h3>
+        <p>Audit a transit dataset, compare service reliability, and recommend what to investigate.</p>
+      </article>
+      <article class="card">
+        <h3><a href={academyUrl("paths/previews/deep-learning-engineer")}>Deep Learning Engineer</a></h3>
+        <p>Trace a network update and evaluate a small image classifier on reserved batches.</p>
+      </article>
+    </div>
+  </section>
 </Layout>

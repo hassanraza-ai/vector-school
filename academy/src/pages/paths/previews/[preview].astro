@@ -1,0 +1,90 @@
+---
+import Layout from "../../../components/Layout.astro";
+import { academyUrl } from "../../../lib/routes";
+
+export function getStaticPaths() {
+  const previews = [
+    {
+      id: "data-science-analytics",
+      title: "Data Science & Analytics",
+      summary: "Use data to compare real choices, explain uncertainty, and recommend what to do next.",
+      readiness: "Start here if you can read a table and reason about counts, averages, and percentages.",
+      refresher: { label: "Practise reading a CSV with Python", path: "readiness" },
+      hours: "120–150 hours across the planned path, including 25–35 hours for the capstone.",
+      modules: [
+        { title: "Python and data cleaning", outcome: "Audit scheduled and recorded arrivals and account for every changed row." },
+        { title: "SQL and joining records", outcome: "Join schedules and readings while keeping one row per scheduled arrival." },
+        { title: "Statistics and sampling", outcome: "Calculate late rates and explain which conclusions the missing data could affect." },
+        { title: "Visualization and communication", outcome: "Compare the same routes and periods in a labeled chart and summarize what it shows in text." },
+        { title: "Experiments and prediction", outcome: "Compare forecasts on reserved days and propose how to evaluate a schedule change." },
+      ],
+      exercises: [
+        { label: "Study how sampling gaps change a conclusion", path: "lessons/sampling-gaps" },
+        { label: "Practise checking tabular data", path: "lessons/prepare-reproducible-data" },
+      ],
+      capstone: "Use Python or a notebook, SQL, and the synthetic bus dataset to recommend which service to investigate. Deliver a route-by-period chart, a missing-data analysis, a held-out forecast comparison, and a decision memo.",
+      starter: "analytics-study.zip",
+      starterLabel: "Download the bus reliability starter",
+      evidence: "Compare like-for-like groups, name the denominator for each rate, and state what observation could change your recommendation. As a stretch task, add a second stop and compare pooled and within-stop conclusions.",
+    },
+    {
+      id: "deep-learning-engineer",
+      title: "Deep Learning Engineer",
+      summary: "Build neural networks, trace how they learn, and measure when a trained model helps.",
+      readiness: "Start here if you can fit a baseline, reserve an evaluation set, and read matrix operations and gradients.",
+      refresher: { label: "Practise holding out whole batches", path: "lessons/prevent-data-leakage" },
+      hours: "150–200 hours across the planned path, including 35–45 hours for the capstone.",
+      modules: [
+        { title: "Tensors and forward passes", outcome: "Trace the axes of an image batch and predict the shape of a selection." },
+        { title: "Autodiff and training loops", outcome: "Trace one update and explain how a rectifier can block a gradient." },
+        { title: "Validation and regularization", outcome: "Compare two learning curves while changing a single training setting." },
+        { title: "Convolution and image evaluation", outcome: "Fit a small image classifier and identify which examples are hard for each approach." },
+        { title: "Attention and transformers", outcome: "Trace the effect of masking a token while holding other inputs fixed." },
+      ],
+      exercises: [
+        { label: "Read a tensor with Tensor Explorer", path: "tensor-explorer" },
+        { label: "Trace one backpropagation step", path: "backpropagation" },
+        { label: "Compare attention with a fixed mask", path: "lessons/attention-context" },
+      ],
+      capstone: "Train a CPU-sized stripe classifier. Deliver a runnable command, a paired comparison with a simple baseline, inspected failures, and a brief model card.",
+      starter: "deep-model-evaluation.zip",
+      starterLabel: "Download the deep model starter",
+      evidence: "Choose settings on validation data, freeze the choice, and test it on whole reserved batches. Report results by contrast level as well as overall. As a stretch task, repeat the trial with a second seed or profile runtime and memory.",
+    },
+  ];
+  return previews.map(preview => ({ params: { preview: preview.id }, props: { preview } }));
+}
+
+const { preview } = Astro.props;
+---
+<Layout title={preview.title} description={preview.summary}>
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href={`${academyUrl("paths")}#upcoming-paths`}>Learning paths</a>
+    <span aria-current="page">{preview.title}</span>
+  </nav>
+  <header class="intro">
+    <h1>{preview.title}</h1>
+    <p class="lead">{preview.summary}</p>
+    <p>This path is in development. The practice and capstone starter below are available now.</p>
+  </header>
+  <article class="lesson">
+    <h2>Before you start</h2>
+    <p>{preview.readiness} {preview.hours}</p>
+    <p><a href={academyUrl(preview.refresher.path)}>{preview.refresher.label}</a></p>
+
+    <h2>What you will study</h2>
+    <ol>
+      {preview.modules.map(({ title, outcome }) => <li><strong>{title}.</strong> {outcome}</li>)}
+    </ol>
+
+    <h2>Practice available now</h2>
+    <ul>
+      {preview.exercises.map(({ label, path }) => <li><a href={academyUrl(path)}>{label}</a></li>)}
+    </ul>
+
+    <h2>Capstone</h2>
+    <p>{preview.capstone}</p>
+    <p>{preview.evidence}</p>
+    <p><a href={`${academyUrl()}starters/${preview.starter}`} download>{preview.starterLabel}</a></p>
+  </article>
+</Layout>
