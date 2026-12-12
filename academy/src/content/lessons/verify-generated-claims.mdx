@@ -13,7 +13,7 @@ estimatedMinutes: 15
 sources:
   - id: google-ai-hallucination
     use: Defines hallucination in factual generative output.
-version: 0.1.1
+version: 0.1.2
 status: preview
 ---
 
@@ -39,9 +39,9 @@ An incorrect opening time can send someone to a closed building. A plausible-see
 
 ## Use a claim-by-claim verification process
 
-Break the response into specific claims. Identify a source that can answer each claim, usually the original policy, announcement, dataset, or report. Check its date, scope, and wording. Record the source and whether it supports, contradicts, or fails to address the claim.
+Break the response into specific claims. Open the original policy, announcement, dataset, or report and find the passage that addresses each claim. Record the link, the relevant passage or table, and the date or version. For a claim about an AI tool, also record which model, account type, or settings the source covers and when you checked it.
 
-A **hallucination** is generated content that sounds plausible but makes a factual error. <SourceCitation id="google-ai-hallucination" label="Google’s definition of hallucination" /> If you cannot verify something, mark it as uncertain. If reliable evidence contradicts it, correct the claim and record the reason.
+A **hallucination** is generated content that sounds plausible but makes a factual error. <SourceCitation id="google-ai-hallucination" label="Google’s definition of hallucination" /> State supported claims within the source’s scope. If reliable evidence contradicts a claim, write the corrected claim and explain what the source says. Mark a claim as uncertain when the evidence leaves it unresolved. If reliable sources disagree after you check their dates and scope, describe the disagreement and what evidence could resolve it.
 
 ## Work through an example
 

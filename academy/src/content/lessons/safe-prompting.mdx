@@ -15,7 +15,9 @@ sources:
     use: Introduces clear prompts and responsible use of AI tools.
   - id: google-use-ai-responsibly
     use: Covers privacy and security risks of using AI tools.
-version: 0.1.1
+  - id: gemini-apps-history
+    use: Documents Gemini Apps history and how personal and managed accounts differ.
+version: 0.1.2
 status: preview
 ---
 
@@ -42,6 +44,10 @@ You want a clear appointment reminder. Sending an entire client record is unnece
 ## Describe the job and its boundaries
 
 A **prompt** is the request and context you give an AI tool. Specify the task, audience, constraints, and a checkable output. <SourceCitation id="google-ai-essentials" label="Google AI Essentials on prompting" /> Use placeholders or fabricated examples when authentic records are unnecessary. Check data handling requirements before using real records in any tool. <SourceCitation id="google-use-ai-responsibly" label="Google on privacy and responsible AI" />
+
+Before sharing real data, check your organization’s rules and the provider’s documentation for your exact account. Record the date and what the provider says it retains. Treat any policy you cannot confirm as unknown and use placeholders when they are enough for the task.
+
+In documentation checked on December 12, 2026, Google said it keeps personal Gemini Apps conversations for around two months even with History off. For work or school accounts, a Workspace administrator controls History settings. <SourceCitation id="gemini-apps-history" label="Google’s Gemini Apps history documentation" />
 
 The tool can invent details even when the prompt is clear. Before you send the draft, verify that it follows the stated facts, contains no invented policies, and leaves the placeholders for an authorized person to fill.
 

@@ -12,8 +12,8 @@ concepts: [stakeholder, mitigation]
 estimatedMinutes: 20
 sources:
   - id: nist-ai-risk-management-framework
-    use: Guides the connection between context, affected groups, observed effects, and actions throughout a system’s use.
-version: 0.1.2
+    use: Calls for documenting evaluation conditions and limits on generalization.
+version: 0.1.3
 status: preview
 ---
 
@@ -41,11 +41,11 @@ An AI tool can save time for staff and create new burdens for people who need he
 
 A **stakeholder** is a person or group affected by the decision. Include people who maintain the tool and people whose requests it handles. For each likely failure, name the affected group, the possible consequence, what you know, and what remains uncertain.
 
-A **mitigation** reduces the chance or impact of a failure. Assign someone who can actually intervene. State how to check the mitigation and what outcome would make the team pause. <SourceCitation id="nist-ai-risk-management-framework" label="NIST AI RMF, Map and Manage" />
+A **mitigation** reduces the chance or impact of a failure. Assign someone who can actually intervene. State how to check the mitigation and what outcome would make the team pause.
 
 ## Compare benefits and costs across groups
 
-Suppose a library tests a policy assistant. It answers 18 of 20 routine questions correctly. Only two questions came from a branch with different rules. The librarian reports that answering routine questions takes less time. Staff still have to maintain the policy references and review exceptions. Those observations support a claim about the test, with uncertainty about the branch and the overall workload.
+Suppose a library tests a policy assistant. It answers 18 of 20 routine questions correctly. Only two questions came from a branch with different rules. The librarian reports that answering routine questions takes less time. Staff still have to maintain the policy references and review exceptions. In this fictional pilot, 18 of 20 is the observed result. Accuracy at the branch and the change in total staff time are still uncertain. In a real pilot, record the test date, the tool and model version if available, and the policy set used in the test. <SourceCitation id="nist-ai-risk-management-framework" label="NIST AI RMF, Measure 2.1 and 2.5" />
 
 | Concern | Evidence to ask for before widening the pilot |
 |---|---|
@@ -54,7 +54,7 @@ Suppose a library tests a policy assistant. It answers 18 of 20 routine question
 | Labor and resource use | Count staff time for corrections and escalations alongside time saved. Compare compute or energy per verified answer if the host can measure it. A smaller request count alone does not establish lower energy use. |
 | Organizational obligations | Identify who will verify the applicable privacy, accessibility, and recordkeeping requirements before using real requests. Record any decisions that still need evidence or review. |
 
-The figures here are invented for the exercise. The pilot design should send a result, sample size, and limitation together to the person making the decision.
+Give the decision maker the result, sample size, and limits together. Staff and visitors may weigh quicker routine replies and the cost of a wrong branch-specific answer differently. Discuss which questions require a staff answer before deciding whether to expand the pilot.
 
 ## Work through a risk entry
 

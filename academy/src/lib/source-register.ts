@@ -107,6 +107,20 @@ export const sourceRegister = {
     accessed: "2026-12-11",
     nextReview: "2028-12-11",
   },
+  "jain-wallace-attention": {
+    title: "Jain and Wallace, Attention is not Explanation",
+    url: "https://aclanthology.org/N19-1357/",
+    type: "Research paper",
+    accessed: "2026-12-12",
+    nextReview: "2028-12-12",
+  },
+  "wiegreffe-pinter-attention": {
+    title: "Wiegreffe and Pinter, Attention is not not Explanation",
+    url: "https://aclanthology.org/D19-1002/",
+    type: "Research paper",
+    accessed: "2026-12-12",
+    nextReview: "2028-12-12",
+  },
   "pandas-tabular-data": {
     title: "pandas, Reading and writing tabular data",
     url: "https://pandas.pydata.org/docs/getting_started/intro_tutorials/02_read_write.html",
@@ -190,6 +204,13 @@ export const sourceRegister = {
     type: "Course",
     accessed: "2026-12-11",
     nextReview: "2027-03-11",
+  },
+  "gemini-apps-history": {
+    title: "Google, Manage & delete your history in Gemini Apps",
+    url: "https://support.google.com/gemini/answer/13278892?hl=en",
+    type: "Documentation",
+    accessed: "2026-12-12",
+    nextReview: "2027-03-12",
   },
   "made-with-ml-product-design": {
     title: "Made With ML, Machine Learning Product Design",

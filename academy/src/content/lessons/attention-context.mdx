@@ -18,7 +18,11 @@ lab:
 sources:
   - id: attention-is-all-you-need
     use: Defines scaled dot-product attention and masking.
-version: 0.1.1
+  - id: jain-wallace-attention
+    use: Tests whether attention weights by themselves explain predictions in the studied models.
+  - id: wiegreffe-pinter-attention
+    use: Challenges that interpretation and proposes tests for when weights can contribute to an explanation.
+version: 0.1.2
 status: preview
 ---
 
@@ -44,15 +48,15 @@ import EquationDetails from "../../components/EquationDetails.astro";
 
 ## Queries, keys, and values
 
-A **query** is a learned vector used to compare with contexts. A **key** is a vector the query is compared with at another position or its own position. A **value** is the information that position can contribute. The model converts the allowed comparison scores into nonnegative weights that add to one, then combines values using those weights.
+A **query** is a vector that represents the position gathering information. A **key** is a vector the query is compared with at another position or its own position. A **value** is the information that position can contribute. In scaled dot-product attention, the model converts the allowed comparison scores into nonnegative weights that add to one, then combines values using those weights.
 
-An **attention mask** excludes particular positions. For example, a model predicting the next token is usually prevented from reading later tokens. Masking also redistributes the weight among the allowed positions. <SourceCitation id="attention-is-all-you-need" label="Vaswani et al., §3.2.1" /> In this lab the vectors and scalar values are hand-set so you can inspect the calculation. Trained models have more dimensions and layers.
+An **attention mask** excludes particular positions and redistributes the weight among the allowed positions. The original Transformer, introduced in 2017, masked later positions in the decoder when predicting the next token. <SourceCitation id="attention-is-all-you-need" label="Vaswani et al., §§3.2.1 and 3.2.3" /> In this lab the vectors and scalar values are hand-set so you can inspect the calculation. Trained models use vectors with more components and apply attention within a larger network.
 
 ## Follow one weighted sum
 
 Imagine two allowed values are 8 and 4 with weights 0.75 and 0.25. The sum is 6 + 1 = 7. If the first position is excluded, the weight of the second becomes 1 and the new output is 4.
 
-A high weight describes this part of the calculation. Treating it as a complete explanation of the model’s final answer would require more evidence.
+A high weight tells you how strongly the calculation scales one value. Whether attention weights help explain the final prediction is a separate question. In 2019, Jain and Wallace found that models they tested could make equivalent predictions with very different weights. <SourceCitation id="jain-wallace-attention" label="Jain and Wallace’s experiments" /> Wiegreffe and Pinter argued that what counts as an explanation matters and proposed tests that consider the rest of the model. <SourceCitation id="wiegreffe-pinter-attention" label="Wiegreffe and Pinter’s response" />
 
 <EquationDetails title="Show the weighted sum" explanation="For two allowed positions, multiply the first weight w one by its value v one, multiply the second weight w two by its value v two, and add the two contributions. The weights add to one.">
   <mi>y</mi><mo>=</mo><msub><mi>w</mi><mn>1</mn></msub><mo>×</mo><msub><mi>v</mi><mn>1</mn></msub>
