@@ -9,7 +9,10 @@ const preview = await servePreview(process.env.ACADEMY_PREVIEW_DIR);
 let browser;
 
 try {
-  browser = await chromium.launch({ executablePath: process.env.ACADEMY_CHROMIUM_PATH });
+  browser = await chromium.launch({
+    executablePath: process.env.ACADEMY_CHROMIUM_PATH,
+    args: ["--disable-dev-shm-usage", "--use-gl=angle", "--use-angle=swiftshader-webgl", "--enable-unsafe-swiftshader"],
+  });
   const context = await browser.newContext(device);
   context.setDefaultTimeout(15000);
   const page = await context.newPage();
@@ -45,6 +48,37 @@ try {
   await retrieval.getByText("Each measured loss is lower.", { exact: false }).waitFor();
   await page.getByText("Saved in this browser.", { exact: true }).waitFor();
 
+  const lab = page.locator("#lesson-lab");
+  const map = lab.getByRole("img", { name: "Convex bowl loss map.", exact: false });
+  const open3D = lab.getByRole("button", { name: "Open the 3D view", exact: true });
+  const step = lab.getByRole("button", { name: "Step optimizer", exact: true });
+  const firstStep = lab.getByText("Step 1 · x 1 · y 0 · loss 1", { exact: true });
+  const readings = lab.getByRole("table", { name: "Optimizer readings", exact: false });
+  const sceneSelector = "#lesson-lab .lab-scene:not(.lab-scene-loading) canvas";
+  const canvas = page.locator(sceneSelector);
+
+  await map.waitFor();
+  assert.equal(await canvas.count(), 0, "the lesson starts without a 3D scene");
+  await open3D.tap();
+  await canvas.waitFor();
+  await page.waitForFunction(selector => {
+    const element = document.querySelector(selector);
+    return element?.clientWidth > 0 && element.width > element.clientWidth;
+  }, sceneSelector);
+  await step.tap();
+  await firstStep.waitFor();
+  const currentRun = await readings.innerText();
+  await canvas.evaluate(element => {
+    const extension = element.getContext("webgl2")?.getExtension("WEBGL_lose_context");
+    if (!extension) throw new Error("The 3D lab did not expose a WebGL context that can be lost.");
+    extension.loseContext();
+  });
+  await lab.getByText("The 3D view could not load.", { exact: false }).waitFor();
+  await map.waitFor();
+  assert.equal(await readings.innerText(), currentRun, "the 2D fallback preserves the optimizer run");
+  await step.tap();
+  await lab.getByText("Step 2 · x 0.5 · y 0 · loss 0.25", { exact: true }).waitFor();
+
   await session.send("Emulation.setCPUThrottlingRate", { rate: 1 });
   await session.send("Network.emulateNetworkConditions", {
     offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1,
@@ -59,13 +93,14 @@ try {
   await page.waitForURL(new URL("#retrieval", lesson).href);
   await heading.waitFor();
   await page.getByText("Recall passed · Application to do.", { exact: false }).waitFor();
-  await page.getByRole("button", { name: "Step optimizer", exact: true }).tap();
-  await page.getByText("Step 1 · x 1 · y 0 · loss 1", { exact: true }).waitFor();
+  await step.tap();
+  await firstStep.waitFor();
 
   assert.deepEqual(errors, []);
   console.log(`Chromium ${browser.version()} · emulated ${deviceName} (${device.viewport.width} × ${device.viewport.height})`);
   console.log(`User agent ${userAgent}`);
-  console.log(`Cold navigation and touch recall passed at ${profile.cpuSlowdown}× CPU slowdown and ${profile.downstreamKbps}/${profile.upstreamKbps} kbps down/up with ${profile.latencyMs} ms latency. Offline resume and the 2D optimizer step passed.`);
+  console.log(`Cold navigation, touch recall, and on-demand 3D with SwiftShader passed at ${profile.cpuSlowdown}× CPU slowdown and ${profile.downstreamKbps}/${profile.upstreamKbps} kbps down/up with ${profile.latencyMs} ms latency.`);
+  console.log("After WebGL context loss, the 2D optimizer preserved the run and advanced another step. Offline resume and the 2D optimizer step passed.");
 } finally {
   await browser?.close();
   await preview.close();

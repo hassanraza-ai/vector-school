@@ -85,7 +85,7 @@ Run `pnpm exec playwright install chromium` and `pnpm test:lighthouse` after pac
 
 Run `pnpm exec playwright install --with-deps webkit` and `pnpm test:webkit` after packaging to check mobile reflow, the lesson dialog, a forced 2D fallback, backup export, and offline study on an emulated iPhone viewport.
 
-Run `pnpm exec playwright install chromium` and `node tests/mobile-android.mjs` after packaging to check a cold Gradient Descent visit, touch quiz feedback, offline lesson resume, and offline 2D practice on an emulated Pixel 7a. The test logs the Chromium version, Android user agent, and slow-connection profile. Physical Android and iOS Safari acceptance remains open.
+Run `pnpm exec playwright install chromium` and `node tests/mobile-android.mjs` after packaging to check a cold Gradient Descent visit, touch quiz feedback, on-demand 3D, recovery to the same 2D run after context loss, and offline resume on an emulated Pixel 7a. The test uses SwiftShader and logs the Chromium version, Android user agent, and slow-connection profile. Physical Android and iOS Safari acceptance remains open.
 
 ### Physical devices and assistive technology
 
