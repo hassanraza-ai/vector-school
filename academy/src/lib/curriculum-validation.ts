@@ -43,3 +43,25 @@ export function validatePrerequisiteOrder(sequence: string[], graph: Map<string,
     }
   }
 }
+
+type LessonReview = {
+  id: string;
+  data: { status: "preview" } | { status: "reviewed"; lastReviewed: string };
+};
+
+export function validateReleaseLessonReviews(lessons: readonly LessonReview[], today = new Date().toISOString().slice(0, 10)) {
+  const awaitingReview: string[] = [];
+  const futureReviews: string[] = [];
+  for (const { id, data } of lessons) {
+    if (data.status === "preview") {
+      awaitingReview.push(id);
+    } else if (data.lastReviewed > today) {
+      futureReviews.push(`${id} (${data.lastReviewed})`);
+    }
+  }
+
+  const errors: string[] = [];
+  if (awaitingReview.length) errors.push(`Release lessons awaiting review: ${awaitingReview.join(", ")}.`);
+  if (futureReviews.length) errors.push(`Release lessons with a future lastReviewed date: ${futureReviews.join(", ")}.`);
+  if (errors.length) throw new Error(errors.join("\n"));
+}

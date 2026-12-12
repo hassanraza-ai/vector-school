@@ -1,5 +1,5 @@
 import { getCollection, type CollectionEntry } from "astro:content";
-import { validatePrerequisiteOrder, validatePrerequisites, validateSequence } from "./curriculum-validation";
+import { validatePrerequisiteOrder, validatePrerequisites, validateReleaseLessonReviews, validateSequence } from "./curriculum-validation";
 import { validateModuleAssessment } from "./module-assessment";
 import { assessments } from "./module-assessments";
 import { objectiveEvidence, validateObjectiveEvidence } from "./objective-evidence";
@@ -116,8 +116,7 @@ export async function loadCurriculum() {
   }
 
   if (import.meta.env.ACADEMY_RELEASE_BUILD === "1") {
-    const awaitingReview = lessons.filter(lesson => lesson.data.status !== "reviewed").map(lesson => lesson.id);
-    if (awaitingReview.length) throw new Error(`Release lessons awaiting review: ${awaitingReview.join(", ")}.`);
+    validateReleaseLessonReviews(lessons);
   }
 
   return { paths, modules, lessons, projects };
