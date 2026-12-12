@@ -1,3 +1,4 @@
+import { Html } from "@react-three/drei/web/Html.js";
 import { createRoot, extend, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { labQuality, type LabSceneOptions } from "./LabViewport";
@@ -272,7 +273,7 @@ type AttentionProps = LabSceneOptions & { weights: ReturnType<typeof attend> };
 
 export function AttentionScene({ weights, ...options }: AttentionProps) {
   return (
-    <div className="lab-scene" role="img" aria-label="Four bars show attention weights for river, money, bank, and loan in that order. The accompanying table gives the exact numbers.">
+    <div className="lab-scene" role="img" aria-label="Labeled bars show attention weights for river, money, bank, and loan. The accompanying table gives the exact numbers.">
       <SceneCanvas {...options}>
         <mesh position={[0, 0.45, 2.3]}>
           <sphereGeometry args={[0.2, 16, 10]} />
@@ -281,6 +282,8 @@ export function AttentionScene({ weights, ...options }: AttentionProps) {
         {weights.map((token, index) => {
           const x = (index - 1.5) * 1.05;
           const height = token.weight * 2.4 + 0.08;
+          // Stagger labels for adjacent short bars and keep tall labels close to their bars.
+          const labelGap = index % 2 === 0 ? 0.16 : Math.max(0.16, 0.8 - 0.35 * height);
           const start = new Vector3(0, 0.45, 2.3);
           const end = new Vector3(x, height, -0.6);
           const delta = end.clone().sub(start);
@@ -292,6 +295,13 @@ export function AttentionScene({ weights, ...options }: AttentionProps) {
                 <boxGeometry args={[0.62, height, 0.68]} />
                 <meshStandardMaterial color={token.masked ? "#6e7773" : "#327056"} />
               </mesh>
+              <mesh position={[x, height + labelGap / 2, -0.6]}>
+                <cylinderGeometry args={[0.009, 0.009, labelGap, 6]} />
+                <meshStandardMaterial color="#173f2e" />
+              </mesh>
+              <Html center position={[x, height + labelGap, -0.6]} zIndexRange={[4, 0]} wrapperClass="lab-token-overlay">
+                <span className="lab-token-label" aria-hidden="true">{token.label}</span>
+              </Html>
               {!token.masked && (
                 <mesh position={start.lerp(end, 0.5)} quaternion={rotation}>
                   <cylinderGeometry args={[radius, radius, delta.length(), 8]} />

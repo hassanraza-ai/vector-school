@@ -141,8 +141,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 }
 
 .lab-scene { min-height: 15rem; height: min(62vw, 24rem); margin-block: 1rem 0.5rem; border: 1px solid var(--line); border-radius: 0.35rem; overflow: hidden; }
-.lab-canvas { width: 100%; height: 100%; }
+.lab-canvas { position: relative; isolation: isolate; width: 100%; height: 100%; }
 .lab-canvas canvas { display: block; width: 100%; height: 100%; }
+.lab-token-overlay { pointer-events: none; }
+.lab-token-label { display: block; padding: 0.18em 0.34em; border-radius: 0.25rem; background: var(--paper); color: var(--ink); font-size: 0.8rem; font-weight: 700; line-height: 1; white-space: nowrap; }
 .lab-scene-loading { overflow: auto; padding: 0.5rem 0.75rem; }
 #lesson-lab { scroll-margin-block-start: 1rem; }
 .scene-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); gap: 0.5rem; margin-top: 0.75rem; }

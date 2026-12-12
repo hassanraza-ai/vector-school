@@ -26,7 +26,7 @@ Experiment fields use labeled native controls. Tab moves between controls. Arrow
 
 ## Scene labels and readings
 
-Each scene exposes a screen-reader image name and accompanying visible guidance. In 3D, the surrounding HTML carries the text labels, including exact coordinates, names, and values. The WebGL geometry uses position, connections, shading, and size.
+Each scene exposes a screen-reader image name and accompanying visible guidance. The surrounding HTML carries exact coordinates, names, and values. The WebGL geometry uses position, connections, shading, and size. The attention scene also uses Drei to place visible token names above the bars as the camera moves.
 
 | Lab | Scene cues and accompanying labels |
 |---|---|
@@ -34,7 +34,7 @@ Each scene exposes a screen-reader image name and accompanying visible guidance.
 | Neural Network | The scene description identifies input, hidden, and output layers. Green inputs connect through brown hidden nodes to the amber score. Disconnection hides hidden unit 2 and its wires. The operation table labels the units and preserves signs and numbers that sphere size alone cannot express. |
 | Convolution | The image name describes the raised filter over the image cells. Amber weights are positive and dark brown weights are negative. For padding positions, the weights can extend past the base image. The table labels those positions `Padding` and gives their zero values. The active patch and selected response carry asterisks in the 2D grids. |
 | Embedding | The 3D view plots dimensions 1 and 2 on the floor and dimension 3 vertically. It groups points that share all three plotted coordinates. A larger amber point marks the selected group. The 2D figure numbers groups and names them in a legend. The distance table names both the selected item and its neighbors and lists their four-coordinate vectors. |
-| Attention | The image description names the bars in model order as `river`, `money`, `bank`, and `loan`. The query is a sphere. Bar height and link thickness increase with weight. Masking grays the baseline bar and hides its link. The labeled 2D bars and the table identify tokens individually and show the mask state and contributions. |
+| Attention | The image description and on-scene labels identify `river`, `money`, `bank`, and `loan`. The query is a sphere. Bar height and link thickness increase with weight. Masking grays the baseline bar and hides its link. The labeled 2D bars and the table identify tokens individually and show the mask state and contributions. |
 
 [Scene definitions and image names](src/components/LabScenes.tsx) · [2D loss axes](src/components/GradientPlot.tsx)
 

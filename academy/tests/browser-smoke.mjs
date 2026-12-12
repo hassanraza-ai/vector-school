@@ -284,7 +284,8 @@ try {
   const interrupted = await interruptedStorage.newPage();
   const backupPage = await interruptedStorage.newPage();
   await backupPage.goto(new URL("progress/", home).href);
-  await backupPage.getByLabel("Import a Vector School backup").setInputFiles({
+  const importField = backupPage.getByLabel("Import a Vector School backup").and(backupPage.locator("input:enabled"));
+  await importField.setInputFiles({
     name: "temporary-progress.json", mimeType: "application/json", buffer: Buffer.from(temporaryBackup),
   });
   await backupPage.getByText("Backup imported. Existing notes were preserved.").waitFor();
@@ -320,7 +321,6 @@ try {
   await interrupted.getByText("Notes saved in this browser.").waitFor();
   await applicationTab.getByText("Lesson mastery earned.", { exact: false }).waitFor();
 
-  const importField = backupPage.getByLabel("Import a Vector School backup");
   for (const [content, error] of [
     ["{ invalid", "The file is not valid JSON."],
     ['{"version":2,"lessons":{}}', "Choose a version 1 academy backup."],
@@ -952,7 +952,7 @@ try {
   await clean.addInitScript(raw => localStorage.setItem("vector-school.progress.v1", raw), original.toString("utf8"));
   const restored = await clean.newPage();
   await restored.goto(new URL("progress/", home).href);
-  const importInput = restored.getByLabel("Import a Vector School backup");
+  const importInput = restored.getByLabel("Import a Vector School backup").and(restored.locator("input:enabled"));
   await restored.getByText("From this browser · 2 lessons · 1 project").waitFor();
   await importInput.setInputFiles({ name: "academy-progress.json", mimeType: "application/json", buffer: backup });
   await restored.getByText("Backup imported.", { exact: false }).waitFor();
@@ -1084,6 +1084,18 @@ try {
     await canvas.waitFor();
     await changeControl();
     assert.equal(await readings.innerText(), experiment, `${id} preserves readings in both views`);
+    if (id === "attention-context") {
+      const labels = labPage.locator(".lab-scene .lab-token-label");
+      await labPage.waitForFunction(() => document.querySelectorAll(".lab-scene .lab-token-label").length === 4);
+      assert.deepEqual(await labels.allTextContents(), ["river", "money", "bank", "loan"]);
+      const riverLabel = await labels.first().boundingBox();
+      assert.ok(riverLabel, "the river label is visible in the scene");
+      await labPage.getByLabel(/^Camera angle\b/).press("Home");
+      await labPage.waitForFunction(previousX => {
+        const label = document.querySelector(".lab-scene .lab-token-label");
+        return label && Math.abs(label.getBoundingClientRect().x - previousX) > 5;
+      }, riverLabel.x);
+    }
     if (id === "gradient-descent") {
       await assertAccessible(labPage, "the open 3D lab and equivalent readings");
       const quality = labPage.getByLabel("3D quality");
@@ -1277,7 +1289,8 @@ try {
   const overdue = Object.fromEntries([
     ["gradient-descent", "2027-01-09"], ["sampling-gaps", "2027-01-10"], ["what-counts-as-ai", "2027-01-11"],
   ].map(([id, reviewDue]) => [id, { attempts: [], prediction: "", reflection: "", lastSection: "", lastAccessed: "", reviewDue }]));
-  await queuePage.getByLabel("Import a Vector School backup").setInputFiles({
+  const queueImport = queuePage.getByLabel("Import a Vector School backup").and(queuePage.locator("input:enabled"));
+  await queueImport.setInputFiles({
     name: "review-fixture.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ version: 1, lessons: overdue })),
   });
   await queuePage.getByRole("link", { name: "Start a mixed review session" }).click();
