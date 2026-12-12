@@ -77,6 +77,13 @@ try {
     assert.equal((await readFile(await file.path())).subarray(0, 4).toString("hex"), "504b0304");
   }
 
+  await page.goto(new URL("paths/previews/data-science-analytics/", home).href);
+  await page.getByRole("link", { name: "Estimate lateness with missing readings" }).click();
+  const missingOutcomes = page.getByRole("form", { name: "Test the missing outcomes for Route B" });
+  await missingOutcomes.getByText("Route B would have 1 of 4 scheduled arrivals late (25%).", { exact: true }).waitFor();
+  await missingOutcomes.getByRole("combobox", { name: "Missing arrivals counted as late" }).selectOption("2");
+  await missingOutcomes.getByText("Route B would have 3 of 4 scheduled arrivals late (75%).", { exact: true }).waitFor();
+
   await page.goto(new URL("lessons/evaluate-classifier/", home).href);
   for (const [label, filename, contents] of [
     ["Download the exercise", "inspection_models.py", /^def /m],

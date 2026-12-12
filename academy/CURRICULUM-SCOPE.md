@@ -35,7 +35,7 @@ This working sequence is for analysts and beginners who can read a table and rea
 |---|---|---|
 | Python and data cleaning | Rerun a cleaning rule on another file and account for each changed row. | Treating missing arrivals as on time or collapsing distinct records. |
 | SQL and joining records | [Join schedules with observations](starter-projects/analytics-study/README.md#join-schedules-and-observations) and prove that the result has one row per scheduled arrival. | Counting duplicate readings as scheduled arrivals or dropping arrivals with no reading. |
-| Statistics and sampling | Report observed rates alongside counts and a range for missing outcomes. | Extrapolating from one well-instrumented route to the full network. |
+| Statistics and sampling | [Compare observed rates and possible ranges](src/pages/arrivals-missing-data.astro) before drawing a conclusion about two routes. | Extrapolating from one well-instrumented route to the full network. |
 | Visualization and communication | Compare the same route and time groups with labels, a text equivalent, and a brief recommendation. | A misleading axis, an unstated denominator, or a change hidden by pooling groups. |
 | Experiments and prediction | [Compare two lateness estimates on reserved days](starter-projects/analytics-study/README.md#predict-lateness-on-reserved-days), then propose a credible evaluation of a schedule change. | Learning from future data or attributing a difference to the schedule without checking other changes. |
 | Capstone | Deliver the notebook, route-by-period chart, missing-data analysis, held-out prediction comparison, and decision memo. | Recommending a service change with no reproducible evidence or investigation of recording gaps. |

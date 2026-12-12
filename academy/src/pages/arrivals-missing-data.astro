@@ -1,0 +1,81 @@
+---
+import Layout from "../components/Layout.astro";
+import { academyUrl } from "../lib/routes";
+
+const routes = [
+  { name: "A", scheduled: 4, observed: 3, late: 1 },
+  { name: "B", scheduled: 4, observed: 2, late: 1 },
+];
+const routeB = routes[1];
+const missingB = routeB.scheduled - routeB.observed;
+---
+<Layout title="Estimate lateness with missing readings" description="Compare observed late rates with the range of possible rates across all scheduled arrivals.">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href={academyUrl("paths/previews/data-science-analytics")}>Data Science &amp; Analytics</a>
+    <span aria-current="page">Missing arrival readings</span>
+  </nav>
+  <header class="intro">
+    <h1>Estimate lateness with missing readings</h1>
+    <p class="lead">Work out how a gap in recording can change a comparison between two bus routes.</p>
+  </header>
+  <article class="lesson">
+    <h2>Count the arrivals you can score</h2>
+    <p>Each row summarizes one fictional route during the same morning period. A scheduled arrival is late when its recorded time is at least five minutes after its scheduled time. Use the table to find the rate among observed arrivals first.</p>
+    <table>
+      <caption>Morning arrivals in the current week</caption>
+      <thead>
+        <tr><th scope="col">Route</th><th scope="col">Scheduled</th><th scope="col">Observed</th><th scope="col">Late</th><th scope="col">Missing</th></tr>
+      </thead>
+      <tbody>
+        {routes.map(({ name, scheduled, observed, late }) => (
+          <tr><th scope="row">{name}</th><td>{scheduled}</td><td>{observed}</td><td>{late}</td><td>{scheduled - observed}</td></tr>
+        ))}
+      </tbody>
+    </table>
+    <h2>Work a range for Route A</h2>
+    <p>One of the three observed arrivals was late, or 33.3%. Across all four scheduled arrivals, at least one was late. At most two were late, if the missing arrival was late too. The possible rate runs from 1 of 4 to 2 of 4, or 25% to 50%.</p>
+    <h2>Try Route B with less guidance</h2>
+    <p>Route B has one known late arrival and two missing outcomes. Keep four scheduled arrivals as the denominator. Predict the lowest and highest possible rates before changing the number of missing arrivals you count as late.</p>
+    <form hidden id="missing-arrivals" aria-label="Test the missing outcomes for Route B">
+      <label>Missing arrivals counted as late
+        <select name="missing-late">
+          {Array.from({ length: missingB + 1 }, (_, count) => <option value={count}>{count}</option>)}
+        </select>
+      </label>
+      <p role="status" data-known-late={routeB.late} data-scheduled={routeB.scheduled}></p>
+    </form>
+    <details>
+      <summary>Compare both routes</summary>
+      <p>Route B is late for 1 of 2 observed arrivals, or 50%. Across all four scheduled arrivals, it could be late for 1, 2, or 3. That gives a range of 25% to 75%, overlapping Route A’s 25% to 50%. The unknown outcomes could change which route had the higher late rate.</p>
+    </details>
+    <h2>Apply it to a different route</h2>
+    <p>Route C has ten scheduled arrivals. Six were recorded and three were late. A supervisor wants to investigate if at least 60% of scheduled arrivals were late. Is the investigation threshold definitely met? Give the observed rate and both ends of the possible range.</p>
+    <details>
+      <summary>Show the application answer</summary>
+      <p>The observed rate is 3 of 6, or 50%. The scheduled rate could run from 3 of 10 to 7 of 10, or 30% to 70%. The 60% threshold falls within that range. Check the missing readings before making a decision.</p>
+    </details>
+    <p>Test the same reasoning on other route and period groups in the <a href={`${academyUrl()}starters/analytics-study.zip`} download>bus reliability starter</a>.</p>
+  </article>
+</Layout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("#missing-arrivals");
+  const status = form?.querySelector<HTMLElement>('[role="status"]');
+  if (form && status) {
+    const knownLate = Number(status.dataset.knownLate);
+    const scheduled = Number(status.dataset.scheduled);
+    const update = () => {
+      const late = knownLate + Number(new FormData(form).get("missing-late"));
+      status.textContent = `Route B would have ${late} of ${scheduled} scheduled arrivals late (${100 * late / scheduled}%).`;
+    };
+    form.hidden = false;
+    update();
+    form.addEventListener("change", update);
+  }
+</script>
+
+<style>
+  th, td {
+    padding-inline: 0.3rem;
+  }
+</style>
