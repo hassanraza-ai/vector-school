@@ -72,6 +72,10 @@ try {
   const worksheet = await page.request.get(new URL("content-review-worksheet.md", home).href);
   assert.equal(worksheet.status(), 200);
   const worksheetText = await worksheet.text();
+  const expectedReviewRevision = /^[\da-f]{40}$/i.test(process.env.GITHUB_SHA ?? "")
+    ? process.env.GITHUB_SHA
+    : "codex/ai-academy-revamp";
+  assert.ok(worksheetText.includes(`https://github.com/hassanraza-ai/vector-school/blob/${expectedReviewRevision}/academy/CONTRIBUTING.md#report-or-review-a-change`));
   let position = 0;
   for (const row of lessonRows) {
     const lesson = `Lesson ID \`${row.id}\` · Version \`${row.version}\``;
