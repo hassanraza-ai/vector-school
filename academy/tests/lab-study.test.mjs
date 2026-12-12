@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -60,4 +60,41 @@ test("facilitator report retains the assigned arm and accounts for missing outco
   });
   writeReport("three.json", { assigned: "3D", immediate: { score: 2, used: "3D" }, delayed: { score: 1, elapsedDays: 6 } });
   assert.match(run().stderr, /Invalid delayed score or follow-up timing/);
+});
+
+test("facilitator report uses original roster assignments after a browser redraw", t => {
+  const directory = mkdtempSync(join(tmpdir(), "vector-lab-study-roster-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const reportDirectory = join(directory, "reports");
+  mkdirSync(reportDirectory);
+  const file = "participant-a.json";
+  const assignments = join(directory, "assignments.json");
+  writeFileSync(join(reportDirectory, file), JSON.stringify({
+    study: "gradient-descent-presentation-v1", assigned: "3D",
+    immediate: { score: 2, used: "Text and table" }, delayed: { score: 2, elapsedDays: 7 },
+  }));
+  const script = fileURLToPath(new URL("../scripts/report-lab-study.mjs", import.meta.url));
+  const run = () => spawnSync(process.execPath, [
+    script, reportDirectory, "--assigned-2d", "1", "--assigned-3d", "1", "--original-assignments", assignments,
+  ], { encoding: "utf8" });
+
+  writeFileSync(assignments, JSON.stringify({ [file]: "2D" }));
+  const result = run();
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout.includes(file), false);
+  const summary = JSON.parse(result.stdout);
+  assert.equal(summary.groups["2D"].immediate.passed, 1);
+  assert.equal(summary.groups["2D"].delayed.passed, 1);
+  assert.equal(summary.groups["3D"].immediate.missing, 1);
+  assert.equal(summary.groups["3D"].delayed.missing, 1);
+  assert.equal(summary.presentationUsed["2D"]["Text and table"], 1);
+  assert.deepEqual(summary.reportedAssignmentDisagreements, { "2D": 1, "3D": 0 });
+
+  for (const invalidMappings of [{}, { [file]: "Both" }, { [file]: "2D", "participant-b.json": "3D" }]) {
+    writeFileSync(assignments, JSON.stringify(invalidMappings));
+    const invalid = run();
+    assert.equal(invalid.status, 1);
+    assert.match(invalid.stderr, /Original assignments must map each report filename/);
+    assert.equal(invalid.stderr.includes(file), false);
+  }
 });

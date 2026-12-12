@@ -4,6 +4,8 @@ import { parseArgs } from "node:util";
 import { labStudyId, labStudyItems, studyPresentations } from "../src/lib/lab-study.ts";
 import { sevenDayWindow } from "../src/lib/calendar-days.ts";
 
+const arms = ["2D", "3D"];
+
 function fields(record, ...allowed) {
   return record && typeof record === "object" && !Array.isArray(record) &&
     Object.keys(record).every(key => allowed.includes(key));
@@ -15,7 +17,7 @@ function validScore(value, stage) {
 
 function readReport(report) {
   if (!fields(report, "study", "assigned", "immediate", "delayed") || report.study !== labStudyId ||
-      !["2D", "3D"].includes(report.assigned)) throw new Error("Expected a report from the presentation study.");
+      !arms.includes(report.assigned)) throw new Error("Expected a report from the presentation study.");
   if (report.immediate !== undefined && (!fields(report.immediate, "score", "used") ||
       !validScore(report.immediate.score, "immediate") || !studyPresentations.includes(report.immediate.used))) {
     throw new Error("Invalid immediate score or presentation.");
@@ -26,6 +28,20 @@ function readReport(report) {
     throw new Error("Invalid delayed score or follow-up timing.");
   }
   return report;
+}
+
+async function readOriginalAssignments(path, files) {
+  let data;
+  try {
+    data = JSON.parse(await readFile(path, "utf8"));
+  } catch {
+    throw new Error("Could not read original assignments as JSON.");
+  }
+  if (!data || typeof data !== "object" || Array.isArray(data) || Object.keys(data).length !== files.length ||
+      files.some(file => !Object.hasOwn(data, file.name) || !arms.includes(data[file.name]))) {
+    throw new Error("Original assignments must map each report filename to its original roster arm (2D or 3D).");
+  }
+  return data;
 }
 
 const percent = (part, total) => total ? Math.round(1000 * part / total) / 10 : null;
@@ -54,24 +70,34 @@ function difference(three, two) {
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { "assigned-2d": { type: "string" }, "assigned-3d": { type: "string" } },
+  options: {
+    "assigned-2d": { type: "string" },
+    "assigned-3d": { type: "string" },
+    "original-assignments": { type: "string" },
+  },
 });
 const [folder] = positionals;
 const counts = [values["assigned-2d"], values["assigned-3d"]];
 if (positionals.length !== 1 || counts.some(count => count === undefined || !/^\d{1,6}$/.test(count))) {
-  console.error("Usage: node scripts/report-lab-study.mjs REPORT_DIR --assigned-2d N --assigned-3d N");
+  console.error("Usage: node scripts/report-lab-study.mjs REPORT_DIR --assigned-2d N --assigned-3d N [--original-assignments FILE]");
   process.exit(1);
 }
 
 try {
   const [assigned2d, assigned3d] = counts.map(Number);
   const records = { "2D": [], "3D": [] };
+  const reportedAssignmentDisagreements = { "2D": 0, "3D": 0 };
   const files = (await readdir(folder, { withFileTypes: true }))
     .filter(file => file.isFile() && file.name.endsWith(".json")).sort((a, b) => a.name.localeCompare(b.name));
+  const originalAssignments = values["original-assignments"] === undefined
+    ? undefined
+    : await readOriginalAssignments(values["original-assignments"], files);
   for (const [index, file] of files.entries()) {
     try {
       const report = readReport(JSON.parse(await readFile(join(folder, file.name), "utf8")));
-      records[report.assigned].push(report);
+      const assigned = originalAssignments?.[file.name] ?? report.assigned;
+      records[assigned].push(report);
+      if (assigned !== report.assigned) reportedAssignmentDisagreements[assigned]++;
     } catch (error) {
       throw new Error(`Report ${index + 1}: ${error instanceof SyntaxError ? "Invalid JSON." : error.message}`);
     }
@@ -95,6 +121,7 @@ try {
   ]));
   console.log(JSON.stringify({
     study: labStudyId, groups, presentationUsed: used,
+    ...(originalAssignments && { reportedAssignmentDisagreements }),
     difference3dMinus2d: {
       immediate: difference(groups["3D"].immediate, groups["2D"].immediate),
       delayed: difference(groups["3D"].delayed, groups["2D"].delayed),
