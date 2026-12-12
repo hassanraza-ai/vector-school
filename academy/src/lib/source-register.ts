@@ -233,6 +233,13 @@ export const sourceRegister = {
     accessed: "2026-12-11",
     nextReview: "2027-06-11",
   },
+  "scikit-learn-mean-absolute-error": {
+    title: "Mean absolute error, scikit-learn",
+    url: "https://scikit-learn.org/stable/modules/model_evaluation.html#mean-absolute-error",
+    type: "Documentation",
+    accessed: "2026-12-12",
+    nextReview: "2027-06-12",
+  },
 } satisfies Record<string, LinkedSource>;
 
 export type SourceId = keyof typeof sourceRegister;

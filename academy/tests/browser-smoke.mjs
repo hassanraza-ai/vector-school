@@ -218,6 +218,12 @@ try {
   await staticPage.getByRole("link", { name: "Next · Frame a prediction problem" }).click();
   await staticPage.getByRole("link", { name: "Next · Prevent data leakage" }).click();
   await staticPage.getByRole("link", { name: "Next · Fit a first supervised model" }).click();
+  const maeDisclosure = staticPage.getByText("Show the mean absolute error formula", { exact: true });
+  await maeDisclosure.press("Enter");
+  const mae = maeDisclosure.locator("..");
+  await mae.locator("math mfrac").waitFor();
+  await mae.getByText(/number of held-out cases/).waitFor();
+  await mae.getByText(/median baseline gives/).waitFor();
   await staticPage.getByRole("link", { name: "Next · Diagnose gradient descent" }).click();
   await staticPage.getByRole("link", { name: "Next · Estimate generalization" }).click();
   await staticPage.getByRole("link", { name: "Next · Evaluate a classifier" }).click();
