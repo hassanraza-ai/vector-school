@@ -518,7 +518,7 @@ try {
   await mlCheck.getByText("Recall score: 3 of 5.", { exact: true }).waitFor();
   assert.equal(await mlCheck.getByRole("link", { name: "Data leakage", exact: true }).getAttribute("href"), `${base}lessons/prevent-data-leakage/#retrieval`);
   await mlCheck.getByText("Recall to do · Application to do.", { exact: false }).waitFor();
-  await mlCheck.getByLabel("Reserve future batches", { exact: false }).check();
+  await mlCheck.getByLabel("Hold out whole buildings in each fold and learn replacement values from that fold’s training buildings.", { exact: true }).check();
   await mlCheck.getByRole("button", { name: "Check my answer" }).click();
   await mlCheck.getByText("Recall to do · Application passed.", { exact: false }).waitFor();
   await mlCheck.getByRole("button", { name: "Try a different set" }).click();
