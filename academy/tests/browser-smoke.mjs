@@ -649,7 +649,12 @@ try {
     await studyPage.goto(lesson);
     assert.equal(await studyPage.evaluate(() => localStorage.getItem("vector-school.academy.study-counts")), null);
     await studyPage.goto(privacy);
+    const otherPrivacy = await studyContext.newPage();
+    await otherPrivacy.goto(privacy);
+    const turnOn = otherPrivacy.getByRole("button", { name: "Turn on study counts" });
+    await turnOn.click({ trial: true });
     await studyPage.getByRole("button", { name: "Turn on study counts" }).click();
+    await otherPrivacy.getByRole("button", { name: "Turn off and clear study counts" }).waitFor();
     await studyPage.getByText("Study counts are on", { exact: false }).waitFor();
     await studyPage.goto(lesson);
     const prediction = studyPage.getByLabel("What do you expect a much larger learning rate to do", { exact: false });
@@ -708,6 +713,9 @@ try {
       new URL(request.url).origin === new URL(home).origin && !request.url.includes(privateSearch)));
     await studyPage.getByRole("button", { name: "Turn off and clear study counts" }).click();
     await studyPage.getByText("Study counts are off", { exact: false }).waitFor();
+    await turnOn.waitFor();
+    assert.equal(await otherPrivacy.getByRole("button", { name: "Download study count summary" }).count(), 0);
+    await otherPrivacy.close();
     await studyPage.goto(lesson);
     await prediction.waitFor();
     await studyPage.waitForFunction(value => document.querySelector("#prediction")?.value === value, privatePrediction);

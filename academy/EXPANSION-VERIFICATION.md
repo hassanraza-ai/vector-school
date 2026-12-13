@@ -1,5 +1,38 @@
 # Academy expansion verification
 
+## December 13 verification
+
+The [fieldwork revision](https://github.com/hassanraza-ai/vector-school/commit/d31df982cd664e34f368c60219a0e3e56526803d) adds a challenge, a worked solution and a downloadable portfolio kit to every path. The catalog remains at 122 lessons, 18 paths, 37 module checks, ten placement diagnostics, 12 lab previews and 18 capstones. Fieldwork is optional. The shorter sequences still need more depth and independent acceptance.
+
+| Local check | Result |
+|---|---|
+| Astro and Node 24 | 267 files checked with zero errors, warnings or hints. All 169 Node tests passed, including the account migration and policy suites in isolated PostgreSQL. |
+| Python 3.13 | 23 example and package tests passed, including all 18 portfolio ZIPs. All 13 pilot reporting tests passed on fixtures. |
+| Combined preview | Both `/vector-school/academy/` and `/academy/` passed checks on 260 HTML pages and 3,865 fragment links. The browser checked all 18 fieldwork pages offline, opened the solutions by keyboard and downloaded a kit. |
+| Lesson content | [All 24 launch examples](src/lib/claim-limits.ts) explain the limits of the evidence. Chromium checked [17 MathML disclosures](LESSON-MATH.md) in 15 lessons at 320 px with 200% text and scripts disabled. |
+| Learning and access | Chromium checked guest backups, search, the original school, offline study, progression, reminders, Python, both lab views, context loss and fallback. The [seven additional labs](tests/preview-labs-browser.mjs) also passed 320 px WebKit fallback checks. Pixel 7a and iPhone 13 profiles were emulated. |
+| Consent and account boundaries | The [consent tests](tests/study-reset.test.mjs) cover storage changes and older opt-ins. The [two-tab browser check](tests/browser-smoke.mjs) verified that changing consent in one tab updates the controls in another. The [provider fixture](tests/account-auth-browser.mjs) checked two devices, retries after a lost response, offline changes, conflicts, duplicate imports, exports, deletion and continued guest use. The provider was mocked. |
+| Localization | A temporary Arabic catalog passed navigation and right-to-left layout checks at 320 px. English fallback worked without scripts. No translations have been approved for publication. |
+| Registered references | All 54 URLs were reachable through the environment's network proxy. This checks availability only. |
+| Publication checks | A release build stopped on all 122 pending lesson reviews and 54 pending source reviews. The [maintenance report](MAINTENANCE.md) found no confirmed owners or certificates. The [Q4 report](EFFICACY-2026-Q4.md) describes methods only. |
+
+### Performance on December 13
+
+The [mobile script](tests/mobile-performance.mjs) took three cold Chromium samples per route at 390 × 844, 4× CPU slowdown, 150 ms latency and 1,600/750 kbps. The [Lighthouse script](tests/lighthouse-preview.mjs) used its own scoring profile. The two jobs overlapped on a shared host.
+
+| Page | Median LCP | Median CLS | Lighthouse accessibility | Lighthouse performance |
+|---|---:|---:|---:|---:|
+| Home | 688 ms | 0 | 100 | — |
+| AI Foundations | 776 ms | 0 | — | — |
+| Gradient descent | 792 ms | 0 | 100 | 99 |
+| Classifier generalization | 760 ms | 0 | 100 | 100 |
+
+The lesson scores are medians of three Lighthouse runs. The individual performance scores were 86, 99, 99 for gradient descent and 100, 100, 100 for classifier generalization. The first gradient descent result was below the 90 target. Home had one automated accessibility check. Screen-reader and physical-device acceptance remain open.
+
+The additional 3D view reached a canvas in 4.56–5.24 seconds across twelve labs, one cold run each with software rendering and uncompressed local delivery. Scripts transferred per scene ranged from 721,902 to 723,055 bytes. The 2D view remains available during loading. The separate [lab measurements](LAB-SPECS.md) give a second observation for each route. The final package budgets measured 137.8 KiB of general JavaScript gzip by default, 139.3 KiB for the configured build, 57.9 KiB for its optional account scripts and 185.1 KiB for the lazy 3D bundle in both configurations.
+
+## December 12 baseline
+
 Local run on 12 December 2026 against the expansion at [dbcca30](https://github.com/hassanraza-ai/vector-school/commit/dbcca3001d6aea98ed46cc95152fc998cb71b094), based on the revamp at 6ea8f6a. The original school remains the production entry point.
 
 ## Catalog and checks

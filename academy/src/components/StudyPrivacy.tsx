@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { downloadJson } from "../lib/download";
-import { readStudySummary, setStudyCounting, studyCountingEnabled } from "../lib/study-log";
+import { onStudyReset, readStudySummary, setStudyCounting, studyCountingEnabled } from "../lib/study-log";
 
 export default function StudyPrivacy() {
   const [enabled, setEnabled] = useState(false);
@@ -8,13 +8,26 @@ export default function StudyPrivacy() {
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    try {
-      setEnabled(studyCountingEnabled());
-      readStudySummary();
-      setReady(true);
-    } catch {
-      setMessage("This browser does not allow local study counts.");
+    function refresh() {
+      try {
+        const enabled = studyCountingEnabled();
+        if (enabled) readStudySummary();
+        setEnabled(enabled);
+        setReady(true);
+        setMessage("");
+      } catch {
+        setEnabled(false);
+        setReady(false);
+        setMessage("This browser does not allow local study counts.");
+      }
     }
+    refresh();
+    const stop = onStudyReset(refresh);
+    window.addEventListener("pageshow", refresh);
+    return () => {
+      stop();
+      window.removeEventListener("pageshow", refresh);
+    };
   }, []);
 
   function change(enabled: boolean) {
