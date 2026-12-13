@@ -1,0 +1,86 @@
+---
+title: Reimplement a benchmark from a specification
+summary: Compare an independent calculation with a reference result on a frozen synthetic split.
+module: research-reproduction
+order: 5
+level: L4
+priorLessons: [research-sign-test]
+objectives:
+  - Reimplement a held-out comparison and localize a discrepancy to the update or scoring rule.
+prerequisites: []
+concepts: [baseline, generalization, verification]
+estimatedMinutes: 25
+sources:
+  - id: scikit-learn-pitfalls
+    use: Scikit-learn on preventing test leakage
+  - id: made-with-ml-versioning
+    use: Made With ML on versioning inputs and code
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/research-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>What does a successful replay establish?</summary>
+  <p>The recorded procedure produced the expected outputs again under the replay conditions.</p>
+</details>
+
+<details>
+  <summary>Why save a signed state before scoring?</summary>
+  <p>A disagreement before scoring points upstream of the evaluation calculation.</p>
+</details>
+
+## Why this matters
+
+A collaborator reports an optimizer win in training. Can a second implementation recover the score, and does the conclusion survive a new endpoint? Separate those questions. Record the exact inputs and code revision for each attempt. <SourceCitation id="made-with-ml-versioning" label="Made With ML on versioning inputs and code" /> A second implementation can expose a shared assumption only if its author checks the specification independently.
+
+## Freeze a tiny benchmark
+
+Use a constant predictor w and mean squared error. Train on labels 1 and 3. Reserve labels 0 and 1 as two distinct test records. The repeated value 1 belongs to different records. Keep test data out of parameter fitting and rate selection. <SourceCitation id="scikit-learn-pitfalls" label="Scikit-learn on preventing test leakage" /> Start at zero, take one full-batch gradient step per rate and score both fixed rates. Define each gap as candidate minus baseline.
+
+Before opening the solution, write your own calculation using a loop over residuals. Average the derivatives of the individual squared errors. Save the state and both losses for each rate. Compare against the algebraic implementation below only after saving your result.
+
+## Derive the reference independently
+
+The training loss expands to w² − 4w + 5. Its derivative at zero is −4, so the states are 0.5 and 1.5. Their training losses are 3.25 and 1.25. Test loss is (w² + (w − 1)²)/2. The two test scores are 0.25 and 1.25. Training favors the candidate by 2 while test loss favors the baseline by 1.
+
+```python
+def reference(rate):
+    w = 4 * rate
+    return w, w*w - 4*w + 5, w*w - w + 0.5
+
+assert reference(1/8) == (0.5, 3.25, 0.25)
+assert reference(3/8) == (1.5, 1.25, 1.25)
+```
+
+The fractions here are exactly representable in binary. For other inputs set a precision rule before comparing. If your states are 1 and 3, check whether you summed two gradients without dividing by two. If states and training scores match but test scores double, check the test denominator first.
+
+## Limit the replication claim
+
+Matching these values verifies a calculation on a synthetic fixture. It does not show that another team obtained the same result on newly collected data. Keep the reversal as a warning about changing endpoints. Choosing a rate here and reporting its score on these same two records as fresh evidence would reuse the test set for selection.
+
+### Try a variation
+
+As a separate exploratory fixture, replace the test labels with 2 and 3. Without refitting, compute the new gap and explain which trace columns must stay fixed.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>The scores are (2.25 + 6.25)/2 = 4.25 and (0.25 + 2.25)/2 = 1.25. The gap becomes −3. Gradients, states and training scores must remain unchanged because only evaluation inputs changed.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="research-replication"
+  concept="Reimplement a benchmark from a specification"
+  practiceTitle="A replication discrepancy log"
+  predictionPrompt="Will the rate with lower training loss win on the reserved records?"
+  reflectionPrompt="Which parts of a real benchmark would need independent collection or review?"
+  {...bank["research-replication"]}
+>
+  <p>Save the loop implementation, compare both triples and inject a missing test denominator. Identify the first changed field. Restore the clean run and label the scope of the result.</p>
+</LessonPractice>

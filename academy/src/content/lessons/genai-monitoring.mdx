@@ -1,0 +1,81 @@
+---
+title: Rehearse a pilot alert
+summary: Use simulated service windows to distinguish a warning from a confirmed failure.
+module: genai-operations
+order: 5
+level: L3
+priorLessons: [genai-repeats]
+objectives:
+  - Apply a volume-aware alert rule and choose a response using audited labels.
+prerequisites: []
+concepts: [monitoring, evaluation, rollback]
+estimatedMinutes: 25
+sources:
+  - id: fsdl-deployment-monitoring
+    use: Full Stack Deep Learning on deployment and monitoring.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/genai-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>What makes a bad answer different from a handoff?</summary>
+  <p>A bad answer supplies a wrong or irrelevant claim. A handoff routes the question to staff.</p>
+</details>
+
+<details>
+  <summary>Which requests belong in an overall handoff rate?</summary>
+  <p>Count every completed user request once, including handoffs.</p>
+</details>
+
+## Why this matters
+
+A live system can report routing decisions before anyone has checked the answers. Monitoring those signals can prompt an investigation while reviewers collect outcome labels. <SourceCitation id="fsdl-deployment-monitoring" label="Full Stack Deep Learning on deployment and monitoring" />
+
+## Run a tabletop incident with the librarian
+
+Imagine a future pilot. For each completed request record a random request ID, completion window, version, route and duration. Count the final route once even if a lookup was retried. Keep personal text out of the dashboard. A librarian checks a separate authorized sample of answers against the handbook.
+
+Agree on two fictional rules before opening the log. Investigate a completed hourly window with at least 20 requests if the handoff rate rises by at least 15 percentage points over a fixed 20% baseline. Independently, any confirmed bad answer pauses automation immediately, even in a small window.
+
+```python
+def action(total, handoffs, confirmed_bad):
+    if confirmed_bad:
+        return "pause"
+    if total < 20:
+        return "collect"
+    return "investigate" if 100 * handoffs >= 35 * total else "observe"
+
+assert action(20, 7, 0) == "investigate"
+assert action(8, 1, 1) == "pause"
+```
+
+At noon, 7/20 gives 35%, exactly 15 points above baseline. The librarian checks whether more questions concern missing policies and compares retrieval misses on covered cases. A surge in appropriate handoffs can explain the signal. A high rate alone cannot establish a regression.
+
+At 1 pm only one of eight requests goes to staff. A reviewer confirms a fabricated fee in a different response. The duty librarian switches pending and incoming requests to manual handling, records the affected version and reproduces the failure offline. Before resuming, require a corrected candidate to pass the failed case, existing gates and fresh review. Zero confirmed errors in an unaudited window would give little assurance.
+
+### Try the next case
+
+At 2 pm the team replays 12 requests with six handoffs and no confirmed errors. What would the rate rule say? Would this clear the earlier pause?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>The rate is 50% but the window lacks 20 requests. Collect more evidence. The earlier pause remains until the release checks and review are complete.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="genai-monitoring"
+  concept="Rehearse a pilot alert"
+  practiceTitle="A monitoring and response log"
+  predictionPrompt="Which rule applies first if both a rate increase and a confirmed bad answer appear?"
+  reflectionPrompt="Which extra label would help distinguish missing handbook coverage from retrieval failures?"
+  {...bank["genai-monitoring"]}
+>
+  <p>Compute both hourly rates and record the applicable rule, owner, response and evidence required to resume after a confirmed bad answer.</p>
+</LessonPractice>

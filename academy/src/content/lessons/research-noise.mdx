@@ -1,0 +1,78 @@
+---
+title: Predict loss under gradient noise
+summary: Enumerate a stochastic update and locate the noise level that reverses a ranking.
+module: research-reproduction
+order: 3
+level: L4
+priorLessons: [research-sensitivity]
+objectives:
+  - Derive expected one-step loss for an unbiased noisy gradient and identify a reversal.
+prerequisites: []
+concepts: [gradient-descent, baseline, learning-rate]
+estimatedMinutes: 25
+sources:
+  - id: deep-learning-numerical-computation
+    use: Deep Learning chapter 4 on gradient updates
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/research-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>At curvature 2 what are the two state multipliers?</summary>
+  <p>They are 3/4 and 1/4 for the baseline and candidate respectively.</p>
+</details>
+
+<details>
+  <summary>What is the mean of equally likely −4 and +4?</summary>
+  <p>Zero. Their mean square is 16.</p>
+</details>
+
+## Why this matters
+
+A gradient can be correct on average and still push a learner away from the minimum. Start with the ordinary gradient update. <SourceCitation id="deep-learning-numerical-computation" label="Deep Learning chapter 4 on gradient updates" /> In a separate one-step experiment, replace the derivative of x² with a random estimate. Keep the earlier three-step primary grid untouched.
+
+## Build a tiny stochastic gradient
+
+Choose one of two training losses, x² + bx and x² − bx, with equal probability. Their average is x². Differentiating a sampled loss gives 2x + ε, where ε is equally likely to be b or −b for nonnegative b. Evaluate the resulting state on the average loss x². Using the sampled loss again would answer a different question.
+
+From x = 1 with b = 4, the two gradients are 6 and −2. Use the same draw for both rates within a comparison.
+
+| Draw | Baseline state | Candidate state | Baseline loss | Candidate loss |
+| --- | --- | --- | --- | --- |
+| +4 | 1/4 | −5/4 | 1/16 | 25/16 |
+| −4 | 5/4 | 7/4 | 25/16 | 49/16 |
+
+Averaging the two rows gives losses 13/16 and 37/16. The candidate has the smaller mean state (1/4 versus 3/4) yet loses on expected squared error. Squaring the mean erases the variation across draws.
+
+## Locate the reversal
+
+Write the new state as (1 − 2η)x − ηε. Squaring and averaging cancels the cross term because the two noise values have opposite signs. Expected loss is (1 − 2η)²x² + η²b². The second term grows with the square of the rate.
+
+At x = 1 the expected candidate gap is −1/2 + b²/8. It vanishes at b = 2. Larger noise favors the baseline at this horizon. We enumerated the complete distribution, so these two rows are enough for an exact expectation. Repeating the same table cannot estimate sampling uncertainty for another training problem.
+
+### Try a variation
+
+Start at x = 2 and use b = 3. Rebuild the gap from the two terms. Which rate wins, and what noise amplitude produces a tie?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>The deterministic gap is −(1/2) × 4 = −2. Add 9/8 to get −7/8, favoring the candidate. A tie requires b² = 16, so b = 4.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="research-noise"
+  concept="Predict loss under gradient noise"
+  practiceTitle="A noise sensitivity table"
+  predictionPrompt="Will an unbiased gradient preserve the deterministic ranking?"
+  reflectionPrompt="What changes if a second update draws a fresh example?"
+  {...bank["research-noise"]}
+>
+  <p>Enumerate both draws for b = 1 and b = 3 at x = 1. Check the average gaps against the formula. Write a rule for sharing draws within pairs and varying them across runs.</p>
+</LessonPractice>

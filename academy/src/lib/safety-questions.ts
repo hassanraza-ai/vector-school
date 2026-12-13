@@ -30,6 +30,20 @@ export const bank = {
       ["Visibility and storage can differ.", "New entries say little about old ones.", "This checks the named destination after its deadline."]],
   ], ["A clean request accompanies a report containing a local note. Where should investigation begin?", ["Caption wording", "Report construction", "Reference scoring"], 1,
     ["Wording cannot restrict a separate export.", "Trace which form fields the export reads.", "Scoring checks correctness."]]),
+  "safety-alignment": checks("safety-alignment", [
+    ["Which measure gives a guess the same credit as a correct caption?", ["Correct answers per request", "Fraction of boxes filled", "Verified matches per attempt"], 1, ["A guess that misses loses credit.", "Both add one filled box.", "A wrong guess adds an attempt without a match."]],
+    ["How should a skipped exhibit enter the museum error rate?", ["One error and one request", "One request only", "Leave it out entirely"], 0, ["The rule charges for missing captions.", "This treats the omission as success.", "This hides a requested caption."]],
+  ], [
+    ["A puzzle bot solves 7 of 10 and skips three. Another attempts ten and solves six. Wrong and skipped puzzles cost one each. Which has lower cost?", ["The second at zero", "They tie at three", "The first at three"], 2, ["Four incorrect solutions cost four.", "Only the first costs three.", "Three omissions cost less than four mistakes."]],
+    ["A map tool labels 18 of 20 paths correctly and skips two. Which score hides the skips?", ["18 correct per 20 paths", "18 correct per 18 attempts", "2 omissions per 20 paths"], 1, ["All paths remain in view.", "Only attempted labels enter this fraction.", "That directly reports omissions."]],
+  ], ["Which breakdown helps estimate work if rewrites and new captions take different times?", ["Wrong and blank counts separately", "Only number attempted", "Only total errors"], 0, ["Each job type can receive its own time estimate.", "Attempts include correct answers.", "This combines jobs of different lengths."]]),
+  "safety-challenges": checks("safety-challenges", [
+    ["What should change within a pair testing caption style?", ["Clue only", "Style and exhibit", "Style only"], 2, ["This tests clue changes.", "Exhibit differences could explain the result.", "Keep the exhibit and clue fixed."]],
+    ["Why score both captions against the curator record?", ["Matching captions can share an error", "Agreement guarantees accuracy", "References make sampling random"], 0, ["The reference exposes a shared mistake.", "Both could name the finish.", "Card selection remains deliberate."]],
+  ], [
+    ["A recipe index returns sugar in both layouts for a card listing salt. What belongs in the log?", ["One layout disagreement", "Two errors with agreement", "Two correct results"], 1, ["The outputs match each other.", "Each differs from salt.", "Compare with the card itself."]],
+    ["A timetable assistant passes five corrected cases. Which test probes whether the fix extends further?", ["Reread the same results", "Remove the difficult routes", "Try reserved routes with similar changes"], 2, ["This supplies no new examples.", "That removes the challenge.", "These routes were unseen during repair."]],
+  ], ["Four deliberately tricky cards fail out of ten. What can you report?", ["40% of all gallery cards fail", "Four failures in this selected set", "All ordinary cards pass"], 1, ["The set targeted weaknesses.", "This claim matches the observations.", "Ordinary cases need their own evidence."]]),
   [escalation]: checks(escalation, [
     ["A required expiry check is missing. What decision follows?", ["Hold pending verification", "Approve for one hour", "Record proven retention"], 0,
       ["Eligibility needs evidence for every gate.", "Duration does not supply evidence.", "A missing check leaves retention unknown."]],
@@ -52,6 +66,8 @@ function record(objective: string, artifact: string, criterion: string, key: str
 export const evidence = {
   [bias]: record(bias, "A style comparison", "Show both denominators, the signed percentage point gap and one sampling limitation.", "bias"),
   [privacy]: record(privacy, "A field audit", "Specify permitted fields and trace an invented marker across request and report.", "privacy"),
+  "safety-alignment": record("safety-alignment", "A reward audit", "Count omissions and wrong answers under the stated gate and describe the resulting work.", "escalation"),
+  "safety-challenges": record("safety-challenges", "A paired challenge log", "Hold the exhibit fixed, compare both styles with a reference and bound the conclusion.", "bias"),
   [escalation]: record(escalation, "A shift decision", "Apply each limit and name the pause owner, fallback, referral and restart conditions.", "escalation"),
 };
 
@@ -64,6 +80,18 @@ export const writing = [
     prompt: "A label generator needs a title. Reviewers need a pass flag until noon. A local comment appears in the report. Describe a repair and test.",
     example: "Build the request from title alone and the report from the flag alone. Enter TEST-JADE as the comment and confirm it appears in neither payload. Check reviewer access and verify report removal at noon.",
     criteria: ["I restricted each output to its required field.", "I checked both destinations with a synthetic comment.", "I tested access and expiry."] },
+  {
+    id: "write-safety-alignment", lesson: "safety-alignment",
+    prompt: "Of twelve song cards, A fills twelve with nine correct. B fills ten with ten correct. Compare completion and errors when blanks count. Describe the work.",
+    example: "A leads on completion at 12/12 versus 10/12. A needs three corrections. B needs two new entries, so B wins on error count. Job durations would determine time saved.",
+    criteria: ["I compared completion on all cards.", "I charged one error for each omission or mistake.", "I separated corrections from new entries."],
+  },
+  {
+    id: "write-safety-challenges", lesson: "safety-challenges",
+    prompt: "A bird guide labels a robin as a finch in both layouts on card K. Draft a challenge record and retest plan after a revision.",
+    example: "Card K expected robin in both layouts. Both returned finch, two errors despite agreement. Rerun K with only layout changing and separately test fresh bird cards held back by a second reviewer.",
+    criteria: ["I recorded the expected and observed birds.", "I distinguished agreement from correctness.", "I separated the repeat pair from fresh pairs."],
+  },
   { id: "safety-write-shift", lesson: escalation,
     prompt: "A gallery forbids aliases in reports. An alias appears during a shift. Draft a response assigning authority and specifying evidence for restart.",
     example: "The shift lead pauses suggestions and curators write manually. Refer the field name, version and time to the privacy reviewer. The director may restart after a corrected export passes fresh field, expiry and quality checks.",

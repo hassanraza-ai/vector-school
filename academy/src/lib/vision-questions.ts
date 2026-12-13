@@ -74,6 +74,66 @@ export const bank = {
       ["The decision unit is a clip.", "No location repeats.", "Their intersection is empty."]],
   ], ["A new cutoff was chosen after reading reserve errors. What can evaluate it independently?", ["Fresh untouched recordings", "The same reserve reordered", "Crops of the errors"], 0,
     ["Freeze the new cutoff before scoring them.", "Reordering preserves selection bias.", "Those parents influenced the cutoff."]]),
+  "vision-adapt": checks("vision-adapt", [
+    ["Which weights move in a head-only fit on frozen class vectors?", ["All attention weights", "Only the new classifier", "The patch projection only"], 1,
+      ["Attention belongs to the frozen encoder.", "The head alone receives updates on cached inputs.", "The projection supplies the frozen features."]],
+    ["How does plain gradient descent change a weight?", ["Add its gradient", "Subtract the loss", "Subtract learning rate times gradient"], 2,
+      ["Adding follows increasing loss locally.", "Loss alone carries no directional information.", "The rate scales a step opposite the derivative."]],
+  ], [
+    ["A trainable encoder scalar starts at 0.4 with gradient −3 and rate 0.02. Where does it land?", ["0.46", "0.34", "0.4"], 0,
+      ["Subtracting negative 0.06 increases the value.", "This adds the signed step instead of subtracting it.", "This would fit a frozen parameter."]],
+    ["A lab trains the last block using only detached cached outputs of that same block. What restores a gradient path?", ["Double the batch", "Rerun the block on its inputs", "Rescale the saved outputs"], 1,
+      ["More detached examples still lack a path.", "Run trainable operations inside the current computation graph.", "Scaling constants leaves the block disconnected."]],
+  ], ["Which observation challenges a claim that all earlier blocks stayed frozen?", ["A head weight moved", "A validation score fell", "An earlier attention weight changed"], 2,
+      ["The classifier was meant to train.", "The head alone can change predictions.", "Comparing saved copies directly tests the freeze."]]),
+  "vision-detector": checks("vision-detector", [
+    ["Which candidates train the offset bias under the exercise rule?", ["Only positives", "Only negatives", "All candidates"], 0,
+      ["Each matched box gives a target displacement.", "Background supplies no reference center.", "Unmatched rows have their offset loss masked."]],
+    ["How is a horizontal translation target signed?", ["Candidate minus reference center", "Absolute center difference", "Reference minus candidate center"], 2,
+      ["This points away from the reference.", "Magnitude loses the distinction between left and right.", "Adding this displacement reaches the reference center."]],
+  ], [
+    ["The candidate spans [0, 6) and the reference spans [2, 8). They have identical vertical bounds and overlap by four units. With inclusive cutoff 0.5, what happens?", ["Background because of equality", "Positive with offset +2", "Positive with offset +4"], 1,
+      ["Four over eight meets the inclusive threshold.", "Centers 3 and 5 differ by two to the right.", "Four measures overlap width rather than displacement."]],
+    ["An empty tile has two presence scores 0.2 and 0.5. What summed squared loss remains with offsets masked?", ["0.29", "0.7", "0"], 0,
+      ["Square each score against zero and sum 0.04 and 0.25.", "This adds unsquared scores.", "Background still trains presence."]],
+  ], ["A positive offset prediction is 2 and target is 1. With half squared error and rate 0.25, what is the updated bias if it alone predicts the offset?", ["2.25", "1", "1.75"], 2,
+      ["A positive gradient should lower the bias.", "That uses a unit step size.", "Subtract one quarter of the residual of one."]]),
+  "vision-segment": checks("vision-segment", [
+    ["How do pixel terms combine for a shared weight with mean loss?", ["Keep the largest error", "Average their weight gradients", "Use the positive pixel alone"], 1,
+      ["That would discard supervision from the other pixels.", "Differentiating a mean averages all contributing derivatives.", "Background pixels train this classifier too."]],
+    ["What turns a binary raw score into a probability here?", ["Sigmoid", "Hard cutoff", "Intersection over union"], 0,
+      ["The sigmoid maps finite scores into the open unit interval.", "A threshold makes a discrete decision.", "Overlap compares two sets after prediction."]],
+  ], [
+    ["A negative pixel has feature −3 and probability 0.2. Its contribution before averaging is what?", ["0.2", "0.6", "−0.6"], 2,
+      ["The residual still needs the feature factor.", "The feature carries a minus sign.", "Multiply the residual 0.2 by negative three."]],
+    ["Targets mark indices 0 and 2. Probabilities are [0.7, 0.8, 0.9] with inclusive cutoff 0.8. What is IoU?", ["One half", "One third", "Two thirds"], 1,
+      ["The false positive adds a third distinct pixel.", "Only index 2 matches and the union contains all three.", "Two pixels pass but only one is a target."]],
+  ], ["A bias-free head sees x = 0 on a labeled positive. What happens to this pixel’s weight gradient?", ["It vanishes", "It equals −0.5", "It grows with the weight"], 0,
+      ["Zero multiplies the residual for any weight.", "That is the logit derivative before multiplying by x.", "The score remains fixed at zero."]]),
+  "vision-sample": checks("vision-sample", [
+    ["Which draw is set to zero in the stated sampler?", ["The initial state", "The first reverse draw", "The final reverse draw"], 2,
+      ["The initial state can begin as random noise.", "An earlier transition can inject noise.", "The final transition returns its mean."]],
+    ["How is cumulative retention computed for two steps?", ["Multiply the two fractions", "Add the fractions", "Keep only the second fraction"], 0,
+      ["Each step retains a fraction of the previous signal power.", "Adding can even exceed one.", "The input already reflects the first step."]],
+  ], [
+    ["A reverse mean is −0.2 and the noise scale is 0.4. With a nonfinal draw of 1.5, what state follows?", ["1.3", "0.4", "−0.8"], 1,
+      ["That adds an unscaled draw.", "Add 0.6 to negative 0.2.", "This subtracts a positive perturbation."]],
+    ["Two final inputs differ by 0.16. Both subtract the same correction and divide by 0.8. How far apart are their outputs?", ["0.128", "0", "0.2"], 2,
+      ["The rule divides by the scale.", "Identical corrections preserve the input gap before division.", "The shared subtraction cancels and 0.16 divided by 0.8 is 0.2."]],
+  ], ["Which comparison isolates the effect of an earlier draw in a scripted replay?", ["Change only that draw", "Change the schedule and seed", "Change the threshold only"], 0,
+      ["Hold the start and predictions fixed for a controlled comparison.", "Both changes can alter the trajectory.", "This changes classification after sampling."]]),
+  "vision-track": checks("vision-track", [
+    ["Which measurement gives the image shift for a tile fixed in the scene?", ["Width of the defect", "Change in a fixed landmark’s image position", "Number of candidates"], 1,
+      ["Width measures extent along the surface.", "The mark moves with the tile in image coordinates.", "Candidate count gives no direction or distance."]],
+    ["Two candidates tie for best aligned IoU above cutoff. What follows under this rule?", ["Keep the first", "Assign both to one track", "Withhold assignment"], 2,
+      ["List order gives no evidence about identity.", "This would turn one track into two unsupported matches.", "The rule requires a unique best candidate."]],
+  ], [
+    ["A mark moves from column 15 to 9. Where should interval [10, 14) project?", ["[4, 8)", "[16, 20)", "[4, 14)"], 0,
+      ["Subtract six from both endpoints.", "The apparent shift is leftward.", "Moving one endpoint changes the box width."]],
+    ["A projected interval [1, 7) competes with [3, 9) and [4, 10) at equal height and vertical position. With inclusive cutoff 0.5, which wins?", ["Neither", "The first", "The second"], 1,
+      ["The first reaches the cutoff exactly.", "Four over eight beats three over nine.", "Three shared columns fall short of the cutoff."]],
+  ], ["Two reliable stationary marks shift by +2 and −3 pixels. What should you question first?", ["The frame count", "The box color", "The common translation"], 2,
+      ["Two frames suffice to measure conflicting shifts.", "Display color cannot reconcile opposing motion.", "A single translation predicts the same displacement at both marks."]]),
 };
 
 export const evidence: Record<string, ObjectiveEvidence[]> = {
@@ -111,6 +171,36 @@ export const evidence: Record<string, ObjectiveEvidence[]> = {
     objective: "vision-capstone", recallItem: "vision-capstone-recall-1", transferItem: "vision-capstone-transfer-1",
     artifact: "Trial decision note.",
     criterion: "Report the four counts, denominators, both limits and one next test with fresh recordings.",
+    project: { project: "vision-inspection", criterion: "gate" },
+  }],
+  "vision-adapt": [{
+    objective: "vision-adapt", recallItem: "vision-adapt-recall-1", transferItem: "vision-adapt-transfer-1",
+    artifact: "Parameter change log.",
+    criterion: "Show the head gradient, both learning rates and one parameter that must stay fixed.",
+    project: { project: "vision-inspection", criterion: "features" },
+  }],
+  "vision-detector": [{
+    objective: "vision-detector", recallItem: "vision-detector-recall-1", transferItem: "vision-detector-transfer-1",
+    artifact: "Candidate assignment sheet.",
+    criterion: "Record both overlaps, presence labels, active offsets and the signed bias change.",
+    project: { project: "vision-inspection", criterion: "localization" },
+  }],
+  "vision-segment": [{
+    objective: "vision-segment", recallItem: "vision-segment-recall-1", transferItem: "vision-segment-transfer-1",
+    artifact: "Pixel gradient trace.",
+    criterion: "Show each contribution, the averaged update and the mask at the declared cutoff.",
+    project: { project: "vision-inspection", criterion: "localization" },
+  }],
+  "vision-sample": [{
+    objective: "vision-sample", recallItem: "vision-sample-recall-1", transferItem: "vision-sample-transfer-1",
+    artifact: "Sampler replay record.",
+    criterion: "Log both means, both draws, the final threshold decision and a label check.",
+    project: { project: "vision-inspection", criterion: "provenance" },
+  }],
+  "vision-track": [{
+    objective: "vision-track", recallItem: "vision-track-recall-1", transferItem: "vision-track-transfer-1",
+    artifact: "Two-frame association log.",
+    criterion: "Show landmark motion, raw and aligned scores, the accepted match and an abstention case.",
     project: { project: "vision-inspection", criterion: "gate" },
   }],
 };

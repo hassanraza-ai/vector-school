@@ -10,10 +10,12 @@ prerequisites:
 outcomes:
   - Translate a visitor task into a testable service boundary.
   - Size a serving pool under peak traffic and estimate monthly spend.
+  - Budget fallback time and bound the number of calls before a pilot stops.
   - Defend a staged release with a fallback and recovery test.
 capstone: Present a design review for a museum catalog search service.
 evidence:
   - An annotated request diagram and a reproducible workload model.
+  - Two fallback timelines and a fleet-wide pilot limit with a shutdown test.
   - A scored replay and a release decision with named owners.
 beyondPreview: Extend the simulation with live load tests, regional failover and procurement estimates.
 order: 17

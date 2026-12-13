@@ -8,10 +8,15 @@ interface Props {
 const example = claimLimits[Astro.props.lessonId];
 ---
 {example && (
-  <details id="claim-limits">
-    <summary>What can we conclude from this example?</summary>
-    <p><strong>What the example shows</strong> — {example.established}</p>
-    <p><strong>What remains unknown</strong> — {example.unknown}</p>
-    <p><strong>Where judgment matters</strong> — {example.judgment}</p>
-  </details>
+  <section id="reasoning-check" aria-labelledby="reasoning-heading">
+    <h2 id="reasoning-heading">Find the mistake</h2>
+    <p>A classmate says, “{example.mistake}”</p>
+    <p>Which detail in the example would you use to correct them?</p>
+    <details id="claim-limits">
+      <summary>What can we conclude from this example?</summary>
+      <p><strong>What the example shows</strong> — {example.established}</p>
+      <p><strong>What remains unknown</strong> — {example.unknown}</p>
+      <p><strong>Where judgment matters</strong> — {example.judgment}</p>
+    </details>
+  </section>
 )}

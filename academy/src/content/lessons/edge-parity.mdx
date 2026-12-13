@@ -1,0 +1,85 @@
+---
+title: Trace an on-device prediction mismatch
+summary: Replay sensor bytes through preprocessing, inference and routing to find the first disagreement.
+module: edge-inference
+order: 4
+level: L3
+priorLessons: [edge-arena]
+objectives:
+  - Localize a host and device mismatch by comparing intermediate values on matched inputs.
+prerequisites: []
+concepts: [inference, quantization]
+estimatedMinutes: 25
+sources:
+  - id: edge-micro
+    use: Connect device input and output handling to the inference call.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/edge-questions";
+
+## Quick check
+
+<details>
+  <summary>What does an inclusive threshold do at equality?</summary>
+  <p>It accepts the score.</p>
+</details>
+
+<details>
+  <summary>At scale 0.25, what score does accumulator 6 represent?</summary>
+  <p>Six steps represent 1.5.</p>
+</details>
+
+## Why this matters
+
+A board trial routes every sample correctly, yet a new batch of darker tiles fails. To investigate, capture the input tensor before invoking the model and the output afterward. <SourceCitation id="edge-micro" label="LiteRT for Microcontrollers" />
+
+For this exercise, compare two integer implementations of the same frozen model. All device traces are simulated. The host reference uses the exported codes, so intentional differences from the floating-point model are already accounted for.
+
+## Follow one tile through the firmware
+
+A sensor sends red then blue. Center each byte by subtracting 128. Multiply the two centered values by codes (3, −1), add in a wide signed integer and route to bin one at accumulator 4 or above. Use bytes 1 through 255 for a symmetric test range of −127 to 127. Byte 0 would give −128, which also fits signed int8 but has no positive counterpart.
+
+| Checkpoint | Host | Device |
+| --- | --- | --- |
+| Raw packet | (130, 129) | (130, 129) |
+| Model input | (2, 1) | (1, 2) |
+| Accumulator | 5 | 1 |
+| Bin | 1 | 0 |
+
+The first difference appears before inference. The board produces exactly 3 × 1 − 2 = 1 for its own input. A channel swap would explain this. Inject the host tensor directly at the model boundary. If the device now returns 5, inspect the channel mapping and repeat with independent channel probes.
+
+```python
+def trace(packet, reverse=False):
+    r, b = (x - 128 for x in packet)
+    x, y = (b, r) if reverse else (r, b)
+    acc = 3 * x - y
+    return (x, y), acc, int(acc >= 4)
+
+for packet in [(130, 129), (130, 130), (129, 128), (128, 129)]:
+    print(packet, trace(packet), trace(packet, True))
+```
+
+## Challenge a passing test
+
+The equal-channel packet produces (2, 2) and accumulator 4 under both mappings. Matching bins can hide even a numerical mismatch. Keep raw packets, build identifiers and each checkpoint together. Fix the mapping, rerun all probes and stop the trial if an exact integer checkpoint still differs.
+
+### Isolate routing
+
+A corrected build returns (2, 2), then 4, then bin zero. Which comparison should you inspect?
+
+<details>
+  <summary>Locate the first mismatch</summary>
+  <p>Inputs and accumulator agree. A strict greater-than test would reject equality. Test accumulators 3, 4 and 5 directly in the router and expect bins 0, 1 and 1.</p>
+</details>
+
+<LessonPractice client:load lessonId="edge-parity" concept="Trace an on-device prediction mismatch" practiceTitle="Design a distinguishing probe" predictionPrompt="Can two unequal accumulators produce the same bin?" reflectionPrompt="Which evidence would make you inspect the inference kernel itself?" {...bank["edge-parity"]}>
+  <p>Use packet (129, 128). Compute both traces and explain what a bin-only check misses.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>The host sees (1, 0) and gets 3. Reversal gives (0, 1) and −1. Both go to bin zero, hiding the channel error.</p>
+  </details>
+</LessonPractice>

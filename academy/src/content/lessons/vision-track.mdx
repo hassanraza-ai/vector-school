@@ -1,0 +1,73 @@
+---
+title: Track a scratch through camera motion
+summary: Use a stationary landmark to align two frames and reject a misleading box match.
+module: vision-evaluation
+order: 4
+level: L3
+priorLessons: [vision-sample]
+objectives:
+  - Associate a defect across translated frames and document when to abstain.
+prerequisites: [Python indexing and basic tensor operations.]
+concepts: [evaluation, error-analysis]
+estimatedMinutes: 25
+sources:
+  - id: vision-iou
+    use: Torchvision box intersection over union
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/vision-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>How does a rightward image shift of three change a box?</summary>
+  <p>Add three to both horizontal endpoints.</p>
+</details>
+
+<details>
+  <summary>What can a high IoU establish?</summary>
+  <p>It shows spatial agreement in a common coordinate system. Identity still requires assumptions.</p>
+</details>
+
+## Why this matters
+
+A camera pans across a stationary tile. A new reflection lands exactly where the scratch appeared in the first frame. Comparing raw coordinates would follow the reflection. Instead estimate the image displacement from a mark fixed to the tile, project the previous box into the next frame and rank the candidates there.
+
+For this exercise use a single horizontal translation with constant scale. Compute box IoU after projection. <SourceCitation id="vision-iou" label="Torchvision box intersection over union" /> Accept a unique best score of at least 0.5. Leave ties and weaker matches unresolved. In a multi-track extension, also flag any candidate claimed by two tracks for review.
+
+## Worked example
+
+A printed mark moves from column 12 to 16. Its apparent displacement is +4 regardless of the physical direction of the camera. A scratch occupied horizontal interval [2, 6) at frame one. All boxes have equal height and vertical position. Add four to both endpoints to predict [6, 10) in frame two.
+
+Candidate A occupies [2, 6) and B occupies [7, 11). Without compensation A scores one and B scores zero. After translation A only touches the projected boundary. Its intersection has width zero. B shares width three over union width five, so its score is 0.6. Continue the scratch track with B and record a residual center shift of +1 pixel. Keep A unmatched for inspection.
+
+As a cross-check, subtract four from each frame-two candidate and compare with the original interval. B moves to [3, 7) and again scores 0.6. Applying both corrections in one comparison would count the same motion twice.
+
+### Try the next case
+
+Keep the projection [6, 10). Replace A with [5, 9) and leave B unchanged. Compute both scores and decide whether to continue.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Each candidate overlaps three of five distinct columns. Both reach 0.6. Record a tie and withhold the identity assignment. A later frame or distinctive texture could help resolve it.</p>
+</details>
+
+### Misconception and next step
+
+A match above threshold is still a hypothesis. If a second fixed mark moved only one pixel while the first moved four, the single translation would be suspect. Check alignment before assigning identities. In the upcoming stationary-camera trial, keep this moving-camera test separate and document why the fixed rule could miss a moving defect.
+
+<LessonPractice
+  client:load
+  lessonId="vision-track"
+  concept="Track a scratch through camera motion"
+  practiceTitle="Two-frame association log"
+  predictionPrompt="Which candidate wins if the camera shift is ignored?"
+  reflectionPrompt="What observation would make you distrust a single translation?"
+  {...bank["vision-track"]}
+>
+  <p>Associate a defect across translated frames and document when to abstain. Show landmark motion, raw and aligned scores, the accepted match and an abstention case.</p>
+</LessonPractice>

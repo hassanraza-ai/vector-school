@@ -1,0 +1,82 @@
+---
+title: Fit a pixel classifier
+summary: Update a shared mask head and diagnose a thin defect that disappears under thresholding.
+module: vision-features
+order: 6
+level: L3
+priorLessons: [vision-detector]
+objectives:
+  - Compute a shared pixel gradient and compare a loss change with mask IoU.
+prerequisites: [Python indexing and basic tensor operations.]
+concepts: [convolution, loss, logits]
+estimatedMinutes: 25
+sources:
+  - id: deep-learning-feedforward-networks
+    use: Deep Learning on sigmoid outputs and cross-entropy
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/vision-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>How many weights does a one-channel 1 × 1 filter use without bias?</summary>
+  <p>One weight is shared by every pixel.</p>
+</details>
+
+<details>
+  <summary>What probability corresponds to a sigmoid input of zero?</summary>
+  <p>The sigmoid returns 0.5 at zero.</p>
+</details>
+
+## Why this matters
+
+A box surrounds both a scratch and nearby glaze. A segmentation head must decide which pixels belong to the scratch. Give each pixel a scalar feature x from a fixed encoder. A shared 1 × 1 convolution computes a raw score z = w × x with one trainable weight. Turn it into a probability with the sigmoid, p = 1 / (1 + exp(−z)).
+
+For a binary target y, cross-entropy charges −log(p) on a positive and −log(1 − p) on a negative. Its derivative with respect to the sigmoid's input is p − y. <SourceCitation id="deep-learning-feedforward-networks" label="Deep Learning on sigmoid outputs and cross-entropy" /> Multiply by x to obtain the weight gradient, then average over labeled pixels.
+
+## Worked example
+
+Flatten a 2 × 2 crop in row order. Features are [2, −1, −1, 0] and labels are [1, 0, 0, 0]. At w = 0 every probability is 0.5 and mean loss is about 0.693 using natural logs. With a fixed inclusive cutoff of 0.8 the predicted mask is empty. Its IoU with the one marked pixel is zero.
+
+The four gradient contributions are −0.5 × 2, 0.5 × (−1), 0.5 × (−1) and 0.5 × 0. Their sum is −2 and mean is −0.5. A learning rate of 1 gives w = 0.5. Check the forward pass in Python.
+
+```python
+from math import exp, log
+features = [2, -1, -1, 0]
+labels = [1, 0, 0, 0]
+p = [1 / (1 + exp(-0.5 * x)) for x in features]
+loss = sum(-log(v if y else 1-v) for v, y in zip(p, labels)) / len(p)
+print(p, loss, [i for i, v in enumerate(p) if v >= 0.8])
+```
+
+Probabilities become roughly [0.731, 0.378, 0.378, 0.5]. Mean loss drops to about 0.489. The positive still falls below 0.8, so the mask remains empty.
+
+### Try the next case
+
+Restart at zero with a learning rate of 2. The gradient is unchanged. Find the new weight and use the snippet to check the mask.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>The weight reaches 1. Replace 0.5 in the exponent with 1. The first probability rises to about 0.881, the next two fall to 0.269 and the last stays at 0.5. Only index 0 clears the cutoff. IoU reaches one.</p>
+</details>
+
+### Misconception and next step
+
+A lower average loss can leave every hard decision unchanged. A perfect training mask can also fail on another recording. Freeze the cutoff and list missed pixels by recording before comparing models.
+
+<LessonPractice
+  client:load
+  lessonId="vision-segment"
+  concept="Fit a pixel classifier"
+  practiceTitle="Pixel gradient trace"
+  predictionPrompt="Which pixel can never change its score in this bias-free model?"
+  reflectionPrompt="What would you inspect if loss fell while overlap stayed flat?"
+  {...bank["vision-segment"]}
+>
+  <p>Compute a shared pixel gradient and compare a loss change with mask IoU. Show each contribution, the averaged update and the mask at the declared cutoff.</p>
+</LessonPractice>

@@ -1,0 +1,79 @@
+---
+title: Find the disagreement behind a label
+summary: Measure reviewer agreement by case type and revise a classroom labeling guide.
+module: domain-adaptation
+order: 3
+level: L3
+priorLessons: [domain-threshold]
+objectives:
+  - Measure reviewer agreement by case type and revise a classroom labeling guide.
+prerequisites: []
+concepts: [evaluation, sample]
+estimatedMinutes: 21
+sources:
+  - id: made-with-ml-evaluation
+    use: Evaluating groups of examples separately can reveal patterns hidden by one overall score.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/domain-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>What does 1 mean for a leaf photo?</summary>
+  <p>The central vein cannot be traced end to end at normal zoom.</p>
+</details>
+
+<details>
+  <summary>Why hide the model score from a reviewer?</summary>
+  <p>A visible prediction might influence the reference judgment.</p>
+</details>
+
+## Why this matters
+
+Two teachers are preparing a tracing exercise. Each flags two photos for review. If the teachers picked different photos, the class could get a different worksheet depending on who prepared it.
+
+Evaluating groups of examples separately can reveal patterns hidden by one overall score. <SourceCitation id="made-with-ml-evaluation" label="Made With ML evaluation" />
+
+## Compare the teachers row by row
+
+Give both teachers the same eight synthetic photos at normal zoom. Have each mark 1 for a break and 0 for a continuous path, independently. Keep their original marks even after they meet. Group the first four photos as plain and the last four as reflective before inspecting the marks.
+
+- Photos A through H in order
+- Teacher Lee records 0, 1, 0, 0, 1, 0, 0, 0.
+- Teacher Jo records 0, 1, 0, 0, 0, 1, 0, 0.
+
+Circle E and F. Lee alone flags E and Jo alone flags F. Divide the six matches by all eight shared photos to get 75% raw agreement. Plain photos have four matches out of four. Reflective photos have two out of four. Equal positive totals concealed a problem in the examples where reflections cross the vein.
+
+On E both can infer the direction under a bright spot, but neither can point to the vein there. On F one teacher zoomed in to resolve a faint line. Revise the guide to require a visible path at the supplied scale. Inference and magnification cannot fill a gap. Ask the curator to apply that rule to E and F, recording the deciding observation beside the original marks.
+
+Consensus after discussion can settle a working label. Reporting that consensus as independent agreement would erase the difficulty. Test the revised wording with fresh plain and reflective photos, keeping both teachers blind to each other's marks. Even perfect agreement would leave open whether students can use the worksheet.
+
+### Try a variation
+
+A third teacher suggests omitting E and F and publishing the remaining agreement. What changes?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>The result becomes six matches in six selected photos. Removing disputed rows hides both disagreements and changes the population being described.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="domain-agreement"
+  concept="Find the disagreement behind a label"
+  practiceTitle="Compare the teachers row by row"
+  predictionPrompt="Can identical counts of positives hide different judgments?"
+  reflectionPrompt="How could you check whether students can actually trace the agreed examples?"
+  {...bank["domain-agreement"]}
+>
+  <p>Two reviewers label four plain cards identically. On four shadowed cards they write 1, 0, 0, 1 and 0, 0, 1, 1. Report agreement and propose a guide check.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>Plain agreement is 4/4 and shadowed agreement is 2/4, giving 6/8 overall. Compare the first and third shadowed traces at the required scale. Clarify the visibility rule and retest independently on new cards.</p>
+  </details>
+</LessonPractice>

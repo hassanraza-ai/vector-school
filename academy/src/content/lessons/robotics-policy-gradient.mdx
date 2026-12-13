@@ -1,0 +1,86 @@
+---
+title: Update a route probability from a trip
+summary: A rover can sample a whole route before it moves. One trip gives a noisy clue about how often to choose that route next time.
+module: robotics-gridworld
+order: 3
+level: L3
+priorLessons: [robotics-q-learning]
+objectives:
+  - Compute a one-decision REINFORCE update and interpret the direction of the probability change.
+prerequisites: []
+concepts: [exploration, return]
+estimatedMinutes: 25
+sources:
+  - id: sutton-barto
+    use: Sutton and Barto, sections 13.3 and 13.4.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/robotics-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>What is the return for rewards −1, −1, −1 and 6?</summary>
+  <p>The four rewards sum to 3.</p>
+</details>
+
+<details>
+  <summary>If the shortcut probability is 0.7, how often is the detour selected in expectation?</summary>
+  <p>The remaining 0.3 of trips.</p>
+</details>
+
+## Why this matters
+
+A rover can sample a whole route before it moves. One trip gives a noisy clue about how often to choose that route next time.
+
+## Learn a preference for the shortcut
+
+Keep the grid and rewards. For this exercise the rover makes one random choice at the start. The shortcut keeps moving east until the trip ends. The detour follows south, east, east, north. Only the initial route choice is learned. The capstone still trains action values at each state.
+
+Let a real number z control shortcut probability through `p = 1 / (1 + exp(-z))`. At z = 0 both routes have probability 0.5. Increasing z favors the shortcut. Set x to 1 when the shortcut was sampled and 0 for the detour.
+
+REINFORCE changes a policy parameter using the sampled return and the slope of the chosen action’s log probability. Subtracting a baseline independent of the sampled action can reduce noise. <SourceCitation id="sutton-barto" label="Sutton and Barto, sections 13.3 and 13.4" />
+
+For this two-route model, the slope is `x - p`. To see why, the slope of p is p times (1 − p). Taking the log of p divides that slope by p, giving 1 − p. For the detour, the log of (1 − p) gives −p. Both fit the same expression.
+
+```python
+from math import exp
+
+def update(z, x, trip_return, baseline, rate):
+    p = 1 / (1 + exp(-z))
+    change = rate * (trip_return - baseline) * (x - p)
+    return z + change
+```
+
+Start at zero with baseline 2 and rate 0.2. A shortcut docks in two moves, earning 5. The excess return is 3 and the slope is 0.5. Increase z by 0.2 × 3 × 0.5 = 0.3. The new shortcut probability is about 0.574. Adding 0.3 directly to 0.5 would overstate the shift.
+
+**Misconception.** A positive return always increases shortcut probability. Restart at zero and sample the detour. Its return of 3 beats the baseline by 1, but the slope is −0.5. The change is −0.1, which favors the successful detour. Each sample can favor a different route. Compare many trips before drawing conclusions.
+
+### Try a variation
+
+Restart at zero with the same settings. The shortcut slips once and docks on turn three. Find the return and new preference.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>The rewards sum to −1 − 1 + 6 = 4. The change is 0.2 × (4 − 2) × 0.5 = 0.2. The new z is 0.2.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="robotics-policy-gradient"
+  concept="Update a route probability from a trip"
+  practiceTitle="Learn a preference for the shortcut"
+  predictionPrompt="Which route benefits when a sampled shortcut falls below baseline?"
+  reflectionPrompt="Why would a separate baseline equal to each sampled route’s own return erase the learning signal?"
+  {...bank["robotics-policy-gradient"]}
+>
+  <p>At p = 0.8, the shortcut fails to dock in four moves. Use rate 0.1 and baseline 3. Find the change in z and identify the favored direction.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>Three costs and expiry give −7. The change is 0.1 × (−7 − 3) × 0.2 = −0.2. Shortcut probability decreases. The new probability requires applying the logistic function to the updated z.</p>
+  </details>
+</LessonPractice>

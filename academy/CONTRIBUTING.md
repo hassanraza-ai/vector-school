@@ -33,6 +33,12 @@ Run the build before testing search or offline access. Set `ACADEMY_RELEASE_BUIL
 - Use `LessonCallout` for a definition, an intuition that helps with practice, or a warning about a likely error. Keep any supporting citation in the callout. Use `EquationDetails` for optional MathML and supply a plain-language explanation.
 - Use preview status during development. Record a version, reviewers, and review date after accuracy, teaching quality, and accessibility have been reviewed.
 
+## Check executable content and public files
+
+Treat MDX as application code. Inspect imports, expressions, file access and new dependencies before running contributions. The lesson and project collections use local files in `src/content`. Translated reading pages use the [reviewed catalog](TRANSLATIONS.md). Keep learner submissions and issue bodies out of those directories. Do not compile learner text or fetch remote Markdown during a build. A preview label leaves MDX executable at build time. Use an isolated checkout without deployment credentials when evaluating a contribution.
+
+After packaging, run `node tests/reading-audit.mjs` to inspect static pages without loading the referenced sites. It checks resource origins and matches lesson links to the register, supporting resources and the repository issue route. Run `node scripts/report-source-links.mjs` separately to check the fixed destinations. Never include a prefilled form or learner URL in the network probe. Check `pnpm audit`, the generated browser dependency list under `dist/licenses/` and the packaged file scan before release. These checks complement human review of new boundaries and third-party code.
+
 ## Report or review a change
 
 Use the correction link on a lesson and include the version, the issue, and the evidence. Keep learner notes, project code, and private data out of public reports. For a lesson pull request, include the objective, evidence of transfer, applicable fallback checks, and a short summary of what changed.

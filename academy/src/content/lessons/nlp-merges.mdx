@@ -1,0 +1,80 @@
+---
+title: Train a two-merge tokenizer
+summary: Learn a merge list from repeated call signs and freeze it before testing a new word.
+module: nlp-context
+order: 2
+level: L3
+priorLessons: [nlp-budget]
+objectives:
+  - Fit two weighted pair merges and replay them on unseen text.
+prerequisites: []
+concepts: [input-contract, data-leakage]
+estimatedMinutes: 25
+sources:
+  - id: nlp-bpe
+    use: Sennrich et al. on learning BPE operations
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/nlp-questions";
+
+## Quick check
+
+<details>
+  <summary>Which matters more to the first merge, a rare long sign or a frequently repeated pair?</summary>
+  <p>Count pair occurrences across all training copies. A short sign can supply the most frequent pair.</p>
+</details>
+
+<details>
+  <summary>How many adjacent pairs occur in a four-character sign?</summary>
+  <p>Three. Each character except the last starts a pair.</p>
+</details>
+
+## Why this matters
+
+Two receivers count different pieces for the same call sign. You have the training log but no saved merge list. Can you reconstruct the tokenizer? Subword training can learn merges from a dictionary of words weighted by frequency. <SourceCitation id="nlp-bpe" label="Sennrich et al. on learning BPE operations" />
+
+## Count, replace and recount
+
+Use lowercase characters with hard word boundaries and no boundary symbols. Count every adjacent pair inside each training word, multiply by its frequency and sum across words. Choose the highest count, breaking ties by alphabetical order of the pair of strings. Replace nonoverlapping matches from left to right. Repeat with the new pieces. These exact conventions belong to this exercise.
+
+The training log contains **map** four times, **mat** twice and **tap** once. Hold **maptap** aside for testing.
+
+| Pair | map × 4 | mat × 2 | tap × 1 | Total |
+| --- | --- | --- | --- | --- |
+| m + a | 4 | 2 | 0 | 6 |
+| a + p | 4 | 0 | 1 | 5 |
+| a + t | 0 | 2 | 0 | 2 |
+| t + a | 0 | 0 | 1 | 1 |
+
+Merge m + a. The training rows now read `ma p`, `ma t` and `t a p`. Recounting gives ma + p four votes, ma + t two, t + a one and a + p one. Merge ma + p. Freeze the list.
+
+Replay on `m a p t a p`. The first rule gives `ma p t a p`, then the second gives `map t a p`. Four pieces remain. A start marker and one reply slot bring the cost to six.
+
+**Common mistake.** Selecting both winners from the initial table would choose a + p second. Four of its five occurrences disappear when their a joins m. Rebuild counts after every merge and keep the test sign out of the vote.
+
+### Try a different log
+
+Train on **rim** three times, **rid** twice and **dim** once. Record both winning pairs with counts and segment **ridim**. Does it fit five positions with the same reservations?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>r + i wins with five over i + m with four. Now ri + m has three votes, ri + d two, and the two pairs in dim one each. The test word becomes ri d i m and stays there. Six positions exceed five by one.</p>
+</details>
+
+Save the ordered rules and one expected split. Next, use that split to check which embedding rows a receiver loads.
+
+<LessonPractice
+  client:load
+  lessonId="nlp-merges"
+  concept="Train a two-merge tokenizer"
+  practiceTitle="Two weighted counts and a frozen test split"
+  predictionPrompt="Will the runner-up pair still be second after a merge?"
+  reflectionPrompt="What changes if test messages can vote on merges?"
+  {...bank["nlp-merges"]}
+>
+  <p>Show the new pair counts after replacement and replay the same rules without refitting.</p>
+</LessonPractice>

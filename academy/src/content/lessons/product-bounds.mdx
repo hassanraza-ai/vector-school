@@ -1,0 +1,73 @@
+---
+title: Bound a result with missing outcomes
+summary: Find out whether recovering missing observations could change a decision.
+module: product-launch
+order: 2
+level: L2
+priorLessons: [product-evaluation]
+objectives:
+  - Compute best and worst observed-sample rates and distinguish an unresolved gate from a definite failure.
+prerequisites: []
+concepts: [sample, verification, error-analysis]
+estimatedMinutes: 25
+sources:
+  - id: made-with-ml-evaluation
+    use: Evaluating performance on specific subsets helps identify where a system falls short.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { productBank } from "../../lib/product-questions.ts";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>Does an absent time prove a late reply?</summary>
+  <p>The outcome is unknown unless the scoring rules specify how to treat missing records.</p>
+</details>
+
+<details>
+  <summary>Can a correct first action still lack a finish time?</summary>
+  <p>Yes. Action and time are separate observations.</p>
+</details>
+
+## Why this matters
+
+Evaluating performance on specific subsets helps identify where a system falls short. <SourceCitation id="made-with-ml-evaluation" label="Made With ML on evaluation" />
+
+## Keep the unrecorded cases in view
+
+A gallery needs at least 8 of 10 replies on time. A logging interruption leaves seven known timely replies, one known late reply and two unknown times. The rule lets reviewers recover original records before deciding. It never allows them to drop cases.
+
+1. Count all ten assigned requests. Reporting 7/8, or 87.5%, silently changes the population.
+2. Give neither unknown a timely result. The lower bound is 7/10, or 70%.
+3. Give both unknowns a timely result. The upper bound is 9/10, or 90%.
+4. Compare 80% with the range. One recovered timely reply would secure the threshold. Two recovered late replies would establish failure. Hold the decision while the result is unresolved.
+
+Use the same logic on each required subset. Suppose both unknowns are the only two priority cases and both must be timely. Recovering one timely reply settles the overall gate but leaves priority at 1/2 to 2/2. Recover the other record before clearing that gate.
+
+**Common mistake.** These endpoints describe missing outcomes in this batch. They give no probability for the next batch. Even perfect logging leaves uncertainty about future performance. For a fresh test, sample additional shifts and keep their results separate.
+
+### Try the next case
+
+A desk needs 10 of 12 timely replies. Eight are timely, three late and one unknown. Compute both endpoints. What if one known late reply had instead been timely?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>The range is 8/12 to 9/12, so the gate fails even in the best case. With nine known timely replies the range becomes 9/12 to 10/12. Now the missing record can decide the gate.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="product-bounds"
+  concept="Bound a result with missing outcomes"
+  practiceTitle="A missing-outcome analysis"
+  predictionPrompt="When can you decide a gate without recovering every record?"
+  reflectionPrompt="What would a fully observed batch still leave uncertain?"
+  {...productBank["product-bounds"]}
+>
+  <p>Use the fictional <a href={`${academyUrl()}starters/product.md`} download>North Quay case packet</a>. Keep the original sheet intact. On a copy hide AI times for 01, 02 and 04. Count known timely, late and unknown cases, bound the timely fraction, compare both ends to the gate and restore the records. Explain why the exception verdict stays fixed.</p>
+</LessonPractice>

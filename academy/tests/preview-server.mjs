@@ -1,4 +1,5 @@
 import { readFile, stat } from "node:fs/promises";
+import { gzipSync } from "node:zlib";
 import { createServer } from "node:http";
 import { resolve, sep } from "node:path";
 import { base, school, previewDirectory } from "../scripts/site-paths.mjs";
@@ -10,7 +11,7 @@ const contentTypes = {
   webmanifest: "application/manifest+json", wasm: "application/wasm", woff2: "font/woff2",
 };
 
-export async function servePreview(directory = previewDirectory) {
+export async function servePreview(directory = previewDirectory, { gzipScripts = false } = {}) {
   const preview = resolve(directory);
   let responsive = true;
   const server = createServer(async (request, response) => {
@@ -33,7 +34,12 @@ export async function servePreview(directory = previewDirectory) {
       }
       const body = await readFile(file);
       const extension = file.split(".").at(-1);
-      response.writeHead(200, { "Content-Type": contentTypes[extension] || "application/octet-stream" }).end(body);
+      const headers = { "Content-Type": contentTypes[extension] || "application/octet-stream" };
+      if (gzipScripts && extension === "js" && request.headers["accept-encoding"]?.split(/,\s*/).includes("gzip")) {
+        response.writeHead(200, { ...headers, "Content-Encoding": "gzip", Vary: "Accept-Encoding" }).end(gzipSync(body));
+      } else {
+        response.writeHead(200, headers).end(body);
+      }
     } catch {
       if (url.pathname.startsWith(base) && request.headers["sec-fetch-mode"] === "navigate") {
         try {

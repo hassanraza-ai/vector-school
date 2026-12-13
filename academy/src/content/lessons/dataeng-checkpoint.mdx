@@ -1,0 +1,85 @@
+---
+title: Restart a streaming feature store
+summary: Recover the latest reading per dock from a consistent snapshot and the remaining deliveries.
+module: dataeng-pipeline
+order: 4
+level: L3
+priorLessons: [dataeng-warehouse]
+objectives:
+  - Restore a feature snapshot and its stream position and verify recovery against uninterrupted processing.
+prerequisites: []
+concepts: [data-provenance, monitoring]
+estimatedMinutes: 25
+sources:
+  - id: made-with-ml-versioning
+    use: Connect saved state to a specific input version and processing rule.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { academyUrl } from "../../lib/routes";
+import { bank } from "../../lib/dataeng-questions";
+
+## Quick check
+
+<details>
+  <summary>Which reading wins if observations from 6 and 4 both qualify?</summary>
+  <p>The reading from 6, even if delivered earlier.</p>
+</details>
+
+<details>
+  <summary>What does a Python slice starting at index 4 skip?</summary>
+  <p>The first four items at indices 0 through 3.</p>
+</details>
+
+## Why this matters
+
+The planner serves the latest known reading from a small online table. Recomputing every historical join for each lookup would repeat work. Instead, materialize the winning event per dock as deliveries arrive. If the process restarts, pair the saved rows with their exact stream version and selection rule. <SourceCitation id="made-with-ml-versioning" label="Made With ML on versioning" />
+
+## Save the next unread position
+
+Append the example to a fresh copy of the <a href={`${academyUrl()}starters/dataeng.md`} download>dock feed starter</a> after its ingestion tests. The stream is fixed and ordered by arrival. Offset 4 means four deliveries have been consumed, including retries. It points to the fifth delivery. Keep the greatest pair of observation minute and text ID per dock, matching the historical query.
+
+```python
+def advance(rows, batch):
+    for arrived, key, dock, seen, free in batch:
+        candidate = (seen, key, free)
+        if dock not in rows or candidate[:2] > rows[dock][:2]:
+            rows[dock] = candidate
+
+rows = {}
+advance(rows, stream[:4])
+checkpoint = (4, rows.copy())
+advance(rows, stream[4:6])
+offset, saved = checkpoint
+restored = saved.copy()
+advance(restored, stream[offset:6])
+assert restored == rows == {"A": (6, "e3", 2), "B": (5, "e4", 0)}
+```
+
+The snapshot contains A from e3 and B from e2. Copying the dictionary freezes this example because each value is an immutable tuple. On restart, e4 updates B to zero. Then e5 arrives for A but describes an earlier state than e3. At minute 10 both recovered rows match uninterrupted processing, including event identity.
+
+## Crash between writes
+
+Suppose a worker persists offset 5 while the saved rows still describe offset 4. Restarting at 5 skips e4. B remains at e2 with four places. Both tables still have two docks, so a row count would pass.
+
+Publish state and position together, for example as one committed checkpoint record. In this exercise the tuple only models that record in memory. A real restart requires durable storage. Keep the historical log too, since a single current row cannot answer earlier requests.
+
+### Replay an overlap
+
+Restore the snapshot at 4 but start reading at 3. What happens when e3 is processed again?
+
+<details>
+  <summary>Compare the candidate keys</summary>
+  <p>The same observation and ID tie the saved pair. The strict comparison leaves A unchanged. This works for validated immutable events. A counter incremented on every delivery would count the overlap twice.</p>
+</details>
+
+<LessonPractice client:load lessonId="dataeng-checkpoint" concept="Restart a streaming feature store" practiceTitle="Test the recovery boundary" predictionPrompt="Can a snapshot contain fewer rows than consumed deliveries?" reflectionPrompt="How could a later event hide a skipped delivery during a final-state test?" {...bank["dataeng-checkpoint"]}>
+  <p>Take the faulty snapshot with offset 5 and rows from 4. Apply the starter’s five-minute freshness limit to B at minute 10 after six deliveries and at minute 12 after all seven. Event e6 reports three places observed at minute 11.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>At minute 10 the faulty table retains e2, now eight minutes old, so it must hold. The correct table can serve e4 at age five with zero places. At minute 12 both choose e6 at age one. Compare snapshots at each forecast cutoff to expose the temporary error.</p>
+  </details>
+</LessonPractice>

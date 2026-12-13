@@ -74,6 +74,66 @@ export const bank = {
       ["Successive states are related.", "Streams vary independently while preserving pairing.", "Shared noise couples the outputs."]],
   ], ["What supports a claim about runtime?", ["A final loss", "An update count", "Matched elapsed-time measurements"], 2,
     ["Loss measures objective value.", "Step costs can differ.", "Time comparable workloads on fixed hardware."]]),
+  "research-synthesis": checks("research-synthesis", [
+    ["Which observation challenges uniqueness on one input?", ["A high validation score","Different weights with the same score","Identical weights on replay"], 1,
+      ["Accuracy does not exclude alternatives.","A distinct solution reproduces the observable.","Repeating one solution leaves others possible."]],
+    ["What does uniform weighting change?", ["The relative input weights","The correct class label","The evaluation sample size"], 0,
+      ["Every input receives an equal share.","The target is held fixed for comparison.","The same examples can be scored twice."]],
+  ], [
+    ["Two studies measure compression quality using bytes and reconstruction error respectively. What should a synthesis preserve?", ["One combined rank without units","Only the larger numeric gap","Separate outcomes on matched files"], 2,
+      ["Combining unrelated scales needs a justified tradeoff.","The size of a number depends on its units.","File size and fidelity can move differently."]],
+    ["A report proposes removing a sensor but publishes no ablation results. What can your evidence table record?", ["A planned comparison","A measured accuracy drop","A confirmed redundant sensor"], 0,
+      ["The intervention is described and its outcome remains open.","A drop requires measurements in both conditions.","Redundancy needs evidence of retained performance."]],
+  ], ["Which trace tests a claim about reaching a target sooner?", ["Final loss alone","First crossing step or failure by budget","Parameter count"], 1,
+      ["Different trajectories can finish together.","This records both timing and unsuccessful runs.","Model size says nothing about when a target is reached."]]),
+  "research-projection": checks("research-projection", [
+    ["How is a raw proposal of 0.5 projected onto [1, 3]?", ["Keep 0.5","Choose 3","Choose 1"], 2,
+      ["The proposal is below the lower bound.","The far endpoint increases distance.","One is feasible and closest to the proposal."]],
+    ["Why can x = 1 minimize x² on [1, 3]?", ["Every positive feasible move increases loss","Its derivative is zero","Its loss is zero"], 0,
+      ["The change 2h + h² is positive for h above zero.","The derivative there equals two.","The minimum feasible loss equals one."]],
+  ], [
+    ["A blend weight starts at 0.8 with gradient −2 and rate 0.3. What proposal and accepted value belong in the log for [0, 1]?", ["0.2 then 0.2","1.4 then 1","1 then 1.4"], 1,
+      ["Subtracting a negative gradient increases the weight.","Add 0.6 and project onto the upper endpoint.","The accepted value must satisfy the bound."]],
+    ["A budget b in [0, 4] minimizes (b − 7)². Which observation establishes the optimum?", ["The slope vanishes at 7","The lower bound costs 49","Every feasible decrease from 4 increases distance to 7"], 2,
+      ["Seven is beyond the allowed budget.","One endpoint value cannot establish the minimum.","Four is the closest feasible budget to the target."]],
+  ], ["What reveals whether projection concealed different proposals?", ["Raw and accepted states by step","Only accepted final losses","The shared interval alone"], 0,
+      ["The two columns expose when distinct proposals merge.","Equal losses can hide intervening differences.","Bounds do not tell us which proposals were made."]]),
+  "research-noise": checks("research-noise", [
+    ["Why does the cross term vanish at a fixed start?", ["The rate is zero","The noise has zero mean","Both squared losses agree"], 1,
+      ["Both study rates are positive.","The term is linear in the centered noise.","The individual outcomes can differ substantially."]],
+    ["Which quantity measures expected squared loss?", ["Mean of squared states","Square of the mean state","Mean signed gradient"], 0,
+      ["Evaluate the loss for each possible draw before averaging.","This omits the variance of the state.","A gradient measures local change before the update."]],
+  ], [
+    ["Two forecasts err by +3 and −3 with equal probability. What is the expected squared error?", ["0","3","9"], 2,
+      ["Signed errors cancel before squaring.","Three is the absolute error.","Each outcome contributes a squared error of nine."]],
+    ["A sensor update doubles its gain on the same centered noise. How does the expected squared noise contribution change?", ["It doubles","It quadruples","It disappears"], 1,
+      ["This scales amplitude only.","Squaring the doubled gain multiplies the contribution by four.","Centering removes the mean but leaves the second moment."]],
+  ], ["How should two rates receive a sampled example in one matched step?", ["Share the draw within the pair","Draw only for the larger rate","Select each arm’s easiest example"], 0,
+      ["Both rates encounter the same perturbation.","This also changes the gradient source.","Selecting by outcome biases the comparison."]]),
+  "research-sign-test": checks("research-sign-test", [
+    ["Which sequences enter a one-sided tail for seven wins in eight?", ["Exactly seven wins","Seven or eight wins","Only eight wins"], 1,
+      ["This drops the more extreme result.","Include the observed count and every more favorable count.","This omits the observed outcome."]],
+    ["What is the denominator for five decisive independent fair signs?", ["5","10","32"], 2,
+      ["Five counts the independent pairs.","Each additional sign doubles the possibilities.","Two choices per pair give 2⁵ sequences."]],
+  ], [
+    ["A decoder wins on six independently sampled tasks and ties on two. Under the fair-sign null, what is the one-sided tail after excluding ties?", ["1/64","1/256","7/64"], 0,
+      ["All six decisive signs must favor the decoder.","This treats two ties as additional wins.","This includes five wins although six were observed."]],
+    ["A cache saves 1 ms on nine requests and costs 30 ms on one. Which summary is accurate?", ["Mean saving of 9 ms","Nine wins and mean cost of 2.1 ms","Mean cost of 30 ms"], 1,
+      ["Nine is the total saving before including the failure.","The net cost is 21 ms over ten requests.","Thirty is the single worst observation."]],
+  ], ["Why avoid using epochs from one run as independent pairs?", ["There are too many comparisons to count","The sign must always stay fixed","Later states inherit earlier updates"], 2,
+      ["Computation cannot fix dependent sampling.","Signs can change within one trajectory.","Dependence breaks the fair independent sequence model."]]),
+  "research-replication": checks("research-replication", [
+    ["Which comparison helps isolate a scoring fault?", ["Compare final ranks only","Check file names only","Compare fitted states before losses"], 2,
+      ["Ranks can survive incorrect scores.","Names provide no numerical evidence.","Matching states narrow the search to later computations."]],
+    ["Which labels determine the fitted update in the frozen fixture?", ["Training labels 1 and 3","Test labels 0 and 1","All four labels"], 0,
+      ["Only the training residuals contribute gradients.","Reserved records are for scoring.","Pooling the split leaks test information into training."]],
+  ], [
+    ["An evaluator returns 12 for three squared residuals of 1, 2 and 9. Which result matches the specified mean?", ["12","4","6"], 1,
+      ["Twelve is the sum.","Divide the sum by three observations.","Dividing by two would use the wrong record count."]],
+    ["A team picks the best of 50 settings using the final benchmark. What supports a fresh estimate of that selected setting?", ["Reuse the winning score","Reshuffle the same scores","Evaluate once on untouched comparable records"], 2,
+      ["Selection favored a high result on those records.","Reordering does not undo reuse.","Freeze the choice before accessing the new evaluation data."]],
+  ], ["What does agreement on a fixed synthetic fixture support?", ["Agreement on the checked calculation","A performance guarantee for future tasks","Independent sampling of new data"], 0,
+      ["The specified outputs match for those inputs.","A fixture cannot cover future distributions.","Both computations used the same records."]]),
 };
 
 function link(objective: keyof typeof bank, artifact: string, criterion: string, row: string): ObjectiveEvidence[] {
@@ -90,4 +150,9 @@ export const evidence = {
   "research-replay": link("research-replay", "A replay log.", "Check signed states by hand, isolate the injected fault and compare clean runs.", "replay"),
   "research-sensitivity": link("research-sensitivity", "A sensitivity ledger.", "Explain the crossover and verify a prediction at a new curvature.", "sensitivity"),
   "research-report": link("research-report", "A one-page reproduction report.", "Link the verdict to the primary rows and reversal, disclose deviations and bound the claim.", "reporting"),
+  "research-synthesis": link("research-synthesis", "A two-paper comparison.", "Distinguish the tests, show a compatible outcome and name the primary optimizer endpoint.", "design"),
+  "research-projection": link("research-projection", "A constrained trace.", "Record raw and accepted states for both rates and explain the boundary using feasible loss changes.", "theory"),
+  "research-noise": link("research-noise", "A noise sensitivity table.", "Check the expectation by enumeration and identify where the one-step ranking reverses.", "sensitivity"),
+  "research-sign-test": link("research-sign-test", "A paired inference note.", "Count the full one-sided tail, disclose ties and distinguish sign evidence from average magnitude.", "reporting"),
+  "research-replication": link("research-replication", "A replication discrepancy log.", "Recover both triples independently and locate the first mismatch after a scoring fault.", "replay"),
 } satisfies Record<keyof typeof bank, ObjectiveEvidence[]>;

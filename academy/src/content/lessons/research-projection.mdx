@@ -1,0 +1,73 @@
+---
+title: Audit a constrained gradient step
+summary: Trace a proposal through an interval constraint and check the optimal boundary.
+module: research-design
+order: 4
+level: L4
+priorLessons: [research-dynamics]
+objectives:
+  - Compute a projected update and defend a boundary optimum using feasible directions.
+prerequisites: []
+concepts: [gradient-descent, learning-rate, verification]
+estimatedMinutes: 25
+sources:
+  - id: deep-learning-numerical-computation
+    use: Deep Learning chapter 4 on constrained optimization
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/research-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>What is the derivative of x²?</summary>
+  <p>It is 2x, so at 1 the gradient is positive.</p>
+</details>
+
+<details>
+  <summary>Which way does a positive gradient move a descent proposal?</summary>
+  <p>Toward smaller x when the rate is positive.</p>
+</details>
+
+## Why this matters
+
+Imagine fitting a mixing weight that must stay between zero and one. A mathematically valid descent proposal can fall outside that interval. One approach to constrained optimization brings infeasible proposals back into the permitted set. <SourceCitation id="deep-learning-numerical-computation" label="Deep Learning chapter 4 on constrained optimization" /> On a closed interval the nearest feasible point is particularly easy to compute.
+
+## Separate the proposal from the accepted state
+
+Use the study loss x² at curvature 2, but now require x between 1 and 3 inclusive. This is a separate experiment. Compute the raw proposal z = x − η(2x), then accept min(3, max(1, z)). Inside the interval the distance to z is already zero. Below 1 every larger choice is farther from z, so 1 is closest. The upper end follows the same argument.
+
+From x = 2, the baseline proposes 2 − 4/8 = 1.5 and keeps it. Its loss is 2.25. The candidate proposes 2 − 12/8 = 0.5 and accepts 1. Its loss is 1. Log both columns. Reporting a loss of 0.25 would credit an infeasible solution.
+
+## Explain a nonzero gradient at rest
+
+At 1 the gradient is 2. The candidate proposes 0.25 and returns to 1. Every allowed move h from 1 lies between 0 and 2. Its loss change is (1 + h)² − 1 = 2h + h², positive for every positive h. That proves optimality here.
+
+A common mistake is to demand zero raw gradient at a boundary. A better diagnostic records the accepted displacement as well as the gradient. A zero displacement alone could also mean a zero learning rate, so keep the feasible-move argument.
+
+Before returning to the unconstrained protocol, mark which original starts would be illegal under this rule. Changing them silently would change the comparison.
+
+### Try a variation
+
+Replace the interval with [−3, −1]. Start at −2 and take one candidate step. Give the raw state, accepted state and sign of the gradient there. Explain why moving farther left cannot help.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>The proposal is −2 + 12/8 = −0.5. Accept −1, with gradient −2. Every move left increases the magnitude beyond one and therefore increases squared loss.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="research-projection"
+  concept="Audit a constrained gradient step"
+  practiceTitle="A constrained trace"
+  predictionPrompt="Can two different proposals lead to the same accepted weight?"
+  reflectionPrompt="How could a boundary hide a difference between two rates?"
+  {...bank["research-projection"]}
+>
+  <p>Trace both rates from 2 for three constrained steps. Mark the first tie in accepted loss and justify the optimum with a feasible perturbation. Keep this trace separate from the primary grid.</p>
+</LessonPractice>

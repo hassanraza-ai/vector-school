@@ -1,0 +1,85 @@
+---
+title: Measure next-token pretraining loss
+summary: Pool token losses across unequal messages and catch an invented transition at a document boundary.
+module: nlp-adaptation
+order: 2
+level: L3
+priorLessons: [nlp-targets]
+objectives:
+  - Compute a token-weighted pretraining loss from independent sequences.
+prerequisites: []
+concepts: [cross-entropy, data-leakage]
+estimatedMinutes: 25
+sources:
+  - id: nlp-gpt
+    use: Radford et al., section 3.1
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/nlp-questions";
+
+## Quick check
+
+<details>
+  <summary>How many next-token labels can a three-token log supply without markers?</summary>
+  <p>Two. Each of the first two positions has a successor.</p>
+</details>
+
+<details>
+  <summary>What is the negative natural log of probability one?</summary>
+  <p>Zero. A certain correct prediction incurs no loss.</p>
+</details>
+
+## Why this matters
+
+A long transmission and a short check-in get equal weight on a dashboard. Your trainer scores each eligible token equally. The two reports can disagree about the same checkpoint. Generative pretraining uses the observed continuation as supervision, accumulating log probabilities over tokens. <SourceCitation id="nlp-gpt" label="Radford et al., section 3.1" />
+
+## Define the training unit
+
+Use two independent documents without start or end markers. Reset context at each boundary. For each prefix, look up the probability the current model gives the actual next token. Turn that into a penalty with `-log(p)` using natural logarithms. Training minimizes the mean penalty. Here we measure one forward pass before an optimizer step.
+
+| Document | Prefix | Observed next token | Probability | Loss in nats |
+| --- | --- | --- | --- | --- |
+| A B A B | A | B | 0.5 | 0.6931 |
+| A B A B | A B | A | 0.25 | 1.3863 |
+| A B A B | A B A | B | 0.5 | 0.6931 |
+| C D | C | D | 0.125 | 2.0794 |
+
+The first document contributes about 2.7726 nats using unrounded token losses and the second contributes 2.0794. Divide their combined loss by four targets to get about 1.2130 nats per token. Exponentiating gives perplexity about 3.36. Compare this metric only with the same evaluation text, segmentation and scoring rules.
+
+```python
+from math import exp, log
+
+docs = [[0.5, 0.25, 0.5], [0.125]]
+losses = [-log(p) for doc in docs for p in doc]
+mean = sum(losses) / len(losses)
+print(round(mean, 4), round(exp(mean), 2))
+```
+
+**Common mistake.** Averaging the two document means gives about 1.502 nats. That assigns half the weight to the lone C → D prediction. Concatenating the documents also changes the task if the model must predict C after the last B. Check both the scored pairs and the denominator.
+
+### Try a smaller batch
+
+Two independent logs read **X Y** and **Z Y X**. Observed target probabilities in order are 0.25, 0.5 and 0.5. List the scored pairs and calculate mean loss and perplexity.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Score X → Y, Z → Y and Z Y → X. Exclude the cross-log Y → Z. The loss sum is about 2.7726, the mean is about 0.9242 and perplexity is about 2.52.</p>
+</details>
+
+Now circle only the last prediction of each document. That leaves two losses for a completion-only task. Carry this distinction into the labeled head update.
+
+<LessonPractice
+  client:load
+  lessonId="nlp-pretrain"
+  concept="Measure next-token pretraining loss"
+  practiceTitle="A boundary-aware loss calculation"
+  predictionPrompt="Which document will matter most to the pooled loss?"
+  reflectionPrompt="When would weighting every document equally change the training goal?"
+  {...bank["nlp-pretrain"]}
+>
+  <p>Show eligible prefixes, the sum of losses and the target count before exponentiating.</p>
+</LessonPractice>

@@ -1,0 +1,73 @@
+---
+title: Adapt a patch encoder
+summary: Compare a frozen representation with a small update inside the final transformer block.
+module: vision-features
+order: 3
+level: L3
+priorLessons: [vision-patches]
+objectives:
+  - Trace a classifier update and verify which transformer weights changed.
+prerequisites: [Python indexing and basic tensor operations.]
+concepts: [transformers, gradient-descent, learning-rate]
+estimatedMinutes: 25
+sources:
+  - id: vision-vit
+    use: Vision Transformer transfer and fine-tuning
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/vision-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>Which vector can summarize a patch sequence?</summary>
+  <p>The final class token can feed an image classifier.</p>
+</details>
+
+<details>
+  <summary>What does a positive gradient do under gradient descent?</summary>
+  <p>With a positive learning rate, subtracting the scaled gradient lowers the parameter.</p>
+</details>
+
+## Why this matters
+
+A team inherits a vision transformer trained on everyday photographs. It needs one score for whether a ceramic tile has damage. The original classifier has the wrong outputs. A common transfer procedure replaces that head and fine-tunes the network. <SourceCitation id="vision-vit" label="Vision Transformer transfer and fine-tuning" />
+
+Start with a cheaper comparison. Freeze the encoder, run it in evaluation mode and cache the class vectors. Fit a new linear head. Then repeat from the same starting weights with the last transformer block trainable. Recompute vectors during that run because their source can change. Use the same training tiles and compare errors on the same separate validation recordings.
+
+## Worked example
+
+Represent the class vector by two numbers, [2, −1]. A head with weights [0.1, 0.2] and no bias gives a raw score of 0.2 − 0.2 = 0. For this exercise fit a target of 1 with half the squared error. Its gradient with respect to the score is score minus target, or −1. Multiply by the vector to get the weight gradient [−2, 1].
+
+With step size 0.1, subtract [−0.2, 0.1]. The new weights [0.3, 0.1] score 0.6 − 0.1 = 0.5 on the frozen vector. Loss falls from 0.5 to 0.125. This raw score has no probability interpretation.
+
+In the second run suppose backpropagation also reports gradient 0.4 for one final-block parameter initially 0.7. At encoder step size 0.01 it becomes 0.696. The head takes the same first step, but the new score requires another forward pass. Compare saved parameter copies before and after the step to verify earlier blocks stayed fixed.
+
+### Try the next case
+
+Keep the initial head, change the vector to [1, 1] and target to 0. The score is 0.3. Finish the frozen update and predict what happens to the 0.7 encoder parameter.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Both gradients are 0.3. Subtract 0.03 from each weight to get [0.07, 0.17]. The score falls to 0.24 and the frozen parameter remains 0.7.</p>
+</details>
+
+### Misconception and next step
+
+A smaller training loss cannot establish that fine-tuning transfers better. Count misses and false alarms on validation clips for both runs. If two defects get the same image score, ask what spatial output would tell them apart.
+
+<LessonPractice
+  client:load
+  lessonId="vision-adapt"
+  concept="Adapt a patch encoder"
+  practiceTitle="Parameter change log"
+  predictionPrompt="Which cached quantities become stale after the first encoder step?"
+  reflectionPrompt="What validation error would justify updating the last block?"
+  {...bank["vision-adapt"]}
+>
+  <p>Trace a classifier update and verify which transformer weights changed. Show the head gradient, both learning rates and one parameter that must stay fixed.</p>
+</LessonPractice>

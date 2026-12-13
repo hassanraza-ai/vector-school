@@ -150,6 +150,92 @@ class PublishedPythonExamples(unittest.TestCase):
                 for fragment in expected:
                     self.assertIn(fragment, result.stdout)
 
+    def run_lesson_python(self, lesson, probe="", *, setup=""):
+        text = (LESSONS / f"{lesson}.mdx").read_text(encoding="utf-8")
+        blocks = re.findall(r"^```python\n([\s\S]*?)^```$", text, flags=re.MULTILINE)
+        self.assertEqual(len(blocks), 1, f"Expected one Python example in {lesson}.")
+        with TemporaryDirectory() as work:
+            result = subprocess.run(
+                [sys.executable, "-I", "-S", "-c", "\n".join((setup, blocks[0], probe))],
+                cwd=work, text=True, capture_output=True, timeout=15,
+            )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return result.stdout.strip()
+
+    def test_core_lesson_examples(self):
+        # Exercise additional cases for examples that only contain assertions.
+        cases = [
+            ("genai-adapter",
+             'print([read_reply(reply, "D", "room") for reply in '
+             '[None, "HANDOFF", "ANSWER | X | room", "ANSWER | D | room"]])',
+             "['format', 'deferred', 'unsupported', 'review']"),
+            ("genai-monitoring",
+             "print(action(19, 7, 0), action(20, 6, 0), action(20, 7, 0), action(20, 7, 1))",
+             "collect observe investigate pause"),
+            ("genai-repeats", "print(passes)", "{'a': 3, 'b': 2, 'g': 3, 'h': 2}"),
+            ("genai-scope",
+             'print(top("South", "summer"), top("North", "summer"), permitted("North", hit, hit))',
+             "('South', 'B') None True"),
+            ("genai-vectors", "print(search((1, 1)), search((-1, 0)))", "['A', 'B', 'C'] []"),
+            ("mlops-delivery",
+             'print([eligible("B", {**mixed, "contract": ("B", status)}) for status in (False, 1, True)])',
+             "[False, False, True]"),
+            ("nlp-pretrain", "", "1.213 3.36"),
+            ("research-replication", "print(reference(1/4))", "(1.0, 2.0, 0.5)"),
+            ("vision-sample", "print(replay(0) >= 0.7)", "2 0.7\n1 0.5\nFalse\n2 1.0\n1 0.875\nTrue"),
+        ]
+        for lesson, probe, expected in cases:
+            with self.subTest(lesson=lesson):
+                self.assertEqual(self.run_lesson_python(lesson, probe), expected)
+
+    def test_vision_segment_probabilities_loss_and_mask(self):
+        output = self.run_lesson_python("vision-segment")
+        probabilities, loss, mask = output.rsplit(" ", 2)
+        self.assertEqual([round(value, 3) for value in json.loads(probabilities)], [0.731, 0.378, 0.378, 0.5])
+        self.assertAlmostEqual(float(loss), 0.4886407091)
+        self.assertEqual(mask, "[]")
+
+    def test_specialization_lesson_examples(self):
+        cases = [
+            ("agents-planning",
+             'print([next_request("L", phase, budget) for phase in ("read", "review") for budget in (2, 1, 0)])',
+             "[('read', 'L'), 'REFER', 'REFER', ('review', 'L'), ('review', 'L'), 'REFER']"),
+            ("edge-parity", "",
+             "(130, 129) ((2, 1), 5, 1) ((1, 2), 1, 0)\n"
+             "(130, 130) ((2, 2), 4, 1) ((2, 2), 4, 1)\n"
+             "(129, 128) ((1, 0), 3, 0) ((0, 1), -1, 0)\n"
+             "(128, 129) ((0, 1), -1, 0) ((1, 0), 3, 0)"),
+            ("media-synthesis",
+             "print(audio[start-1], audio[start], audio[start+8], audio[start+399], audio[start+400])",
+             "[(0, False), (4, False), (8, False), (12, False), (16, True), (12, False), "
+             "(8, False), (4, False)] 3200 1600\n0 900 -900 -900 0"),
+            ("robotics-policy-gradient",
+             "from math import log\n"
+             "print(round(update(0, 1, 5, 2, 0.2), 3), update(0, 0, 3, 2, 0.2), "
+             "round(update(log(4), 1, -7, 3, 0.1) - log(4), 3))",
+             "0.3 -0.1 -0.2"),
+        ]
+        for lesson, probe, expected in cases:
+            with self.subTest(lesson=lesson):
+                self.assertEqual(self.run_lesson_python(lesson, probe), expected)
+
+    def test_dataeng_lesson_examples(self):
+        # Both lessons build on the dock starter through its ingestion checks.
+        packet = (STARTERS / "dataeng.md").read_text(encoding="utf-8")
+        starter, = re.findall(r"```python\n(.*?)\n```", packet, re.DOTALL)
+        setup, _ = starter.split("db = sqlite3.connect(", 1)
+        cases = [
+            ("dataeng-checkpoint",
+             'print(offset, saved["B"])\nadvance(restored, stream[6:])\nprint(restored["A"], restored["B"])',
+             "4 (2, 'e2', 4)\n(6, 'e3', 2) (11, 'e6', 3)"),
+            ("dataeng-warehouse",
+             "print(refresh(events, report, stream[6:]))\nprint(sorted(report.items()))",
+             "{('B', 6)}\n[(('A', 0), (14, 2)), (('A', 6), (2, 1)), (('B', 0), (4, 2)), (('B', 6), (3, 1))]"),
+        ]
+        for lesson, probe, expected in cases:
+            with self.subTest(lesson=lesson):
+                self.assertEqual(self.run_lesson_python(lesson, probe, setup=setup), expected)
+
     def test_preparing_data(self):
         self.assert_published_output("prepare-reproducible-data", self.run_example("prepare_readings.py"))
 

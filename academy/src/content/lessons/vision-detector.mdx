@@ -1,0 +1,73 @@
+---
+title: Train a box offset
+summary: Assign candidates to a scratch and update a detector without inventing locations for background.
+module: vision-features
+order: 5
+level: L3
+priorLessons: [vision-localize]
+objectives:
+  - Compute a matched box update while masking background regression.
+prerequisites: [Python indexing and basic tensor operations.]
+concepts: [loss, gradient-descent, evaluation]
+estimatedMinutes: 25
+sources:
+  - id: vision-iou
+    use: Torchvision pairwise box overlap
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/vision-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>What does an IoU of one mean for two positive-area rectangles?</summary>
+  <p>They cover the same region.</p>
+</details>
+
+<details>
+  <summary>How far should a center at 3 move to reach 5?</summary>
+  <p>The signed displacement is +2.</p>
+</details>
+
+## Why this matters
+
+A detector can issue two kinds of prediction for each candidate rectangle. One score says whether a defect is present. An offset says where to move the rectangle. A blank tile teaches the first task, but gives the second task no target.
+
+Use pairwise intersection over union to compare each candidate with the reference box. <SourceCitation id="vision-iou" label="Torchvision pairwise box overlap" /> In this exercise one reference can supervise multiple candidates. Assign positive labels at IoU of at least 0.5. Train a presence score on every candidate and a horizontal offset only on positives. The cut and fixed widths are choices for this exercise.
+
+## Worked example
+
+All boxes have unit height and the same vertical extent. Use half-open horizontal intervals so width equals right endpoint minus left endpoint. Reference [3, 7) has center 5. Candidate A spans [2, 6) and B spans [7, 11). A shares width 3 with the reference and their union spans 5, giving 0.6. B touches the boundary with zero shared width. Presence targets are 1 and 0.
+
+For scores 0.8 and 0.4, the summed squared presence error is 0.04 + 0.16 = 0.20. A needs offset 5 − 4 = 1. Let the offset head output a trainable bias initially zero. Add half the squared offset error on positives, here 0.5, giving total loss 0.70. B contributes no offset term.
+
+The bias gradient is predicted minus desired offset, or −1. Subtract 0.5 times that gradient to reach 0.5. Holding presence fixed, loss drops to 0.20 + 0.125 = 0.325. A now spans [2.5, 6.5), with IoU 3.5/4.5. Keep the original assignments for this step.
+
+### Try the next case
+
+Restart with A at [4, 8), the same reference and B unchanged. Its overlap is again 0.6. Find the target, updated bias and revised interval.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>The center starts at 6, so the target is −1. The gradient is +1 and the new bias is −0.5. Moving both endpoints gives [3.5, 7.5).</p>
+</details>
+
+### Misconception and next step
+
+Setting a background target to zero would teach the head to prefer no motion there. Masking the term removes that pressure entirely. Repeat on a blank tile and check that only presence errors remain. Then consider what a rectangular target leaves out along a curved crack.
+
+<LessonPractice
+  client:load
+  lessonId="vision-detector"
+  concept="Train a box offset"
+  practiceTitle="Candidate assignment sheet"
+  predictionPrompt="Which candidate will affect the location gradient?"
+  reflectionPrompt="How would a zero offset target differ from an ignored candidate?"
+  {...bank["vision-detector"]}
+>
+  <p>Compute a matched box update while masking background regression. Record both overlaps, presence labels, active offsets and the signed bias change.</p>
+</LessonPractice>

@@ -1,0 +1,75 @@
+---
+title: Reserve time for a usable fallback
+summary: Compare sequential and concurrent search using a deadline and a local capacity limit.
+module: architect-design
+order: 3
+level: L3
+priorLessons: [architect-capacity]
+objectives:
+  - Compare sequential and concurrent search using a deadline and a local capacity limit.
+prerequisites: []
+concepts: [inference, baseline]
+estimatedMinutes: 25
+sources:
+  - id: made-with-ml-serving
+    use: Made With ML on model serving.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/architect-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>When do sequential durations add?</summary>
+  <p>When each stage waits for the previous stage to finish.</p>
+</details>
+
+<details>
+  <summary>What must a kiosk do with a suggested ID?</summary>
+  <p>Verify it against the current public catalog before display.</p>
+</details>
+
+## Why this matters
+
+A ranker can meet its own timeout and still strand a visitor. Operations needs to know when to stop waiting and whether local search can absorb the work.
+
+## Draw two timelines for a slow description
+
+Evaluate serving choices against the workload and response constraints. <SourceCitation id="made-with-ml-serving" label="Made With ML on model serving" /> For this rehearsal allow 300 ms from arrival to display. Routing takes 20 ms. Reserve the final 30 ms to validate and render the chosen card. Budget 80 ms for local search including queueing. Treat these as planning bounds to test under load.
+
+**Sequential fallback.** Start the remote request at time 20. Its maximum wait is 300 − 20 − 30 − 80 = 170 ms. At time 190 commit to local lookup if no usable candidate has arrived. Local finishes at 270 and display finishes at 300. A remote result arriving at time 210 loses even if its ID is better. Discard late results so a settled request never changes the screen.
+
+**Concurrent fallback.** Start both lookups at time 20. Keep the local result ready from time 100. Now the remote wait can last 250 ms, until time 270. A valid reply at time 210 can display by 240. At the cutoff choose a ready usable result, then validate against the current catalog. If validation fails, show a safe browse screen within the reserved time.
+
+It is easy to count only local results that reach the screen. Count local searches started instead. At 60 descriptions/s with one in ten needing fallback, sequential service starts six local searches/s in normal operation. Concurrent service starts 60. If local capacity after code traffic is 45/s, concurrent service has a deficit of 15/s. A complete remote outage also drives sequential demand to 60/s. Neither design survives that outage unchanged.
+
+Raise local capacity or limit admitted descriptions and define what visitors see on overflow. Replay both modes and measure arrival-to-display times. Adding independently measured percentiles would give no guarantee about the combined tail.
+
+### Try a variation
+
+Local lookup now needs 95 ms. Keep routing and rendering fixed. Give the sequential wait and the absolute cutoff.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Allow 155 ms of remote waiting after routing. Start local fallback by time 175 so it finishes by 270.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="architect-deadline"
+  concept="Reserve time for a usable fallback"
+  practiceTitle="Draw two timelines for a slow description"
+  predictionPrompt="Which strategy gives a slow remote answer more time?"
+  reflectionPrompt="What measurements would make you revise the local time budget?"
+  {...bank["architect-deadline"]}
+>
+  <p>At 36 descriptions/s a quarter need fallback. Local headroom is 30 searches/s. Compare both strategies in normal service and during an outage.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>Sequential starts nine local searches/s normally and concurrent starts 36. Both need 36 during an outage, six above headroom. Test extra capacity or a controlled overflow response before piloting.</p>
+  </details>
+</LessonPractice>

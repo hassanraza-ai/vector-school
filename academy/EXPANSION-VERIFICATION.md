@@ -1,5 +1,20 @@
 # Academy expansion verification
 
+## Expanded curriculum checks
+
+On 13 December 2026 the preview grew from 122 to 168 lessons. Six core paths gained five lessons apiece and eight specializations gained two each. The 46 additions account for 1,129 estimated minutes of study before project work and retries. These estimates await learner testing. See the [inventory](CURRICULUM-SCOPE.md) for the breakdown.
+
+| Check | Local result |
+|---|---|
+| Lesson structure | The [reading audit](tests/reading-audit.mjs) found the prerequisite questions, opening, guided example, faded practice, application, reflection, next steps and citations on all 168 pages. The 24 launch lessons also ask learners to correct a specific mistaken inference. |
+| Offline mastery | [Chromium](tests/field-lessons-browser.mjs) worked through all 46 additions offline across 14 paths. It submitted incorrect recall and transfer answers, checked explanations, passed the retry questions and verified the path badges. Each addition also has one spaced review item. The eight specializations gained 16 written response exercises. |
+| Automated checks | Astro reported zero errors, warnings or hints across 270 files. All 169 Node tests, 27 Python example and packaging tests and 13 pilot reporter tests passed. The Python checks exercised 16 new lesson programs. |
+| Navigation and layout | Both site layouts passed 306 pages and 5,045 fragment links. The [35-route keyboard check](tests/reading-controls.mjs) covers focus and skip destinations, landmarks, control sizes and reflow at 320 px with 200% text. After the progress labels on the path and module pages overflowed, we limited their width and repeated the test. |
+| Public files and references | The credential and learner export scans passed on the packages and starter archives. The default browser dependency manifest contained the rendering and UI libraries. The configured build keeps account dependencies separate. The static audit checked resource origins without executing the pages. All 55 registered destinations and ten supporting URLs were reachable on the check date. The package audit reported no known findings. |
+| Release refusal | A separate release build stopped with 168 lessons and 55 sources awaiting review. No reviewer, pilot record, certificate or ownership commitment was added. |
+
+The [mobile check](tests/mobile-performance.mjs) uses fresh contexts with service workers and caching disabled, one run with uncompressed scripts and one with gzip per lab. It verifies the encoding on the browser responses and counts script bytes before and after the learner opens the view. The profile uses software rendering, 4× CPU slowdown and a throttled 1.6 Mbps connection. The CI performance artifact records each run. The default build measured 137.8 KiB gzip for general scripts across the academy and 185.1 KiB gzip for the optional 3D bundle. The configured general scripts measured 139.3 KiB. Physical phone, screen-reader, hosted transfer and learning claims remain open.
+
 ## December 13 verification
 
 The [fieldwork revision](https://github.com/hassanraza-ai/vector-school/commit/d31df982cd664e34f368c60219a0e3e56526803d) adds a challenge, a worked solution and a downloadable portfolio kit to every path. The catalog remains at 122 lessons, 18 paths, 37 module checks, ten placement diagnostics, 12 lab previews and 18 capstones. Fieldwork is optional. The shorter sequences still need more depth and independent acceptance.

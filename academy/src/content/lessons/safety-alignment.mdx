@@ -1,0 +1,80 @@
+---
+title: When a full caption box earns the wrong reward
+summary: Compare a completion target with verified accuracy and the work left for curators.
+module: safety-review
+order: 3
+level: L3
+priorLessons: [safety-privacy]
+objectives:
+  - Compare a completion target with verified accuracy and the work left for curators.
+prerequisites: []
+concepts: [evaluation, verification]
+estimatedMinutes: 22
+sources:
+  - id: nist-ai-risk-management-framework
+    use: Risk assessment starts with the intended use and the people who may experience the consequences.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/safety-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>What does a completed box tell you?</summary>
+  <p>Someone supplied text. Its accuracy still needs checking.</p>
+</details>
+
+<details>
+  <summary>Which record settles a material dispute in this exercise?</summary>
+  <p>The independent curator reference.</p>
+</details>
+
+## Why this matters
+
+A museum wants visitors to learn the right material. A team rewards its assistant for filling every caption box. A guess earns exactly as much credit as a verified answer. This small alignment problem starts with the measure the team chose.
+
+Risk assessment starts with the intended use and the people who may experience the consequences. <SourceCitation id="nist-ai-risk-management-framework" label="NIST AI Risk Management Framework" />
+
+## Audit the reward on six exhibits
+
+Use six invented references in order — silk, clay, wood, glass, stone and brass. Compare two drafts on these same exhibits. A dash marks a blank.
+
+- Draft A supplies silk, clay, wood, steel, stone and bronze.
+- Draft B supplies silk, clay, wood, —, stone and brass.
+
+Start with the team's proxy, a convenient substitute for the goal. A fills 6 of 6 boxes. B fills 5 of 6. Under the reward, A wins even though it confuses glass with steel and brass with bronze.
+
+Now count correct materials across **all requests**. A gets 4 of 6 right. B gets 5 of 6 right. The museum counts a blank as an error, so A has two errors and B has one. For a separate workload column, assume each wrong answer needs a rewrite and each blank needs a new caption. A leaves two jobs and B leaves one. Curators must still verify every suggestion.
+
+It is tempting to report B as perfect because all five supplied answers match. That answers a narrower question and hides the skipped exhibit. Keep the denominator visible. If a team rewarded accuracy on answered items alone, an assistant could improve its score by skipping difficult items.
+
+Write down the scoring rule before reviewing another draft. Here the curator wants fewer errors across all requests, with separate counts for guesses and omissions. This comparison leaves other release conditions open.
+
+### Try a variation
+
+A new draft answers only the four easiest exhibits correctly and leaves two blank. Does it beat B on the museum rule?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>No. It ties A at two errors and trails B by one. Its four correct answers out of four attempts conceal two unfinished captions.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="safety-alignment"
+  concept="When a full caption box earns the wrong reward"
+  practiceTitle="Audit the reward on six exhibits"
+  predictionPrompt="Could a draft fill more boxes while increasing the curator’s workload?"
+  reflectionPrompt="What behavior might a reward for fewer rewrites encourage if blank boxes were free?"
+  {...bank["safety-alignment"]}
+>
+  <p>On eight requests X fills eight and gets six right. Y fills seven and gets six right. Rank by completion, then by museum errors. Separate the kinds of repair.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>X wins on completion. Each has two errors. X needs two corrections while Y needs one correction and one new caption. Estimating time would require the duration of each job.</p>
+  </details>
+</LessonPractice>

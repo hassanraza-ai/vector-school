@@ -1,0 +1,89 @@
+---
+title: Package a router in a Docker image
+summary: The router passes on a laptop because a local settings file supplies its cutoff. A clean worker has no such file.
+module: mlops-release
+order: 3
+level: L3
+priorLessons: [mlops-contract]
+objectives:
+  - Audit a container build for missing runtime inputs and verify the packaged decision.
+prerequisites: []
+concepts: [pipeline, inference]
+estimatedMinutes: 25
+sources:
+  - id: docker-build
+    use: Docker on selecting and pinning base images.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank as mlopsBank } from "../../lib/mlops-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>What is a container image?</summary>
+  <p>A packaged filesystem and settings used to start a container.</p>
+</details>
+
+<details>
+  <summary>Which input distinguishes cutoffs 60 and 70?</summary>
+  <p>A score of 60 is urgent only under the lower inclusive cutoff.</p>
+</details>
+
+## Why this matters
+
+The router passes on a laptop because a local settings file supplies its cutoff. A clean worker has no such file.
+
+## Audit the build context
+
+A build context is the set of files available to the builder. Choose a small trusted base and pin its digest so a tag update cannot silently change the runtime. <SourceCitation id="docker-build" label="Docker on selecting and pinning base images" /> Record the platform too. Schedule deliberate base updates and repeat the tests when the pin changes.
+
+### Worked example
+
+A fictional Python router reads settings.json from its working directory and accepts a score argument. It uses only the standard library. Here is a Dockerfile sketch. BASE represents a supplied Python image reference with a verified digest.
+
+```dockerfile
+ARG BASE
+FROM ${BASE}
+WORKDIR /app
+COPY router.py settings.json ./
+ENTRYPOINT ["python", "router.py"]
+```
+
+The directory also contains tickets.csv and a developer's environment file. Stage only the Dockerfile and the two named application files in a fresh context. Keeping private files outside that directory also keeps them away from a remote builder. If settings.json is absent, the explicit copy fails during the build. Copying only router.py would postpone that discovery until startup.
+
+Suppose the build yields image I7. Start fresh containers from I7 with no host mounts. Pass 59 and 60 as separate arguments. Expect routine and urgent with cutoff 60. If both return routine, inspect the packaged settings and comparison code before releasing. Record the observed results alongside I7, the base digest and the settings fingerprint.
+
+**Common mistake.** A pinned base identifies just one input. Editing settings.json can change the final image even when the base stays fixed. Save the digest of the tested output too.
+
+### Try a variation
+
+The router now opens labels.json on startup. The file exists beside the Dockerfile but the copy instruction is unchanged. Where will the drill fail?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>The existing copy can succeed. A fresh container fails when it opens the missing file. Add labels.json to both the staged context and the copy list, rebuild and repeat the probes.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="mlops-image"
+  concept="Package a router in a Docker image"
+  practiceTitle="Audit the build context"
+  predictionPrompt="Which local file could hide a broken image if mounted at startup?"
+  reflectionPrompt="What would make you distrust a passing laptop test?"
+  {...mlopsBank["mlops-image"]}
+>
+  <p>An image for cutoff 80 returns routine for 79 and 80 without mounts. Mounting a local configuration makes 80 urgent. Write the failing assertion and a release decision.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>Require urgent at 80 without a mount. Block this image, compare the packaged configuration with the intended fingerprint and retest the replacement under its own digest.</p>
+  </details>
+</LessonPractice>
+
+## Next step
+
+Pass the tested image digest and both probe results to the delivery job. Keep the prior working image available.

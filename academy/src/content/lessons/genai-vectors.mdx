@@ -1,0 +1,81 @@
+---
+title: Search with passage vectors
+summary: Compare two ways to recover a film policy when the query uses a synonym.
+module: genai-grounding
+order: 3
+level: L2
+priorLessons: [genai-retrieval]
+objectives:
+  - Rank passages by dot product and diagnose an error that survives a high score.
+prerequisites: []
+concepts: [embedding, search, evaluation]
+estimatedMinutes: 25
+sources:
+  - id: google-ml-embedding-space
+    use: Google ML Crash Course on embedding space.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/genai-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>Why does case e rank A first?</summary>
+  <p>The word “loan” produces a three-way tie that A wins by ID.</p>
+</details>
+
+<details>
+  <summary>What is a top-one hit?</summary>
+  <p>The first result matches the expected source on an answerable case.</p>
+</details>
+
+## Why this matters
+
+Readers ask about movies while the handbook lists films. Embeddings represent items as coordinates so that related meanings can be close even when their wording differs. <SourceCitation id="google-ml-embedding-space" label="Google ML Crash Course on embedding space" />
+
+## Score one query against four rows
+
+In a scratch file give the query and passages two coordinates in the same order, printed books and films. These are invented weights so you can audit the arithmetic. A real encoder can learn many coordinates without a readable name for each one. Keep the encoder version with the index so a new query uses a compatible representation.
+
+For “loan movies” use `(1, 3)`. Score each passage by multiplying matching coordinates and summing the products. This is a dot product. Keep positive scores and use the starter’s ID tie rule.
+
+```python
+rows = {"A": (3, 0), "B": (2, 0), "C": (0, 2), "D": (0, 0)}
+
+def search(q):
+    scores = {k: q[0]*x + q[1]*y for k, (x, y) in rows.items()}
+    return sorted((k for k in rows if scores[k] > 0),
+                  key=lambda k: (-scores[k], k))
+
+assert search((1, 3)) == ["C", "A", "B"]
+assert search((0, 0)) == []
+```
+
+A scores 1 × 3 + 3 × 0 = 3. B scores 2, C scores 6 and D scores 0. C wins, recovering case e. D has no signal on these axes. The “room booking” query represented by two zeros loses the room rule that word matching found. Record that regression before choosing a replacement.
+
+A score of six can look like strong evidence. Doubling C’s coordinates doubles its score without adding any facts. Treat the score as a ranking signal. Check the winning passage for the requested property before drafting an answer.
+
+### Try the next case
+
+A reader asks about film replacement fees. Reuse the movie query vector. Which ID wins and what can the desk actually say?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>C still scores six. Its seven-day term gives no replacement price. Hand off and count this in the unknown slice, outside the answerable hit rate.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="genai-vectors"
+  concept="Search with passage vectors"
+  practiceTitle="A paired search trace"
+  predictionPrompt="Which result changes if the film weight in the query falls from three to one?"
+  reflectionPrompt="Which known query would you keep as a regression test before switching search methods?"
+  {...bank["genai-vectors"]}
+>
+  <p>Show scores and first IDs for movie and room queries under both methods, then explain why the winning movie passage cannot establish a fee.</p>
+</LessonPractice>

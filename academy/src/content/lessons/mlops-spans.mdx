@@ -1,0 +1,88 @@
+---
+title: Find the slow branch in a trace
+summary: A retriever and a policy lookup run together. Adding their durations makes a healthy request look late.
+module: mlops-monitoring
+order: 2
+level: L3
+priorLessons: [mlops-telemetry]
+objectives:
+  - Compute elapsed time and predict the effect of shortening a parallel branch.
+prerequisites: []
+concepts: [latency, monitoring]
+estimatedMinutes: 25
+sources:
+  - id: fsdl-deployment-monitoring
+    use: Full Stack Deep Learning on deployment monitoring.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank as mlopsBank } from "../../lib/mlops-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>What connects events from a single request?</summary>
+  <p>A scoped trace identifier shared across its stages.</p>
+</details>
+
+<details>
+  <summary>What is the duration of a stage from 12 to 47 ms?</summary>
+  <p>Subtract its start from its finish to get 35 ms.</p>
+</details>
+
+## Why this matters
+
+A retriever and a policy lookup run together. Adding their durations makes a healthy request look late.
+
+## Reconstruct a parallel request
+
+Service monitoring can flag a latency change. <SourceCitation id="fsdl-deployment-monitoring" label="Full Stack Deep Learning on deployment monitoring" /> To investigate one request, represent each timed operation as a span with a start, an end and a parent identifier. Carry the trace key between workers. Give each retry a fresh span ID. Keep the short retention window and payload exclusions from the previous drill.
+
+### Worked example
+
+All offsets below use the same clock in milliseconds. The root spans 0 to 160. Queueing takes 0 to 10. Two child calls then start together. Generation needs both results.
+
+| Stage | Start | Finish | Duration |
+| --- | --- | --- | --- |
+| Queue | 0 | 10 | 10 |
+| Search | 10 | 100 | 90 |
+| Policy | 10 | 70 | 60 |
+| Generate | 100 | 160 | 60 |
+
+Summing the children gives 220 ms. The two lookups overlap for 60 ms, leaving 160 ms elapsed. The critical path is the chain that determines completion. Here it runs through queue, search and generation. The policy result can arrive 30 ms later without delaying generation.
+
+The budget is 140 ms inclusive. Shortening policy by 20 ms leaves completion at 160. Shortening search by 40 ms moves its end to 60. Policy ends at 70, so generation now runs from 70 to 130. The saving is 30 ms. These predictions assume fixed start times for the lookups, immediate handoff and no resource contention.
+
+**Common mistake.** The longest span in one trace cannot establish the fleet bottleneck. Compare matched samples across lanes and check clock alignment before interpreting cross-worker offsets.
+
+### Try a variation
+
+Policy now ends at 115. Search still ends at 100 and generation takes 60. Complete the timeline and decide whether a faster search alone can meet the budget.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Generation runs from 115 to 175. Policy alone forces the late start even if search finishes instantly.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="mlops-spans"
+  concept="Find the slow branch in a trace"
+  practiceTitle="Reconstruct a parallel request"
+  predictionPrompt="Which branch would you shorten first if only the slower lookup matters?"
+  reflectionPrompt="How would you detect a missing span between lookup and generation?"
+  {...mlopsBank["mlops-spans"]}
+>
+  <p>Both lookups finish by 90, the later one exactly at 90. Generation starts at 105 and ends at 155. Identify the gap and propose one measurement.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>The 15 ms between 90 and 105 is unexplained. Time the handoff queue under the same trace key before assigning the delay to either lookup.</p>
+  </details>
+</LessonPractice>
+
+## Next step
+
+Compare search timings by index revision. Keep a separate test for whether the returned passages are useful.

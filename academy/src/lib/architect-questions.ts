@@ -16,6 +16,20 @@ export const bank = {
      ["A plan charges 30 fixed plus 0.002 credits for each of 40,000 calls. Total?",["110 credits","80 credits","830 credits"],0,["Add 80 variable to 30.","Include the fixed charge.","Check the decimal place."]]],
     ["What confirms a burst meets a p95 target?",["Spare count","Timed burst replay","Invoice total"],1,["Queues may still form.","Measure complete response times under load.","Costs omit timing."]],
   ),
+  "architect-deadline": checks("architect-deadline", [
+    ["What must a sequential remote wait leave time for after timeout?",["Only display","Local lookup and display","Another full remote wait"],1,["The kiosk still needs a result.","Both stages follow the wait.","A second wait can exhaust the budget."]],
+    ["When do concurrent searches consume local capacity?",["On every eligible request","Only when local wins","Only on timeout"],0,["Local work starts alongside remote work.","Losing searches also use resources.","Work begins before the timeout."]],
+  ], [
+    ["A library has 360 ms total, 15 ms routing, 90 ms sequential fallback and 35 ms rendering. At what time since arrival must fallback begin at the latest?",["220 ms","270 ms","235 ms"],2,["That is the remote wait after routing.","Rendering still needs time.","Reserve 125 ms for local work and rendering."]],
+    ["A guide starts both searches for 48 queries/s. One in four uses the local result. Local headroom is 40/s. What is the deficit?",["None","8 searches/s","12 searches/s"],1,["Count started searches.","All 48 start locally against 40 available.","That counts selected local results."]],
+  ], ["A late ranker reply arrives after fallback commits. How should the kiosk handle it?",["Overwrite the screen","Issue both lookups again","Ignore it for this request"],2,["A settled result should remain stable.","This adds load and delay.","The request already has a chosen route."]]),
+  "architect-pilot": checks("architect-pilot", [
+    ["Which delays determine the window for new dispatches after a persistent fault?",["Only detection","Only operator response","Detection, intervention and propagation"],2,["Workers may still dispatch after detection.","The fault can precede the alert.","Routing stops only when all workers switch."]],
+    ["Why can a random rollout share exceed a fixed count?",["The actual split fluctuates","It disables retries","It limits each second exactly"],0,["A probability controls an expectation.","Retries still require separate accounting.","A random share gives no hard count limit."]],
+  ], [
+    ["A translation pilot allows 90 calls during an 18-second stop window. Three workers enforce rolling one-second limits. Which allocation uses the full safe allowance?",["3, 3, 3","2, 2, 1","1, 1, 1"],1,["Nine per second permits 162.","Five per second permits 90.","Three per second uses only 54."]],
+    ["A caption service limits new jobs to four/s fleet-wide but allows one retry per job outside the limit. In 20 seconds, 80 new jobs and all their retries dispatch. How many calls reached the service?",["80","84","160"],2,["Include each retry.","Retries apply to all 80 jobs.","Each job produces two calls."]],
+  ], ["An outbound counter stays flat after rollback while the service is idle. Which test strengthens the evidence?",["Repeat the idle observation","Submit eligible traffic to each worker and check local responses and outbound counts","Inspect a single switch label"],1,["No calls are expected at idle.","This tests actual routing across workers.","The setting may still be propagating."]]),
   "architect-release": checks("architect-release",
     [["Which statistic gives nearest-rank p95 on 40 responses?",["Sorted value 40","Mean of all 40","Sorted value 38"],2,["This is the maximum.","A mean hides the tail.","Multiply 40 by 0.95."]],
      ["What confirms a remote rollback took effect?",["Zero outbound calls during test queries","A saved switch setting","A cheaper invoice"],0,["Observe actual routing.","Workers might still use old settings.","Demand could have dropped."]]],
@@ -61,6 +75,18 @@ export const evidence = {
     criterion: "Calculate surviving throughput and monthly cost under a peak forecast.",
     project: { project: "architect-catalog", criterion: "capacity" },
   }],
+  "architect-deadline": [{
+    objective: "architect-deadline", recallItem: "architect-deadline-recall-1", transferItem: "architect-deadline-transfer-1",
+    artifact: "Two request timelines and a load estimate.",
+    criterion: "Compare sequential and concurrent search using a deadline and a local capacity limit.",
+    project: { project: "architect-catalog", criterion: "scope" },
+  }],
+  "architect-pilot": [{
+    objective: "architect-pilot", recallItem: "architect-pilot-recall-1", transferItem: "architect-pilot-transfer-1",
+    artifact: "An exposure bound and shutdown drill.",
+    criterion: "Bound pilot exposure across detection and rollback and verify recovery with test traffic.",
+    project: { project: "architect-catalog", criterion: "release" },
+  }],
   "architect-release": [{
     objective: "architect-release", recallItem: "architect-release-recall-1", transferItem: "architect-release-transfer-1",
     artifact: "Pilot decision record.",
@@ -81,6 +107,18 @@ export const writing = [
     prompt: "A worker covers 5 calls/s at the planning limit and costs 60 credits/month. Peak is 16 calls/s. Explain a reservation that tolerates one failure.",
     example: "Four active workers cover 20 calls/s. Reserve five at 300 credits/month so four survive. Test burst latency separately.",
     criteria: ["I rounded up active demand.", "I paid for a spare.", "I distinguished throughput from latency."],
+  },
+  {
+    id: "architect-write-deadline", lesson: "architect-deadline",
+    prompt: "A help desk allows 400 ms including 30 ms routing, 100 ms local lookup and 40 ms display. At 44 descriptions/s, half fall back. Local headroom is 35/s. Compare both designs.",
+    example: "Sequential allows 230 ms remote wait and starts 22 local searches/s normally. Concurrent allows 330 ms but starts 44 local searches/s. Both exceed headroom by nine during an outage. Test capacity before launch.",
+    criteria: ["I computed both waits.","I compared local starts in normal traffic.","I quantified the outage shortfall."],
+  },
+  {
+    id: "architect-write-pilot", lesson: "architect-pilot",
+    prompt: "A trial allows 84 new calls after a fault. Checks take up to 12 seconds to detect it, intervention takes five and propagation takes four. Two workers currently allow three calls each per rolling second. Revise the plan.",
+    example: "The window is 21 seconds. Six per second permits 126 calls. Give each worker two per rolling second for 84 total. Exercise both workers after shutdown and verify local results with zero outbound calls.",
+    criteria: ["I counted all delays.","I calculated the fleet limit and worker shares.","I verified the switch under traffic."],
   },
   {
     id: "architect-write-release", lesson: "architect-release",

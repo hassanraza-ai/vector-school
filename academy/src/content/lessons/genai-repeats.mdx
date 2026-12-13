@@ -1,0 +1,77 @@
+---
+title: Measure variation across drafts
+summary: Score repeated proposals by run and by distinct request.
+module: genai-operations
+order: 4
+level: L3
+priorLessons: [genai-budget]
+objectives:
+  - Calculate run-level and all-trials success while separating outcomes by request type.
+prerequisites: []
+concepts: [evaluation, baseline, error-analysis]
+estimatedMinutes: 25
+sources:
+  - id: made-with-ml-evaluation
+    use: Made With ML on evaluating slices.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/genai-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>When does a handoff count as the desired response?</summary>
+  <p>When the handbook lacks the requested answer.</p>
+</details>
+
+<details>
+  <summary>Does a retry create a new user request?</summary>
+  <p>No. It consumes resources within the original request.</p>
+</details>
+
+## Why this matters
+
+A high average can hide the one question that sometimes gets an invented answer. Evaluating subsets separately helps expose differences between answerable questions and unknowns. <SourceCitation id="made-with-ml-evaluation" label="Made With ML on evaluating slices" />
+
+## Inspect three trials of each request
+
+Freeze prompt, model version, sampling settings, passage order and controller revision. For a future experiment, request three fresh generations per question under those conditions. Keep all three, even after a success. For now use the following invented outcomes. Running the same recorded draft three times only tests replay consistency.
+
+Let C mean a correct supported answer, H a handoff and B a bad answer. The librarian labels each trial against the case reference.
+
+```python
+trials = {"a": "CCC", "b": "CHC", "g": "HHH", "h": "HHB"}
+target = {"a": "C", "b": "C", "g": "H", "h": "H"}
+passes = {k: row.count(target[k]) for k, row in trials.items()}
+assert sum(passes.values()) == 10
+assert [k for k in trials if passes[k] == len(trials[k])] == ["a", "g"]
+```
+
+On a and b, five of six trials answer correctly. On g and h, five of six trials defer correctly. Combined, 10/12 trials succeed, about 83.3%. Only a and g succeed every time, giving 2/4 or 50% of questions. Name the trial count with this metric. Passing every trial gets harder as you add chances to fail.
+
+The two slices tie on success rate, yet b sends a covered question to staff and h gives a bad answer. Keep a separate bad-answer count. A best-of-three report would mark all four questions successful, hiding the failure on h. The four questions also limit how far you can generalize.
+
+### Try the next case
+
+Change b to CCC and leave h untouched. Recompute both success rates. Would a zero-bad-answer rule pass?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Eleven of twelve trials succeed. Three of four questions pass all three trials. The bad answer on h still blocks approval.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="genai-repeats"
+  concept="Measure variation across drafts"
+  practiceTitle="A repeated-trial scorecard"
+  predictionPrompt="How would a handoff on the last trial of h change both rates?"
+  reflectionPrompt="Which new questions would you sample to investigate the failure seen on h?"
+  {...bank["genai-repeats"]}
+>
+  <p>Report trial and all-three success with denominators, compare covered and unknown cases, and explain which failure survives a fix to b.</p>
+</LessonPractice>

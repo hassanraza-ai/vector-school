@@ -1,5 +1,20 @@
 import { sourceRegister } from "../src/lib/source-register.ts";
 
+// Supporting documentation, tools and license links outside the lesson register.
+// Never fetch links supplied by learners, prefilled forms, or private URLs.
+export const supportingLinks = {
+  repository: "https://github.com/hassanraza-ai/vector-school",
+  license: "https://github.com/hassanraza-ai/vector-school/blob/main/LICENSE",
+  reporting: "https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam",
+  python: "https://www.python.org/downloads/",
+  interpreter: "https://docs.python.org/3/tutorial/interpreter.html",
+  pyodide: "https://github.com/pyodide/pyodide/releases/tag/314.0.8",
+  pyodideLicense: "https://github.com/pyodide/pyodide/blob/314.0.8/LICENSE",
+  numpyIndexing: "https://numpy.org/doc/2.2/user/basics.indexing.html",
+  pytorchGraph: "https://docs.pytorch.org/tutorials/beginner/blitz/autograd_tutorial.html",
+  stanfordKernels: "https://web.stanford.edu/class/stats202/notes/Support-vector-machines/Kernels.html",
+};
+
 export async function checkSource(url, request = fetch) {
   const options = { method: "HEAD", signal: AbortSignal.timeout(12_000) };
   try {
@@ -17,7 +32,10 @@ export async function checkSource(url, request = fetch) {
 }
 
 if (import.meta.main) {
-  const registered = Object.entries(sourceRegister);
+  const registered = [
+    ...Object.entries(sourceRegister),
+    ...Object.entries(supportingLinks).map(([name, url]) => [`support-${name}`, { url }]),
+  ];
   const results = [];
   while (registered.length) {
     const batch = registered.splice(0, 3);

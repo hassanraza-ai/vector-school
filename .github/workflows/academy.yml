@@ -130,6 +130,9 @@ jobs:
           node tests/progression-browser.mjs
           node tests/translations-browser.mjs
           node tests/lesson-math-browser.mjs
+          node tests/reading-audit.mjs
+          node tests/reading-controls.mjs
+          node tests/field-lessons-browser.mjs
           node tests/mobile-android.mjs
       - name: Verify custom-domain paths
         if: matrix.suite == 'chromium' && github.event_name != 'workflow_dispatch'

@@ -1,0 +1,76 @@
+---
+title: Negotiate a limited data request
+summary: Give the data owner a smaller proposal they can evaluate and decline.
+module: product-discovery
+order: 4
+level: L2
+priorLessons: [product-priority]
+objectives:
+  - Draft a purpose-limited access proposal with an explicit approval boundary and fallback.
+prerequisites: []
+concepts: [data-minimization, stakeholder, data-provenance]
+estimatedMinutes: 25
+sources:
+  - id: nist-ai-risk-management-framework
+    use: Risk governance includes assigning responsibility for decisions about an AI system.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { productBank } from "../../lib/product-questions.ts";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>Does a useful field automatically belong in an input?</summary>
+  <p>Check whether the task needs it and whether the owner permits that use.</p>
+</details>
+
+<details>
+  <summary>Who can resolve a disputed expected action?</summary>
+  <p>Assign a reference owner who can consult policy independently of the candidate output.</p>
+</details>
+
+## Why this matters
+
+Risk governance includes assigning responsibility for decisions about an AI system. <SourceCitation id="nist-ai-risk-management-framework" label="NIST on AI risk management" />
+
+## Counter a request for the entire archive
+
+A theatre team asks for six months of emails to see whether its assistant routes group bookings correctly. The records manager permits an internal simulation with invented booking categories and the current routing guide only. Write the counteroffer as a decision the manager can sign.
+
+| Proposed term | Reason |
+| --- | --- |
+| Test routing for school and club bookings | Defines one purpose and rules out training |
+| Show the prototype an invented category and guide v3 | Both determine the route |
+| Keep the expected department in a separate scoring file | The answer must stay hidden during prediction |
+| Give two named testers local access for one afternoon | Limits who can copy the cases and when |
+| Test lead deletes working copies at close and confirms deletion to the manager | Makes the end of access observable |
+
+The first two permitted inputs are already in scope. The named roles, retention period and scoring arrangement are proposed terms. Ask the manager to approve them before distribution. If approval stalls, sketch the routing steps on paper without opening the archive. Record the remaining gap. Category tests say little about how accurately a model interprets a free-form email.
+
+**Common mistake.** Removing a sender column does not turn a message into an invented category. Its body can still include a name, and the stated permission covers only synthetic inputs. A new purpose or destination needs another decision from the owner.
+
+### Try the next case
+
+The theatre vendor asks to keep the examples for tuning. What changes in your proposal, and what can continue if the owner declines?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>List tuning as a separate purpose, the vendor as a new recipient and storage duration as unresolved. Withhold the transfer. The approved local routing exercise can continue within its original terms.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="product-access"
+  concept="Negotiate a limited data request"
+  practiceTitle="An access counteroffer"
+  predictionPrompt="Which requested field could reveal the answer?"
+  reflectionPrompt="What capability remains untested under the smaller agreement?"
+  {...productBank["product-access"]}
+>
+  <p>Use the fictional <a href={`${academyUrl()}starters/product.md`} download>North Quay case packet</a>. State the allowed purpose and inputs, exclude raw text, separate the answer key and name the owner. Propose a deletion check and respond to a hypothetical request for external training, including a fallback if refused.</p>
+</LessonPractice>

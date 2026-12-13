@@ -1,0 +1,80 @@
+---
+title: Score generated replies across languages
+summary: Compare matched prompts in two languages and uncover a regression hidden by a pooled score.
+module: nlp-adaptation
+order: 5
+level: L3
+priorLessons: [nlp-rank]
+objectives:
+  - Evaluate paired generated replies by language using a fixed acceptance rule.
+prerequisites: []
+concepts: [evaluation, model-card]
+estimatedMinutes: 25
+sources:
+  - id: made-with-ml-evaluation
+    use: Made With ML on slice evaluation
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/nlp-questions";
+
+## Quick check
+
+<details>
+  <summary>Can a pooled score improve while one group loses correct replies?</summary>
+  <p>Yes. Gains in another group can outweigh the losses.</p>
+</details>
+
+<details>
+  <summary>Why keep prompt IDs fixed across checkpoints?</summary>
+  <p>Each pair then compares outputs on the same request.</p>
+</details>
+
+## Why this matters
+
+A service generates a one-word color label from a code. A new checkpoint makes more correct replies overall. Operators using Spanish report mistakes. Slice evaluation can show where a model struggles. <SourceCitation id="made-with-ml-evaluation" label="Made With ML on slice evaluation" /> Here the test covers exact labels from a tiny codebook, so a pass says nothing about conversational fluency.
+
+## Freeze the generation protocol
+
+Use three synthetic code IDs. Ask for the color in English and Spanish for each ID. For example, use “Color for K1? One word.” and “¿Color de K1? Una palabra.” Use the same codebook and fixed prompt templates for both checkpoints. Choose the highest-probability next token at each step, with a fixed tie rule. Stop at an end marker or four generated tokens. Record truncated replies as failures. All rows below ended normally.
+
+Trim outer whitespace and lowercase the text. Keep accents and punctuation. Accept only the expected string. For a device parser, extra explanation can break a valid command. Use a different rubric for open conversation.
+
+| ID | Language | Expected | Base | Adapted |
+| --- | --- | --- | --- | --- |
+| K1 | English | red | red | Red |
+| K2 | English | blue | green | blue |
+| K3 | English | green | green. | green |
+| K1 | Spanish | rojo | rojo | rojo |
+| K2 | Spanish | azul | azul | blue |
+| K3 | Spanish | verde | verde | verde |
+
+English rises from 1/3 to 3/3. The period fails on the old K3 reply and uppercase R passes after normalization. Spanish falls from 3/3 to 2/3 because K2 switches languages. Across the six rows, two fixes and one new failure move accuracy from 4/6 to 5/6. If replacement requires an overall gain and no decline in either language, keep the base.
+
+**Common mistake.** Crediting “blue” for “azul” silently changes the language requirement. Record the meaning as correct and the requested language as wrong in your error notes. Keep the original scoring rule for the decision.
+
+### Change the traffic mix
+
+Suppose one fifth of requests use English and four fifths use Spanish. Hold the measured within-language rates fixed. Estimate both weighted accuracies and apply the same rule.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Base accuracy is 1/5 × 1/3 + 4/5 × 1 = 13/15. Adapted accuracy is 1/5 × 1 + 4/5 × 2/3 = 11/15. Now both the overall change and the Spanish decline block replacement.</p>
+</details>
+
+Before expanding the trial, reserve new codes and have fluent reviewers check prompts and accepted forms. In the radio audit, use the same pairing discipline and remember that lower loss is better, while higher accuracy is better.
+
+<LessonPractice
+  client:load
+  lessonId="nlp-languages"
+  concept="Score generated replies across languages"
+  practiceTitle="A paired language scorecard and decision"
+  predictionPrompt="Can one checkpoint win overall yet fail the replacement rule?"
+  reflectionPrompt="Which new prompts would test whether a language regression persists?"
+  {...bank["nlp-languages"]}
+>
+  <p>Keep every generated reply, classify changed outcomes and reconcile the slices with the pooled count.</p>
+</LessonPractice>

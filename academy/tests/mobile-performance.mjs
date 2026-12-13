@@ -20,6 +20,7 @@ const profile = {
 };
 
 const preview = await servePreview(process.env.ACADEMY_PREVIEW_DIR);
+const compressed = await servePreview(process.env.ACADEMY_PREVIEW_DIR, { gzipScripts: true });
 let browser;
 const results = [];
 const labs = [];
@@ -93,18 +94,25 @@ try {
     const median = metric => samples.map(sample => sample[metric]).sort((a, b) => a - b)[1];
     results.push({ route: route || "/", medianLcpMs: median("lcpMs"), medianCls: median("cls"), samples });
   }
-  for (const route of labRoutes) {
-    labs.push(await coldMobile(async page => {
-      const url = new URL(route, preview.home);
+  async function measureLab(route, server) {
+    return coldMobile(async page => {
+      const url = new URL(route, server.home);
+      const initial = [];
+      const lazy = [];
+      let opening = false;
+      page.on("request", request => {
+        if (request.resourceType() === "script" && request.url().endsWith(".js")) {
+          (opening ? lazy : initial).push(request);
+        }
+      });
       if (route.startsWith("lessons/")) url.hash = "practice";
       const response = await page.goto(url.href, { waitUntil: "domcontentloaded" });
       assert.ok(response?.ok(), `Missing lab performance route: ${route}`);
       const open = page.getByRole("button", { name: "Open the 3D view" });
       await open.evaluate(button => button.addEventListener("click", () => performance.mark("open-3d"), { once: true }));
-      const scripts = [];
-      page.on("request", request => {
-        if (request.resourceType() === "script" && request.url().endsWith(".js")) scripts.push(request);
-      });
+      await open.waitFor();
+      assert.ok(!initial.some(request => request.url().includes("/LabScenes.")), route);
+      opening = true;
       await open.click();
       const canvas = page.locator(".lab-scene:not(.lab-scene-loading) canvas");
       await canvas.waitFor();
@@ -114,16 +122,36 @@ try {
       });
       const clickToCanvasMs = await page.evaluate(() =>
         Math.round(performance.now() - performance.getEntriesByName("open-3d")[0].startTime));
-      const sizes = await Promise.all(scripts.map(request => request.sizes()));
-      const lazyScriptBytes = sizes.reduce((bytes, size) => bytes + size.responseBodySize, 0);
-      assert.ok(scripts.some(request => request.url().includes("/LabScenes.")) && lazyScriptBytes > 0,
+      const transfer = async requests => {
+        const sizes = await Promise.all(requests.map(async request => {
+          const response = await request.response();
+          assert.ok(response?.ok(), route);
+          await response.finished();
+          if (server === compressed) assert.equal(response.headers()["content-encoding"], "gzip", route);
+          return (await request.sizes()).responseBodySize;
+        }));
+        return sizes.reduce((sum, bytes) => sum + bytes, 0);
+      };
+      const initialScriptBytes = await transfer(initial);
+      const lazyScriptBytes = await transfer(lazy);
+      assert.ok(lazy.some(request => request.url().includes("/LabScenes.")) && lazyScriptBytes > 0,
         `${route} loads the 3D scripts after the learner opens the view`);
-      return { route, clickToCanvasMs, lazyScriptBytes };
-    }, 2));
+      if (server === compressed) {
+        assert.ok(initialScriptBytes > 0 && initialScriptBytes < 150_000, `${route} pre-scene script budget`);
+        assert.ok(lazyScriptBytes < 500_000, `${route} optional 3D script budget`);
+      }
+      return { clickToCanvasMs, initialScriptBytes, lazyScriptBytes };
+    }, 2);
+  }
+  for (const route of labRoutes) {
+    const raw = await measureLab(route, preview);
+    const gzip = await measureLab(route, compressed);
+    labs.push({ route, ...raw, gzipInitialBytes: gzip.initialScriptBytes,
+      gzipSceneBytes: gzip.lazyScriptBytes, gzipClickToCanvasMs: gzip.clickToCanvasMs });
   }
   const report = {
     browser: browser.version(), profile, results,
-    labProfile: { samples: 1, deviceScaleFactor: 2, renderer: "SwiftShader", scriptEncoding: "uncompressed local preview" },
+    labProfile: { samples: 1, deviceScaleFactor: 2, renderer: "SwiftShader", scriptEncoding: "local identity and gzip, one cold sample per encoding" },
     labs,
   };
   await writeFile("mobile-performance.json", JSON.stringify(report, null, 2) + "\n");
@@ -135,5 +163,5 @@ try {
   }
 } finally {
   await browser?.close();
-  await preview.close();
+  await Promise.all([preview.close(), compressed.close()]);
 }

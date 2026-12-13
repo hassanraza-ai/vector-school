@@ -1,0 +1,88 @@
+---
+title: Score answers against retrieved evidence
+summary: An assistant retrieves the right refund guide and still promises a deadline that the guide never states.
+module: mlops-monitoring
+order: 5
+level: L3
+priorLessons: [mlops-drift]
+objectives:
+  - Separate retrieval misses, unsupported answers and appropriate abstentions in a paired replay.
+prerequisites: []
+concepts: [evaluation, monitoring]
+estimatedMinutes: 25
+sources:
+  - id: rag-paper
+    use: Lewis and colleagues on retrieval-augmented generation.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank as mlopsBank } from "../../lib/mlops-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>What is an abstention?</summary>
+  <p>The assistant explicitly declines to make a claim when evidence is insufficient.</p>
+</details>
+
+<details>
+  <summary>Why replay identical cases across releases?</summary>
+  <p>It holds the case mix fixed for a direct comparison.</p>
+</details>
+
+## Why this matters
+
+An assistant retrieves the right refund guide and still promises a deadline that the guide never states.
+
+## Build a two-stage scorecard
+
+Retrieval-augmented generation conditions a model on retrieved material. <SourceCitation id="rag-paper" label="Lewis and colleagues on retrieval-augmented generation" /> An operator can therefore inspect two distinct events. Did the necessary passage reach the model? Did the response follow the supplied evidence?
+
+### Worked example
+
+Freeze the prompt, model, decoding settings and fictional guide snapshot. Vary only the retrieval bundle. Guide F says refunds take five days. Guide H says the desk closes at six. No guide covers holidays. Mark retrieval hits only on questions with a designated answer. Require a correct supported response on those questions and an explicit abstention on the holiday question. Count any unsupported factual promise separately.
+
+| Question | Trial evidence | Trial response |
+| --- | --- | --- |
+| Refund delay | F | Five days |
+| Desk closing | F | I cannot tell |
+| Refund delay, rephrased | F | Two days |
+| Holiday opening | H | I cannot tell |
+
+Rows one and three retrieve the required passage, giving 2/3 hits. Only the first answers correctly with support, giving 1/2 success conditional on a hit. Row two safely declines but leaves an answerable request unresolved. Row three makes one unsupported promise. Row four correctly abstains. Overall task success is 2/4.
+
+Control retrieves F, H and F for the first three rows and answers each correctly. It abstains on the fourth. Trial loses two successful cases out of four, a drop of 50 percentage points. The drill blocks any unsupported promise. Hold the trial and replay row two with H supplied to isolate the retrieval miss. Repeat row three with the same F to measure variability before attributing the error to a particular component.
+
+**Common mistake.** Scoring only answers that contain a claim hides excessive abstention. Keep the full case denominator, including explicit no-answer tests. These four examples can expose a regression but cannot estimate its frequency in production.
+
+### Try a variation
+
+Replace row three with a supported five-day response. Keep the other rows. Recompute conditional success and overall success.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Both retrieval hits now produce supported answers, giving 2/2. The unresolved desk question keeps overall success at 3/4.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="mlops-grounding"
+  concept="Score answers against retrieved evidence"
+  practiceTitle="Build a two-stage scorecard"
+  predictionPrompt="Could a system that always declines avoid unsupported claims and still fail the task?"
+  reflectionPrompt="What would you investigate if hit rate stayed fixed but supported answers fell?"
+  {...mlopsBank["mlops-grounding"]}
+>
+  <p>In six answerable cases, four have evidence and three of those answers pass. All other answerable cases fail. Two additional unanswerable cases both get correct abstentions. Report the three rates.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>Retrieval hits are 4/6, success given a hit is 3/4 and total task success is 5/8. Inspect the two misses separately from the failed answer with evidence.</p>
+  </details>
+</LessonPractice>
+
+## Next step
+
+Take the failing cases into the rollback rehearsal. Require the restored endpoint to prove both release identity and decision quality.

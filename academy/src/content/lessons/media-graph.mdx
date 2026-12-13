@@ -1,0 +1,77 @@
+---
+title: Trace a diffusion workflow across seeds
+summary: Draw a generation graph and compare two prompt variants on paired seeds.
+module: media-studio
+order: 3
+level: L3
+priorLessons: [media-inspect]
+objectives:
+  - Draw a generation graph and compare two prompt variants on paired seeds.
+prerequisites: []
+concepts: [diffusion, reproducibility]
+estimatedMinutes: 20
+sources:
+  - id: vision-ddpm
+    use: Denoising diffusion probabilistic models.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/media-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>What does a noise predictor estimate?</summary>
+  <p>The noise component at a particular step in this diffusion setup.</p>
+</details>
+
+<details>
+  <summary>What makes a comparison paired?</summary>
+  <p>Both variants run on the same set of cases.</p>
+</details>
+
+## Why this matters
+
+The studio wants a background for the beacon. One prompt made a clean backdrop on its third try. The other got one try. How much did the wording help?
+
+## Follow one background from text to pixels
+
+A diffusion sampler repeatedly uses model predictions to refine a noisy state. <SourceCitation id="vision-ddpm" label="Denoising diffusion probabilistic models" /> In this paper exercise, sketch a ComfyUI-style workflow for a model that works in a compressed representation called a latent. The graph below defines the exercise. It needs no installed model.
+
+1. Draw a checkpoint loader with three outputs. Send its text encoder to two text nodes, its denoising model to the sampler and its decoder to the decode node.
+2. Encode a positive prompt describing the scene and a fixed negative prompt listing unwanted details. Feed both conditioning outputs to the sampler. Conditioning guides generation without guaranteeing a particular result.
+3. Give the sampler an empty latent of the chosen dimensions and a seed for its initial noise. Route the sampled latent through the decoder to obtain pixels. Save the background separately before compositing the square.
+
+Change only the positive prompt from “paper sky” (A) to “plain paper sky with an empty center” (B). Keep the checkpoint, negative text, dimensions, sampling method, step count, software and seed list fixed. Save the graph and each output with its variant and seed.
+
+Count a pass when the center patch contains no visible marks under the same inspection rule. On seeds 11, 12, 13 and 14, A passes 11 and 13. B passes 12, 13 and 14. B gains two cases, loses one and keeps one pass. Its advantage is 3/4 − 2/4 = 25 percentage points.
+
+A tempting conclusion is that B always preserves a clean center. Seed 11 contradicts that claim. Inspect the lost case, then test fresh paired seeds before adopting the wording.
+
+### Try a variation
+
+On five new seeds A passes 1, 2 and 5. B passes 2, 3 and 5. Which cases should the artist inspect first?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Inspect the loss on 1 and gain on 3. Each variant passes three of five, but their failures differ. Both fail on 4.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="media-graph"
+  concept="Trace a diffusion workflow across seeds"
+  practiceTitle="Follow one background from text to pixels"
+  predictionPrompt="Which nodes must run again when the positive text changes?"
+  reflectionPrompt="How would selecting only the cleanest image from each variant change the question?"
+  {...bank["media-graph"]}
+>
+  <p>A teammate saves the sampled latent as the finished background and changes the decoder between prompt variants. Repair the comparison.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>Use the same decoder for both, decode each latent into pixels and score the saved backgrounds on matching seeds. A different decoder could change the visible marks.</p>
+  </details>
+</LessonPractice>

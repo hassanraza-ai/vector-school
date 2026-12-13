@@ -3,6 +3,8 @@ import { checkModule } from "./path-assessments.ts";
 
 const tools = "agents-tools";
 const state = "agents-state";
+const planning = "agents-planning";
+const mcp = "agents-mcp";
 const replay = "agents-replay";
 
 export const bank = {
@@ -20,6 +22,20 @@ export const bank = {
     ["Three calls for a plant tag yield Fern, review timeout, review Fern. Result?", ["Release Fern", "Refer on timeout", "Refer before checking the last result"], 0, ["The retained proposal agrees on the final call.", "A matching retry remains available.", "The limit applies before dispatch."]],
     ["A map reader times out, then reads Lake on its last allowed call. What follows?", ["Release Lake", "Grant review a fresh budget", "Refer"], 2, ["There is no review.", "Both roles share one allowance.", "No call remains for confirmation."]],
   ], ["Why reset the proposal between objects?", ["To avoid logging timeouts", "To prevent stale evidence", "To repair missing entries"], 1, ["Each timeout still counts.", "A previous observation belongs to its original case.", "Resetting state does not change the catalogue."]]),
+  [planning]: checks(planning, [
+    ["How many calls must remain for an empty case to have a chance of agreement?",["One", "Two", "Three"],1,["A read alone cannot confirm.", "A successful read and matching review suffice.", "A retry is optional."]],
+    ["What does the minimum-call bound assume?",["All needed observations succeed and agree", "Every request times out", "Only reads count"],0,["It describes the shortest successful completion.", "Timeouts consume additional capacity.", "Reviews spend the same budget."]],
+  ], [
+    ["A translation check requires a draft and two separate approvals. One approval is recorded and the draft is unchanged. One call remains. What can still finish?",["A replacement draft and two approvals", "Repeating the first approval", "Requesting the missing approval"],2,["Three steps exceed capacity.", "The first reviewer already signed.", "One successful second approval completes the draft."]],
+    ["A parts checker needs a scan and a match. Its first scan times out with one call left. What would the minimum-call planner save over scanning until exhausted?",["No calls", "One call", "Two calls"],1,["Another scan alone cannot finish.", "Stopping now skips the last scan.", "Only one call remains."]],
+  ], ["Why keep the coordinator’s validation after replanning?",["The new proposal can still name a different key", "Validation makes a timeout free", "Validation supplies the correct title"],0,["Every proposed step must match the assignment.", "Executed attempts still count.", "A contract cannot observe a title."]]),
+  [mcp]: checks(mcp, [
+    ["Which MCP method discovers available tool definitions?",["tools/call", "tools/list", "lookup"],1,["This invokes a named tool.", "The listing includes input schemas.", "This is a gallery tool name."]],
+    ["What links a response to its pending invocation?",["The title", "The tool description", "The request ID"],2,["Two objects can share a title.", "Descriptions can be reused.", "The client records the ID with the case."]],
+  ], [
+    ["A library tool accepts any string shelf code. The assigned shelf is B and the planner supplies C. Which check blocks it?",["Assignment match", "String type", "Reply ID"],0,["C is outside the active task.", "C is a string.", "The client has yet to send a request."]],
+    ["A timetable tool accepts only station. A request includes the assigned station and a spare date field. Extra properties are forbidden. What happens?",["Count one lookup", "Reject before dispatch", "Accept because the station matches"],1,["Local rejection costs zero.", "The extra field violates the schema.", "Task identity alone is insufficient."]],
+  ], ["What should a gallery adapter do with a successful reply to a retired ID?",["Reopen its case", "Apply it to the newest review", "Ignore it for decision making"],2,["The request already closed.", "The new review has a different ID.", "Only a pending request can supply evidence."]]),
   [replay]: checks(replay, [
     ["Under a 12-call cap with zero wrong labels allowed, which run qualifies?", ["13 calls and no errors", "11 calls and one wrong label", "12 calls and no errors"], 2, ["This exceeds the cap.", "One wrong release violates the rule.", "Equality with the cap is allowed."]],
     ["What denominator measures correct label coverage?", ["Cases expected to receive labels", "Released labels", "All cases"], 0, ["Include missed opportunities.", "This hides unnecessary referrals.", "Some cases require referral."]],
@@ -37,6 +53,8 @@ function link(id: string, criterion: string, artifact: string, requirement: stri
 export const evidence = {
   [tools]: link(tools, "contract", "Annotated request diagram", "Show role and key checks before dispatch and charge only executed calls."),
   [state]: link(state, "state", "Timeout trace", "Retain the proposal and account for the shared limit through review."),
+  [planning]: link(planning, "state", "A branching request trace", "Show remaining calls and minimum work before each step, including an early referral."),
+  [mcp]: link(mcp, "contract", "An annotated MCP message exchange", "Check task identity and input schema before dispatch and match the reply to its pending request."),
   [replay]: link(replay, "reliability", "Paired policy memo", "Reconcile recoveries, wrong releases and total costs against both ceilings."),
 };
 
@@ -49,6 +67,18 @@ export const writing = [
     prompt: "Trace a three-call plan for K with a read timeout, a read of Key and a review of Key.",
     example: "After timeout the reader has no proposal and two calls left. Reading Key hands that proposal to review with one left. The match releases Key with zero remaining.",
     criteria: ["I retained the read phase on timeout.", "I tracked the proposal across the handoff.", "I counted the last permitted response."] },
+  {
+    id: "agents-write-planning", lesson: planning,
+    prompt: "Three calls remain for Y. The reader times out twice. Compare an adaptive plan with a script that schedules a review immediately after the first read.",
+    example: "The adaptive planner can read again with two calls left. The second timeout leaves one, below the two needed for read and review, so it refers after two calls. The scripted review fails the phase check after just one dispatched lookup.",
+    criteria: ["I named the phase after timeout.","I compared the balance with the minimum.","I counted each plan’s dispatched calls."],
+  },
+  {
+    id: "agents-write-mcp", lesson: mcp,
+    prompt: "Request 8 timed out while reviewing F. The retry uses pending request 9. Reply 8 matches the proposal and reply 9 reports a tool error. Explain the decision and review cost.",
+    example: "Ignore retired request 8. Request 9 matches the pending review but carries an error, so refer without accepting its text. Two dispatched reviews cost two calls.",
+    criteria: ["I matched the pending ID.","I interpreted the error before the text.","I charged the timeout and the error."],
+  },
   { id: "agents-write-replay", lesson: replay,
     prompt: "A retry recovers two missed labels but changes one correct referral into an incorrect release. Calls rise from 16 to 19. The baseline has no wrong releases. Recommend a run under a 20-call cap and zero wrong releases.",
     example: "Keep the baseline. Both fit the cap. Three extra calls gain two matches and lose one, but the new wrong label rules out the retry.",

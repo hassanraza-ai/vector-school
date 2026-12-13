@@ -1,0 +1,82 @@
+---
+title: Separate lighting effects from seasonal change
+summary: Design a paired lighting test and limit claims about a seasonal photo archive.
+module: domain-adaptation
+order: 4
+level: L3
+priorLessons: [domain-agreement]
+objectives:
+  - Design a paired lighting test and limit claims about a seasonal photo archive.
+prerequisites: []
+concepts: [sample, monitoring]
+estimatedMinutes: 23
+sources:
+  - id: google-ml-generalization
+    use: A meaningful test of generalization needs examples held apart from development.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/domain-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>What is a frozen decision rule?</summary>
+  <p>A rule whose cutoff and handling of ties are fixed before evaluation.</p>
+</details>
+
+<details>
+  <summary>What does a missed photo mean?</summary>
+  <p>The reference requires review but the queue omits the image.</p>
+</details>
+
+## Why this matters
+
+A school climate club uses a seasonal archive for a lesson on leaf change. More autumn photos enter the review queue than spring photos. Autumn volunteers also moved the camera into a sunny window. Which question can a photo quality model help answer?
+
+A meaningful test of generalization needs examples held apart from development. <SourceCitation id="google-ml-generalization" label="Generalization to unseen examples" />
+
+## Keep each leaf together
+
+The club can test whether its queue misses hard-to-trace photos under different lighting. A count of flagged images alone cannot measure a change in leaf biology. Start a separate synthetic rehearsal with four new leaves. Photograph each under diffuse and direct light within minutes. Keep camera, distance and background fixed, alternating which light comes first.
+
+Reserve both images of each leaf for evaluation. If one view had been used for tuning, its partner would represent a familiar specimen. Split by leaf before any tuning when the goal is performance on unseen leaves.
+
+Use an inclusive cutoff of 70 fixed for this rehearsal. A reviewer labels each image independently of the score. Read each entry as score followed by reference label.
+
+- A gives diffuse 82 (1) and direct 61 (1).
+- B gives diffuse 40 (0) and direct 44 (0).
+- C gives diffuse 76 (1) and direct 79 (1).
+- D gives diffuse 52 (0) and direct 83 (1).
+
+Diffuse light queues A and C, catching both positives. Direct light queues C and D, missing A among three positives. Queue size stays at two in each condition. The missed fraction among positives rises from 0/2 to 1/3. On D the reference itself changes because a reflection hides the vein. Use the label for each image even when leaf identity stays fixed.
+
+Do not conclude that direct light always lowers scores. A crosses downward and D crosses upward. Keep a manual check for low scores in the next direct-light rehearsal. Repeat across more leaves and dates before drawing conclusions about the archive. A climate claim would require a separately defined environmental measurement and study design.
+
+### Try a variation
+
+Suppose A under direct light scores exactly 70. Recount the queue and missed fraction.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>A now enters with C and D. The queue grows to three and misses fall to 0/3. Check capacity separately before adopting a rule.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="domain-pairs"
+  concept="Separate lighting effects from seasonal change"
+  practiceTitle="Keep each leaf together"
+  predictionPrompt="Could equal queue sizes hide a new miss?"
+  reflectionPrompt="Which comparison would still be missing if every direct-light image came from autumn only?"
+  {...bank["domain-pairs"]}
+>
+  <p>On a new leaf E, diffuse gives 55 (0) and direct gives 67 (1). Apply the rule, explain the reference change and say where the pair belongs if the diffuse view was used to tune.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>Both scores fall below 70. Only the direct image is a miss because its vein cannot be followed. Keep E in development and reserve whole new leaves for the unseen test.</p>
+  </details>
+</LessonPractice>

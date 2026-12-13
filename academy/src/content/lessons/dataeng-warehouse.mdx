@@ -1,0 +1,93 @@
+---
+title: Rebuild a warehouse partition after late data
+summary: Separate the delivery batch from the observation window it changes and prove a rebuild is repeatable.
+module: dataeng-pipeline
+order: 3
+level: L3
+priorLessons: [dataeng-cutoff]
+objectives:
+  - Identify affected observation partitions and rebuild aggregates without double counting retries.
+prerequisites: []
+concepts: [data-provenance, data-leakage]
+estimatedMinutes: 25
+sources:
+  - id: made-with-ml-versioning
+    use: Record the input snapshot and transformation used to rebuild a table.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { academyUrl } from "../../lib/routes";
+import { bank } from "../../lib/dataeng-questions";
+
+## Quick check
+
+<details>
+  <summary>Which minute represents availability for an event delivered at 3 and retried at 7?</summary>
+  <p>Minute 3, the first valid delivery.</p>
+</details>
+
+<details>
+  <summary>Does a measurement of zero count as a reading?</summary>
+  <p>Yes. A full dock still contributes a measurement.</p>
+</details>
+
+## Why this matters
+
+The planner wants a warehouse report of average free places by dock and time window. A batch arriving at minute 10 contains a measurement from minute 4. Refreshing only the current window would leave an earlier report wrong. Record the raw input version and transformation version so another analyst can reproduce the repair. <SourceCitation id="made-with-ml-versioning" label="Made With ML on versioning" />
+
+## Define a row before writing the job
+
+Each output row represents one dock in one six-minute observation window. Window 0 includes minutes 0 through 5. Window 6 includes 6 through 11. Store the sum and count of unique readings so later rollups can divide total places by total readings. This average weights each observation equally, even when measurement intervals vary.
+
+Append this code to a fresh copy of the <a href={`${academyUrl()}starters/dataeng.md`} download>dock feed starter</a> after its ingestion tests. The following code models partitions as dictionary keys. The warehouse keeps a history of unique events and replaces only affected report rows.
+
+```python
+def partition(row):
+    arrived, dock, seen, free = row
+    return dock, (seen // 6) * 6
+
+def refresh(events, report, batch):
+    ingest(events, batch)
+    affected = {partition(events[key]) for _, key, *_ in batch}
+    for group in affected:
+        values = [row[3] for row in events.values() if partition(row) == group]
+        report[group] = (sum(values), len(values))
+    return affected
+
+events, report = {}, {}
+refresh(events, report, stream[:5])
+assert report[("A", 0)] == (6, 1)
+late = stream[5:6]
+affected = refresh(events, report, late)
+assert affected == {("A", 0)}
+assert report[("A", 0)] == (14, 2)
+saved = report.copy()
+refresh(events, report, late)
+assert report == saved
+```
+
+## Reconcile the repair
+
+The first five deliveries contain e1 twice. Dock A has one early reading of six and a separate reading of two at minute 6. The next batch brings e5 with eight free places observed at 4. Rebuild A’s first window from e1 and e5. The mean becomes 14 ÷ 2 = 7. A’s second window still contains only e3. This toy job scans history for each affected key. A physical warehouse could group records by window to restrict the scan.
+
+A common mistake is to append the batch sum to the old total on every run. Retrying e5 would produce 22 across three readings. Replacing from the deduplicated history gives the same result on every run. This repair assumes immutable events. Moving a corrected reading would also require refreshing its former group.
+
+### Check the training boundary
+
+Can a forecast at minute 4 use the rebuilt mean of seven?
+
+<details>
+  <summary>Check original visibility</summary>
+  <p>Only e1 was visible for A. The repaired report includes e5, which arrived at 10. Reconstruct features with the original availability cutoff to avoid leaking later information.</p>
+</details>
+
+<LessonPractice client:load lessonId="dataeng-warehouse" concept="Rebuild a warehouse partition after late data" practiceTitle="Roll up unequal groups" predictionPrompt="Will an arrival at 12 always update window 12?" reflectionPrompt="Which versions and cutoff would you save to reproduce yesterday’s report?" {...bank["dataeng-warehouse"]}>
+  <p>Add e6, observed for B at 11 with three places. B already has four and zero in window 0. Give the affected key and the combined mean for B.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>Refresh B at window 6. Combine (4, 2) and (3, 1) for 7 ÷ 3 places per reading. Averaging the window means of two and three would give 2.5 and overweight the smaller group.</p>
+  </details>
+</LessonPractice>

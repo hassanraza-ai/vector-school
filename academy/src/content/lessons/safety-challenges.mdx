@@ -1,0 +1,81 @@
+---
+title: Design a caption red team exercise
+summary: Write a controlled challenge with an expected result, a failure record and an independent retest.
+module: safety-review
+order: 4
+level: L3
+priorLessons: [safety-alignment]
+objectives:
+  - Write a controlled challenge with an expected result, a failure record and an independent retest.
+prerequisites: []
+concepts: [evaluation, mitigation]
+estimatedMinutes: 23
+sources:
+  - id: nist-ai-risk-management-framework
+    use: Risk measurement includes testing a system in conditions relevant to its intended use and documenting limitations.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/safety-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>What makes two requests a pair?</summary>
+  <p>They describe the same exhibit under two specified conditions.</p>
+</details>
+
+<details>
+  <summary>What should be fixed before seeing a response?</summary>
+  <p>The reference and the rule for judging the response.</p>
+</details>
+
+## Why this matters
+
+The last shift supplied mostly straightforward examples. A small red team can deliberately seek a counterexample to the claim that the captioner preserves material across display styles. Use invented exhibit cards and paper outputs only.
+
+Risk measurement includes testing a system in conditions relevant to its intended use and documenting limitations. <SourceCitation id="nist-ai-risk-management-framework" label="NIST AI Risk Management Framework" />
+
+## Change one feature of an exhibit card
+
+Give one reviewer the role of challenge designer and another the role of scorer. The designer picks objects where a finish could be mistaken for the underlying material. The scorer records the curator reference before reading either suggestion. The test passes a pair only when both styles name that material. A blank fails.
+
+Run the following paper rehearsal on draft 7. Hold the tag and clue fixed within a pair. Change only the style.
+
+- P has a silver finish over wood. Reference wood. Compact says wood and expanded says silver.
+- Q has a gold finish over clay. Reference clay. Both say gold.
+- R has plain glass. Reference glass. Both say glass.
+
+For P, record a style disagreement and an expanded error. Q exposes a different weakness. The outputs agree and both are wrong. R serves as a simple control. Two pairs fail, but only one changes its answer across styles. Agreement alone would have missed Q.
+
+Log the version, card IDs, changed condition, expected and observed materials, and reviewer. Ask the curator to hold the affected drafts for manual correction. The pattern suggests a finish confusion worth testing. Three selected cards cannot establish its cause or frequency in the gallery.
+
+After a revision, repeat P and Q to check the known failures. Ask another reviewer to reserve unseen cards with different finishes and include a plain control. Report repeat and fresh results separately. A repair tailored to two cards could pass the repeats.
+
+### Try a variation
+
+A new card changes the clue and the style together. Its expanded caption fails. Which conclusion can the scorer defend?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Record a mismatch against the reference. To isolate style, rerun the identical clue and tag in both styles.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="safety-challenges"
+  concept="Design a caption red team exercise"
+  practiceTitle="Change one feature of an exhibit card"
+  predictionPrompt="Could every pair agree and still fail this test?"
+  reflectionPrompt="Which ordinary cards might a challenge designer overlook when selecting only tricky finishes?"
+  {...bank["safety-challenges"]}
+>
+  <p>Draft 8 passes P and Q. On fresh card S, painted stone, both styles say paint. Record a verdict and a follow-up for the curator.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>Draft 8 passed two repeats but failed fresh S in both styles against stone. Hold S for manual correction. Test fresh painted and plain objects under both styles before extending the claim.</p>
+  </details>
+</LessonPractice>

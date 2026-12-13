@@ -52,12 +52,12 @@ try {
   const lessonRows = packet.paths.flatMap(path => path.lessons);
   const reviewLessons = new Map(lessonRows.map(row => [row.id, row]));
   assert.equal(reviewLessons.size, lessonRows.length);
-  assert.ok(lessonRows.length >= 122, "all core and specialization lessons are in the review packet");
+  assert.ok(lessonRows.length >= 168, "all core and specialization lessons are in the review packet");
   const pathSizes = Object.fromEntries(packet.paths.map(path => [path.id, path.lessons.length]));
   for (const [id, minimum] of Object.entries({
     "ai-foundations": 16, "machine-learning-engineer": 26, "data-science": 10, "deep-learning": 10,
-    genai: 6, mlops: 6, vision: 6, nlp: 6, product: 6, research: 6,
-    agents: 3, robotics: 3, safety: 3, edge: 3, media: 3, domain: 3, architect: 3, dataeng: 3,
+    genai: 11, mlops: 11, vision: 11, nlp: 11, product: 11, research: 11,
+    agents: 5, robotics: 5, safety: 5, edge: 5, media: 5, domain: 5, architect: 5, dataeng: 5,
   })) assert.ok(pathSizes[id] >= minimum, `${id} includes its expansion lessons`);
   for (const row of lessonRows) {
     assert.ok(Array.isArray(row.prerequisiteNotes));

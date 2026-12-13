@@ -1,0 +1,96 @@
+---
+title: Block an untested promotion
+summary: Two builds finish out of order. The newest upload carries a familiar tag and a test report belonging to the other build.
+module: mlops-release
+order: 4
+level: L3
+priorLessons: [mlops-image]
+objectives:
+  - Implement a delivery gate that rejects stale, incomplete or failed test evidence.
+prerequisites: []
+concepts: [pipeline, rollback]
+estimatedMinutes: 25
+sources:
+  - id: made-with-ml-versioning
+    use: Made With ML on versioning release inputs.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank as mlopsBank } from "../../lib/mlops-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>What can change underneath a tag?</summary>
+  <p>The artifact the tag resolves to.</p>
+</details>
+
+<details>
+  <summary>What does a test at equality detect?</summary>
+  <p>A strict comparison accidentally replacing an inclusive one.</p>
+</details>
+
+## Why this matters
+
+Two builds finish out of order. The newest upload carries a familiar tag and a test report belonging to the other build.
+
+## Bind each test to a release
+
+Continuous integration (CI) runs automated checks after a change. Continuous delivery (CD) prepares a passing artifact for release. A release can combine several versioned inputs. <SourceCitation id="made-with-ml-versioning" label="Made With ML on versioning release inputs" /> In this drill a bundle digest covers the image, runtime configuration and retrieval settings. The deployment job reads the intended digest from a fixed release record.
+
+### Worked example
+
+CI checks bundle A. Its contract and startup probes pass. A second build B changes the prompt and takes over the latest tag. B passes startup while its contract job is still queued. A dashboard that takes the most recent success for each job could now combine two releases.
+
+Use a report per bundle. Each required entry below is a pair of the observed digest and a Boolean result from the test runner.
+
+```python
+def eligible(target, report):
+    required = ("startup", "contract")
+    for check in required:
+        digest, passed = report.get(check, (None, False))
+        if digest != target or passed is not True:
+            return False
+    return True
+
+mixed = {"startup": ("B", True), "contract": ("A", True)}
+assert not eligible("B", mixed)
+assert not eligible("B", {"startup": ("B", True)})
+assert eligible("B", {**mixed, "contract": ("B", True)})
+```
+
+In the first run, startup matches B. Contract belongs to A, so the gate returns false. In the last run both entries match. Request a limited rollout of B by digest and verify which bundle answers through the endpoint. Keep A serving if the gate fails. This example assumes a trusted runner, valid digest inputs and one authoritative result per check.
+
+**Common mistake.** Rebuilding from the passing commit in the delivery job can pick up changed dependencies. Promote the exact tested output and run the gate again for any replacement.
+
+### Try a variation
+
+Both B checks pass. The operator changes only the runtime cutoff, producing bundle C. Fill in the new target and the status of both checks.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Target C. Neither B result qualifies. Run startup and contract on C, including equality at its new cutoff.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="mlops-delivery"
+  concept="Block an untested promotion"
+  practiceTitle="Bind each test to a release"
+  predictionPrompt="Could two green check marks still describe an untested combination?"
+  reflectionPrompt="Which field in your release record would expose a late report?"
+  {...mlopsBank["mlops-delivery"]}
+>
+  <p>Add a required replay check. Its result for B is false while the other two pass. State the code change, expected decision and evidence to retain.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>Append replay to the required tuple. Block B and preserve its failing replay, runner output and target digest. Verify that a missing replay blocks B too.</p>
+  </details>
+</LessonPractice>
+
+## Next step
+
+Define the service and quality limits that will apply after a bundle earns a small share of traffic.

@@ -1,3 +1,4 @@
+import { checks } from "./question-bank.ts";
 import type { Question } from "./assessment-item.ts";
 import type { ObjectiveEvidence } from "./objective-evidence.ts";
 
@@ -285,7 +286,102 @@ export const bank = {
         feedback: [ "No one has agreed to act.", "The operator can restore manual service.", "A number cannot intervene." ]
       }
     ]
-  }
+  },
+  "genai-vectors": checks("genai-vectors", [
+    ["What is the dot product of (1, 3) and (0, 2)?",
+      ["2", "6", "8"], 1,
+      ["Two is just the second weight of the passage.", "The first product vanishes and three times two gives six.", "Only 3 × 2 contributes because 1 × 0 is zero."]],
+    ["Why keep the encoder version with an index?",
+      ["To compare compatible coordinates", "To guarantee a hit", "To infer a missing price"], 0,
+      ["A query must use the coordinate system expected by the stored rows.", "Even compatible vectors can miss an item.", "A representation cannot supply an absent policy."]],
+  ], [
+    ["A music query (2, 1) meets jazz (1, 3), folk (3, 0) and opera (0, 4). Which wins by dot product?",
+      ["Jazz", "Opera", "Folk"], 2,
+      ["Jazz earns five, one below the leader.", "Opera earns four because only the second coordinate contributes.", "Folk earns six from the first coordinate, beating five and four."]],
+    ["A recipe index doubles every coordinate of one recipe. What happens to its positive dot product with a fixed query?",
+      ["It stays fixed", "It doubles", "It quadruples"], 1,
+      ["An unchanged direction alone does not preserve a raw dot product.", "Each product doubles so the sum doubles too.", "Only one vector changed, so there is just one factor of two."]],
+  ],
+    ["Which search cases belong in answerable top-one scoring?",
+      ["Cases with expected source IDs", "Only cases returning results", "All cases including unknowns"], 0,
+      ["An expected passage defines what counts as a hit.", "Dropping empty lists would erase real misses.", "An unknown has no correct passage to put first."]]
+  ),
+  "genai-adapter": checks("genai-adapter", [
+    ["Which parser outcome fits a complete answer citing a different ID?",
+      ["format", "review", "unsupported"], 2,
+      ["A well-formed triple passes the syntax check.", "Review requires matching both selected ID and text.", "The citation conflicts with the observation."]],
+    ["What should happen to an exact quote that reaches review?",
+      ["Publish immediately", "Check property and scope", "Classify as malformed"], 1,
+      ["Quotation alone cannot establish relevance.", "A matching line may concern the wrong fee or group.", "The reply already passed the structural checks."]],
+  ], [
+    ["A museum asks about hours. The selected line is “tickets free”. The reply names its ID and quotes it exactly in the required format. Which trace fits?",
+      ["review then handoff", "format then handoff", "review then publish"], 0,
+      ["The fields match but admission price leaves hours unresolved.", "No required field is missing.", "Free admission provides no opening time."]],
+    ["A train adapter receives a list containing one valid text reply. What does the lesson parser do with the list itself?",
+      ["Inspect the first reply", "Return format", "Return deferred"], 1,
+      ["The interface has no rule to unpack a list.", "The type check requires a string before parsing.", "Only the explicit HANDOFF string produces that state."]],
+  ],
+    ["Why keep the expected answer outside the generator input?",
+      ["To prevent ID ties", "To lower the number of trials", "To prevent answer leakage"], 2,
+      ["The retrieval rule resolves ties independently.", "Trial count is a test design choice.", "The reference must judge a proposal produced without seeing the solution."]]
+  ),
+  "genai-scope": checks("genai-scope", [
+    ["What determines the eligible branch in the exercise?",
+      ["Verified session state", "A name in the question", "The highest global score"], 0,
+      ["The application uses the current authorized session to scope candidates.", "Question text can mention any branch without granting access.", "Relevance supplies no permission to read."]],
+    ["What happens when a selected key matches but current authority is gone?",
+      ["Use the earlier grant", "Read and hide the result", "Stop before dispatch"], 2,
+      ["The earlier choice cannot replace a current permission check.", "The unauthorized read would already have happened.", "A missing current grant blocks the tool call."]],
+  ], [
+    ["A shared archive has East record K scoring four and West record K scoring six. An East-only session asks for one result. Which procedure returns the right record?",
+      ["Rank globally and drop West afterward", "Restrict to East then rank", "Select by letter K alone"], 1,
+      ["Dropping the global winner would leave no result at depth one.", "East K is the highest eligible record despite a lower global score.", "The letter identifies two records in this archive."]],
+    ["Two salons both store appointment 8. What should a cache serving verified accounts do?",
+      ["Use salon and appointment together and recheck access", "Reuse any cached appointment 8", "Use the requested salon name as proof"], 0,
+      ["The pair separates records and the check enforces current permission.", "A shared number can refer to someone else's appointment.", "A user-supplied name cannot establish authority."]],
+  ],
+    ["After one successful lookup, a controller receives the same read again. How many reads execute in total?",
+      ["Zero", "Two", "One"], 2,
+      ["The first permitted lookup already ran.", "Repetition cannot renew the allowance.", "The first call spent the budget and the second proposal stops the loop."]]
+  ),
+  "genai-repeats": checks("genai-repeats", [
+    ["Two questions pass three and two times respectively in three trials each. What fraction of questions pass every trial?",
+      ["5/6", "1/2", "2/3"], 1,
+      ["Five sixths measures individual trial success.", "Only the first question passes all three trials.", "Two thirds describes the second question alone."]],
+    ["How can a team sample generation variation on a fixed question?",
+      ["Request fresh drafts at fixed settings", "Rescore one saved draft repeatedly", "Change the prompt each time"], 0,
+      ["New generations allow variation under the same conditions.", "A replay can only exercise the saved proposal.", "Prompt changes introduce another cause of disagreement."]],
+  ], [
+    ["Three catalog queries each get four attempts. Pass counts are four, one and three. What are trial success and perfect-query success?",
+      ["8/12 and 3/3", "4/12 and 1/3", "8/12 and 1/3"], 2,
+      ["Every query passes at least once, but only one passes every time.", "Trials on the two imperfect queries also contribute successes.", "Eight trials pass in total and only the first query earns four passes."]],
+    ["An unanswered transit question gets two handoffs and one invented fare. A covered question gets two correct answers and one handoff. Which conclusion fits?",
+      ["Only the covered question fails a trial", "Equal success rates hide different failures", "Every failure invents a fare"], 1,
+      ["The fare claim fails on the unknown question.", "Both pass twice in three trials, but only one invents a price.", "One failure defers a question that had an answer."]],
+  ],
+    ["How should a serial retry affect a request cost ledger?",
+      ["Add spend to the same request", "Count two user requests", "Discard the initial charge"], 0,
+      ["Both attempts consume resources for one request.", "A new attempt does not add a new user request.", "The earlier attempt still consumed resources."]]
+  ),
+  "genai-monitoring": checks("genai-monitoring", [
+    ["Which window first meets the investigation threshold at exactly 20 requests and no confirmed errors?",
+      ["Four handoffs", "Six handoffs", "Seven handoffs"], 2,
+      ["Four is the baseline count of 20%.", "Six gives 30%, only ten points above baseline.", "Seven gives 35%, a rise of fifteen percentage points."]],
+    ["What overrides the minimum volume for a pause?",
+      ["A confirmed bad answer", "A single handoff", "An unlabeled response"], 0,
+      ["One verified bad answer triggers the independent stop rule.", "A handoff may be the intended safe route.", "Missing review leaves quality unknown."]],
+  ], [
+    ["A campus desk sets a 10% baseline, a rise of at least 15 points and a 20-request minimum. Ten of 40 go to staff with no confirmed errors. What follows?",
+      ["Wait for more volume", "Investigate the rise", "Pause for a verified error"], 1,
+      ["Forty already meets the volume minimum.", "Ten of forty is 25%, exactly fifteen points above baseline.", "A route count alone confirms no wrong claim."]],
+    ["A kiosk has a 30-request alert minimum and pauses for any verified error. A reviewer confirms a wrong date in request five. Which action fits?",
+      ["Wait for request 30", "Clear the alert if the next answer is right", "Pause and route pending requests to staff"], 2,
+      ["The minimum applies only to the rate alert.", "A later success cannot undo a confirmed failure.", "The independent rule applies now and the queue needs a fallback."]],
+  ],
+    ["What does a top-one hit tell the reviewer about an answer?",
+      ["The expected source ranked first", "The quote answered the right property", "All claims were checked"], 0,
+      ["This metric measures retrieval before inspecting the draft.", "Relevance still needs a comparison with the question.", "The draft may add details absent from the passage."]]
+  )
 } satisfies Record<string, Checks>;
 
 export const evidence = {
@@ -366,5 +462,45 @@ export const evidence = {
         criterion: "release"
       }
     }
-  ]
+  ],
+  "genai-vectors": [{
+    objective: "genai-vectors",
+    recallItem: "genai-vectors-recall-1",
+    transferItem: "genai-vectors-transfer-1",
+    artifact: "A paired search trace",
+    criterion: "Show scores and first IDs for movie and room queries under both methods, then explain why the winning movie passage cannot establish a fee.",
+    project: { project: "genai-desk", criterion: "retrieval" },
+  }],
+  "genai-adapter": [{
+    objective: "genai-adapter",
+    recallItem: "genai-adapter-recall-1",
+    transferItem: "genai-adapter-transfer-1",
+    artifact: "An adapter test table",
+    criterion: "Test a missing field, an embellished answer and an exact but irrelevant quote. Record the parser state, final route and first failed check for each.",
+    project: { project: "genai-desk", criterion: "contract" },
+  }],
+  "genai-scope": [{
+    objective: "genai-scope",
+    recallItem: "genai-scope-recall-1",
+    transferItem: "genai-scope-transfer-1",
+    artifact: "A branch access trace",
+    criterion: "Trace a valid read, a different branch with the same letter and an expired session. List eligible keys, proposed keys, dispatch counts and terminal states.",
+    project: { project: "genai-desk", criterion: "tools" },
+  }],
+  "genai-repeats": [{
+    objective: "genai-repeats",
+    recallItem: "genai-repeats-recall-1",
+    transferItem: "genai-repeats-transfer-1",
+    artifact: "A repeated-trial scorecard",
+    criterion: "Report trial and all-three success with denominators, compare covered and unknown cases, and explain which failure survives a fix to b.",
+    project: { project: "genai-desk", criterion: "release" },
+  }],
+  "genai-monitoring": [{
+    objective: "genai-monitoring",
+    recallItem: "genai-monitoring-recall-1",
+    transferItem: "genai-monitoring-transfer-1",
+    artifact: "A monitoring and response log",
+    criterion: "Compute both hourly rates and record the applicable rule, owner, response and evidence required to resume after a confirmed bad answer.",
+    project: { project: "genai-desk", criterion: "release" },
+  }]
 } satisfies Record<string, ObjectiveEvidence[]>;

@@ -1,0 +1,75 @@
+---
+title: Count evidence from independent pairs
+summary: Compute an exact one-sided sign test and distinguish win probability from average gain.
+module: research-reproduction
+order: 4
+level: L4
+priorLessons: [research-noise]
+objectives:
+  - Calculate a conditional sign-test tail and state what the result can support.
+prerequisites: []
+concepts: [baseline, verification, generalization]
+estimatedMinutes: 25
+sources:
+  - id: made-with-ml-evaluation
+    use: Made With ML on choosing evaluation metrics
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/research-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>What sign of loss gap counts as a candidate win?</summary>
+  <p>Negative. The gap is candidate loss minus baseline loss.</p>
+</details>
+
+<details>
+  <summary>How many independent runs does copying one trace ten times create?</summary>
+  <p>There is still only one original draw.</p>
+</details>
+
+## Why this matters
+
+Suppose we can sample training streams but cannot enumerate their distribution. A metric must reflect the decision we want to make. <SourceCitation id="made-with-ml-evaluation" label="Made With ML on choosing evaluation metrics" /> We now ask whether the candidate wins more than half of the time among decisive pairs. A rare large failure matters for mean loss even if it counts as only one defeat here.
+
+## Freeze the test before observing gaps
+
+Draw eight independent streams from the same distribution, sharing each stream within its pair. Fix the endpoint, the direction favoring the candidate and a one-sided threshold of 0.05. Keep exact ties in the ledger and omit them from the sign count. With no decisive pairs, report no directional evidence.
+
+Under the null hypothesis, conditional on a decisive result, either sign has probability 1/2 independently across streams. For n decisive pairs there are 2ⁿ equally likely sign sequences. Count sequences with at least as many wins as observed. This fraction is the one-sided p-value under that null.
+
+## Work through an invented ledger
+
+Take gaps −1, −2, −1, −1, −3, −1, −1, +20. Seven wins out of eight give eight ways to place the single loss. Include the one sequence with eight wins as well. The tail is 9/256, about 0.0352, below the planned threshold. Reject equal sign probabilities in the specified direction under these assumptions.
+
+Now add the magnitudes. The seven gains total 10 and the failure costs 20. The mean gap is +10/8 = +1.25. A decision maker minimizing average loss would see a worse sample mean despite frequent wins. The test gives no probability that the null is true.
+
+## Check the sampling unit
+
+Eight checkpoints from one trajectory inherit earlier updates. Counting them as independent streams invalidates the equal-sequence calculation. The deterministic curvature grid has no random stream sampling at all. Keep this hypothetical analysis outside the primary report and record how an actual follow-up would obtain independent pairs.
+
+### Try a variation
+
+Replace the +20 with a tie. Then replace one of the seven wins with a loss as well. Compute both tails using the original tie rule.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Seven wins among seven decisive pairs give 1/128. Six wins among seven give (7 + 1)/128 = 0.0625. The latter misses the planned threshold. In both cases report one tie.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="research-sign-test"
+  concept="Count evidence from independent pairs"
+  practiceTitle="A paired inference note"
+  predictionPrompt="Could a rate win most pairs and still cost more on average?"
+  reflectionPrompt="Which decision would change if the largest failure became ten times worse?"
+  {...bank["research-sign-test"]}
+>
+  <p>Invent six independent pair outcomes with five wins and one loss. Show the tail count, mean gap and decision. State the sampling assumptions and why the primary grid cannot supply these pairs.</p>
+</LessonPractice>

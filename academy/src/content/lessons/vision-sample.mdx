@@ -1,0 +1,84 @@
+---
+title: Replay a diffusion sampler
+summary: Trace two reverse steps and isolate which random draw changed a generated pixel.
+module: vision-evaluation
+order: 3
+level: L3
+priorLessons: [vision-synthetic]
+objectives:
+  - Reproduce a reverse diffusion trajectory and identify a label-sensitive change.
+prerequisites: [Python indexing and basic tensor operations.]
+concepts: [diffusion, reproducibility]
+estimatedMinutes: 25
+sources:
+  - id: vision-ddpm
+    use: Denoising Diffusion Probabilistic Models, Algorithm 2
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/vision-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>What does a noise predictor receive at each step?</summary>
+  <p>The current noisy state and the step index in this unconditional example.</p>
+</details>
+
+<details>
+  <summary>Does repeating a seed verify an annotation?</summary>
+  <p>No. Reproduction can repeat an incorrect label.</p>
+</details>
+
+## Why this matters
+
+An edited tile gains a spot in one run and loses it in another. Before blaming a changed model, check the sampler. A denoising diffusion probabilistic model (DDPM) can compute a reverse mean from predicted noise, then perturb that mean with a scaled Gaussian draw. Algorithm 2 sets the final draw to zero. <SourceCitation id="vision-ddpm" label="Denoising Diffusion Probabilistic Models, Algorithm 2" />
+
+For a one-coordinate rehearsal, supply the predictor outputs and random draws directly. Use the same retained fraction alpha = 0.64 at both steps. The cumulative fraction at step t is alpha raised to t. Compute the mean by subtracting the predicted noise times (1 − alpha) / sqrt(1 − cumulative fraction) from the current state, then dividing by sqrt(alpha). Add 0.6 times the supplied draw. This uses a fixed variance of 0.36. A trained model would recompute its prediction from each new state.
+
+## Worked example
+
+Start at step 2 with a recorded initial value of 0.8. Supply a noise prediction of zero. The correction vanishes and the mean becomes 0.8 / 0.8 = 1. A draw of −0.5 subtracts 0.3, so the input to step 1 is 0.7.
+
+Now predict 0.5 units of noise. The correction coefficient becomes 0.36 / 0.6 = 0.6. Subtract 0.3 and divide by 0.8 to get 0.5. The final draw is zero. Compare this result against an illustrative spot threshold of 0.7 before any clipping. This coordinate stays unmarked.
+
+```python
+from math import sqrt
+def replay(draw):
+    x = 0.8
+    for t, prediction, z in [(2, 0, draw), (1, 0.5, 0)]:
+        correction = 0.36 * prediction / sqrt(1 - 0.64**t)
+        x = (x - correction) / 0.8 + 0.6 * z
+        print(t, round(x, 4))
+    return x
+
+print(replay(-0.5) >= 0.7)
+```
+
+### Try the next case
+
+Change only the first draw to zero. The intermediate state is now 1. Finish the last step, predict the threshold decision and rerun the function.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>The final value is (1 − 0.3) / 0.8 = 0.875. The mark appears even with the same scripted predictions. Flag the changed region for inspection before reusing its label.</p>
+</details>
+
+### Misconception and next step
+
+A deterministic last step does not erase randomness already in its input. Archive the starting state, schedule, model revision and draws alongside the parent image. Separate these scripted checks from evidence about a trained generator.
+
+<LessonPractice
+  client:load
+  lessonId="vision-sample"
+  concept="Replay a diffusion sampler"
+  practiceTitle="Sampler replay record"
+  predictionPrompt="Will identical final predictions force identical outputs?"
+  reflectionPrompt="What must you save to distinguish a sampler change from a new predictor?"
+  {...bank["vision-sample"]}
+>
+  <p>Reproduce a reverse diffusion trajectory and identify a label-sensitive change. Log both means, both draws, the final threshold decision and a label check.</p>
+</LessonPractice>

@@ -1,0 +1,83 @@
+---
+title: Migrate a vector index in shadow
+summary: A rebuilt index contains the expected number of rows. One deleted guide still appears in search and its replacement is missing.
+module: mlops-monitoring
+order: 3
+level: L3
+priorLessons: [mlops-spans]
+objectives:
+  - Decide whether to switch an index using revision checks, change reconciliation and ranked probes.
+prerequisites: []
+concepts: [embedding, rollback]
+estimatedMinutes: 25
+sources:
+  - id: google-ml-embedding-space
+    use: Google on distances in embedding space.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank as mlopsBank } from "../../lib/mlops-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>What does a nearest-neighbor search compare?</summary>
+  <p>A query vector with stored vectors using a chosen distance or similarity rule.</p>
+</details>
+
+<details>
+  <summary>Why save the old release record?</summary>
+  <p>It identifies the compatible components required for recovery.</p>
+</details>
+
+## Why this matters
+
+A rebuilt index contains the expected number of rows. One deleted guide still appears in search and its replacement is missing.
+
+## Reconcile a replacement index
+
+An embedding represents an item as coordinates in a learned space. <SourceCitation id="google-ml-embedding-space" label="Google on distances in embedding space" /> A new encoder can rotate or rearrange that space while keeping the same dimension. In this drill each revision has its own matched query and document encoder. Route them together with the index and distance rule.
+
+### Worked example
+
+Keep index A active while building B from snapshot 40 containing guides P, Q and R. Shadow queries exercise B without showing its results to users. During the build, event 41 deletes Q and event 42 adds S. The source now lists P, R and S. B still lists P, Q and R. Both totals equal three.
+
+1. Compare ID sets and content revisions at the same event boundary. Replay 41 then 42 and verify the deletion and insertion. Repeating event 42 must update S by key without creating a duplicate. Track the last contiguous event applied.
+2. At boundary 42 run four fixed queries, each with one required guide. Expected IDs are P, R, S and S. B returns pairs PR, RP, PS and PR. The first three contain the target. The last misses S, giving 3/4 or 75% hit rate in the first two results.
+3. This small drill requires four hits, zero forbidden results and full reconciliation. Keep A active with current deletions enforced. Inspect the fourth query's encoding and ranking. Even perfect membership cannot repair a low rank.
+
+Before switching, catch up any later changes and repeat probes at a consistent boundary. Switch one release pointer for the entire matched bundle. Verify the effective revision through the endpoint and keep A synchronized through the rollback window.
+
+**Common mistake.** A successful rollback to an old snapshot can reintroduce deleted guides. Verify deletions on the fallback as well. If neither side is current, suspend affected answers.
+
+### Try a variation
+
+A rebuild reports event 44 applied. Event 43, a deletion, is still queued. All four target probes pass. What evidence is missing?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>The last contiguous boundary is only 42. Apply the missing event and reconcile through 44 in order. Check forbidden results directly before accepting the target scores.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="mlops-index"
+  concept="Migrate a vector index in shadow"
+  practiceTitle="Reconcile a replacement index"
+  predictionPrompt="Would equal vector lengths prove that the encoders can be mixed?"
+  reflectionPrompt="Which probe would reveal a stale fallback even if its hit rate stayed perfect?"
+  {...mlopsBank["mlops-index"]}
+>
+  <p>The required guides are A, B and C. Results are AD, BA and DC. D is forbidden. Report target hits, affected queries and the switch decision.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>All three targets appear. Two queries expose D. Block the switch, reconcile the deletion and retest both bundles.</p>
+  </details>
+</LessonPractice>
+
+## Next step
+
+Carry the returned guide IDs into a replay that checks how the generator uses its evidence.

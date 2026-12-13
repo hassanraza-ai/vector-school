@@ -1,0 +1,75 @@
+---
+title: Plan a controlled pilot
+summary: Separate the effect of a suggestion from differences between staff and shifts.
+module: product-launch
+order: 4
+level: L2
+priorLessons: [product-economics]
+objectives:
+  - Specify random assignment within comparable groups and count every assigned request.
+prerequisites: []
+concepts: [baseline, sample, verification]
+estimatedMinutes: 25
+sources:
+  - id: made-with-ml-product-design
+    use: A baseline makes the added benefit of a proposed product measurable.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { productBank } from "../../lib/product-questions.ts";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>What goes wrong if only experts use the candidate?</summary>
+  <p>Their experience could explain a difference attributed to the tool.</p>
+</details>
+
+<details>
+  <summary>Should a failed suggestion disappear from the log?</summary>
+  <p>Retain the assigned request and its full fallback time.</p>
+</details>
+
+## Why this matters
+
+A baseline makes the added benefit of a proposed product measurable. <SourceCitation id="made-with-ml-product-design" label="Made With ML on product design" />
+
+## Give both options a fair shift
+
+A visitor centre has cleared its offline checks for a staff-only comparison. One expert works mornings and a trainee works evenings. Testing cards each morning and suggestions each evening would change three things together. Instead, compare the two options within each clerk’s shift.
+
+Before work starts, specify the first four eligible routine requests per shift. Shuffle two card and two suggestion assignments separately for each shift. Reveal the next assignment only after eligibility is recorded. Each request receives one workflow. Keep the same policy, checking requirement and clock in both groups. Route exceptions straight to the lead outside this routine trial.
+
+| Shift | Card minutes | Suggestion minutes |
+| --- | --- | --- |
+| Morning | 3, 5 | 3, 3 |
+| Evening | 6, 6 | 4, 8 |
+
+The eight-minute suggestion timed out and required a card. Count it where assigned. Morning means are 4 and 3. Evening means are 6 and 6. Across four requests per option, cards average 20/4 = 5 minutes and suggestions average 18/4 = 4.5. The observed saving is half a minute per assigned request. Losing the timeout would make suggestions look much faster.
+
+**Common mistake.** Random assignment does not guarantee comparable difficulty in eight requests. Report each shift, log interruptions and repeat on fresh cases before generalizing. A clerk may also remember suggestions on later card requests. Ask staff about carryover and consider assigning entire shifts in a larger study if it persists.
+
+### Try the next case
+
+Replace the eight-minute fallback with a ten-minute fallback. Recompute the pooled difference and name one reason to retain the shift breakdown.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Suggestion time becomes 20/4 = 5 minutes. The pooled saving falls to zero. The morning still saves one minute per request while evening costs one extra minute. Investigate evening failures before expanding.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="product-pilot"
+  concept="Plan a controlled pilot"
+  practiceTitle="A conditional pilot protocol"
+  predictionPrompt="Which staff difference could mimic a product benefit?"
+  reflectionPrompt="How would you detect a clerk choosing easier cases for one option?"
+  {...productBank["product-pilot"]}
+>
+  <p>Use the fictional <a href={`${academyUrl()}starters/product.md`} download>North Quay case packet</a>. Explain why the current replay cannot authorize a pilot. For a future candidate that clears every gate, define eligibility, a random assignment rule within shifts, the card comparator, timing through fallback, a stop trigger and the comparison you will report.</p>
+</LessonPractice>

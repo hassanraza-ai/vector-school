@@ -3,6 +3,8 @@ import { checkModule } from "./path-assessments.ts";
 
 const quant = "edge-quantize";
 const prune = "edge-prune";
+const arena = "edge-arena";
+const parity = "edge-parity";
 const bench = "edge-benchmark";
 
 export const bank = {
@@ -30,6 +32,30 @@ export const bank = {
       ["The removed product was positive three.", "The two negative factors cancel.", "Apply scale to the raw product."]],
   ], ["What would show whether sparse decoding changes predictions?", ["Count the zeros", "Read the file size", "Compare matched outputs before and after decoding"], 2,
     ["Counts omit positions.", "An index error can leave length intact.", "Identical inputs isolate the representation change."]]),
+  [arena]: checks(arena, [
+    ["When can two distinct tensors safely share addresses in this allocator?", ["Their last digits agree", "Their lifetimes do not overlap", "They have equal lengths"], 1,
+      ["Address alignment alone cannot protect live values.", "The first tensor is dead before the second writes.", "Equal sizes still collide during simultaneous use."]],
+    ["What stays charged during a quiet stage with a fixed arena?", ["Only live tensors", "Only bookkeeping", "The full arena reservation"], 2,
+      ["Unused slots remain reserved.", "Tensor space stays allocated too.", "Other code cannot borrow the idle portion here."]],
+  ], [
+    ["An 80-byte camera frame feeds a 48-byte filter output. A 64-byte mask is created after the frame dies while the output stays live. With contiguous reuse and no overhead, what minimum fits?", ["128 bytes", "112 bytes", "192 bytes"], 0,
+      ["The first pair needs 128 and the mask fits in the old frame.", "This covers only the second pair.", "That keeps the dead frame allocated separately."]],
+    ["A logger reserves 320 bytes for tensors and 72 for its stack. Two 64-byte queues run together. How much of 512 bytes remains?", ["56 free", "8 short", "120 free"], 1,
+      ["That budgets just one queue.", "Demand is 320 + 72 + 128 = 520.", "That excludes both queues."]],
+  ], ["Why draw addresses after computing the largest simultaneous sum?", ["To count model parameters", "To measure latency", "To prove a contiguous layout fits"], 2,
+    ["Parameters are separate from these lifetimes.", "Timing requires execution.", "A sum alone gives no placement."]]),
+  [parity]: checks(parity, [
+    ["Which trace entry should guide the first debugging test?", ["Earliest differing checkpoint", "Final bin alone", "Mean accuracy"], 0,
+      ["This bounds the first observed divergence.", "Earlier errors may propagate.", "Averages hide individual traces."]],
+    ["Which reference isolates a firmware port from conversion effects?", ["A different training run", "The same exported integer model", "The original float weights"], 1,
+      ["Weights may differ.", "The conversion is shared by both runs.", "Float differences can come from quantization."]],
+  ], [
+    ["A sound detector agrees on samples and features but gets accumulator 11 instead of 9. Both exceed 8. What should be checked next?", ["Audio capture", "Threshold equality", "Loaded weights and accumulation"], 2,
+      ["The sample and feature traces match.", "Routing follows the mismatch.", "The discrepancy first appears in the model computation."]],
+    ["A two-axis monitor may swap axes before applying codes (2, 1). Which input separates the two bins at an inclusive threshold of 5?", ["(3, 0)", "(2, 2)", "(1, 0)"], 0,
+      ["The scores are 6 and 3.", "Both orders score 6.", "The scores are 2 and 1, both below 5."]],
+  ], ["What does injecting the reference tensor bypass?", ["Output routing", "Sensor preprocessing", "Integer accumulation"], 1,
+    ["The router still consumes the score.", "The model receives ready-made input.", "The model still runs."]]),
   [bench]: checks(bench, [
     ["When does a build qualify under simultaneous gates?", ["When it wins on speed", "When every limit is satisfied", "When it clears most limits"], 1,
       ["Memory can still overflow.", "Each constraint is required.", "One failure blocks qualification."]],
@@ -52,12 +78,26 @@ function outcome(id: string, artifact: string, criterion: string, key: string) {
 }
 
 export const evidence = {
+  [arena]: outcome(arena, "An arena address map.", "Verify nonoverlap of live tensors and include external buffers in the RAM margin.", "gates"),
+  [parity]: outcome(parity, "A host and device trace.", "Name the first mismatch and design a probe that isolates it before timing.", "replay"),
   [quant]: outcome(quant, "Tile D prediction trace.", "Show the rounded codes and both scores against the inclusive threshold.", "conversion"),
   [prune]: outcome(prune, "A payload ledger and decoder test.", "Include header and index costs and check every decoded slot against the pruned vector.", "storage"),
   [bench]: outcome(bench, "A firmware decision table.", "Apply all four gates per build and reconsider the decision under a hard deadline.", "gates"),
 };
 
 export const writing = [
+  {
+    id: "write-edge-arena", lesson: arena,
+    prompt: "A 96-byte input feeds a 64-byte result. Once the input dies, 80 bytes of scratch join the result. Allow 32 bytes of arena metadata and 72 external bytes. Show a layout and test 256 bytes of RAM.",
+    example: "Reserve 0 through 31 for metadata, 32 through 127 for input and 128 through 191 for the result. Scratch reuses 32 through 111 after the last input read. The 192-byte arena plus 72 external bytes needs 264, eight too many.",
+    criteria: ["I assigned disjoint ranges for live values.", "I justified when scratch can reuse space.", "I calculated the total and shortfall."],
+  },
+  {
+    id: "write-edge-parity", lesson: parity,
+    prompt: "A vibration monitor agrees with its host through integer score 7 but rejects at an inclusive threshold of 7. Identify the first divergence and prescribe a regression test.",
+    example: "Routing diverges after the matching score. A strict comparison could explain the rejection. Inject scores 6, 7 and 8 and expect reject, accept, accept. Stop the trial if any route differs.",
+    criteria: ["I located the mismatch.", "I gave a testable explanation.", "I specified inputs and expected bins around equality."],
+  },
   {
     id: "write-edge-range", lesson: quant,
     prompt: "A weight of 1.5 sees input 1 and an inclusive threshold of 1.4. Compare scales 0.01 and 0.02 with symmetric limits ±127. Explain what the finer grid loses.",

@@ -10,11 +10,13 @@ outcomes:
   - Reconcile message deliveries with unique observations after retries.
   - Build historical features that respect observation and availability times.
   - Detect stale inputs and check recovery against a recorded stream.
+  - Rebuild affected warehouse windows and recover an online feature table after a simulated restart.
 capstone: Deliver a replayable bicycle dock feature feed with a tested publication rule.
 evidence:
   - A versioned observation table and a forecast ledger reconciled against live snapshots.
   - An incident trace that identifies the affected dock and proves recovery.
-beyondPreview: Continue with warehouse partitioning, feature store materialization, distributed checkpoints and schema evolution.
+  - A repeatable partition repair and a comparison of restored and uninterrupted feature rows.
+beyondPreview: Continue with physical warehouse layouts, distributed checkpoints and schema evolution.
 order: 18
 sources:
   - id: made-with-ml-versioning

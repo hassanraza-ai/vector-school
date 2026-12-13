@@ -3,6 +3,8 @@ import { checkModule } from "./path-assessments.ts";
 
 const replay = "dataeng-replay";
 const cutoff = "dataeng-cutoff";
+const warehouse = "dataeng-warehouse";
+const checkpoint = "dataeng-checkpoint";
 const watch = "dataeng-watch";
 
 export const bank = {
@@ -30,6 +32,30 @@ export const bank = {
       ["A match is required.", "A NULL time fails that filter.", "The unmatched request survives."]],
   ], ["Why sort eligible rows by observation time first?", ["To eliminate missing requests", "To choose the most recent measurement", "To prioritize late deliveries"], 1,
     ["Ordering does not create matches.", "A late arrival can describe an older state.", "Late messages can be stale."]]),
+  [warehouse]: checks(warehouse, [
+    ["What determines the report group for a late dock reading?", ["Delivery batch", "Dock and observation window", "Retry count"], 1,
+      ["A batch can touch earlier windows.", "The group represents measurements at that dock in that interval.", "Retries add no unique readings."]],
+    ["Which fields support an observation-weighted mean across windows?", ["Window means alone", "Latest value and ID", "Sum and count per window"], 2,
+      ["Window sizes can differ.", "Earlier readings would be lost.", "Divide combined sums by combined counts."]],
+  ], [
+    ["A mill groups samples in ten-minute windows starting at zero. A sample taken at 19 arrives at 30 and repeats at 31. Which repair is correct?", ["Rebuild window 10 from unique samples", "Append twice to window 10", "Rebuild window 30"], 0,
+      ["Minutes 10 through 19 belong together.", "The second delivery is a retry.", "That groups by delivery."]],
+    ["Two laboratory batches have (sum, count) of (24, 3) and (4, 1). What is the mean per reading?", ["6", "7", "14"], 1,
+      ["That averages the two batch means.", "Divide 28 by four readings.", "Two is the number of batches."]],
+  ], ["Why preserve the original availability time after repairing a report?", ["To make window sizes equal", "To identify the newest job", "To reconstruct what a past request could see"], 2,
+    ["Counts depend on measurements.", "Job metadata records the run.", "A repaired aggregate can include later arrivals."]]),
+  [checkpoint]: checks(checkpoint, [
+    ["What must be saved together for an exact restart of this fixed stream?", ["Feature rows and next unread offset", "Dock count and date", "Last value alone"], 0,
+      ["They describe one consistent processed prefix.", "Neither captures per-dock state.", "The next delivery is unknown."]],
+    ["Why can replaying one validated event leave the latest row unchanged?", ["Retries receive new IDs", "A tie fails the strict update test", "Every delivery resets the table"], 1,
+      ["The ID is stable.", "The observation and ID pair is identical.", "A reset would lose other entities."]],
+  ], [
+    ["A weather snapshot covers indices 0 through 7 inclusive. The saved next index is 10. Which deliveries are skipped?", ["7 and 8", "10 only", "8 and 9"], 2,
+      ["Index 7 is already represented.", "Reading resumes at 10.", "The first unread index should be 8."]],
+    ["A recovered store misses a noon update but receives the same 1 pm update as the healthy store. Which test can reveal the outage?", ["Compare both stores at 12:30", "Compare only at 2 pm", "Count station IDs at 2 pm"], 0,
+      ["The missing update is still visible as a disagreement.", "The later reading can hide the gap.", "The membership may never change."]],
+  ], ["Why keep a delivery log alongside a latest-value table?", ["To eliminate ordering rules", "To replay earlier states", "To guarantee every sender is active"], 1,
+    ["Replay still needs ordering.", "Latest rows discard displaced observations.", "Silent sources remain possible."]]),
   [watch]: checks(watch, [
     ["How do we measure freshness at a cutoff?", ["Cutoff minus observation time", "Delivery minus observation time", "Cutoff minus delivery time"], 0,
       ["This measures the age of the state.", "This measures transport delay.", "An old reading might just have arrived."]],
@@ -50,12 +76,26 @@ function record(lesson: string, criterion: string, artifact: string, rule: strin
 }
 
 export const evidence = {
+  [warehouse]: record(warehouse, "replay", "A partition repair ledger.", "Recompute from unique history and compare every group before and after retry."),
+  [checkpoint]: record(checkpoint, "cutoff", "A restart comparison.", "Compare restored and uninterrupted event IDs and values at each request cutoff."),
   [replay]: record(replay, "replay", "An ingestion ledger.", "Compare all fields after replay and retain earliest arrival."),
   [cutoff]: record(cutoff, "cutoff", "A ranked request ledger.", "Exclude unavailable observations before choosing a winner per request."),
   [watch]: record(watch, "watch", "A dock incident trace.", "Calculate age and show hold and recovery at specific cutoffs."),
 };
 
 export const writing = [
+  {
+    id: "write-dataeng-warehouse", lesson: warehouse,
+    prompt: "A warehouse groups readings in five-minute windows from zero. A reading of six observed at 9 arrives at 13 and repeats at 14. Its window previously had sum 12 and count 2. Explain the repair and what a minute 10 forecast may use.",
+    example: "Refresh window 5 from unique events. Both runs yield sum 18 and count 3, so the mean is six. The minute 10 forecast must exclude the late event even though the old mean was also six.",
+    criteria: ["I located the window by observation.", "I showed stable sums and counts after retry.", "I applied availability despite the unchanged mean."],
+  },
+  {
+    id: "write-dataeng-checkpoint", lesson: checkpoint,
+    prompt: "A counter feed saves rows through index 5 inclusive and restarts at index 7. Index 6 changes a room from four people to zero. Index 8 later reports two. Design a recovery check and repair.",
+    example: "Index 6 was skipped. Immediately after that delivery, compare by room and event ID and expect zero instead of four. After index 8 both may show two. Restore the saved rows with next index 6 and replay, then commit state and offset together.",
+    criteria: ["I identified the missing index.", "I checked before the later update could hide the fault.", "I described a consistent restart."],
+  },
   {
     id: "write-dataeng-conflict", lesson: replay,
     prompt: "A turnstile sends event K twice with count 8, then again with count 9. Describe the table update and the investigation.",

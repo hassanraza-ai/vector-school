@@ -30,6 +30,20 @@ export const bank = {
       ["250 minus 300 gives −50.", "The tone comes first.", "Frame 6 starts at 300 ms."]],
   ], ["At 16 kHz how many samples span 50 ms?", ["320", "800", "1600"], 1,
     ["That spans 20 ms.", "Multiply 16000 by 0.05.", "That spans a tenth of a second."]]),
+  "media-graph": checks("media-graph", [
+    ["Which stage converts the sampled latent into pixels?",["Text encoder","Decoder","Seed selection"],1,["This supplies conditioning.","The decoder reconstructs the visible image.","This controls the initial noise."]],
+    ["What pairs the two prompt runs in each trial?",["A shared seed and fixed pipeline","The same file name","The same pass count"],0,["Only the prompt should vary.","A name says little about generation.","Different cases may pass."]],
+  ], [
+    ["A logo trial gains four clean borders and loses two on eight matched seeds. What is the change in pass rate?",["50 percentage points","75 percentage points","25 percentage points"],2,["This omits losses.","This counts all changes as gains.","Two net gains divided by eight gives 0.25."]],
+    ["A poster workflow changes only the negative text. Which intermediate result can be reused unchanged?",["Final sampled latent","Positive text encoding","Final decoded poster"],1,["Sampling receives changed conditioning.","Its text and encoder were fixed.","The upstream latent may differ."]],
+  ], ["What does a single loss on a matched seed reveal about a revision with a higher average?",["It can still regress on individual cases","Its average must be lower","It changed the decoder"],0,["Inspect the lost case before adoption.","Other gains may outweigh it.","Prompt changes alone can affect outputs."]]),
+  "media-synthesis": checks("media-synthesis", [
+    ["How do you calculate samples per waveform cycle?",["Frequency times sample rate","Frequency divided by sample rate","Sample rate divided by frequency"],2,["The product does not give samples per cycle.","That gives cycles per sample.","Samples per second divided by cycles per second gives the period in samples."]],
+    ["Why omit a duplicate starting pose at the end of a bounce?",["It would add a stationary transition","It would increase audio pitch","It would remove the maximum"],0,["Playback already returns to the start.","Pitch depends on waveform timing.","The maximum remains in the sequence."]],
+  ], [
+    ["A metronome at 24 fps flashes on frame 6. At 12 kHz a 400 Hz click should begin there. Which start and period fit?",["1500 and 30 samples","3000 and 30 samples","3000 and 15 samples"],1,["Frame 6 starts a quarter second in.","12000 times 0.25 gives 3000 and 12000 divided by 400 gives 30.","Fifteen samples span half a cycle."]],
+    ["An indicator travels two pixels each move at 10 fps. Which four-frame loop and 8 kHz track fit?",["0, 2, 4, 6 with 3200 samples","0, 2, 4, 2 with 4000 samples","0, 2, 4, 2 with 3200 samples"],2,["The return spans six pixels.","Four frames span only 0.4 seconds.","The seam spans two pixels and the durations match."]],
+  ], ["At fixed sample rate what happens if the waveform period doubles?",["Pitch falls one octave","Frequency doubles","Peak amplitude doubles"],0,["Half as many cycles fit each second.","Longer periods reduce frequency.","The amplitude values can stay fixed."]]),
   [scope]: checks(scope, [
     ["Which record connects an approved screening to the exact replayed assets?", ["A seed alone", "Output digests linked to input origins and approved uses", "A frame count"], 1,
       ["A seed cannot identify an audience.", "This ties the reviewed files to their permitted context.", "Duration does not establish origin."]],
@@ -54,6 +68,8 @@ function outcome(id: string, artifact: string, criterion: string, key: string) {
 export const evidence = {
   [signal]: outcome(signal, "A reconstruction trace.", "Derive the continuous error and compare the rounded pixel to the target.", "replay"),
   [timing]: outcome(timing, "A scorecard for both takes.", "Show shape, seam travel, burst properties and signed lag in milliseconds.", "timing"),
+  "media-graph": outcome("media-graph", "A generation graph and paired trial table.", "Trace conditioning through decoding and reconcile gains and losses across matched seeds.", "replay"),
+  "media-synthesis": outcome("media-synthesis", "A motion schedule and synthesized tone.", "Derive the flash index, tone interval and waveform period and verify the return move.", "timing"),
   [scope]: outcome(scope, "A screening decision with an input ledger.", "Connect the reviewed hashes and scores to permitted uses for every input.", "scope"),
 };
 
@@ -69,6 +85,18 @@ export const writing = [
     prompt: "At 25 fps frame 4 flashes. On a track sampled at 8 kHz, a tone starts at sample 1760. Explain a failed 40 ms sync check and suggest an exact correction.",
     example: "The flash starts at 160 ms and the tone at 220 ms. The lag of +60 ms exceeds the limit. Move the tone 480 samples earlier to index 1280 and remeasure onset.",
     criteria: ["I converted both clocks to milliseconds.", "I tested signed lag against tolerance.", "I named a corrected sample index."],
+  },
+  {
+    id: "write-media-graph", lesson: "media-graph",
+    prompt: "On seeds 2, 4, 6 and 8 the original prompt passes 2 and 6. A revision passes 4, 6 and 8 using another checkpoint. Explain the observed difference and design a retest.",
+    example: "The revision gains 4 and 8 and loses 2, a net gain of one in four. The checkpoint also changed. Rerun both prompts with one checkpoint and identical sampler settings on matched seeds.",
+    criteria: ["I identified the gains and loss.","I named a second changed input.","I specified a paired retest."],
+  },
+  {
+    id: "write-media-synthesis", lesson: "media-synthesis",
+    prompt: "A six-frame loop at 30 fps uses positions 0, 3, 6, 9, 6, 3. Place a 600 Hz square wave lasting 50 ms at the maximum using 12 kHz audio. Explain the seam.",
+    example: "Frame 3 starts at 100 ms, so fill samples 1200 through 1799. Alternate sign every ten samples for a 20-sample cycle. The seam returns from 3 to 0 in one three-pixel move.",
+    criteria: ["I aligned the sound with the peak.","I calculated the burst and period.","I checked the closing move."],
   },
   {
     id: "write-media-screen", lesson: scope,

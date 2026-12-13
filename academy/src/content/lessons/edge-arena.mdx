@@ -1,0 +1,75 @@
+---
+title: Plan a microcontroller tensor arena
+summary: Trace buffer lifetimes and reserve a contiguous block of RAM for inference.
+module: edge-inference
+order: 3
+level: L3
+priorLessons: [edge-prune]
+objectives:
+  - Construct a valid buffer layout and compute the peak RAM margin including external allocations.
+prerequisites: []
+concepts: [inference]
+estimatedMinutes: 25
+sources:
+  - id: edge-micro
+    use: Introduce the tensor arena in a microcontroller program.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/edge-questions";
+
+## Quick check
+
+<details>
+  <summary>How many bytes hold 128 signed eight-bit codes?</summary>
+  <p>128 bytes. Each code occupies one byte.</p>
+</details>
+
+<details>
+  <summary>When can a decoder overwrite its input buffer?</summary>
+  <p>After its last reader finishes, unless an in-place algorithm explicitly permits earlier writes.</p>
+</details>
+
+## Why this matters
+
+The sorter boots and loads its weights, then fails when it tries to allocate temporary tensors. A microcontroller program can reserve a tensor arena, a block of writable memory supplied to the inference runtime. <SourceCitation id="edge-micro" label="LiteRT for Microcontrollers" />
+
+The file size tells you little about the largest set of intermediate results that must coexist. Work through this fictional allocator before choosing a reservation.
+
+## Draw the lifetimes
+
+Each row lists every live temporary during one stage. A stage reads its inputs while writing its output. All sizes are bytes and multiples of 16. In this model, the arena also holds 64 bytes of bookkeeping throughout the call.
+
+| Stage | Live temporaries | Temporary bytes |
+| --- | --- | ---: |
+| Decode | Input 96, scratch 64 | 160 |
+| Filter | Input 96, hidden 144 | 240 |
+| Classify | Hidden 144, output 48 | 192 |
+
+The largest row sets a lower bound of 240 temporary bytes. Prove that a contiguous layout can achieve it. Reserve offsets 0 through 63 for bookkeeping. Put the input at 64 through 159. Scratch starts at 160 and ends at 223. When decode finishes, reuse its space for hidden at 160 through 303. After filtering, put output at 64 through 111. No two buffers sharing an address are live together.
+
+The arena needs 304 bytes. A separate sensor queue of 80 bytes and a stack allowance of 112 bytes bring the total to 496. With 512 writable bytes available, 16 remain. The entire arena stays reserved during every stage.
+
+## Test the tempting shortcut
+
+Adding all four temporary sizes assumes that each buffer survives to the end. Taking only the largest single tensor assumes no overlap. Both estimates miss the filter stage. On a real target, check alignment, runtime allocations and stack usage against the plan before accepting this margin.
+
+### Keep the input for diagnostics
+
+Suppose the classifier now reads the original input too. Which addresses conflict and how much space would a separate output require?
+
+<details>
+  <summary>Check the last reader</summary>
+  <p>Output would overwrite the first 48 input bytes. Place it at 304 through 351. Total RAM becomes 352 + 80 + 112 = 544 bytes, exceeding capacity by 32.</p>
+</details>
+
+<LessonPractice client:load lessonId="edge-arena" concept="Plan a microcontroller tensor arena" practiceTitle="Budget a second queue" predictionPrompt="Which stage limits the original layout?" reflectionPrompt="How would logging a tensor after inference change its lifetime?" {...bank["edge-arena"]}>
+  <p>Restore the original layout. Add a 32-byte queue outside the arena that runs only during decode. Can you keep the 512-byte limit with a fixed arena?</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>The reserved arena still occupies 304 bytes during decode. The peak is 496 + 32 = 528. Find 16 bytes elsewhere or redesign the allocation.</p>
+  </details>
+</LessonPractice>

@@ -1,0 +1,87 @@
+---
+title: Generate motion and sound from one event
+summary: Synthesize a loop and a tone from a shared clock and test their boundaries.
+module: media-studio
+order: 4
+level: L3
+priorLessons: [media-graph]
+objectives:
+  - Synthesize a loop and a tone from a shared clock and test their boundaries.
+prerequisites: []
+concepts: [audio, video, evaluation]
+estimatedMinutes: 20
+sources:
+  - id: made-with-ml-evaluation
+    use: Made With ML on evaluation.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/media-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>How many samples occupy 10 ms at 8 kHz?</summary>
+  <p>Eighty samples, since 8000 × 0.01 = 80.</p>
+</details>
+
+<details>
+  <summary>Which move closes a repeating sequence?</summary>
+  <p>The move from the final stored frame back to frame zero.</p>
+</details>
+
+## Why this matters
+
+An editor duplicated the first pose at the end of a bouncing loop. The exported animation hesitates on every repeat. Build both tracks from a single event so the timing survives a change in playback rate.
+
+## Make a bouncing light with a square-wave cue
+
+Specify observable checks before generating the assets. <SourceCitation id="made-with-ml-evaluation" label="Made With ML on evaluation" /> Require equal travel across the seam, one flash at the right edge and a 50 ms sound starting with that flash. Use eight frames at 20 fps and mono audio at 8000 samples per second.
+
+For frame i, the distance in steps from the start is the smaller of i and 8 − i. Multiplying by four yields positions 0, 4, 8, 12, 16, 12, 8, 4. Frame 4 is the unique maximum. It starts at 0.2 seconds, or sample 1600. Each frame spans exactly 400 samples here.
+
+Run this Python sketch to generate drawing instructions and signed audio values. Each pair in the first list gives a left edge and a flash flag.
+
+```python
+fps, rate = 20, 8000
+x = [4 * min(i, 8 - i) for i in range(8)]
+flash = x.index(max(x))
+frames = [(pos, i == flash) for i, pos in enumerate(x)]
+audio = [0] * (len(frames) * rate // fps)
+start = flash * rate // fps
+for j in range(rate // 20):
+    audio[start + j] = 900 if j % 16 < 8 else -900
+print(frames, len(audio), start)
+```
+
+The track has 3200 samples. Indices 1600 through 1999 carry 25 cycles of 16 samples each, giving 8000 / 16 = 500 Hz. The alternating values keep the absolute peak at 900. This abrupt waveform can sound harsh, so listen before choosing a final timbre.
+
+It is tempting to append position zero to complete the return. Playback already supplies that position. Appending it creates a zero-distance transition and adds a frame of duration. Keep the endpoint exclusive on both tracks.
+
+### Try a variation
+
+Raise playback to 25 fps with the same eight poses, sample rate and tone duration. Where does the sound belong?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Each pose lasts 320 samples. Frame 4 starts at 1280 and the tone occupies 1280 through 1679. Allocate 2560 samples for the loop.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="media-synthesis"
+  concept="Generate motion and sound from one event"
+  practiceTitle="Make a bouncing light with a square-wave cue"
+  predictionPrompt="Which quantities change if the frame rate doubles?"
+  reflectionPrompt="Which audible problems could survive a perfect onset and peak check?"
+  {...bank["media-synthesis"]}
+>
+  <p>Keep 20 fps and raise the sample rate to 16 kHz. Preserve the original frequency, flash and duration. Give the start, burst length and samples per cycle.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>Start at 3200, generate 800 active samples and use 32 samples per cycle with 16 of each sign. Retaining the old period would double the frequency.</p>
+  </details>
+</LessonPractice>

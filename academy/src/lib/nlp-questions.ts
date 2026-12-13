@@ -68,6 +68,61 @@ export const bank = {
     ],
     ["What can six fictional messages support?", ["A guarantee for new fleets", "A language-wide ranking", "A decision under the fixture rule"], 2, ["New conditions remain untested.", "The exercise uses only two possible endings.", "The claim stays within measured cases."]],
   ),
+  "nlp-merges": checks("nlp-merges",
+    [
+      ["How many votes does m + a receive from four map and two mat signs?", ["Two", "Six", "Four"], 1, ["Count each copy of both words.", "Each sign supplies one occurrence.", "The two mat signs contribute too."]],
+      ["Why recount after merging m + a?", ["The training words change frequency", "The test words now vote", "Some adjacent pieces have changed"], 2, ["Word multiplicities stay fixed.", "Test signs stay outside training.", "The a in map now belongs to ma."]],
+    ],
+    [
+      ["A log contains five fog, four fox and two dog signs. Which pair wins first and with how many votes?", ["f + o with nine", "o + g with seven", "f + o with five"], 0, ["Both fog and fox contribute their full counts.", "Seven loses to the shared prefix across nine signs.", "Include four copies of fox as well."]],
+      ["After learning c + a then ca + t, how does a frozen tokenizer split catcat across one word?", ["ca t ca t", "cat cat", "catcat"], 1, ["Replay the second rule on both matches.", "Both ca pieces join their following t.", "Joining the two cat pieces would require another rule."]],
+    ],
+    ["Given three copies of ab and one of ac, what belongs in the first training count if a held-out set adds ten ac?", ["Three ab pairs and eleven ac pairs", "One pair of each kind", "Three ab pairs and one ac pair"], 2, ["The ten extra copies would leak test information.", "Repeated training words still vote.", "Only training copies determine the merge list."]],
+  ),
+  "nlp-recurrence": checks("nlp-recurrence",
+    [
+      ["Starting at zero, what final state does AB produce when each step halves memory and adds 1 for A or −1 for B?", ["−0.5", "0", "0.5"], 0, ["Half the first signal survives before subtracting one.", "Equal weighting would cancel the signals.", "That is the result for BA."]],
+      ["What does the third step of a sequential recurrent trace require?", ["The fourth input", "The second hidden state", "The mean of all inputs"], 1, ["A future input is unnecessary.", "The previous state carries the prefix forward.", "A global mean discards the stepwise dependence."]],
+    ],
+    [
+      ["A meter keeps one quarter of its previous state and adds each reading. Starting from zero, what remains after 8, 0, 1?", ["3", "0.5", "1.5"], 2, ["Reduce the stored two again at the final step.", "Include the final reading as well.", "The trace is eight, two, then half plus one."]],
+      ["Which test isolates order sensitivity in an encoder with a reset before each example?", ["Compare XYX with XXY", "Compare XYX with XYZ", "Compare XYX with XYXX"], 0, ["Lengths and symbol counts match while order changes.", "Replacing a symbol also changes the counts.", "The extra symbol changes length too."]],
+    ],
+    ["Why can a final uniform mean over embeddings without offsets tie for two different messages?", ["The last input always wins", "Reordering leaves the sum and count unchanged", "All embeddings have identical values"], 1, ["Uniform weights give no special role to the last position.", "Permutations preserve the mean even with distinct embeddings.", "Distinct embeddings can still give matching averages."]],
+  ),
+  "nlp-pretrain": checks("nlp-pretrain",
+    [
+      ["Which denominator gives mean pretraining loss for independent four-token and two-token logs without markers?", ["Six", "Two", "Four"], 2, ["The first token of each log has no preceding prediction.", "This counts documents instead of scored targets.", "Three predictions plus one give four."]],
+      ["Whose probability enters each next-token loss?", ["The observed next token’s", "The model’s preferred token’s in every case", "The first token’s in each document"], 0, ["The continuation supplies the target.", "The largest probability may belong to a wrong prediction.", "Later targets supply supervision too."]],
+    ],
+    [
+      ["A batch has eight scored tokens with mean loss 1 and two with mean loss 4. What is the pooled loss per token?", ["2.5", "1.6", "1.2"], 1, ["That weights both groups equally.", "Divide eight plus eight by ten.", "The second group contributes four twice."]],
+      ["Two independent streams end and begin with Q and R respectively. Which audit finding exposes a boundary error without markers?", ["Q receives a loss from its preceding prefix", "R predicts the following token in its own stream", "Q predicts R across streams"], 2, ["Q can be a valid final target.", "R can supply context in the new stream.", "This transition joins unrelated records."]],
+    ],
+    ["Mean token loss in nats is ln(5). What is perplexity?", ["5", "0.2", "ln(5)"], 0, ["Exponentiation cancels the natural log.", "The negative exponent reverses the intended sign.", "The mean loss still needs exponentiation."]],
+  ),
+  "nlp-rank": checks("nlp-rank",
+    [
+      ["If the input projection is 2 and the output factor is (2, 0, −1), what correction is added?", ["(2, 0, −1)", "(4, 0, −2)", "(2, 2, 2)"], 1, ["Scale each coordinate by the projection.", "The scalar doubles the whole output factor.", "The output factor sets direction and sign."]],
+      ["Why does a single outer product give an update of rank at most one?", ["It changes only the first coordinate", "The base matrix has one row", "Every correction is a multiple of one vector"], 2, ["Several coordinates can move together.", "The frozen base can have many rows.", "All changes lie along the same direction or vanish."]],
+    ],
+    [
+      ["A frozen layer outputs (3, 4). The adapter uses row (1, 2), input (−1, 2) and output factor (−1, 1). What is the combined output at unit scale?", ["(0, 7)", "(−3, 3)", "(6, 1)"], 0, ["The projection is three, which adds (−3, 3).", "This omits the frozen layer output.", "The correction must follow the given factor’s sign."]],
+      ["How many adjustable entries are in a rank-one branch mapping eight inputs to five outputs, with no bias or trainable scale?", ["Forty", "Thirteen", "Eight"], 1, ["Forty counts the expanded matrix.", "An eight-entry row and five-entry column suffice.", "Include the output direction too."]],
+    ],
+    ["With a fixed projection row, which input makes a change to the output factor invisible?", ["Any input with nonzero norm", "Any input producing a positive projection", "One whose dot product with the row is zero"], 2, ["A nonzero vector may still project strongly.", "Positive projection passes the change through.", "Zero multiplies the entire output factor."]],
+  ),
+  "nlp-languages": checks("nlp-languages",
+    [
+      ["Under the no-decline rule, what follows from English rising from 1/3 to 3/3 and Spanish dropping from 3/3 to 2/3?", ["Keep the base", "Replace because five replies pass", "Treat both languages as tied"], 0, ["The Spanish decline violates the rule.", "A pooled gain alone cannot authorize replacement.", "The changes differ in both direction and size."]],
+      ["What happens to a normally completed reply of Azul. when the codebook expects azul and only outer whitespace and case are normalized?", ["It passes after lowercasing", "It fails because the period remains", "It is excluded as truncated"], 1, ["Lowercasing preserves punctuation.", "The parser requires the exact normalized string.", "A punctuation error still counts as a completed attempt."]],
+    ],
+    [
+      ["A translation test fixes four old errors and introduces two new ones across 20 paired rows. The base passed 12. How many now pass?", ["16", "18", "14"], 2, ["Subtract the newly introduced failures.", "New failures reduce the count.", "Twelve plus four minus two gives fourteen."]],
+      ["A labeler passes 90% in one language and 50% in another. The first supplies one quarter of traffic. What pass rate does that mix predict?", ["60%", "70%", "80%"], 0, ["A quarter of 90 plus three quarters of 50 gives 60.", "That assumes equal traffic.", "That reverses the traffic shares."]],
+    ],
+    ["Which comparison isolates a checkpoint change in generated replies?", ["New prompts for each checkpoint", "Matched prompts with fixed decoding and scoring", "A separate normalization rule for each checkpoint"], 1, ["Prompt difficulty could drive the difference.", "Each pair holds the request and protocol constant.", "The rule itself could change pass counts."]],
+  ),
 };
 
 export const evidence: Record<string, ObjectiveEvidence[]> = {
@@ -106,5 +161,30 @@ export const evidence: Record<string, ObjectiveEvidence[]> = {
     artifact: "Which new sample would test whether the decision travels to another fleet?",
     criterion: "A paired loss report and bounded recommendation.",
     project: { project: "nlp-trial", criterion: "decision" },
+  }],
+  "nlp-merges": [{
+    objective: "nlp-merges", recallItem: "nlp-merges-recall-1", transferItem: "nlp-merges-transfer-1",
+    artifact: "What changes if test messages can vote on merges?",
+    criterion: "Two weighted counts and a frozen test split.",
+  }],
+  "nlp-recurrence": [{
+    objective: "nlp-recurrence", recallItem: "nlp-recurrence-recall-1", transferItem: "nlp-recurrence-transfer-1",
+    artifact: "Which reordered signals could reveal a lost distinction in a receiver?",
+    criterion: "Two state traces and a mean comparison.",
+  }],
+  "nlp-pretrain": [{
+    objective: "nlp-pretrain", recallItem: "nlp-pretrain-recall-1", transferItem: "nlp-pretrain-transfer-1",
+    artifact: "When would weighting every document equally change the training goal?",
+    criterion: "A boundary-aware loss calculation.",
+  }],
+  "nlp-rank": [{
+    objective: "nlp-rank", recallItem: "nlp-rank-recall-1", transferItem: "nlp-rank-transfer-1",
+    artifact: "Which input would expose an accidentally disabled adapter?",
+    criterion: "A factored update and two control inputs.",
+  }],
+  "nlp-languages": [{
+    objective: "nlp-languages", recallItem: "nlp-languages-recall-1", transferItem: "nlp-languages-transfer-1",
+    artifact: "Which new prompts would test whether a language regression persists?",
+    criterion: "A paired language scorecard and decision.",
   }],
 };

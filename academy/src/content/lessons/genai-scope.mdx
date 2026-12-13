@@ -1,0 +1,89 @@
+---
+title: Keep branch records separate
+summary: Scope retrieval and tool reads to a verified library account.
+module: genai-operations
+order: 2
+level: L3
+priorLessons: [genai-tools]
+objectives:
+  - Trace branch permissions through ranking and a second check at lookup.
+prerequisites: []
+concepts: [mitigation, verification, input-contract]
+estimatedMinutes: 25
+sources:
+  - id: nist-ai-risk-management-framework
+    use: NIST AI RMF on managing risk and accountability.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/genai-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>What limits the controller to one read?</summary>
+  <p>The application spends a request-specific allowance before dispatch.</p>
+</details>
+
+<details>
+  <summary>How does the desk handle an empty result list?</summary>
+  <p>Hand off without reading a passage.</p>
+</details>
+
+## Why this matters
+
+Two library systems share one service. Each system is a tenant with its own handbook. A reply drawn from another tenant can disclose a private rule. NIST’s risk framework asks teams to identify risks and assign responsibility for managing them. <SourceCitation id="nist-ai-risk-management-framework" label="NIST AI RMF on managing risk and accountability" />
+
+## Follow a request through two permission checks
+
+In this fictional extension, both branches call a passage B. Give every record a compound key. The application supplies the branch from verified session state. A branch mentioned in a question has no authority to change that state.
+
+```python
+records = {
+    ("North", "B"): "child books loan 14 days",
+    ("South", "B"): "child books loan summer 28 days",
+}
+
+def top(branch, terms):
+    scores = {key: len(set(terms.split()) & set(text.split()))
+              for key, text in records.items() if key[0] == branch}
+    hits = [k for k in scores if scores[k]]
+    return min(hits, key=lambda k: (-scores[k], k), default=None)
+
+def permitted(current_branch, selected, proposal):
+    return (selected is not None and selected[0] == current_branch
+            and proposal == selected)
+
+hit = top("North", "child books loan summer")
+assert hit == ("North", "B")
+assert not permitted("North", hit, ("South", "B"))
+assert not permitted(None, hit, hit)
+```
+
+North scores three. South would score four in an unrestricted search. Filtering after taking a global first result would discard South and miss North. Restrict the candidates first. North’s rule still leaves any special summer provision unresolved, so defer that question.
+
+Before the one allowed read, recheck the current authorization and compare the entire proposed key to the selected key. If either check fails, stop with zero dispatches. A matching letter alone is insufficient. For this toy exercise all records within one branch share permissions. A real service would also need to enforce any narrower record permissions in storage.
+
+### Try the next case
+
+South selects its own B, then the session expires. The proposal still matches the selected pair. What should the controller log?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Current authority is missing. Record a denied read, zero dispatches and a staff handoff. Leave the passage text out of the log.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="genai-scope"
+  concept="Keep branch records separate"
+  practiceTitle="A branch access trace"
+  predictionPrompt="What would a cache indexed only by the letter B return after a different branch used it?"
+  reflectionPrompt="Which test would you rerun after adding a cache to the controller?"
+  {...bank["genai-scope"]}
+>
+  <p>Trace a valid read, a different branch with the same letter and an expired session. List eligible keys, proposed keys, dispatch counts and terminal states.</p>
+</LessonPractice>

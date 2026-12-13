@@ -1,0 +1,75 @@
+---
+title: Limit exposure during a staged rollout
+summary: Bound pilot exposure across detection and rollback and verify recovery with test traffic.
+module: architect-design
+order: 4
+level: L3
+priorLessons: [architect-deadline]
+objectives:
+  - Bound pilot exposure across detection and rollback and verify recovery with test traffic.
+prerequisites: []
+concepts: [evaluation, inference]
+estimatedMinutes: 25
+sources:
+  - id: fsdl-deployment-monitoring
+    use: Full Stack Deep Learning on deployment and monitoring.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/architect-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>Which kiosk requests are eligible for ranking?</summary>
+  <p>Descriptions only. Exact exhibit codes stay local.</p>
+</details>
+
+<details>
+  <summary>What does a rate times a duration measure?</summary>
+  <p>A count when the time units agree.</p>
+</details>
+
+## Why this matters
+
+A museum director agrees to a trial only if at most 120 new requests can reach a faulty ranker after a fault begins. A percentage on the rollout screen gives no count until you know how traffic and response time are bounded.
+
+## Budget the interval before routing stops
+
+Connect staged deployment to observable signals and a recovery action. <SourceCitation id="fsdl-deployment-monitoring" label="Full Stack Deep Learning on deployment and monitoring" /> First replay labeled descriptions offline. Then run a supervised rehearsal where staff can observe both the display and outbound requests. Count every new ranker dispatch, including retries, because a retry also reaches the faulty component.
+
+Assume a persistent fault trips the next health check. Checks complete every 15 seconds, the duty operator has up to 10 seconds to act and the routing switch needs up to five seconds to reach every worker. A fault just after a check can therefore allow 30 seconds of new dispatches.
+
+A proposed 10% random split of 50 descriptions/s sends five per second on average. That suggests 150 dispatches in 30 seconds. Even a smaller random share can fluctuate. To enforce the limit, allow at most four dispatches in any rolling second across the entire fleet, with no extra burst allowance. Thirty such intervals cover at most 120 dispatches. Route excess requests locally and confirm local capacity first.
+
+The common mistake is to treat four per worker as four service-wide. Three independent workers could send 360 dispatches during the same window. Give the fleet one shared allowance or assign fixed worker limits that sum to four.
+
+On a breach, operations disables ranking. Send eligible descriptions to each worker, verify local responses and check that the outbound counter stays flat. Mark earlier in-flight replies so workers discard them. This count bounds new dispatches only. If detection can miss the fault or the operator delay has no upper bound, the calculation is a scenario, not a guarantee.
+
+### Try a variation
+
+The next check may now take 25 seconds. Keep the other delays and the 120-dispatch ceiling. Set a whole-number fleet limit.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>The window is 25 + 10 + 5 = 40 seconds. Three dispatches per rolling second cover at most 120. Four would permit 160.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="architect-pilot"
+  concept="Limit exposure during a staged rollout"
+  practiceTitle="Budget the interval before routing stops"
+  predictionPrompt="How long can a fault run if it begins just after a successful check?"
+  reflectionPrompt="Which assumption about the duty operator would you test before opening the pilot?"
+  {...bank["architect-pilot"]}
+>
+  <p>Two workers each allow three calls per rolling second. Detection takes up to 12 seconds and shutdown another eight. The ceiling is 100. Repair the plan and verify the switch.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>Six calls/s for 20 seconds permits 120. Allocate three and two per second to cap the fleet at five. Exercise both workers after shutdown and verify local results with zero new calls.</p>
+  </details>
+</LessonPractice>

@@ -36,8 +36,8 @@ test("each launch example has a conclusion, uncertainty and judgment tied to its
   for (const [id, excerpt] of Object.entries(examples)) {
     const lesson = readFileSync(new URL(`../src/content/lessons/${id}.mdx`, import.meta.url), "utf8");
     assert.ok(lesson.includes(excerpt), `Recheck the worked example for ${id}`);
-    const { established, unknown, judgment } = claimLimits[id];
-    for (const statement of [established, unknown, judgment]) assert.ok(statement.trim(), id);
-    assert.equal(new Set([established, unknown, judgment]).size, 3, id);
+    const { mistake, established, unknown, judgment } = claimLimits[id];
+    for (const statement of [mistake, established, unknown, judgment]) assert.ok(statement.trim(), id);
+    assert.equal(new Set([mistake, established, unknown, judgment]).size, 4, id);
   }
 });

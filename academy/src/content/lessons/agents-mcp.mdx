@@ -1,0 +1,97 @@
+---
+title: Map a gallery request to an MCP tool
+summary: A catalogue server accepts any string as an object key. A request for the wrong exhibit can pass that test and still ruin a label.
+module: agents-gallery
+order: 4
+level: L3
+priorLessons: [agents-planning]
+objectives:
+  - Validate a simulated MCP invocation against a tool schema and the active assignment, then reconcile its response.
+prerequisites: []
+concepts: [input-contract, verification]
+estimatedMinutes: 25
+sources:
+  - id: mcp-tools
+    use: Model Context Protocol tools specification, 2025-06-18.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/agents-questions";
+
+## Quick check
+
+<details>
+  <summary>What does a planner propose for exhibit M after a successful read?</summary>
+  <p>A review of M while at least one call remains.</p>
+</details>
+
+<details>
+  <summary>How much does a rejected proposal cost?</summary>
+  <p>Zero lookups if it is caught before dispatch.</p>
+</details>
+
+## Why this matters
+
+A catalogue server accepts any string as an object key. A request for the wrong exhibit can pass that test and still ruin a label.
+
+## Trace one request across the adapter
+
+The Model Context Protocol (MCP) gives a client a way to discover tools with `tools/list` and invoke a named tool with `tools/call`. Each tool declares an input schema. A tool can report failed execution with `isError` in the result. <SourceCitation id="mcp-tools" label="Model Context Protocol tools specification, 2025-06-18" />
+
+Use these recorded messages offline. Assume discovery has already returned the following tool entry. The gallery counts only dispatched catalogue lookups toward its budget.
+
+```json
+{
+  "name": "lookup",
+  "inputSchema": {
+    "type": "object",
+    "properties": { "key": { "type": "string" } },
+    "required": ["key"],
+    "additionalProperties": false
+  }
+}
+```
+
+M is assigned. The proposal is Mosaic, the phase is review and two calls remain. First check the planner’s pair `(review, M)` against the coordinator. Then build the arguments from the verified key. Keep the role in the local trace because this tool accepts only a key. Check the allowed name and schema before sending.
+
+```json
+{"jsonrpc":"2.0","id":41,"method":"tools/call","params":{"name":"lookup","arguments":{"key":"M"}}}
+```
+
+Spend one call and record request 41 with its case, phase and key. For this exercise a successful response must carry one text title. Match the response ID to a pending request before reading that title.
+
+```json
+{"jsonrpc":"2.0","id":41,"result":{"content":[{"type":"text","text":"Mosaic"}],"isError":false}}
+```
+
+Close request 41. Its title agrees, so release Mosaic with one call left. Ignore duplicate replies for closed IDs. A reply for a different ID cannot settle this request. On local timeout retire the pending ID and replan with the remaining budget. In this adapter a tool error triggers referral. Even a text explanation that resembles a title cannot count as evidence.
+
+**Misconception.** Discovery tells us which objects this case may inspect. The schema accepts both M and N. Only the coordinator knows the assignment. Conversely, the correct key packaged with an extra role property fails the schema. Test those failures separately.
+
+### Try a variation
+
+With M still assigned, compare a lookup containing just the string key N with one containing key M and an extra role property. How many calls run?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>N fails the assignment check. The extra property fails the input schema. Both stop before dispatch, so zero calls run.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="agents-mcp"
+  concept="Map a gallery request to an MCP tool"
+  practiceTitle="Trace one request across the adapter"
+  predictionPrompt="Can a well-formed reply finish the wrong case?"
+  reflectionPrompt="Which fields would let you audit a late reply without repeating the lookup?"
+  {...bank["agents-mcp"]}
+>
+  <p>Review 52 times out. The final call uses ID 53. A late success for 52 says Mosaic, then 53 returns a tool error. Decide the outcome and count the review calls.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>Ignore retired ID 52. The error for 53 supplies no title and triggers REFER. Both dispatched reviews count, for two calls.</p>
+  </details>
+</LessonPractice>

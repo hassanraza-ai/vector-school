@@ -1,0 +1,78 @@
+---
+title: Trace a recurrent state
+summary: Swap two signals to see how memory changes before comparing a recurrent decoder with attention.
+module: nlp-context
+order: 4
+level: L3
+priorLessons: [nlp-vectors]
+objectives:
+  - Calculate a recurrent trace and identify an order-sensitive output.
+prerequisites: []
+concepts: [embedding, attention]
+estimatedMinutes: 25
+sources:
+  - id: attention-is-all-you-need
+    use: Vaswani et al., sections 1 and 4
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/nlp-questions";
+
+## Quick check
+
+<details>
+  <summary>Can swapping two inputs change their average?</summary>
+  <p>No. The sum and count stay fixed.</p>
+</details>
+
+<details>
+  <summary>What remains after halving a contribution twice?</summary>
+  <p>One quarter of its original value.</p>
+</details>
+
+## Why this matters
+
+A receiver uses the final signal to cancel a previous one. A simple average treats AB and BA alike. A recurrent model carries information forward through successive hidden states. Transformer self-attention gives positions direct paths to each other within the visibility rules. <SourceCitation id="attention-is-all-you-need" label="Vaswani et al., sections 1 and 4" />
+
+## Follow one signal through time
+
+Use a scalar linear recurrent cell. Start each message with state zero. At every step, halve the previous state and add the current embedding. Read the final state as the score. Use A = 1 and B = −1 with no position offsets.
+
+| Step | AB input | AB state | BA input | BA state |
+| --- | --- | --- | --- | --- |
+| 1 | 1 | 0 + 1 = 1 | −1 | 0 − 1 = −1 |
+| 2 | −1 | 0.5 − 1 = −0.5 | 1 | −0.5 + 1 = 0.5 |
+
+If positive scores mean accept, BA passes and AB fails. Both means are zero. The cell assigns the first signal half the weight of the second. At step three its coefficient falls to one quarter. This fading memory follows from our chosen multiplier. Other recurrent cells can behave differently.
+
+## Compare the dependencies
+
+To calculate state three with this step-by-step rule, you need state two. In a single attention layer with known inputs, the third query can compare directly with all three input keys while the second query compares with its own allowed keys. During generation an unknown next token still has to be chosen before it becomes an input.
+
+**Common mistake.** A tie under uniform averaging does not show that every Transformer ignores order. Position information and unequal attention weights can change the outcome. Test the actual representation and scoring rule.
+
+### Try a delayed cancellation
+
+Trace AAB and BAA independently. Compare their final scores and means. Then determine how much of the first signal survives if one more zero input arrives.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>AAB gives 1, 1.5, −0.25. BAA gives −1, 0.5, 1.25. Both means equal one third. After a fourth step the first input has been halved three times, so its coefficient is one eighth.</p>
+</details>
+
+Keep one reordered pair as a diagnostic. Next, compare the recurrent scores with a masked attention head on the same inputs.
+
+<LessonPractice
+  client:load
+  lessonId="nlp-recurrence"
+  concept="Trace a recurrent state"
+  practiceTitle="Two state traces and a mean comparison"
+  predictionPrompt="Which input has more influence when memory halves at each step?"
+  reflectionPrompt="Which reordered signals could reveal a lost distinction in a receiver?"
+  {...bank["nlp-recurrence"]}
+>
+  <p>Reset at each message and track the coefficient of the first input alongside the final state.</p>
+</LessonPractice>

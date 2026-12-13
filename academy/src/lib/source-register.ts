@@ -366,6 +366,13 @@ export const sourceRegister = {
     accessed: "2026-12-12",
     nextReview: "2027-03-12",
   },
+  "mcp-tools": {
+    title: "Model Context Protocol, Tools (2025-06-18)",
+    url: "https://modelcontextprotocol.io/specification/2025-06-18/server/tools",
+    type: "Documentation",
+    accessed: "2026-12-13",
+    nextReview: "2027-03-13",
+  },
   "sutton-barto": {
     title: "Reinforcement Learning, An Introduction, Sutton and Barto",
     url: "https://mitpress.mit.edu/9780262039246/reinforcement-learning/",

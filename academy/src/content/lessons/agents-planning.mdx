@@ -1,0 +1,94 @@
+---
+title: Replan after a missed observation
+summary: A fixed script sends the reviewer next even when the reader timed out. Decide when a replacement plan still has a chance to finish.
+module: agents-gallery
+order: 3
+level: L3
+priorLessons: [agents-state]
+objectives:
+  - Derive a feasible next request from the remaining evidence and call budget.
+prerequisites: []
+concepts: [verification, mitigation]
+estimatedMinutes: 25
+sources:
+  - id: made-with-ml-evaluation
+    use: Made With ML on evaluation by slice.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/agents-questions";
+
+## Quick check
+
+<details>
+  <summary>What evidence does a read timeout provide?</summary>
+  <p>None. It consumes one lookup.</p>
+</details>
+
+<details>
+  <summary>When can the reviewer release a title?</summary>
+  <p>After independently observing the proposed title for the assigned key.</p>
+</details>
+
+## Why this matters
+
+A fixed script sends the reviewer next even when the reader timed out. Decide when a replacement plan still has a chance to finish.
+
+## Plan backward from agreement
+
+Consider a variant of the recorded workflow. A planner can propose a new step after each observation. Keep the coordinator’s original validation and terminal rules. Never repair an invalid request by silently changing its key. The planner only gets to choose while a case is open.
+
+Work backward. Agreement requires one successful review when a proposal exists. Starting empty also requires a read. Even with perfect responses, finishing needs at least two more calls in read phase or one in review phase. This lower bound lets the planner stop early.
+
+```python
+def next_request(key, phase, remaining):
+    # The coordinator calls this only for an open, consistent state.
+    minimum = {"read": 2, "review": 1}[phase]
+    if remaining < minimum:
+        return "REFER"
+    return phase, key
+```
+
+For exhibit L, the recorded script says read, review, review. The first lookup times out. Following the script would attempt a review before any proposal exists. With three calls initially, the adaptive planner instead proceeds as follows.
+
+| State before dispatch | Calls left | Minimum | Request | Observation |
+| --- | --- | --- | --- | --- |
+| Empty | 3 | 2 | read L | timeout |
+| Empty | 2 | 2 | read L | Lantern |
+| Lantern proposed | 1 | 1 | review L | Lantern |
+
+The coordinator closes the case on agreement. With only two calls initially, the same first timeout leaves one call. The planner refers immediately and saves the last call. A saved call does not automatically grant another case a larger limit.
+
+**Misconception.** Meeting the minimum guarantees release. The bound assumes every remaining observation succeeds and agrees. A second timeout on the three-call run leaves one call and no proposal, so the same rule now stops.
+
+To measure this change, group replays by first timeout location and compare calls and correct releases within each group. A total can hide a problem confined to reader delays. <SourceCitation id="made-with-ml-evaluation" label="Made With ML on evaluation by slice" />
+
+Keep the recorded planner unchanged for the capstone reproduction. Test the adaptive planner separately with observations indexed by object, role and attempt so a repeated read cannot consume a reviewer’s response.
+
+### Try a variation
+
+With three calls, the reader sees Loom and the reviewer times out. Which step is feasible now? What if that lookup times out too?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Review L again with one call left. The second timeout leaves zero, so refer. The read remains valid throughout.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="agents-planning"
+  concept="Replan after a missed observation"
+  practiceTitle="Plan backward from agreement"
+  predictionPrompt="Which failure would make the very next scripted review invalid?"
+  reflectionPrompt="What would you log to distinguish an impossible plan from a rejected request?"
+  {...bank["agents-planning"]}
+>
+  <p>Four calls are available for R. Two reads time out, the third reads Ring and a review sees Rope. Trace the minimum before each call and the decision.</p>
+  <details>
+    <summary>Compare your result</summary>
+    <p>The minima are 2, 2, 2 and 1 against balances of 4, 3, 2 and 1. All four requests run. The conflicting titles end in REFER.</p>
+  </details>
+</LessonPractice>

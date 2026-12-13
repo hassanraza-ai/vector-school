@@ -9,11 +9,13 @@ outcomes:
   - Translate an observed delay into a measurable outcome and rank two interventions.
   - Specify permitted inputs and score a frozen test by request type.
   - Estimate incremental value and defend a release decision with an owner and fallback.
+  - Design a controlled comparison, bound a score with missing outcomes and rehearse recovery.
 capstone: Write an AI product specification and evaluation plan for a library support team.
 evidence:
   - A workflow comparison, case register and scored test sheet.
   - A decision memo with a sensitivity calculation and stop rule.
-beyondPreview: Further work includes interviewing users, running controlled pilots, estimating uncertainty and negotiating data access.
+  - An interview guide, access proposal, conditional pilot protocol and incident handoff.
+beyondPreview: Further work includes field interviews, securing data agreements, running live pilots and estimating statistical uncertainty across shifts.
 order: 9
 sources:
   - id: made-with-ml-product-design

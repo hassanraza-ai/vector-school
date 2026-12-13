@@ -3,6 +3,8 @@ import { checkModule } from "./path-assessments.ts";
 
 const mdp = "robotics-mdp";
 const q = "robotics-q-learning";
+const gradient = "robotics-policy-gradient";
+const transfer = "robotics-transfer";
 const test = "robotics-dynamics";
 
 export const bank = {
@@ -30,6 +32,20 @@ export const bank = {
       ["Add a quarter of the four-point gap.", "This would use alpha 1.", "That is only the increment."]],
   ], ["A greedy lookup finds three unseen commands with equal defaults. Which rule decides the move?", ["Discount", "Learning rate", "Tie order"], 2,
     ["Discount weights later rewards.", "Alpha controls updates.", "The starter takes the first maximum."]]),
+  [gradient]: checks(gradient, [
+    ["For a sampled shortcut at probability p, what is the log probability slope with respect to z?",["−p", "1 − p", "p"],1,["That slope belongs to the detour.", "Substitute x = 1 in x − p.", "The slope shrinks as the shortcut becomes likely."]],
+    ["What happens when the sampled return equals the baseline?",["The preference stays fixed", "The preference becomes zero", "The routes become equally likely"],0,["The multiplier on the slope vanishes.", "A zero change preserves any old value.", "The old probabilities remain."]],
+  ], [
+    ["A scheduler samples the express queue, encoded as 1, at probability 0.75. Return is 8, baseline 6 and rate 0.2. What is the change in express preference?",["0.4", "0.3", "0.1"],2,["This ignores the slope.", "Use one minus the express probability.", "Multiply 0.2 by 2 and 0.25."]],
+    ["A sorting policy samples the second bin, encoded as 0. First-bin probability is 0.4 and excess return is 5. With rate 0.1, how does first-bin preference change?",["−0.2", "0.2", "−0.3"],0,["Multiply 0.1 by 5 and −0.4.", "The second bin beat baseline.", "The slope uses the first-bin probability."]],
+  ], ["How do you obtain the next shortcut probability after updating z?",["Add the preference change directly to p", "Apply the logistic function to the new z", "Divide z by the trip return"],1,["The parameter and probability use different scales.", "The transform maps the updated parameter into the unit interval.", "Return already influenced the update."]]),
+  [transfer]: checks(transfer, [
+    ["Which denominator gives the slip rate immediately after a first slip in complete pairs?",["Pairs whose first command slipped", "All commands", "Pairs whose second command slipped"],0,["These are the retry opportunities.", "This pools initial and retry commands.", "That conditions on the later event."]],
+    ["At constant independent slip probability p, what is the chance of two consecutive slips in a specified pair?",["2p", "p", "p squared"],2,["Adding counts individual opportunities.", "This describes a single attempt.", "Multiply the two independent probabilities."]],
+  ], [
+    ["A simulated conveyor jams independently with probability 0.1 per cycle. How many double jams are expected in 500 pairs?",["50", "5", "10"],1,["That counts expected first jams.", "Multiply 500 by 0.1 twice.", "The joint probability is 0.01."]],
+    ["A sorter logs 120 pairs. Thirty first picks fail and six of those fail again. What is the conditional retry failure rate?",["5%", "25%", "20%"],2,["Six over 120 gives the joint frequency.", "Thirty over 120 describes the first pick.", "Divide six by thirty."]],
+  ], ["What could distinguish tile friction from a prior-slip effect?",["Compare matched cells and turns across different slip histories", "Pool every move", "Repeat the identical calibration record"],0,["This holds position and time fixed while history varies.", "Pooling removes the needed grouping.", "Reusing the record preserves its confounding."]]),
   [test]: checks(test, [
     ["What should change between dry and slick tests of one frozen policy?", ["Training budget", "Slip probability", "Reward for docking"], 1,
       ["Retraining changes the candidate.", "This changes motion while preserving scoring.", "That would also change the objective."]],
@@ -54,6 +70,8 @@ function outcome(id: string, artifact: string, criterion: string, key: string) {
 export const evidence = {
   [mdp]: outcome(mdp, "A state definition and transition table.", "Track remaining turns and account for both slip outcomes and their rewards.", "model"),
   [q]: outcome(q, "Two annotated updates from the training log.", "Use a maximum only on continuing steps and apply the learning rate to the gap.", "update"),
+  [gradient]: outcome(gradient, "A route preference update.", "Show the sampled route, excess return, log probability slope and direction of the preference change.", "update"),
+  [transfer]: outcome(transfer, "A conditional slip audit.", "Compare expected and recorded double slips and specify a held-out check controlling for position.", "model"),
   [test]: outcome(test, "A paired scorecard and decision note.", "Keep the policy fixed and apply the docking requirement separately to each surface.", "comparison"),
 };
 
@@ -69,6 +87,18 @@ export const writing = [
     prompt: "A continuing step earns −1. Next values are 4 and 0, but exploration picks the second. Explain the Q-learning update for old value 1, discount 1 and alpha 0.25.",
     example: "Exploration selected the action worth zero. Q-learning still uses the maximum of 4, giving a target of 3. The gap of 2 adds 0.5 to the old estimate, producing 1.5.",
     criteria: ["I distinguished the sampled action from the maximizing one.", "I computed the target including reward.", "I applied alpha to the gap and reported the stored value."],
+  },
+  {
+    id: "write-robotics-policy-gradient", lesson: gradient,
+    prompt: "The detour earns 3 when the baseline is 4. With shortcut probability 0.6 and rate 0.2, compute the preference change and explain the sign.",
+    example: "The detour gives x = 0 and slope −0.6. Its excess return is −1, so the change is 0.2 × (−1) × (−0.6) = 0.12. Shortcut probability rises because the detour underperformed.",
+    criteria: ["I encoded the sampled route.","I subtracted the baseline and used the slope.","I interpreted the sign as a change in preference."],
+  },
+  {
+    id: "write-robotics-transfer", lesson: transfer,
+    prompt: "In 80 pairs, 20 first moves slip and 9 of those slip again. Compare with an independent model at 0.25 and propose a follow-up.",
+    example: "Independence predicts 80 × 0.25² = 5 double slips. The recorded conditional rate is 9 / 20 = 0.45 versus 0.25. Compare new trials at matched cells and turns with and without a prior slip.",
+    criteria: ["I computed the joint prediction.","I used first slips as the conditional denominator.","I proposed a fresh comparison controlling for cell and time."],
   },
   {
     id: "write-robotics-replay", lesson: test,

@@ -1,0 +1,79 @@
+---
+title: Adapt a frozen layer with two vectors
+summary: Compute a rank-one correction and test an input the adapter cannot change.
+module: nlp-adaptation
+order: 4
+level: L3
+priorLessons: [nlp-update]
+objectives:
+  - Apply a rank-one update and identify a direction it leaves unchanged.
+prerequisites: []
+concepts: [tensors, gradient-descent]
+estimatedMinutes: 25
+sources:
+  - id: nlp-gpt
+    use: Radford et al., section 3.2
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/nlp-questions";
+
+## Quick check
+
+<details>
+  <summary>Can predictions move while the original weights stay fixed?</summary>
+  <p>Yes. An added trainable branch can change the output.</p>
+</details>
+
+<details>
+  <summary>What does a dot product of zero imply for a vector scaled by that result?</summary>
+  <p>Every coordinate of the scaled vector is zero.</p>
+</details>
+
+## Why this matters
+
+The radio team wants to keep a shared checkpoint and store a small change for each fleet. The GPT study motivates adapting a pretrained model to a task. <SourceCitation id="nlp-gpt" label="Radford et al., section 3.2" /> Here we construct our own low-rank exercise in a single linear layer. We supply the factors so you can verify exactly what the correction does.
+
+## Compress the change
+
+Use column inputs and a frozen three-by-three identity matrix W. A full change to W would store nine adjustable entries. Instead store a row **a** = (1, −1, 0) and a column **b** = (2, 0, −1). That takes six entries. Compute the new output in three steps.
+
+1. Compute the base output Wx.
+2. Project x onto the row by computing the scalar s = a · x.
+3. Add s times b to the base output. Use a scale of one throughout.
+
+For x = (3, 1, 4), the base returns (3, 1, 4). The scalar is 3 − 1 + 0 = 2. The correction is (4, 0, −2), giving (7, 1, 2). Every possible correction lies on the line through b. This is why the change has rank at most one.
+
+Check by expanding the outer product b a. Its rows are (2, −2, 0), (0, 0, 0) and (−1, 1, 0). Multiplying those rows by the same input gives the same correction. The factored computation avoids storing the expanded change.
+
+## Take one training step
+
+Freeze W and hold a fixed for this step. Let the target be (5, 1, 2) and the loss be half the sum of squared errors. The residual is (2, 0, 0). Each output depends on its own b coordinate with slope s = 2, so the gradient for b is (4, 0, 0). Subtract a quarter of that to obtain (1, 0, −1). The new output is (5, 1, 2), dropping loss from 2 to 0 on this example.
+
+**Common mistake.** A perfect fit here says little about other inputs. Whenever the first two coordinates agree, s vanishes and even a large change to b has no effect with this fixed a.
+
+### Test the updated factors
+
+Use the new b. Predict the outputs for (2, 2, 5) and (1, 3, 0). Which one can serve as a control for a disabled adapter?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>The first gives s = 0 and stays (2, 2, 5). The second gives s = −2, so adding (−2, 0, 2) gives (−1, 3, 2). The second must move when the branch is enabled. The first alone would miss a disabled branch.</p>
+</details>
+
+Record both checks alongside the unchanged base weights. Next, test whether changes benefit each language group.
+
+<LessonPractice
+  client:load
+  lessonId="nlp-rank"
+  concept="Adapt a frozen layer with two vectors"
+  practiceTitle="A factored update and two control inputs"
+  predictionPrompt="Which part of the correction controls its direction?"
+  reflectionPrompt="Which input would expose an accidentally disabled adapter?"
+  {...bank["nlp-rank"]}
+>
+  <p>Report the projection, correction and output, then test an input with zero projection.</p>
+</LessonPractice>

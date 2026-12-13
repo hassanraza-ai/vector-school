@@ -1,0 +1,75 @@
+---
+title: Interview for a recent decision
+summary: Use a specific incident to test competing explanations for a delay.
+module: product-discovery
+order: 2
+level: L1
+priorLessons: [product-workflow]
+objectives:
+  - Design a neutral interview and an observation that could overturn a proposed fix.
+prerequisites: []
+concepts: [stakeholder, sample, baseline]
+estimatedMinutes: 25
+sources:
+  - id: google-ml-selection-bias
+    use: Who enters a sample can change the conclusions drawn from it.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { productBank } from "../../lib/product-questions.ts";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>Does an interview establish how often a delay occurs?</summary>
+  <p>A story identifies a possible cause. Count comparable requests to estimate frequency.</p>
+</details>
+
+<details>
+  <summary>What might a survey at closing miss?</summary>
+  <p>People who left before closing, including those who gave up.</p>
+</details>
+
+## Why this matters
+
+Who enters a sample can change the conclusions drawn from it. <SourceCitation id="google-ml-selection-bias" label="Google on selection bias" />
+
+## Replay the last missed pickup
+
+A museum desk wants a writing assistant. Its manager asks, “Would faster typing help?” That wording supplies an explanation and invites agreement. Try a short role play with two voices. The interviewer asks for events in order. The clerk can use a fictional case and omit visitor details.
+
+- **Interviewer** — “Think of the last pickup that missed the cutoff. What happened after you received the request?”
+- **Clerk** — “I opened the booking, waited for a key holder and sent our standard line.”
+- **Interviewer** — “What did you check while you waited? Walk me through a pickup that went smoothly too.”
+- **Clerk** — “The key holder was already there on the second one.”
+
+Separate the account from your interpretation. The clerk recalls waiting. The team infers that key availability drives the delay. A template could still help on other shifts. Compare a late pickup with a smooth one before ranking fixes.
+
+Suppose a simulated timeline shows receipt at 16:00, key requested at 16:01, key delivered at 16:06 and checked reply at 16:07. Five of seven minutes elapsed waiting. Even eliminating the entire final minute leaves six. Before investing in drafting, time those same stages across opening and closing shifts, including abandoned requests. If key waits are short and composition dominates on both shifts, revisit the hypothesis.
+
+**Common mistake.** Three volunteers with the same story do not establish a typical wait. Ask who never volunteered and seek a contrasting case.
+
+### Try the next case
+
+A day clerk says “I keep rewriting directions.” The team wants to buy a map generator. Draft an opening question and a finding that would weaken that proposal.
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Ask “What happened from the last request for directions until the visitor had a checked answer?” If most elapsed time went to confirming which entrance was open, try a current entrance list first. Include a night clerk in the follow-up.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="product-interviews"
+  concept="Interview for a recent decision"
+  practiceTitle="An interview guide"
+  predictionPrompt="Which part of the delay could a writing tool actually change?"
+  reflectionPrompt="Which contrasting case would change your ranking of the two options?"
+  {...productBank["product-interviews"]}
+>
+  <p>Use the fictional <a href={`${academyUrl()}starters/product.md`} download>North Quay case packet</a>. Separate one quoted observation from a hypothesis. Write an incident question and a contrasting follow-up for an evening clerk. Specify two stages to time and a result that would reverse your priority. Keep the interview simulated.</p>
+</LessonPractice>

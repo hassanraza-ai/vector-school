@@ -1,0 +1,78 @@
+---
+title: Compare two papers on the same claim
+summary: Separate a disagreement over definitions from a disagreement over measurements.
+module: research-design
+order: 2
+level: L4
+priorLessons: [research-claim]
+objectives:
+  - Reconcile two research arguments by identifying the intervention and observable in each.
+prerequisites: []
+concepts: [verification, baseline, generalization]
+estimatedMinutes: 25
+sources:
+  - id: jain-wallace-attention
+    use: Jain and Wallace on alternative attention distributions
+  - id: wiegreffe-pinter-attention
+    use: Wiegreffe and Pinter on definitions and baselines
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/research-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>What must a falsifier specify?</summary>
+  <p>A result incompatible with the stated claim under its own conditions.</p>
+</details>
+
+<details>
+  <summary>What does a baseline supply?</summary>
+  <p>A reference outcome under a specified alternative.</p>
+</details>
+
+## Why this matters
+
+Two titles can sound contradictory even when their experiments ask different questions. Read each abstract twice. First underline the thing being changed. Then circle what counts as evidence. Record the locator so someone else can challenge your reading.
+
+## Build a two-row reading note
+
+Attention weights determine how strongly different input representations enter a weighted sum. Consider two possible meanings of an informative weight pattern.
+
+1. **Uniqueness for a prediction.** Jain and Wallace describe cases where substantially different attention weights lead to equivalent predictions. <SourceCitation id="jain-wallace-attention" label="Jain and Wallace on alternative attention distributions" /> Record “alternative weights” under intervention and “change in prediction” under observable. A successful alternative challenges uniqueness on that example.
+2. **Usefulness relative to a baseline.** Wiegreffe and Pinter question what counts as explanation and propose several tests, including a uniform weighting baseline. <SourceCitation id="wiegreffe-pinter-attention" label="Wiegreffe and Pinter on definitions and baselines" /> Record “equal weights” and “change in task performance under matched evaluation.” A proposed test belongs in the methods column until you can point to a measured outcome.
+
+## Make both outcomes possible
+
+Here is an invented example. Three scalar inputs are 1, 1 and 0. Predict positive if the weighted sum exceeds 0.8. Weights (0.8, 0.1, 0.1) produce 0.9. Swap the first two weights and the sum remains 0.9. Equal weights produce 2/3. For a positive label, both unequal patterns succeed while uniform weighting fails.
+
+It would be a mistake to infer that any pattern works just because two patterns work. The duplicate input values make the swap invisible. This single calculation says nothing about how frequently that happens in a trained network.
+
+## Return to the optimizer
+
+“Finishes with lower loss” and “needs fewer updates to reach a target” also need different records. For the first keep a final value. For the second keep the first crossing step and record failures to cross within budget. Decide which claim you will test before reading the results.
+
+### Try a variation
+
+Keep the inputs and weights but lower the decision threshold to 0.6. Which comparison changes if the metric is classification accuracy?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>Uniform weighting now also predicts positive, so the accuracy advantage disappears. The swap still preserves the score. A score difference can survive a tie in accuracy.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="research-synthesis"
+  concept="Compare two papers on the same claim"
+  practiceTitle="A two-paper comparison"
+  predictionPrompt="Can a useful weighting scheme have more than one equally good configuration?"
+  reflectionPrompt="What evidence would you need before claiming a disagreement across studies?"
+  {...bank["research-synthesis"]}
+>
+  <p>Give each paper a locator, intervention, observable and limit. Draft two optimizer hypotheses that require different records and choose one for the protocol.</p>
+</LessonPractice>

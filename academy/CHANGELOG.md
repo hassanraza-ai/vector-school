@@ -1,5 +1,11 @@
 # Academy changelog
 
+## 13 December 2026 · Additional practice before the capstone
+
+- Added 46 lessons with two retrieval questions, two application tasks and one spaced review each. The 168-lesson preview preserves previous lesson and question IDs.
+- Added 16 short writing exercises with worked responses and self-assessment criteria across the eight specializations.
+- Added a mistake to investigate in each of the 24 launch lessons. Progress badges now wrap when reading at 200% on small screens.
+
 ## 13 December 2026 · Fieldwork and practice
 
 - Added one fieldwork challenge and an offline portfolio kit for each of the 18 paths. The kits include the project starters, worked solutions and evidence worksheets.

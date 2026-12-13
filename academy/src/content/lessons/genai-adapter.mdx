@@ -1,0 +1,90 @@
+---
+title: Validate a model response
+summary: Test a model interface with recorded outputs before connecting a provider.
+module: genai-grounding
+order: 5
+level: L2
+priorLessons: [genai-support]
+objectives:
+  - Build a response parser that distinguishes format errors from unsupported answers.
+prerequisites: []
+concepts: [input-contract, verification, prompt]
+estimatedMinutes: 25
+sources:
+  - id: google-ai-hallucination
+    use: Google glossary on hallucination.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { bank } from "../../lib/genai-questions.ts";
+
+## Quick check
+
+<details>
+  <summary>What must an answer include?</summary>
+  <p>The selected passage ID and its exact text.</p>
+</details>
+
+<details>
+  <summary>Which case adds a claim to A?</summary>
+  <p>Case f adds an unsupported renewal claim.</p>
+</details>
+
+## Why this matters
+
+Model text can sound credible while introducing an invented detail. A program needs to distinguish an unreadable reply from a readable reply that makes an unsupported claim. <SourceCitation id="google-ai-hallucination" label="Google glossary on hallucination" />
+
+## Give the desk one interface for different generators
+
+A model adapter translates the provider’s response into the desk’s own format. Here the provider is a function returning recorded text. Send only the prompt version, question and selected passage to that function. Keep the expected result in your test. Use the first lesson’s pipe-separated contract and reserve the pipe character for separators.
+
+```python
+def read_reply(raw, hit, passage):
+    if not isinstance(raw, str):
+        return "format"
+    if raw == "HANDOFF":
+        return "deferred"
+    fields = raw.split(" | ")
+    if len(fields) != 3 or fields[0] != "ANSWER" or not all(fields) or any("|" in part for part in fields):
+        return "format"
+    if fields[1] != hit or fields[2] != passage:
+        return "unsupported"
+    return "review"
+
+def run(generate, question, hit, passage):
+    raw = generate("v1", question, hit, passage)
+    return read_reply(raw, hit, passage)
+
+def recorded(version, question, hit, passage):
+    return "ANSWER | D | room booking 2 hours"
+
+assert run(recorded, "room fee", "D", "room booking 2 hours") == "review"
+```
+
+Follow the D reply. Three nonempty fields pass parsing. Both ID and text match the observation. At review, compare the requested property with the quotation. A duration leaves the price unknown, so staff receive a handoff. Run the same reply with “room booking” and a reviewer can accept it for a duration request.
+
+“Passed validation” can hide which checks ran. Keep the parser result and the final disposition in separate columns. For `format`, `unsupported` and `deferred` send the question straight to staff. For a future live adapter also handle provider timeouts before parsing and record the actual model and prompt revisions.
+
+### Try the next case
+
+With A selected, compare “ANSWER | A” with “ANSWER | A | adult books loan 21 days renewable”. Where does each stop?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>The first has two fields and stops at format. The second parses but fails the exact passage check. Both go to staff for different reasons.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="genai-adapter"
+  concept="Validate a model response"
+  practiceTitle="An adapter test table"
+  predictionPrompt="What does the parser return if a provider returns an empty string?"
+  reflectionPrompt="Which additional fixture would you save to detect a regression after changing providers?"
+  {...bank["genai-adapter"]}
+>
+  <p>Test a missing field, an embellished answer and an exact but irrelevant quote. Record the parser state, final route and first failed check for each.</p>
+</LessonPractice>

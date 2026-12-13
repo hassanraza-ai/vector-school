@@ -1,0 +1,75 @@
+---
+title: Rehearse a stop and recovery
+summary: Test whether the next shift can contain a failure and verify the fallback.
+module: product-launch
+order: 5
+level: L2
+priorLessons: [product-pilot]
+objectives:
+  - Trace a simulated incident through detection, containment, communication and a conditional restart.
+prerequisites: []
+concepts: [monitoring, mitigation, stakeholder]
+estimatedMinutes: 25
+sources:
+  - id: fsdl-deployment-monitoring
+    use: Monitoring after deployment helps a team detect problems in a running system.
+version: 0.1.0
+status: preview
+---
+
+import SourceCitation from "../../components/SourceCitation.astro";
+import LessonPractice from "../../components/LessonPractice";
+import { productBank } from "../../lib/product-questions.ts";
+import { academyUrl } from "../../lib/routes";
+
+## Quick check
+
+<details>
+  <summary>Can an intercepted error trigger a stop?</summary>
+  <p>Yes. A rule tied to the initial recommendation can fire before a reply leaves the desk.</p>
+</details>
+
+<details>
+  <summary>Does switching off suggestions resolve queued work?</summary>
+  <p>A reviewer still needs to find and recheck any drafts already waiting.</p>
+</details>
+
+## Why this matters
+
+Monitoring after deployment helps a team detect problems in a running system. <SourceCitation id="fsdl-deployment-monitoring" label="Full Stack Deep Learning on monitoring" />
+
+## Run a tabletop exercise
+
+A fictional ticket office runs a staff-only simulation. Its rule says that one missed escalation pauses suggestions for the whole desk. The shift lead can switch to the approved handbook. One person plays the clerk and another plays the lead. If working alone, cover the next row and say what you would do first.
+
+| Time | Event and response |
+| --- | --- |
+| 09:10 | A clerk sees “issue ticket” on a disputed order requiring supervisor review. The clerk blocks the draft, records the case code and version, and calls the lead. |
+| 09:12 | The lead disables suggestions, checks that a new test request opens the handbook and assigns a second clerk to inspect queued drafts. |
+| 09:15 | Of six drafts since the last verified check, two were already checked and sent. The lead reviews those two for possible correction. The second clerk holds the other four for review before release. |
+| 09:20 | The lead tells both shifts which version stopped, which fallback to use and when the next update is due. |
+
+A useful handoff reads “Version 3 paused after one missed escalation. Use the handbook and supervisor review. Four queued drafts held for recheck. Lead will update both shifts at 09:40.” Keep identities out of the exercise. If a sent reply was wrong, assign the service lead to arrange correction through the usual service channel.
+
+**Common mistake.** Replaying the repaired example proves only that the example now works. Keep it as a regression check. Require a fresh set including disputed orders, every original gate and a recorded lead decision before restart.
+
+### Try the next case
+
+The dashboard says paused, but a second desk still displays suggestions. What changes in the handoff and the review window?
+
+<details>
+  <summary>Check your reasoning</summary>
+  <p>State that containment is unverified. Direct all desks to the handbook, isolate the affected interface and confirm with a new test at each desk. Extend the review through the last possible exposure and reconcile drafts and sent replies before closing the incident.</p>
+</details>
+
+<LessonPractice
+  client:load
+  lessonId="product-drill"
+  concept="Rehearse a stop and recovery"
+  practiceTitle="A shift handoff drill"
+  predictionPrompt="What evidence would show the fallback is actually in use?"
+  reflectionPrompt="Which restart condition would a patched demonstration fail to establish?"
+  {...productBank["product-drill"]}
+>
+  <p>Use the fictional <a href={`${academyUrl()}starters/product.md`} download>North Quay case packet</a>. Use row 05 as a simulated alert. Name the mismatch, the owner who pauses suggestions, a card fallback check, how to handle queued work and what both shifts hear. Require a fresh retest and an explicit restart decision. Keep the drill local.</p>
+</LessonPractice>
