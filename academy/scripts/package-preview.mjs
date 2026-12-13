@@ -18,7 +18,8 @@ await auditPublicFiles("dist");
 
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
-for (const file of new Set(["index.html", "workshop-runner.html", "LICENSE", "docs", ...assets])) {
+// The homepage loads analytics.html through the consent script, outside its static asset links.
+for (const file of new Set(["index.html", "workshop-runner.html", "analytics.html", "LICENSE", "docs", ...assets])) {
   await cp(resolve(source, file), resolve(output, file), { recursive: true });
 }
 await cp("dist", academy, {
