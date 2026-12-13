@@ -1,1 +1,5 @@
 minimumReleaseAge: 1440
+
+# SVGO and css-select still request css-what 7. Remove when both resolve to 8.1 or newer.
+overrides:
+  "css-what@^7.0.0": "8.1.0"
