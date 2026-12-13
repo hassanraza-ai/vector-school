@@ -115,6 +115,8 @@ accessibility:
 
 ## 5. QA checklist
 
+Copy this blank template into each new lesson review. The template is reusable and independent of the [closed project checklist](REVAMP-CHECKLIST.md).
+
 - [ ] Objectives match assessments.
 - [ ] Prerequisites exist and are linked.
 - [ ] Quiz answers have explanations.

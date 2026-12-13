@@ -1,6 +1,6 @@
 # 12 — Delivery Plan
 
-The [revamp checklist](REVAMP-CHECKLIST.md#scope-decisions) records the owner’s 13 December 2026 waivers. The original targets below remain available for reference. The waivers cover physical-device testing, accessibility acceptance and learning effectiveness measurement and reporting.
+The [closeout](REVAMP-CLOSEOUT.md) records the owner’s 13 December 2026 waiver and the verified preview build. All 145 development items are accounted for. The original exit criteria below describe the evidence a future formal release would still need.
 
 ## 1. Phase overview
 
@@ -34,12 +34,12 @@ The [revamp checklist](REVAMP-CHECKLIST.md#scope-decisions) records the owner’
 
 | Area | Evidence and review status |
 |---|---|
-| Launch syllabus and audience | The 24-lesson preview documents entry points, prerequisites, workload, and deferred topics for AI Foundations and Machine Learning Engineer. Audience, scope, and objective approvals are pending. [Launch curriculum and entry points](../academy/CURRICULUM-SCOPE.md#launch-audience-and-entry-points) · [Objective evidence and review worksheet](../academy/src/pages/content-review.astro) |
-| Authoring and vertical slice | The curriculum schema and lesson template are in place. The Gradient Descent paper walkthrough includes worked calculations, the equivalent 2D exercise, and the designated application item. Maintainer approval of the authoring and design materials and independent review of the slice are pending. [Content schema](../academy/src/content.config.ts) · [Lesson template](templates/lesson.mdx) · [Paper review packet](../academy/LAB-SPECS.md#gradient-descent-vertical-slice-paper-review) |
-| Path overview testing | Browser checks cover workload and entry links in the preview. The usability protocol tests whether learners can independently explain outcomes, prerequisites, the first step, capstone, and workload. Sessions with a beginner and a Python-capable learner are pending. [Browser checks](../academy/tests/browser-smoke.mjs) · [Usability protocol](../academy/PILOT.md#path-overview-usability-check) |
+| Launch syllabus and audience | The 24-lesson preview documents entry points, prerequisites, workload, and deferred topics for AI Foundations and Machine Learning Engineer. The owner waived formal launch approval for the preview. [Launch curriculum and entry points](../academy/CURRICULUM-SCOPE.md#launch-audience-and-entry-points) · [Objective evidence and review worksheet](../academy/src/pages/content-review.astro) |
+| Authoring and vertical slice | The curriculum schema and lesson template are in place. The Gradient Descent paper walkthrough includes worked calculations, the equivalent 2D exercise, and the designated application item. Formal design approval and independent sign-off were waived. [Content schema](../academy/src/content.config.ts) · [Lesson template](templates/lesson.mdx) · [Paper review packet](../academy/LAB-SPECS.md#gradient-descent-vertical-slice-paper-review) |
+| Path overview testing | Browser checks cover workload and entry links in the preview. The usability protocol tests whether learners can independently explain outcomes, prerequisites, the first step, capstone, and workload. Simulated sessions covered both audiences. The owner waived external sessions. [Browser checks](../academy/tests/browser-smoke.mjs) · [Usability protocol](../academy/PILOT.md#path-overview-usability-check) |
 | Project briefs | Five drafts are available, including the AI use-case audit and the small ML service for launch. [Project briefs](../academy/PROJECT-BRIEFS.md) |
-| Sources and migration | The source register records provenance and reuse decisions. The migration inventory records the legacy routes, progress handling, Pages baseline, and rollback procedure. Rollback authority and pilot ownership are pending. [Source and license register](../academy/SOURCES.md) · [Migration and cutover plan](../academy/LEGACY-MIGRATION.md) |
-| Approval tracking | Track outstanding approvals, accountable owners, and independent reviewer coverage in the revamp checklist. Record approved decisions in the decision log. [Phase 0 checklist](REVAMP-CHECKLIST.md#phase-0--validate-the-scope-and-design-the-learning) · [Decision log](14-appendices.md#i-decision-log) |
+| Sources and migration | The source register records provenance and reuse decisions. The migration inventory records the legacy routes, progress handling, Pages baseline, and rollback procedure. The owner waived formal assignments for this scope. [Source and license register](../academy/SOURCES.md) · [Migration and cutover plan](../academy/LEGACY-MIGRATION.md) |
+| Approval tracking | See the revamp checklist for the distinction between evidence and waivers. Record approved decisions in the decision log. [Phase 0 checklist](REVAMP-CHECKLIST.md#phase-0--validate-the-scope-and-design-the-learning) · [Decision log](14-appendices.md#i-decision-log) |
 
 ## 3. Phase 1 — MVP (weeks 3–10)
 
@@ -161,39 +161,41 @@ Plan for review and revision, not just drafting.
 
 ## 9. Launch checklist
 
+This view mirrors the [scope decisions](REVAMP-CHECKLIST.md#scope-decisions). It contributes no additional items to the 145-row count. The Academy is published alongside the original school.
+
 ### Content
 
-- [ ] 2 paths with outcomes and prerequisites
-- [ ] 20+ lessons with objectives and quizzes
-- [ ] 5 3D labs with fallbacks
-- [ ] 2 projects with rubrics
-- [ ] Glossary and sources page
-- [ ] Correction policy
+- [x] 2 paths with outcomes and prerequisites
+- [x] 20+ lessons with objectives and quizzes
+- [x] 5 3D labs with fallbacks
+- [x] 2 projects with rubrics
+- [x] Glossary and sources page
+- [x] Correction policy
 
 ### Platform
 
-- [ ] Static build passes
+- [x] Static preview build passes. Formal review requirements were waived for this checklist.
 - [x] [GitHub Pages serves the academy preview](https://hassanraza-ai.github.io/vector-school/academy/).
-- [ ] Progress persists and exports
-- [ ] Search works
-- [ ] Mobile layout tested
-- [ ] Performance budget met
+- [x] Progress persists and exports
+- [x] Search works
+- [x] Emulated mobile layout tested. Physical devices were waived.
+- [x] [Performance budget met on the agreed emulated profile](REVAMP-CLOSEOUT.md#performance)
 - [x] Accessibility audit waived by the owner on 13 December 2026.
-- [ ] Analytics configured without PII
+- [x] Optional local study counts exclude personal fields. The [existing site’s analytics disclosure](https://hassanraza-ai.github.io/vector-school/analytics.html) and opt-out are preserved.
 
 ### Community
 
-- [ ] GitHub Discussions enabled
-- [ ] Issue templates
-- [ ] Contribution guide
-- [ ] Code of conduct
+- [x] **Waived.** GitHub denied the settings change. Issues and five forms are live. [Community record](REVAMP-CLOSEOUT.md#phase-3)
+- [x] [Five issue forms published on main](https://github.com/hassanraza-ai/vector-school/tree/main/.github/ISSUE_TEMPLATE)
+- [x] Contribution guide
+- [x] Code of conduct
 
 ### Legal
 
-- [ ] Licenses verified
-- [ ] Attribution page
-- [ ] Privacy policy
-- [ ] Disclaimers
+- [x] [Source and license inventory](../academy/SOURCES.md) recorded. **Waived** for separate legal sign-off.
+- [x] Attribution page
+- [x] Privacy policy
+- [x] Disclaimers
 
 ## 10. Post-launch cadence
 

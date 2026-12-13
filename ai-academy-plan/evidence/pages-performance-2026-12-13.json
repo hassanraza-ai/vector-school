@@ -1,0 +1,95 @@
+{
+  "browser": "151.0.7922.34",
+  "profile": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "cpuSlowdown": 4,
+    "latencyMs": 150,
+    "downstreamKbps": 1600,
+    "upstreamKbps": 750,
+    "samples": 3,
+    "captureMs": 3000
+  },
+  "results": [
+    {
+      "route": "/",
+      "medianLcpMs": 744,
+      "medianCls": 0,
+      "samples": [
+        {
+          "lcpMs": 788,
+          "cls": 0
+        },
+        {
+          "lcpMs": 744,
+          "cls": 0
+        },
+        {
+          "lcpMs": 596,
+          "cls": 0
+        }
+      ]
+    },
+    {
+      "route": "paths/ai-foundations/",
+      "medianLcpMs": 668,
+      "medianCls": 0,
+      "samples": [
+        {
+          "lcpMs": 748,
+          "cls": 0
+        },
+        {
+          "lcpMs": 668,
+          "cls": 0
+        },
+        {
+          "lcpMs": 640,
+          "cls": 0
+        }
+      ]
+    },
+    {
+      "route": "lessons/gradient-descent/",
+      "medianLcpMs": 624,
+      "medianCls": 0,
+      "samples": [
+        {
+          "lcpMs": 624,
+          "cls": 0
+        },
+        {
+          "lcpMs": 604,
+          "cls": 0
+        },
+        {
+          "lcpMs": 728,
+          "cls": 0
+        }
+      ]
+    },
+    {
+      "route": "lessons/classifier-generalization/",
+      "medianLcpMs": 644,
+      "medianCls": 0,
+      "samples": [
+        {
+          "lcpMs": 664,
+          "cls": 0
+        },
+        {
+          "lcpMs": 584,
+          "cls": 0
+        },
+        {
+          "lcpMs": 644,
+          "cls": 0
+        }
+      ]
+    }
+  ],
+  "labs": [],
+  "hostedUrl": "https://hassanraza-ai.github.io/vector-school/academy/"
+}

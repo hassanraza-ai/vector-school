@@ -1,5 +1,7 @@
 # AI Academy — Draft Plan
 
+The [live Vector School Academy preview](https://hassanraza-ai.github.io/vector-school/academy/) is published. As of 13 December 2026, all 145 [checklist items](REVAMP-CHECKLIST.md) are closed, with 95 supported by evidence and 50 closed through owner waivers. See the [phase decisions and verification results](REVAMP-CLOSEOUT.md). The original plan follows.
+
 **Status:** Draft v0.1  
 **Date:** 2026-12-10  
 **Hosting target:** GitHub Pages (static site)  

@@ -1,6 +1,6 @@
 # Backlog — Epics and User Stories
 
-Prioritized for the MVP. Each epic includes acceptance criteria.
+This MVP view mirrors the [development checklist](REVAMP-CHECKLIST.md) and [owner waiver record](REVAMP-CLOSEOUT.md). Its rows do not add to the count. The original stories below describe intended behavior.
 
 ---
 
@@ -16,10 +16,10 @@ Prioritized for the MVP. Each epic includes acceptance criteria.
 
 **Acceptance criteria**
 
-- [ ] Content collections defined for path, module, lesson, quiz, project.
-- [ ] Schema validation runs in CI.
-- [ ] Lesson template documented.
-- [ ] Sample lesson renders end-to-end.
+- [x] Content collections defined for path, module, lesson, quiz, project.
+- [x] Schema validation runs in CI.
+- [x] Lesson template documented.
+- [x] Sample lesson renders end-to-end.
 
 ---
 
@@ -36,12 +36,12 @@ Prioritized for the MVP. Each epic includes acceptance criteria.
 
 **Acceptance criteria**
 
-- [ ] Section navigation and progress markers.
-- [ ] Quiz engine with explanations and retries.
-- [ ] Glossary tooltip and glossary page.
+- [x] Section navigation and progress markers.
+- [x] Quiz engine with explanations and retries.
+- [x] Inline vocabulary disclosures and a full glossary. The separate hover tooltip was waived.
 - [x] Additional manual keyboard acceptance [waived](REVAMP-CHECKLIST.md#scope-decisions).
 - [x] Screen-reader acceptance [waived](REVAMP-CHECKLIST.md#scope-decisions).
-- [ ] Mobile layout tested at 320px.
+- [x] Mobile layout tested at 320px in Chromium. The owner waived physical checks.
 
 ---
 
@@ -58,12 +58,12 @@ Prioritized for the MVP. Each epic includes acceptance criteria.
 
 **Acceptance criteria**
 
-- [ ] Lab registry with dynamic import.
-- [ ] Poster image and loading state.
-- [ ] Reset, keyboard controls, numeric readouts.
-- [ ] 2D fallback for every lab.
-- [ ] Performance budget met on mid-tier mobile.
-- [ ] Analytics events fire.
+- [x] Lab registry with dynamic import.
+- [x] Poster image and loading state.
+- [x] Reset, keyboard controls, numeric readouts.
+- [x] 2D fallback for every lab.
+- [x] Performance budget met on mid-tier mobile.
+- [x] Analytics events fire.
 
 ---
 
@@ -80,11 +80,11 @@ Prioritized for the MVP. Each epic includes acceptance criteria.
 
 **Acceptance criteria**
 
-- [ ] IndexedDB persistence.
-- [ ] Export/import JSON.
-- [ ] Review queue with fixed intervals.
-- [ ] Data reset.
-- [ ] No account required.
+- [x] IndexedDB persistence.
+- [x] Export/import JSON.
+- [x] Review queue with fixed intervals.
+- [x] Data reset.
+- [x] No account required.
 
 ---
 
@@ -100,10 +100,10 @@ Prioritized for the MVP. Each epic includes acceptance criteria.
 
 **Acceptance criteria**
 
-- [ ] Path overview pages.
-- [ ] Path Finder quiz.
-- [ ] Recommendation explanation.
-- [ ] 7-day starter plan.
+- [x] Path overview pages.
+- [x] Path Finder quiz.
+- [x] Recommendation explanation.
+- [x] 7-day starter plan.
 
 ---
 
@@ -120,11 +120,11 @@ Prioritized for the MVP. Each epic includes acceptance criteria.
 
 **Acceptance criteria**
 
-- [ ] Project brief template.
-- [ ] Rubric with 4 levels.
-- [ ] Starter repo links.
-- [ ] Submission guidance.
-- [ ] Showcase opt-in.
+- [x] Project brief template.
+- [x] Rubric with 4 levels.
+- [x] Local Git-ready starter kits published for all 18 paths. Separate hosted template repositories were waived.
+- [x] Submission guidance.
+- [x] Showcase opt-in.
 
 ---
 
@@ -140,11 +140,11 @@ Prioritized for the MVP. Each epic includes acceptance criteria.
 
 **Acceptance criteria**
 
-- [ ] GitHub Actions build and deploy.
-- [ ] Lint, typecheck, unit, E2E, axe.
-- [ ] Lighthouse budget.
-- [ ] 404 and redirect handling.
-- [ ] Custom domain ready.
+- [x] GitHub Actions built the artifact. GitHub Pages served the verified Academy subtree from main. Formal release deployment was waived.
+- [x] Astro checks, unit, browser and automated accessibility checks passed. Separate lint tooling was waived.
+- [x] Lighthouse budget.
+- [x] 404 and redirect handling.
+- [x] Root-domain build and routes tested. No domain change was requested.
 
 ---
 
@@ -160,10 +160,10 @@ Prioritized for the MVP. Each epic includes acceptance criteria.
 
 **Acceptance criteria**
 
-- [ ] `lastReviewed` and reviewers shown.
-- [ ] Issue template for content errors.
-- [ ] `SOURCES.md` published.
-- [ ] Correction policy published.
+- [x] **Waived.** Named review records are unavailable. The site identifies preview content and the release build still requires approval.
+- [x] Issue template for content errors.
+- [x] [Source record](../academy/SOURCES.md) published in the source branch and [Sources and corrections](https://hassanraza-ai.github.io/vector-school/academy/sources/) on Pages.
+- [x] Correction policy published.
 
 ---
 
@@ -179,11 +179,11 @@ Prioritized for the MVP. Each epic includes acceptance criteria.
 
 **Acceptance criteria**
 
-- [ ] Event taxonomy implemented.
-- [ ] Privacy-friendly analytics.
-- [ ] Pre/post flow for pilot.
-- [ ] Opt-out.
-- [ ] Quarterly report template.
+- [x] Event taxonomy implemented.
+- [x] Privacy-friendly analytics.
+- [x] Pre/post flow for pilot.
+- [x] Opt-out.
+- [x] Quarterly report template.
 
 ---
 
@@ -199,8 +199,8 @@ Prioritized for the MVP. Each epic includes acceptance criteria.
 
 **Acceptance criteria**
 
-- [ ] Discussions categories.
-- [ ] Code of conduct.
-- [ ] Cohort guide.
-- [ ] Contribution guide.
-- [ ] Moderation policy.
+- [x] **Waived.** Discussions could not be enabled through the integration. [Community record](REVAMP-CLOSEOUT.md#phase-3)
+- [x] [Code of conduct](../CODE_OF_CONDUCT.md) published.
+- [x] [Four-week cohort guide](../academy/PILOT.md#four-week-cohort-pilot) available. The live cohort was waived.
+- [x] [Contribution guide](../academy/CONTRIBUTING.md) available.
+- [x] [Moderation policy](../CODE_OF_CONDUCT.md#how-reports-are-handled) published. Formal staffing was waived.

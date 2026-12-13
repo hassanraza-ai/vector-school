@@ -1,0 +1,456 @@
+{
+  "checkedOn": "2026-12-13",
+  "results": [
+    {
+      "id": "elements-of-ai",
+      "url": "https://www.elementsofai.com/",
+      "nextReview": "2027-12-11",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "elements-of-ai-course",
+      "url": "https://course.elementsofai.com/en-lu/1/2/",
+      "nextReview": "2027-12-11",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "google-ai-essentials",
+      "url": "https://grow.google/ai-essentials/",
+      "nextReview": "2027-03-11",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "ai-for-everyone",
+      "url": "https://www.deeplearning.ai/courses/ai-for-everyone",
+      "nextReview": "2027-06-11",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "ai-data-scientist-roadmap",
+      "url": "https://roadmap.sh/ai-data-scientist",
+      "nextReview": "2027-06-11",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "made-with-ml",
+      "url": "https://madewithml.com/",
+      "nextReview": "2027-06-11",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "full-stack-deep-learning",
+      "url": "https://fullstackdeeplearning.com/",
+      "nextReview": "2027-06-11",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "google-ml-dividing-datasets",
+      "url": "https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets",
+      "nextReview": "2027-12-11",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "google-ml-embedding-space",
+      "url": "https://developers.google.com/machine-learning/crash-course/embeddings/embedding-space",
+      "nextReview": "2027-12-11",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "google-ml-generalization",
+      "url": "https://developers.google.com/machine-learning/crash-course/overfitting/generalization",
+      "nextReview": "2027-12-11",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "deep-learning-numerical-computation",
+      "url": "https://www.deeplearningbook.org/contents/numerical.html",
+      "nextReview": "2028-12-11",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "deep-learning-feedforward-networks",
+      "url": "https://www.deeplearningbook.org/contents/mlp.html",
+      "nextReview": "2028-12-11",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "deep-learning-convolutional-networks",
+      "url": "https://www.deeplearningbook.org/contents/convnets.html",
+      "nextReview": "2028-12-11",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "attention-is-all-you-need",
+      "url": "https://arxiv.org/html/1706.03762v7#S3.SS2.SSS1",
+      "nextReview": "2028-12-11",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "jain-wallace-attention",
+      "url": "https://aclanthology.org/N19-1357/",
+      "nextReview": "2028-12-12",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "wiegreffe-pinter-attention",
+      "url": "https://aclanthology.org/D19-1002/",
+      "nextReview": "2028-12-12",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "pandas-tabular-data",
+      "url": "https://pandas.pydata.org/docs/getting_started/intro_tutorials/02_read_write.html",
+      "nextReview": "2027-06-11",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "scikit-learn-classification-threshold",
+      "url": "https://scikit-learn.org/stable/modules/classification_threshold.html",
+      "nextReview": "2027-06-11",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "scikit-learn-precision-and-recall",
+      "url": "https://scikit-learn.org/stable/modules/model_evaluation.html#precision-recall-and-f-measures",
+      "nextReview": "2027-06-11",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "scikit-learn-clustering",
+      "url": "https://scikit-learn.org/stable/modules/clustering.html",
+      "nextReview": "2027-06-11",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "scikit-learn-cross-validation",
+      "url": "https://scikit-learn.org/stable/modules/cross_validation.html",
+      "nextReview": "2027-06-11",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "scikit-learn-ensemble",
+      "url": "https://scikit-learn.org/stable/modules/ensemble.html",
+      "nextReview": "2027-06-11",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "scikit-learn-pipelines",
+      "url": "https://scikit-learn.org/stable/modules/compose.html",
+      "nextReview": "2027-06-11",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "scikit-learn-pitfalls",
+      "url": "https://scikit-learn.org/stable/common_pitfalls.html",
+      "nextReview": "2027-06-11",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "nist-ai-risk-management-framework",
+      "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
+      "nextReview": "2027-06-11",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "google-ml-selection-bias",
+      "url": "https://developers.google.com/machine-learning/crash-course/fairness/types-of-bias#selection_bias",
+      "nextReview": "2027-12-11",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "google-ai-hallucination",
+      "url": "https://developers.google.com/machine-learning/glossary/generative#hallucination",
+      "nextReview": "2027-03-11",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "google-use-ai-responsibly",
+      "url": "https://www.coursera.org/learn/google-use-ai-responsibly",
+      "nextReview": "2027-03-11",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "gemini-apps-history",
+      "url": "https://support.google.com/gemini/answer/13278892?hl=en",
+      "nextReview": "2027-03-12",
+      "outcome": "reachable",
+      "status": 204
+    },
+    {
+      "id": "made-with-ml-product-design",
+      "url": "https://madewithml.com/courses/mlops/product-design/",
+      "nextReview": "2027-06-11",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "made-with-ml-versioning",
+      "url": "https://madewithml.com/courses/mlops/versioning/",
+      "nextReview": "2027-06-11",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "made-with-ml-serving",
+      "url": "https://madewithml.com/courses/mlops/serving/",
+      "nextReview": "2027-06-11",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "made-with-ml-evaluation",
+      "url": "https://madewithml.com/courses/mlops/evaluation/",
+      "nextReview": "2027-06-11",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "fsdl-deployment-monitoring",
+      "url": "https://fullstackdeeplearning.com/spring2021/lecture-11/#ii-model-monitoring",
+      "nextReview": "2027-06-11",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "scikit-learn-linear-regression",
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LinearRegression.html",
+      "nextReview": "2027-06-11",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "scikit-learn-mean-absolute-error",
+      "url": "https://scikit-learn.org/stable/modules/model_evaluation.html#mean-absolute-error",
+      "nextReview": "2027-06-12",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "sqlite-window",
+      "url": "https://sqlite.org/windowfunctions.html",
+      "nextReview": "2027-06-12",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "brier-score",
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.brier_score_loss.html",
+      "nextReview": "2027-06-12",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "scikit-learn-linear-models",
+      "url": "https://scikit-learn.org/stable/modules/linear_model.html",
+      "nextReview": "2027-06-12",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "scikit-learn-calibration",
+      "url": "https://scikit-learn.org/stable/modules/calibration.html",
+      "nextReview": "2027-06-12",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "scikit-learn-roc",
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.roc_auc_score.html",
+      "nextReview": "2027-06-12",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "scikit-learn-pca",
+      "url": "https://scikit-learn.org/stable/modules/decomposition.html",
+      "nextReview": "2027-06-12",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "scikit-learn-outliers",
+      "url": "https://scikit-learn.org/stable/modules/outlier_detection.html",
+      "nextReview": "2027-06-12",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "pandas-merge",
+      "url": "https://pandas.pydata.org/docs/reference/api/pandas.merge.html",
+      "nextReview": "2027-06-12",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "docker-build",
+      "url": "https://docs.docker.com/build/building/best-practices/",
+      "nextReview": "2027-06-12",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "rag-paper",
+      "url": "https://arxiv.org/abs/2005.11401",
+      "nextReview": "2027-03-12",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "vision-vit",
+      "url": "https://arxiv.org/abs/2010.11929",
+      "nextReview": "2027-03-12",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "vision-ddpm",
+      "url": "https://arxiv.org/abs/2006.11239",
+      "nextReview": "2027-03-12",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "vision-iou",
+      "url": "https://docs.pytorch.org/vision/stable/generated/torchvision.ops.box_iou.html",
+      "nextReview": "2027-03-12",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "nlp-bpe",
+      "url": "https://aclanthology.org/P16-1162/",
+      "nextReview": "2027-03-12",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "nlp-gpt",
+      "url": "https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf",
+      "nextReview": "2027-03-12",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "mcp-tools",
+      "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/tools",
+      "nextReview": "2027-03-13",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "sutton-barto",
+      "url": "https://mitpress.mit.edu/9780262039246/reinforcement-learning/",
+      "nextReview": "2027-06-12",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "edge-optimization",
+      "url": "https://www.tensorflow.org/model_optimization/guide",
+      "nextReview": "2027-06-12",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "edge-micro",
+      "url": "https://www.tensorflow.org/lite/microcontrollers/get_started",
+      "nextReview": "2027-06-12",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "support-repository",
+      "url": "https://github.com/hassanraza-ai/vector-school",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "support-license",
+      "url": "https://github.com/hassanraza-ai/vector-school/blob/main/LICENSE",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "support-reporting",
+      "url": "https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "support-python",
+      "url": "https://www.python.org/downloads/",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "support-trainingNotebook",
+      "url": "https://colab.research.google.com/github/hassanraza-ai/vector-school/blob/6d39e5f6af1452eb220159468b680e282dd95ae0/academy/public/starters/stripe-training.ipynb",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "support-interpreter",
+      "url": "https://docs.python.org/3/tutorial/interpreter.html",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "support-pyodide",
+      "url": "https://github.com/pyodide/pyodide/releases/tag/314.0.8",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "support-pyodideLicense",
+      "url": "https://github.com/pyodide/pyodide/blob/314.0.8/LICENSE",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "support-numpyIndexing",
+      "url": "https://numpy.org/doc/2.2/user/basics.indexing.html",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "support-pytorchGraph",
+      "url": "https://docs.pytorch.org/tutorials/beginner/blitz/autograd_tutorial.html",
+      "outcome": "reachable",
+      "status": 200
+    },
+    {
+      "id": "support-stanfordKernels",
+      "url": "https://web.stanford.edu/class/stats202/notes/Support-vector-machines/Kernels.html",
+      "outcome": "reachable",
+      "status": 200
+    }
+  ]
+}

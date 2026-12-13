@@ -50,6 +50,8 @@ One person can cover several roles. Assign subject-matter review to someone with
 
 ### Launch ownership and review record
 
+The [owner waiver](REVAMP-CLOSEOUT.md#phase-0) closed the staffing requirement for the preview. The following record remains blank wherever a person has not accepted an assignment. Use it when arranging a future formal release.
+
 Record assignments in a linked launch issue or pull request. For each area, enter the accountable person's name or GitHub handle, the person doing the work if different, and the date and link to the accountable person's acceptance. The role assignments below follow the RACI.
 
 | Area | Accountable role | Name and acceptance | Required release evidence |
@@ -71,7 +73,7 @@ In the same launch record, capture these commitments for both paths and the five
 | Accessibility checks | Reviewer, scope and device or assistive technology coverage, protected hours and dates, and dated acceptance link | Pending |
 | Fixes and rechecks | Fix owner and rechecker, scope, protected hours and dates before release, and dated acceptance links | Pending |
 
-Close the Phase 0 ownership check once there is a named owner with recorded acceptance for each of the seven areas, independent reviewers have confirmed coverage, and the people handling editing, accessibility checks, and fixes have confirmed their time blocks. During review, use the existing worksheet and pull request to record the lesson or lab ID, version, preview commit, reviewer, date, evidence, and pass or issue for each check. Link the fix and recheck for blocking findings. Update lesson review metadata after the lesson passes review and record the accountable owner's release decision against the accepted revision. [Content operations](08-content-operations.md#4-review-workflow) · [Review worksheet workflow](../academy/CONTRIBUTING.md#report-or-review-a-change)
+For a formal release, record acceptance once there is a named owner with recorded acceptance for each of the seven areas, independent reviewers have confirmed coverage, and the people handling editing, accessibility checks, and fixes have confirmed their time blocks. During review, use the existing worksheet and pull request to record the lesson or lab ID, version, preview commit, reviewer, date, evidence, and pass or issue for each check. Link the fix and recheck for blocking findings. Update lesson review metadata after the lesson passes review and record the accountable owner's release decision against the accepted revision. [Content operations](08-content-operations.md#4-review-workflow) · [Review worksheet workflow](../academy/CONTRIBUTING.md#report-or-review-a-change)
 
 ## 4. Cost model
 
