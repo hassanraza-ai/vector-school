@@ -17,8 +17,11 @@ class Counts:
     late: int = 0
 
 
-def minutes(clock):
-    time = datetime.strptime(clock, "%H:%M")
+def minutes(clock, arrival):
+    try:
+        time = datetime.strptime(clock.strip(), "%H:%M")
+    except ValueError as error:
+        raise ValueError(f"{arrival} has an invalid clock time {clock!r}.") from error
     return time.hour * 60 + time.minute
 
 
@@ -33,12 +36,12 @@ def summarize(rows, late_minutes, *, week_labels=HISTORICAL_WEEKS):
         week, route, period = (row[field].strip() for field in ("week", "route", "period"))
         if week not in week_labels or not route or not period:
             raise ValueError(f"{arrival} has an invalid week, route, or period.")
-        scheduled = minutes(row["scheduled"])
+        scheduled = minutes(row["scheduled"], arrival)
         counts = groups.setdefault((route, period, week), Counts())
         counts.scheduled += 1
         if row["recorded"].strip():
             counts.observed += 1
-            counts.late += minutes(row["recorded"]) - scheduled >= late_minutes
+            counts.late += minutes(row["recorded"], arrival) - scheduled >= late_minutes
     return groups
 
 

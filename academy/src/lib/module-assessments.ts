@@ -846,7 +846,7 @@ export const assessments: Record<string, ModuleAssessment> = {
       {
         id: "deep-evaluation-application-1",
         difficulty: 3,
-        prompt: "A candidate meets the mean latency target but only a mean was recorded. Release requires p95 below 70 ms. What should happen?",
+        prompt: "A candidate meets the mean latency target but only a mean was recorded. Release requires p95, the 95th percentile of request times, below 70 ms. What should happen?",
         options: ["Measure individual requests and check p95", "Approve from the mean"],
         correct: 0,
         feedback: ["A low mean can hide a long tail.", "The percentile cannot be inferred from the mean."],
@@ -1372,8 +1372,8 @@ export const assessments: Record<string, ModuleAssessment> = {
             ["Resend the valid request", "Repeated success does not test rejection."],
           ]),
         moduleItem("ml-deployment-recall-2-3", "Monitoring", "plan-for-deployment-failures", 2,
-          "Which signal directly tests a latency budget for the slowest 5% of requests?", 0, [
-            ["The 95th percentile of request durations", "It marks the boundary of the slow tail."],
+          "Which signal checks whether at least 95% of requests finish within the latency budget?", 0, [
+            ["The 95th percentile of request durations", "The nearest-rank 95th percentile marks the cutoff reached by at least 95% of requests. Slower requests may take much longer."],
             ["Mean training duration", "That measures fitting rather than serving."],
           ]),
         moduleItem("ml-deployment-recall-2-4", "Rollback readiness", "container-release", 2,

@@ -13,7 +13,7 @@ estimatedMinutes: 20
 sources:
   - id: scikit-learn-clustering
     use: Describes K-means and evaluation of cluster structure.
-version: 0.1.2
+version: 0.1.3
 status: preview
 ---
 
@@ -90,8 +90,8 @@ The command reports sorted group sizes and silhouette for k = 2 and k = 3 on the
   concept="Cluster interpretation and stability"
   practiceTitle="Try the exercise on inspection data"
   predictionPrompt="If three clusters give a higher silhouette once, what could change when you rerun with a different seed?"
-  reflectionPrompt="What feature seems to drive the groups? What would you test before acting on the cluster names?"
+  reflectionPrompt="Can the sizes and scores alone tell you which feature separates the groups? What measurements would you compare?"
   {...clusteringEvidence}
 >
-  <p>Run the two settings in the starter. Compare the sorted cluster sizes and separation score. Then change the random seed and compare the scores and whether the smallest group survives.</p>
+  <p>Run the two settings in the starter. Compare the sorted cluster sizes and separation score. Change random_state in the KMeans call from 42 to 7 and compare the scores and the smallest group size. Matching sizes can hide membership changes. To investigate stability, save the record IDs in each group and compare overlaps across seeds, allowing for renamed groups. Compare temperature and vibration summaries by group to interpret the split.</p>
 </LessonPractice>

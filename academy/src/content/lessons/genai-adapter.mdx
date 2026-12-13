@@ -13,7 +13,7 @@ estimatedMinutes: 25
 sources:
   - id: google-ai-hallucination
     use: Google glossary on hallucination.
-version: 0.1.0
+version: 0.1.1
 status: preview
 ---
 
@@ -61,10 +61,10 @@ def run(generate, question, hit, passage):
 def recorded(version, question, hit, passage):
     return "ANSWER | D | room booking 2 hours"
 
-assert run(recorded, "room fee", "D", "room booking 2 hours") == "review"
+assert run(recorded, "What is the fee for booking a room?", "D", "room booking 2 hours") == "review"
 ```
 
-Follow the D reply. Three nonempty fields pass parsing. Both ID and text match the observation. At review, compare the requested property with the quotation. A duration leaves the price unknown, so staff receive a handoff. Run the same reply with “room booking” and a reviewer can accept it for a duration request.
+Follow the D reply. Three nonempty fields pass parsing. Both ID and text match the observation. At review, compare the requested property with the quotation. A duration leaves the price unknown, so staff receive a handoff. Use the full question from the starter for review. “How long can I book a room for?” can be answered by D. The shortened search terms “room booking” alone do not specify a requested property.
 
 “Passed validation” can hide which checks ran. Keep the parser result and the final disposition in separate columns. For `format`, `unsupported` and `deferred` send the question straight to staff. For a future live adapter also handle provider timeouts before parsing and record the actual model and prompt revisions.
 

@@ -33,6 +33,10 @@ export async function getStaticPaths() {
 const { path: { id, data }, modules, projects, prerequisite, specializations } = Astro.props;
 const lessons = modules.flatMap(module => module.lessons);
 const minutes = lessons.reduce((total, lesson) => total + lesson.data.estimatedMinutes, 0);
+function duration(total: number) {
+  const remainder = total % 60;
+  return `${Math.floor(total / 60)} h${remainder ? ` ${remainder} min` : ""}`;
+}
 const practiceByPath: Record<string, { path: string; label: string }> = {
   "ai-foundations": { path: "base-rate-practice", label: "Interpret alerts when cases are rare" },
   "machine-learning-engineer": { path: "regularization-practice", label: "Choose a regularization setting" },
@@ -48,6 +52,9 @@ const extensionPractice = practiceByPath[id];
     <h1>{data.title}</h1>
     <p class="lead">{data.summary}</p>
     <p>{data.audience}</p>
+    {lessons[0] && <p>First lesson · {lessons[0].data.title} ({lessons[0].data.estimatedMinutes} min).
+      {Object.hasOwn(diagnosticBank, id) && " If you already know some of this material, take the optional diagnostic to choose a starting point."}
+    </p>}
     <div class="button-row" data-study-path-action={id}>
       {lessons[0] && <ResumeLesson lessonIds={lessons.map(lesson => lesson.id)} startId={lessons[0].id} startLabel="Start this path" resumeLabel="Resume this path" />}
       {Object.hasOwn(diagnosticBank, id) && <a href={academyUrl(`placement/${id}`)}>Take the placement diagnostic</a>}
@@ -63,14 +70,18 @@ const extensionPractice = practiceByPath[id];
         <ul>{data.prerequisites.map(prerequisite => <li>{prerequisite}</li>)}</ul>
       ) : <p>Start here with no coding or AI background.</p>}
       {id === "ai-foundations" && <p>If you want to continue into Machine Learning Engineer, the readiness exercises show how to run a first Python script and compare samples.</p>}
-      {id !== "product" && <p><a href={academyUrl("readiness")}>{id === "ai-foundations" ? "Prepare for Machine Learning Engineer with Python and statistics" : "Check and refresh your Python and statistics"}</a></p>}
+      {["domain", "safety"].includes(id) && <p>You can complete this path without Python.</p>}
+      {!["product", "domain", "safety"].includes(id) && <p><a href={academyUrl("readiness")}>{id === "ai-foundations" ? "Prepare for Machine Learning Engineer with Python and statistics" : "Check and refresh your Python and statistics"}</a></p>}
       <h2>Fieldwork</h2>
       <p><a href={academyUrl(`fieldwork/${id}`)}>Explore the role and try a practical challenge</a> with a worked solution and three portfolio milestones.</p>
       <h2>What you’ll build</h2>
       <p>{data.capstone}</p>
       <ul>{data.evidence.map(item => <li>{item}</li>)}</ul>
       <ul>{projects.map(project => (
-        <li><a href={academyUrl(`projects/${project.id}`)}>{project.data.title}</a> · {project.data.hours[0]}–{project.data.hours[1]} hours of project work</li>
+        <li>
+          <a href={academyUrl(`projects/${project.id}`)}>Project · {project.data.title} · {project.data.hours[0]}–{project.data.hours[1]} hours of project work</a>
+          <p>Plan for {duration(minutes + project.data.hours[0] * 60)} to {duration(minutes + project.data.hours[1] * 60)} including lessons and this project, before retries and optional practice.</p>
+        </li>
       ))}</ul>
       <p><a href={`${academyUrl("sources")}#${id}`}>Sources for this path</a></p>
     </section>

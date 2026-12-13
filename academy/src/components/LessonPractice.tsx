@@ -43,6 +43,7 @@ export default function LessonPractice({
   const [reflection, setReflection] = useState("");
   const [message, setMessage] = useState("");
   const [ready, setReady] = useState(false);
+  const [savingChecks, setSavingChecks] = useState(0);
   const [reviewFinishedHere, setReviewFinishedHere] = useState<Question>();
   const recallIds = retrievalQuestions.map(question => question.id);
   const applicationIds = transferQuestions.map(question => question.id);
@@ -111,7 +112,9 @@ export default function LessonPractice({
         recordLabApplication(lessonId, attempt.correct);
       }
     }
-    void save(section, old => ({ ...old, attempts: [...old.attempts, attempt] }));
+    setSavingChecks(count => count + 1);
+    void save(section, old => ({ ...old, attempts: [...old.attempts, attempt] }))
+      .finally(() => setSavingChecks(count => count - 1));
   }
 
   function rememberReview(attempt: Attempt) {
@@ -130,6 +133,7 @@ export default function LessonPractice({
     <div className="lesson-practice" data-pagefind-ignore>
       <section id="practice" aria-labelledby="practice-title">
         <h2 id="practice-title">{practiceTitle}</h2>
+        <p className="muted">Predictions and reflections are optional for mastery. Pass both the recall and application checks to earn it.</p>
         <form onSubmit={event => saveText(event, "practice", "prediction", prediction)}>
           <label htmlFor="prediction">{predictionPrompt}</label>
           <textarea id="prediction" maxLength={1000} value={prediction} onChange={event => setPrediction(event.currentTarget.value)} disabled={!ready} />
@@ -153,11 +157,11 @@ export default function LessonPractice({
           <textarea id="reflection-text" maxLength={1000} value={reflection} onChange={event => setReflection(event.currentTarget.value)} disabled={!ready} />
           <div className="button-row"><button type="submit" disabled={!ready}>Save reflection</button></div>
         </form>
-        <p>
+        {savingChecks > 0 ? <p>Updating your checks…</p> : <p>
           Recall {recallPassed ? "passed" : "to do"} · Application {applicationPassed ? "passed" : "to do"}.
           {state === "Mastered" ? " Lesson mastery earned." : " Pass both checks to earn lesson mastery."}
-        </p>
-        {state === "Completed" && <p>Lesson completed. To earn mastery, {next.toLowerCase()}.</p>}
+        </p>}
+        {savingChecks === 0 && state === "Completed" && <p>Lesson completed. To earn mastery, {next.toLowerCase()}.</p>}
         <p role="status">{message}</p>
       </section>
       <section id="review" hidden={!review} aria-labelledby={review ? "review-title" : undefined}>

@@ -20,7 +20,8 @@ export const guides: Record<string, Fieldwork> = {
       ],
       result: "Three calls reach the server. Two jobs produce 20 copies. Without duplicate protection the same calls produce 32.",
       explanation: "All five requests have valid fields. Block the planner and the unapproved increase locally. After the lost reply the queue contains 12 copies while the operator has confirmed zero. The increase changes neither count. Repeating P recovers its receipt, bringing both counts to 12. Q adds eight to each. A server that prints twice for P adds an extra 12 copies even though the operator followed the same plan.",
-      extension: "Let the server forget old IDs overnight. Design a morning reconciliation step for an unresolved job when the operator can inspect yesterday’s queue."
+      extension: "Let the server forget old IDs overnight. Design a morning reconciliation step for an unresolved job when the operator can inspect yesterday’s queue.",
+      extensionAnswer: "Before retrying P, check yesterday’s final queue for its ID and approved count. One entry for 12 copies confirms acceptance. Save the queue reference and skip submission. If P is absent, resubmit once only after confirming the log is complete, no earlier request can still arrive and approval remains valid. If the count differs, multiple entries appear or the evidence is incomplete, hold P for staff review."
     },
     portfolio: [
       "Build a local MCP tool listing fixture and a client that checks required fields. Replay a renamed quantity field and verify that the client stops before submission.",
@@ -47,7 +48,8 @@ export const guides: Record<string, Fieldwork> = {
       ],
       result: "The ideal batch raises z to 0.30. Vibration reverses the update and lowers z to −0.10.",
       explanation: "The ideal products are 2, 2, −0.5 and −0.5. Their mean of 0.75 gives a step of 0.30. Vibration replaces the second 2 with −2, lowering the mean to −0.25. Quick shots average six points in the first batch and two in the second. Waiting earns three in both. This policy gradient shifts probability toward the better observed action, but four samples give little evidence about future scenes.",
-      extension: "Find the second quick reward that makes the update zero. Then repeat the calculation with a different fixed baseline and explain why the balanced action counts matter."
+      extension: "Find the second quick reward that makes the update zero. Then repeat the calculation with a different fixed baseline and explain why the balanced action counts matter.",
+      extensionAnswer: "Call the second reward r. At p = 0.5 and baseline 2, the products sum to 2 + (r − 2)/2 − 0.5 − 0.5 = r/2. The update is 0.4 × (r/2) / 4 = 0.05r, so r = 0. With baseline 4 and r = 0 the products are 1, −2, 0.5 and 0.5, again summing to zero. Two quick shots and two waits make the action offsets sum to zero, cancelling any fixed baseline. With unequal counts at p = 0.5, the baseline can change this batch’s update."
     },
     portfolio: [
       "Build a one-step camera simulator. Replay a saved action sequence under both reward tables and assert the two updates above to six decimal places.",
@@ -74,7 +76,8 @@ export const guides: Record<string, Fieldwork> = {
       ],
       result: "Only window three misses, by one millisecond. Saving one millisecond on the first window fixes this trace.",
       explanation: "The starts are 0, 28, 43, 71 and 86 ms. Results arrive at 28, 43, 71, 86 and 101 ms. Subtracting ready times gives delays of 28, 23, 31, 26 and 21 ms. Window three waits three milliseconds before its 28 ms run. Saving one millisecond at the start moves every finish forward by one because the processor never runs out of work. The third result now lands exactly at 70 ms.",
-      extension: "Repeat the five processing times continuously at the same arrival interval. Compare work per cycle with elapsed time. Would a one-time startup improvement keep the queue bounded?"
+      extension: "Repeat the five processing times continuously at the same arrival interval. Compare work per cycle with elapsed time. Would a one-time startup improvement keep the queue bounded?",
+      extensionAnswer: "From the first arrival to the next cycle’s first arrival, five intervals of 20 ms provide 100 ms of processor time. Each cycle needs 28 + 15 + 28 + 15 + 15 = 101 ms. With one processor and no dropped windows, unfinished work grows by 1 ms per cycle. Saving 1 ms at startup clears the first cycle only. Saving it every cycle would keep this exact trace bounded with no spare capacity."
     },
     portfolio: [
       "Implement a streaming window reader. Feed the same numbered samples in singletons and irregular chunks. Assert that both runs match a batch reference across two buffer wraparounds.",

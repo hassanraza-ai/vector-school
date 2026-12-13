@@ -13,7 +13,7 @@ estimatedMinutes: 25
 sources:
   - id: made-with-ml-serving
     use: Explains online inference as an interface to a fitted model.
-version: 0.1.1
+version: 0.1.2
 status: preview
 ---
 
@@ -67,7 +67,9 @@ Expected response for the supplied data.
 {"score": 0.21355, "flag_for_review": false, "threshold": 0.5, "model_version": "inspection-preview-1"}
 ```
 
-First the service validates all three fields. Then the fitted model scores the record. The threshold converts that score into a decision. Here 0.21355 is below 0.5, so the service returns `false` for review. A request missing vibration fails validation and returns a JSON error with status 400 before the model scores it.
+First the service validates all three fields. Then the fitted model scores the record. The service rounds to five decimal places before comparing the returned score with the threshold. A tie triggers review. Here 0.21355 is below 0.5, so the service returns `false` for review. A request missing vibration fails validation and returns a JSON error with status 400 before the model scores it.
+
+The default version labels the supplied example. When you change the training data or model recipe, pass a new label such as `--model-version inspection-run-2` and record the inputs and code revision alongside it. The service does not detect retraining automatically. Confirm that `/health` and `/predict` report the same label.
 
 ### Predict the response after a threshold change
 

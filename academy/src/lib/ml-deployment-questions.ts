@@ -4,7 +4,7 @@ export const serviceEvidence = checks("service", [
   ["What belongs in an inference input contract?", ["Expected fields, types, and acceptable ranges.", "Labels collected after inference.", "Only the endpoint URL."], 0, [
     "The caller needs enough information to prepare and validate requests.", "The future label is used for evaluation, outside the inference contract.", "The URL alone does not describe allowed values.",
   ]],
-  ["What does the model version in a prediction response help you do?", ["Infer that the prediction is accurate.", "Trace the outcome to the precise deployed configuration.", "Pick a new threshold automatically."], 1, [
+  ["If every trained model has a unique version linked to its run record, what does that version help you do?", ["Infer that the prediction is accurate.", "Trace the prediction to the recorded model and training configuration.", "Pick a new threshold automatically."], 1, [
     "Version metadata supports investigation. It does not confirm a prediction.", "It tells an operator which model produced the decision.", "Threshold policy requires independent evaluation.",
   ]],
 ], [

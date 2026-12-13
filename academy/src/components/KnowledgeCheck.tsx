@@ -140,7 +140,10 @@ export default function KnowledgeCheck({ questions, onAttempt, onHint, singleAtt
         {checked && !singleAttempt && <button ref={retryButton} type="button" onClick={retry}>{questions.length > 1 ? "Try a similar question" : "Try again"}</button>}
       </div>
       <p ref={feedback} role="status" tabIndex={singleAttempt ? -1 : undefined}>
-        {graded && <><strong>{graded.correct ? "Correct. " : singleAttempt ? "Review this idea. " : "Try another. "}</strong>{graded.explanation}</>}
+        {graded && <><strong>{graded.correct ? "Correct. " : singleAttempt ? "Review this idea. " : "Try another. "}</strong>{graded.explanation}
+          {!singleAttempt && questions.length > 1 && (graded.correct
+            ? " Another question is optional."
+            : " Trying again opens a different question.")}</>}
       </p>
     </form>
   );

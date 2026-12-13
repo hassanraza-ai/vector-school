@@ -11,6 +11,7 @@ export type Fieldwork = {
     result: string;
     explanation: string;
     extension: string;
+    extensionAnswer: string;
   };
   portfolio: [string, string, string];
 };

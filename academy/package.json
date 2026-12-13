@@ -12,7 +12,7 @@
     "build": "node scripts/prepare-python.mjs && astro build && pagefind --site dist && node scripts/build-offline.mjs",
     "preview": "astro preview",
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
-    "test:browser": "node tests/browser-smoke.mjs",
+    "test:browser": "node tests/browser-smoke.mjs && node tests/guest-projects.mjs",
     "test:webkit": "node tests/mobile-webkit.mjs",
     "package:preview": "node scripts/package-preview.mjs",
     "test:budgets": "node scripts/check-budgets.mjs",

@@ -53,7 +53,12 @@ python evaluate_arrivals.py arrivals.csv reserved-arrivals.csv
 
 The Brier score averages the squared difference between the predicted probability and the observed outcome, which is 1 for late and 0 otherwise. Lower is better. For example, a 75% prediction has squared error 0.0625 when a bus is late and 0.5625 when it is on time. [Brier score reference](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.brier_score_loss.html)
 
+<details>
+<summary>Check your scores after recording your prediction</summary>
+
 The pooled estimate scores 0.247 and the route-and-period estimate scores 0.205 on 14 observed arrivals. Both missing outcomes come from Route B in the morning. Report coverage alongside the scores and ask what the missing outcomes could change. Two synthetic days can show how to compare estimates. A decision about deployment needs more days and a plan to investigate missing readings.
+
+</details>
 
 In your memo, propose a way to test a schedule change separately from forecasting lateness. For example, compare equivalent weekdays before and after the change and track a similar service with no schedule change. State what other changes could affect your interpretation.
 
@@ -65,9 +70,9 @@ In the current week on Route A in the morning, one of three recorded arrivals is
 |---|---|
 | Data audit | Reproduces all group counts and explains what a missing arrival does to the observed denominator. |
 | Comparison | Uses a fixed definition and compares like-for-like route and time groups against the baseline week. Labels the chart and provides a text equivalent. |
-| Uncertainty | Shows a missing-data range, reports small counts, and explains how changing the threshold affects the finding. |
+| Uncertainty | Shows the missing-data ranges for all four groups, reports small counts, and explains how changing the threshold affects the finding. |
 | Prediction | Fits both estimates on the historical data, scores them on the same reserved arrivals, and reports how many outcomes could be scored. |
-| Decision | Recommends one feasible next investigation and names a concrete finding that could change the decision. |
+| Decision | Recommends one feasible investigation, names a concrete finding that could change the decision and specifies a comparison group for a schedule trial. |
 
 ## Test how missing readings affect the investigation priority
 

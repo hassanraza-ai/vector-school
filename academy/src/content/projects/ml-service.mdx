@@ -55,7 +55,7 @@ The starter ZIP includes the synthetic dataset, local service, evaluation, guide
 
 ### Read a worked report before running the code
 
-The starter fits on the first six batches (72 rows) and evaluates a fixed threshold of 0.5 on the final two batches (24 rows). The baseline flags nothing. Here are the held-out counts from the supplied synthetic data.
+The starter fits on the first six batches (72 rows) and evaluates a fixed threshold of 0.5 on the final two batches (24 rows). The baseline flags nothing. These results are visible, so use them to reproduce the example. For an independent test, freeze the policy before collecting new batches. Here are the held-out counts from the supplied synthetic data.
 
 <div className="lab-table" tabIndex={0} role="region" aria-label="Scrollable evaluation results">
   <table>
@@ -70,7 +70,7 @@ The starter fits on the first six batches (72 rows) and evaluates a fixed thresh
   </table>
 </div>
 
-If the team can review four cases, would you use this policy in place of manual inspection? Compare capacity with missed positives and name one observation that could change your decision.
+If the team can review four cases across both held-out batches combined, would you use this policy in place of manual inspection? Compare capacity with missed positives and name one observation that could change your decision.
 
 <details>
   <summary>Check the recommendation</summary>
@@ -95,7 +95,7 @@ The evaluation should list 72 training rows, 24 held-out rows, a baseline, a fix
 
 ## Build and evaluate
 
-1. Define what a false positive and a false negative cost. Choose a baseline and one primary metric that matches the review capacity.
+1. Define what a false positive and a false negative cost. Choose a baseline and one primary metric that matches the review capacity. State a limit per batch and report alerts for each batch separately.
 2. Reserve the latest batches for held-out evaluation. Restrict feature selection, preprocessing, and threshold adjustment to earlier batches. The `needs_inspection` column is the target.
 3. Fit a simple model with a reproducible pipeline. Compare with your baseline on the same held-out cases. Report errors by machine or batch and explain the limitations of the sample.
 4. Serve predictions locally. Document the input schema for measurements, how to run the service, what its output means, and what happens on missing or invalid input.

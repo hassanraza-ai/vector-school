@@ -20,7 +20,8 @@ export const guides: Record<string, Fieldwork> = {
       ],
       result: "The estimated error rate is 3.2%, so pause expansion. Sample 95 automatic decisions and 25 flagged suggestions tomorrow.",
       explanation: "Seven errors in 95 checks give 7.37%. Flagged parcels account for 50 of 95 checks but only 10% of traffic. The automatic group contributes an estimated 900 × 1/45 = 20 errors and the flagged group adds 100 × 6/50 = 12. That gives 32 per thousand. One automatic error drives the estimate for 900 parcels, so report the raw counts too. The minimum checks total 90 + 25 = 115. Five spare checks bring selection chances to 95/900 and 25/100.",
-      extension: "Suppose a second automatic error turns up in the same sample. Recalculate the estimate and explain why the extra checks matter."
+      extension: "Suppose a second automatic error turns up in the same sample. Recalculate the estimate and explain why the extra checks matter.",
+      extensionAnswer: "With two errors in the same 45 automatic checks, estimate 900 × 2/45 = 40 wrong automatic decisions. Add the unchanged 12 flagged errors for an estimated 52 in 1,000, or 5.2%. Keep expansion paused. At the same traffic mix, one automatic error moves the overall estimate by 2 percentage points with 45 checks and about 0.95 points with 95. The larger random sample makes the estimate less sensitive to a single case."
     },
     portfolio: [
       "Build a sampler for 1,000 fictional scan IDs. Save the random seed and input order. A rerun must return the same 120 distinct IDs with both quotas met.",
@@ -47,7 +48,8 @@ export const guides: Record<string, Fieldwork> = {
       ],
       result: "The combined gain reproduces at four points. Augmentation alone averages zero. Its estimated benefit increases by two points with the new loss.",
       explanation: "The combined gains are 6, 3 and 3, averaging 4. Augmentation alone changes accuracy by 1, −1 and 0. With the new loss it adds 4, 2 and 0. The differences between those effects are 3, 3 and 0, averaging 2. The new loss alone adds 2, 1 and 3, averaging 2. The loss effect and the interaction together account for all four points. The same test examples appear in each run, so the comparison tells us little about new datasets.",
-      extension: "Omit each seed in turn. Check whether the headline verdict survives all three omissions and explain why this sensitivity check adds no independent runs."
+      extension: "Omit each seed in turn. Check whether the headline verdict survives all three omissions and explain why this sensitivity check adds no independent runs.",
+      extensionAnswer: "Omit seed 1 and the remaining gains average (3 + 3)/2 = 3 points, outside the allowed 3.5 to 4.5 range. Omitting seed 2 or seed 3 leaves (6 + 3)/2 = 4.5 points, exactly at the inclusive upper limit. The headline depends on keeping seed 1. Each pair reuses the original runs and test set, so the check adds no independent observations."
     },
     portfolio: [
       "Package the twelve observations as a table keyed by seed and both switches. Run a completeness check on a copy with one row duplicated and another removed. Report both faulty keys.",

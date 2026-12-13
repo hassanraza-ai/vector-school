@@ -14,7 +14,7 @@ estimatedMinutes: 25
 sources:
   - id: made-with-ml-evaluation
     use: Made With ML on slice evaluation.
-version: 0.1.0
+version: 0.1.1
 status: preview
 ---
 
@@ -44,7 +44,7 @@ Open the **Audit a handbook assistant** project. Before running the comparison, 
 
 Loose mode returns four correct answers and two bad ones. Strict mode still returns four correct answers but removes both bad ones. Both cost 165 credits on average with p95 of 480 ms. Hold both versions. The stricter policy improves handoffs but misses the minimum useful answer count.
 
-Try the synonym change from the first module with strict mode. Freeze the candidate before adding “room deposit”. Score this challenge separately. Adding examples after tuning cannot turn the original development set into an independent estimate of production performance.
+Try the synonym change from the first module with strict mode. Freeze the candidate before replaying “room deposit”, a known regression from the support lesson. Use fresh questions for independent evaluation. Score this challenge separately. Adding examples after tuning cannot turn the original development set into an independent estimate of production performance.
 
 ### Try the next case
 

@@ -17,12 +17,12 @@ test("each path links one challenge, one worked answer and three portfolio miles
     assert.equal(projectPaths.filter(id => id === path).length, 1, path);
     assert.ok(!titles.has(guide.exercise.title));
     titles.add(guide.exercise.title);
-    const { title, setup, tasks, result, explanation, extension } = guide.exercise;
+    const { title, setup, tasks, result, explanation, extension, extensionAnswer } = guide.exercise;
     assert.equal(new Set(tasks).size, 3);
     assert.equal(new Set(guide.portfolio).size, 3);
     assert.equal(new Set(guide.pitfalls).size, 2);
     for (const text of [guide.role, guide.firstBuild, guide.dailyWork, guide.evaluation, ...guide.pitfalls,
-      title, setup, ...tasks, result, explanation, extension, ...guide.portfolio]) {
+      title, setup, ...tasks, result, explanation, extension, extensionAnswer, ...guide.portfolio]) {
       assert.ok(text.trim().length > 0, path);
     }
   }

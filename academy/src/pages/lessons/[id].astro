@@ -101,7 +101,11 @@ const lessonSheet = `
       <h2>You’ll be able to</h2>
       <ul>{data.objectives.map(objective => <li>{objective}</li>)}</ul>
       <h3>Before you start</h3>
-      {data.prerequisites.length === 0 && prerequisites.length === 0 && <p>No prior experience needed.</p>}
+      {data.prerequisites.length === 0 && prerequisites.length === 0 && (
+        path.data.prerequisites.length || path.data.specializationOf
+          ? <p>No earlier lesson in this path is required. Review the <a href={academyUrl(`paths/${path.id}`)}>{path.data.title} prerequisites</a> before starting.</p>
+          : <p>No prior experience needed.</p>
+      )}
       {(data.prerequisites.length > 0 || prerequisites.length > 0) && <ul>
         {data.prerequisites.map(prerequisite => <li>{prerequisite}</li>)}
         {prerequisites.map(prerequisite => <li><a href={academyUrl(`lessons/${prerequisite.id}`)}>{prerequisite.data.title}</a></li>)}

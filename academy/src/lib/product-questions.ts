@@ -516,7 +516,7 @@ export const productBank = {
       ],
     ],
     [
-      "A clerk finishes typing at minute two and verifies at minute five. What duration measures receipt to checked answer?",
+      "A clerk receives a request at minute zero, finishes typing at minute two and delivers the verified answer at minute five. What duration measures receipt to checked answer?",
       ["Two minutes", "Three minutes", "Five minutes"],
       2,
       [

@@ -16,7 +16,7 @@ Use the [model evaluation rubric](src/content/projects/deep-model-evaluation.mdx
 
 ## Evaluated AI application
 
-Use the [handbook assistant brief and rubric](src/content/projects/genai-desk.mdx) with the [offline replay starter](public/starters/genai.md). Prototype a reference question-answering feature over an openly licensed or fictional policy corpus. Build an evaluation set that includes answerable, missing-evidence, and escalation cases. Compare with a direct search baseline and report source support, error types, response latency, and operating cost assumptions. Deliver a runnable demo, public test cases, and a short pilot decision. Score corpus provenance, test coverage, correctness of citations, and how the tool handles unsupported answers.
+Use the [handbook assistant brief and rubric](src/content/projects/genai-desk.mdx) with the [offline replay starter](public/starters/genai.md). Prototype a reference question-answering feature over an openly licensed or fictional policy corpus. Build an evaluation set that includes answerable, missing-evidence, and escalation cases. Compare the three replay policies and report source support, error types, response latency, and operating cost assumptions. Deliver a runnable demo, public test cases, and a short pilot decision. Use the linked rubric for scoring. A direct search comparison and a corpus provenance audit are optional extensions.
 
 ## Additional core previews
 

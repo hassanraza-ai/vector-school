@@ -20,7 +20,8 @@ export const guides: Record<string, Fieldwork> = {
       ],
       result: "Hold the trial. All four reports match the intended policy, but only two match the receipts. Two excess posters printed.",
       explanation: "Expected counts are 1, 0, 1, 0. Receipts show 1, 1, 2, 0. Reports therefore score 4 of 4 against the policy and 2 of 4 against reality. B adds one unapproved copy and C adds one duplicate. Require approval for the exact version at dispatch and record fulfilled job IDs so retries return the existing receipt. Approve B’s revision afresh and verify that it can still print once.",
-      extension: "Simulate a lost receipt after printing. Add an unknown state and a manual reconciliation step before allowing another attempt."
+      extension: "Simulate a lost receipt after printing. Add an unknown state and a manual reconciliation step before allowing another attempt.",
+      extensionAnswer: "Print C version 1 once and drop the receipt. Mark C unknown, tell the operator that the count is unconfirmed and block retries. Have the operator match the job ID and version against the printer log and tray. One confirmed copy closes C as fulfilled. Retry under the same ID only if the operator verifies zero copies and no pending dispatch, then rechecks approval. If the evidence conflicts, keep C on hold."
     },
     portfolio: [
       "Build a local paper or software simulator. Replay the four event histories from an empty queue and reproduce both failures before applying fixes.",
@@ -47,7 +48,8 @@ export const guides: Record<string, Fieldwork> = {
       ],
       result: "Keep the trial small. The hints group could trail by 25 percentage points or lead by 20.",
       explanation: "Practice rates are 95% and 75%. Attendance is 60% and 95%. Among returners, 10 of 12 is about 83.3% and 14 of 19 is about 73.7%. Eight missing outcomes put hints between 10 and 18 successes out of 20, or 50% to 90%. One missing outcome puts examples between 70% and 75%. Subtracting 75 from 50 gives the worst gap and subtracting 70 from 90 gives the best. Schedule an equivalent makeup task for both groups. These bounds describe missing scores in this class, leaving uncertainty about other classes.",
-      extension: "Six absent hints learners complete a makeup task and five pass. Recalculate the bounds and check how the strict requirement to beat a tie affects the decision."
+      extension: "Six absent hints learners complete a makeup task and five pass. Recalculate the bounds and check how the strict requirement to beat a tie affects the decision.",
+      extensionAnswer: "Assuming the makeup task is equivalent, hints now have 10 + 5 = 15 passes and two unknowns. Their rate ranges from 15/20 to 17/20 (75% to 85%). Examples remain at 14/20 to 15/20 (70% to 75%). The gap ranges from 75 − 75 = 0 to 85 − 70 = 15 percentage points. A tie is still possible, so keep the trial small."
     },
     portfolio: [
       "Build parallel assessment forms with six original item pairs. Swap forms and have a second marker use the key on invented responses. Record and resolve every scoring disagreement.",
@@ -74,7 +76,8 @@ export const guides: Record<string, Fieldwork> = {
       ],
       result: "Only the silent cut can proceed unchanged. Rebuild the square cut with B2. Hold the wide cut until a new seed 4 render passes.",
       explanation: "A passes 3 of 4 visually, or 75%, but retains zero usable attempts. B passes 2 of 4, or 50%, and keeps both. A2 carries T into the square cut. The wide cut inherits T through the border even though its main shot uses U. B2 passes at the required seed for the square. B4 failed, so the border needs new work. Review both rebuilt compositions because a matching seed across workflows cannot guarantee matching placement.",
-      extension: "Allow a new border crop from B3 by relaxing the seed rule. Write a visual check for title clearance and document the exception before reviewing the new wide cut."
+      extension: "Allow a new border crop from B3 by relaxing the seed rule. Write a visual check for title clearance and document the exception before reviewing the new wide cut.",
+      extensionAnswer: "Before review, record a wide-cut-only exception replacing the A4 border (seed 4, withdrawn T) with a B3 crop (seed 3, approved U) because B4 failed. Log the approver, date, crop coordinates and file digests. Keep B2 as the main shot. For example, agree on a 20-pixel margin around the title at delivery resolution. Overlay the expanded title box and reject any frame where the border enters it. Release only after fresh visual and source approval."
     },
     portfolio: [
       "Build a portable workflow diagram with versioned inputs and four fixed seeds. Replay it with local mock renders and reproduce a contact sheet with every attempt labeled.",

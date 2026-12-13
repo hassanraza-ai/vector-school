@@ -26,10 +26,15 @@ export default function GradientLab() {
   const [playing, setPlaying] = useState(false);
   const [slow, setSlow] = useState(false);
   const [steps, setSteps] = useState(() => [startRun("bowl", "example")]);
+  const [previous, setPrevious] = useState("");
   const current = steps[steps.length - 1];
   const stopped = atRunLimit(current);
 
   function reset(nextSurface = surface, nextStart = start) {
+    if (steps.length > 1) {
+      const losses = steps.slice(0, 3).map(step => formatValue(step.loss)).join(" → ");
+      setPrevious(`${surfaces[surface].label} · ${startingPositions[start].label} · Rate ${rate} · Momentum ${momentum}. Loss from step 0 to ${Math.min(steps.length - 1, 2)} was ${losses}.`);
+    }
     setPlaying(false);
     setSteps([startRun(nextSurface, nextStart)]);
   }
@@ -113,6 +118,7 @@ export default function GradientLab() {
         scene={camera => <GradientScene surface={surface} steps={steps} {...camera} />}
         description="Height represents loss on a logarithmic scale."
       />
+      {previous && <p data-previous-run><strong>Previous run</strong> · {previous}</p>}
       <div className="lab-table">
         <table>
           <caption>Optimizer readings (up to 8 most recent steps)</caption>
@@ -129,6 +135,7 @@ export default function GradientLab() {
           </tbody>
         </table>
       </div>
+      <p>Try rate 1 in the bowl from (2, 0) with zero momentum. The x coordinate alternates between 2 and −2 while loss stays at 4. Compare this oscillation with the growing loss at 1.25.</p>
       <p>Try the saddle at (0, 0) and at (0, 0.1). Explain why the first run stays put and the second can find a lower loss. On the bowl, compare the second update with momentum set to 0 and 0.5.</p>
     </LabFrame>
   );

@@ -2,6 +2,8 @@
 
 The Astro preview builds separately from the current school. Its default base path is `/vector-school/academy/` so it can run alongside the existing Pages site on the same origin.
 
+The [simulated review](reviews/simulation/README.md) covers 168 lessons and 50 guest journeys. It records the findings, fixes, test commands and limits of the AI walkthroughs.
+
 ## Try the new exercises
 
 Open a path and follow its fieldwork link. Work through the three questions before opening the answer. Each of the 18 downloadable portfolio kits includes a project starter, a challenge with its own worked answer, three milestones, and a rubric. After the first online visit and cache installation, you can revisit the exercise and download the kit offline. The [curriculum inventory](CURRICULUM-SCOPE.md) lists the lesson and project time estimates.

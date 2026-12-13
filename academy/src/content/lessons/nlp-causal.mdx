@@ -13,7 +13,7 @@ estimatedMinutes: 20
 sources:
   - id: attention-is-all-you-need
     use: Vaswani et al., sections 3.1 and 3.2
-version: 0.1.0
+version: 0.1.1
 status: preview
 ---
 
@@ -49,7 +49,7 @@ Compare ABA with ABB. Predict the first two outputs and the difference between t
 
 <details>
   <summary>Check your reasoning</summary>
-  <p>Both prefixes give 1 then 0. The last output goes from one third to negative one third. Whole-sequence means would also change the first row, leaking the future.</p>
+  <p>Both prefixes give 1 then 0. The last output goes from one third to negative one third, a change of −⅔. Whole-sequence means would also change the first row, leaking the future.</p>
 </details>
 
 <LessonPractice
@@ -57,9 +57,9 @@ Compare ABA with ABB. Predict the first two outputs and the difference between t
   lessonId="nlp-causal"
   concept="Trace causal attention"
   practiceTitle="A prefix test with a positive control"
-  predictionPrompt="Which outputs should move when the final symbol changes?"
+  predictionPrompt="In a four-symbol run, what would change if you replaced the second A in AAAA with B?"
   reflectionPrompt="How could a constant output pass a weak mask test?"
   {...bank["nlp-causal"]}
 >
-  <p>Verify stability before the edit and sensitivity at the edited row.</p>
+  <p>Compare AAAA and ABAA. Verify stability before the edit and sensitivity at the edited row. Compute the change in each later row.</p>
 </LessonPractice>

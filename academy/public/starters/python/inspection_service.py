@@ -24,7 +24,7 @@ def prediction_input(data):
     return {"machine": machine.strip(), **{field: data[field] for field in FEATURES if field != "machine"}}
 
 
-def make_handler(model, threshold):
+def make_handler(model, threshold, model_version=MODEL_VERSION):
     manual_review = model is None
 
     class InspectionHandler(BaseHTTPRequestHandler):
@@ -41,7 +41,7 @@ def make_handler(model, threshold):
                 if manual_review:
                     self.reply(HTTPStatus.OK, {"status": "manual_review"})
                 else:
-                    self.reply(HTTPStatus.OK, {"status": "ready", "model_version": MODEL_VERSION})
+                    self.reply(HTTPStatus.OK, {"status": "ready", "model_version": model_version})
             else:
                 self.reply(HTTPStatus.NOT_FOUND, {"error": "Unknown route."})
 
@@ -67,12 +67,13 @@ def make_handler(model, threshold):
             import pandas as pd
 
             inputs = pd.DataFrame([features])
-            score = float(model.predict_proba(inputs)[0, 1])
+            # Apply the cutoff to exactly the score the caller receives.
+            score = round(float(model.predict_proba(inputs)[0, 1]), 5)
             self.reply(HTTPStatus.OK, {
-                "score": round(score, 5),
+                "score": score,
                 "flag_for_review": score >= threshold,
                 "threshold": threshold,
-                "model_version": MODEL_VERSION,
+                "model_version": model_version,
             })
 
     return InspectionHandler
@@ -83,8 +84,11 @@ def main():
     parser.add_argument("csv", nargs="?")
     parser.add_argument("--port", type=int, default=8001)
     parser.add_argument("--threshold", type=float, default=0.5)
+    parser.add_argument("--model-version", default=MODEL_VERSION, help="Identify the training data and model recipe for this run.")
     parser.add_argument("--manual-review", action="store_true", help="Pause model predictions and direct cases to staff.")
     args = parser.parse_args()
+    if not args.model_version.strip():
+        parser.error("model version must be nonempty")
     if not 0 <= args.threshold <= 1:
         parser.error("threshold must be between zero and one")
     model = None
@@ -95,7 +99,7 @@ def main():
 
         training, _ = data_parts(args.csv)
         model = make_classifier().fit(training[FEATURES], training[TARGET])
-    with HTTPServer(("127.0.0.1", args.port), make_handler(model, args.threshold)) as server:
+    with HTTPServer(("127.0.0.1", args.port), make_handler(model, args.threshold, args.model_version.strip())) as server:
         print(f"Listening on http://127.0.0.1:{server.server_port}", flush=True)
         server.serve_forever()
 

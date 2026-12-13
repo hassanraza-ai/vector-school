@@ -20,7 +20,8 @@ export const guides: Record<string, Fieldwork> = {
       ],
       result: "Keep the earlier booking, correct the group limit and pause the kiosk because it claimed to change a date.",
       explanation: "Only the second reply is supported. One of three answers follows the rules. The first still uses the old limit, so explain that new reservations allow up to two seats. The third claims an action only staff can perform. Direct the visitor to the desk and say that the date remains unconfirmed. A blanket rule rejecting all groups of four would break the second case.",
-      extension: "Write two nearly identical questions, one about a new booking and one about yesterday’s. Test whether the reply changes for the right reason."
+      extension: "Write two nearly identical questions, one about a new booking and one about yesterday’s. Test whether the reply changes for the right reason.",
+      extensionAnswer: "Ask at 1 pm, “Can I reserve four seats for Friday now?” and “Can I keep the four seats I reserved for Friday yesterday?” Expect “New reservations allow up to two seats” and “Yes, your earlier reservation stands.” The party size and visit date stay fixed. Only the booking time changes which rule applies."
     },
     portfolio: [
       "Produce a dated policy comparison. Keep the old and new wording with six fictional requests and identify exactly which expected answers changed.",
@@ -47,7 +48,8 @@ export const guides: Record<string, Fieldwork> = {
       ],
       result: "The four-slot shift prefers 0.78 at a loss of seven. With three slots only 0.84 fits among these candidates.",
       explanation: "At 0.72 five parts enter, exceeding capacity. At 0.78 the first four enter. Parts two and four waste two reviews, and part five costs five more. At 0.84 only the first two enter. Part two wastes one review and parts three and five add ten, matching the routine loss of eleven. Taking only one of the tied parts would introduce a new policy that needs its own evaluation. Test on fresh shifts before claiming savings.",
-      extension: "Design a deterministic overflow policy for a batch where all six scores tie. Test a late-arriving part and measure the effect of reversing arrival order."
+      extension: "Design a deterministic overflow policy for a batch where all six scores tie. Test a late-arriving part and measure the effect of reversing arrival order.",
+      extensionAnswer: "For the three-slot shift, assume all six score 0.78 and keep their original labels. Test a new rule that takes the first three arrivals, breaks simultaneous ties by part ID and logs the rest as unreviewed. Parts 1, 2 and 3 cost 1 + 5 = 6. Delay part 3 until after part 6 and the queue becomes 1, 2 and 4. Two unnecessary reviews and two misses cost 2 + 10 = 12. Reversing the original order selects 6, 5 and 4, also costing 12. Both changes double the loss."
     },
     portfolio: [
       "Package preprocessing and prediction behind one versioned interface. A clean run should reproduce decisions for a complete case, a missing value and a rejected unit.",
@@ -74,7 +76,8 @@ export const guides: Record<string, Fieldwork> = {
       ],
       result: "North has the higher observed weekly rate. Under equal weighting, South has the higher rate.",
       explanation: "North recorded 18 late trips in 100. South recorded 12 in 100. In peak service the rates are 20% and 30%, respectively. Off peak they are 0% and 10%. At equal weights North averages 10% and South 20%. North ran more of its journeys at the difficult time. Investigate North for current volume and South for the within-period gap. The comparison alone cannot predict what a changed timetable would cause.",
-      extension: "Treat two of North’s peak late readings as missing. Recompute the minimum and maximum late rates using scheduled counts. Check which rankings remain defensible."
+      extension: "Treat two of North’s peak late readings as missing. Recompute the minimum and maximum late rates using scheduled counts. Check which rankings remain defensible.",
+      extensionAnswer: "Keep all 90 peak trips in the denominator. North has 16 confirmed late and two unknown, so its peak rate ranges from 16/90 (17.8%) to 18/90 (20%). Off peak stays at 0/10. North’s weekly rate is 16–18%, still above South’s 12%. Giving each period half the weight puts North at 8.9–10%, below South’s 20%. South also remains worse in each period. Both rankings survive every completion."
     },
     portfolio: [
       "Create two tables for schedules and readings, then reconstruct the four cells with a left join. Assert that each scheduled ID appears exactly once.",
@@ -101,7 +104,8 @@ export const guides: Record<string, Fieldwork> = {
       ],
       result: "B is fastest for one epoch within memory. A reaches 200 updates in less time.",
       explanation: "A processes 400 examples per second. B processes about 533 and C about 711, but C exceeds the cap. A needs 200 batches and eight seconds per epoch. B needs 100 and six seconds. At 200 updates B instead takes twelve seconds and processes 6,400 examples, twice A’s workload. Compare validation loss at matched example counts and at matched wall time, recording the update counts alongside both.",
-      extension: "Accumulate gradients over two A batches. Derive the correct averaging rule and identify what must be measured again before quoting a speedup."
+      extension: "Accumulate gradients over two A batches. Derive the correct averaging rule and identify what must be measured again before quoting a speedup.",
+      extensionAnswer: "Assume each 16-example loss is a mean. Clear gradients once, backpropagate half of each loss at unchanged weights, then update once. This gives (16g₁ + 16g₂)/32 = (g₁ + g₂)/2 for the two mean gradients. The epoch now takes 100 updates. Check against a 32-example batch because batch-dependent layers can change the result. Remeasure peak memory and synchronized time after warm-up, including accumulation and the single update. Compare 3,200 examples against B’s six seconds and A’s eight, and check validation loss before claiming a gain."
     },
     portfolio: [
       "Build a benchmark with separate warm-up, data preparation and timed regions. A fresh run should print batch size, seed, example count, steps and elapsed time.",

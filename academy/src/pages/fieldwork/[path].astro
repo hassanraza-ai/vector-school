@@ -47,8 +47,12 @@ const { exercise } = guide;
     </details>
     <h3>Change one assumption</h3>
     <p>{exercise.extension}</p>
+    <details>
+      <summary>Check the changed assumption</summary>
+      <p>{exercise.extensionAnswer}</p>
+    </details>
     <h2>Build a portfolio piece</h2>
-    <p>Use the <a href={academyUrl(`projects/${project.id}`)}>{project.data.title}</a> rubric to check your capstone. Then extend your work in three stages.</p>
+    <p>Use the <a href={academyUrl(`projects/${project.id}`)}>{project.data.title}</a> rubric to check your capstone. The three milestones below are separate practice. Record your inputs, decision and supporting calculations for each. Only the capstone contributes to the rubric score.</p>
     <ol>{guide.portfolio.map(step => <li>{step}</li>)}</ol>
     <p>You can keep the work private. Include enough detail for someone else to reproduce the outcome without access to personal data.</p>
     <a class="button" href={`${academyUrl()}starters/${path.id}-portfolio.zip`} download>Download the portfolio kit</a>

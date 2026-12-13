@@ -13,7 +13,7 @@ estimatedMinutes: 25
 sources:
   - id: vision-iou
     use: Torchvision box intersection over union
-version: 0.1.0
+version: 0.1.1
 status: preview
 ---
 
@@ -65,7 +65,7 @@ A match above threshold is still a hypothesis. If a second fixed mark moved only
   lessonId="vision-track"
   concept="Track a scratch through camera motion"
   practiceTitle="Two-frame association log"
-  predictionPrompt="Which candidate wins if the camera shift is ignored?"
+  predictionPrompt="Start with the original box [2, 6), A at [2, 6) and B at [7, 11). Which candidate wins if the camera shift is ignored?"
   reflectionPrompt="What observation would make you distrust a single translation?"
   {...bank["vision-track"]}
 >

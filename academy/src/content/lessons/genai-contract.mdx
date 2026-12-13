@@ -13,7 +13,7 @@ estimatedMinutes: 20
 sources:
   - id: google-ai-hallucination
     use: Google glossary on hallucination.
-version: 0.1.0
+version: 0.1.1
 status: preview
 ---
 
@@ -45,15 +45,15 @@ A parent asks how long a child can borrow books. A confident adult loan period c
 
 Write prompt v1 for a model that receives a question and one passage.
 
-> Use the supplied handbook passage only. Check the borrower group, item and requested property. If all match, return ANSWER with the passage ID and its exact text. Otherwise return HANDOFF with no claim or citation.
+> Use the supplied handbook passage only. Check the item, requested property and, for loans, the borrower group. Room bookings do not require a borrower group. If all match, return ANSWER with the passage ID and its exact text. Otherwise return HANDOFF with no claim or citation.
 
-For “child books loan” with B, expect `ANSWER | B | child books loan 14 days`. With A, expect `HANDOFF`. A covers adult books. Even a verbatim quote would answer the wrong question. Keep expected answers separate from model inputs so the test measures the policy.
+For “How long can a child borrow books?” with B, expect `ANSWER | B | child books loan 14 days`. With A, expect `HANDOFF`. A covers adult books. Even a verbatim quote would answer the wrong question. Keep expected answers separate from model inputs so the test measures the policy.
 
 A parser can enforce the two formats. A reviewer still has to check whether the quoted line resolves the question. Record both checks in different columns.
 
 ### Try the next case
 
-The room entry D says “room booking 2 hours”. Fill the expected output for “room fee”. Which property is missing?
+The room entry D says “room booking 2 hours”. Fill the expected output for “What is the fee for booking a room?”. Which property is missing?
 
 <details>
   <summary>Check your reasoning</summary>

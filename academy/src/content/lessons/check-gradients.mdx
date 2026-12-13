@@ -13,7 +13,7 @@ estimatedMinutes: 25
 sources:
   - id: deep-learning-feedforward-networks
     use: Deep Learning, chapter 6 on feedforward computation.
-version: 0.1.0
+version: 0.1.1
 status: preview
 ---
 
@@ -66,7 +66,7 @@ With the fresh second gradient, what is the next weight? Compare with the stale 
 
 <details>
   <summary>Check your reasoning</summary>
-  <p>Subtract 0.12 from 0.8 to reach 0.68. The accumulated gradient would send the weight to 0.48.</p>
+  <p>Subtract 0.12 from 0.8 to reach 0.68. The accumulated gradient would send the weight to 0.48. That happens to be closer to the optimum of 0.5. Try rate 0.2 from the start. The first weight becomes 0.6. A fresh gradient of 0.4 takes it to 0.52, while the stale sum of 2.4 takes it to 0.12. A lower loss on one run cannot prove that the gradient was correct.</p>
 </details>
 
 <LessonPractice

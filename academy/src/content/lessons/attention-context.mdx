@@ -22,7 +22,7 @@ sources:
     use: Tests whether attention weights by themselves explain predictions in the studied models.
   - id: wiegreffe-pinter-attention
     use: Challenges that interpretation and proposes tests for when weights can contribute to an explanation.
-version: 0.1.3
+version: 0.1.4
 status: preview
 ---
 
@@ -48,7 +48,7 @@ import EquationDetails from "../../components/EquationDetails.astro";
 
 ## Queries, keys, and values
 
-A **query** is a vector that represents the position gathering information. A **key** is a vector the query is compared with at another position or its own position. A **value** is the information that position can contribute. In scaled dot-product attention, the model converts the allowed comparison scores into nonnegative weights that add to one, then combines values using those weights.
+A **query** is a vector that represents the position gathering information. A **key** is a vector the query is compared with at another position or its own position. A **value** is the information that position can contribute. In scaled dot-product attention, the model applies **softmax** to the allowed comparison scores. This converts them into nonnegative weights that add to one and preserves their order. Higher scores get larger weights. The model then combines values using those weights.
 
 An **attention mask** excludes particular positions and redistributes the weight among the allowed positions. The original Transformer, introduced in 2017, masked later positions in the decoder when predicting the next token. <SourceCitation id="attention-is-all-you-need" label="Vaswani et al., §§3.2.1 and 3.2.3" /> In this lab the vectors and scalar values are hand-set so you can inspect the calculation. Trained models use vectors with more components and apply attention within a larger network.
 

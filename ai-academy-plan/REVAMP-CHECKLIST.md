@@ -8,6 +8,8 @@ The revamp should give a first-time learner a clear route into AI, help them exp
 
 ## Preview evidence
 
+The [simulated review and walkthroughs](../academy/reviews/simulation/README.md) cover all 168 baseline lessons and 50 guest scenarios. This development pass used AI roleplay and omitted physical devices, effectiveness measurement and accessibility evaluation. It did not change the human review, learner pilot or release records below.
+
 The expansion branch contains 168 preview lessons, 37 module checks, ten placement diagnostics, twelve lab previews and 18 capstones with starters. The [inventory](../academy/CURRICULUM-SCOPE.md) lists the current time commitments. The [local verification report](../academy/EXPANSION-VERIFICATION.md) records browser, assessment, package and performance results. The independent review and learner gates below still apply.
 
 The initial launch preview had 24 lessons, five interactive labs, two module checks and two capstones. The linked CI artifact records that baseline. Automated checks cover placement, offline practice, per-objective evidence, claim-level citations, both lab views, and original-school navigation. They also verify pilot confidence exports, on-demand Python exercises, the notebooks’ saved outputs, and the ML capstone’s manual-review fallback. Chromium verifies search, redirects, and offline starter downloads in the root-domain layout. Mobile WebKit verifies offline study and dataset downloads in the repository layout. [Passing CI run](https://github.com/hassanraza-ai/vector-school/actions/runs/48784786803) · [Combined preview artifact](https://github.com/hassanraza-ai/vector-school/actions/runs/48784786803/artifacts/16521874792)

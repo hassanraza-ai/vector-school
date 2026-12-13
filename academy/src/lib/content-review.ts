@@ -48,7 +48,9 @@ export async function contentReviewInventory() {
           status: data.status,
           ...(data.status === "reviewed" && { lastReviewed: data.lastReviewed, reviewers: data.reviewers }),
           prerequisites: priorLessons.map(lesson => lesson.page),
-          prerequisiteNotes: data.prerequisites,
+          prerequisiteNotes: !priorLessons.length && !data.prerequisites.length
+            ? path.data.prerequisites
+            : data.prerequisites,
           priorLessons,
           instruction,
           objectives: objectives.map((entry, index) => ({

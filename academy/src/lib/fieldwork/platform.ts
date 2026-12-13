@@ -20,7 +20,8 @@ export const guides: Record<string, Fieldwork> = {
       ],
       result: "Rent the spare for minutes 2 and 3 at a total of 12 credits. The queue peaks at 60 and clears at the end of minute 6.",
       explanation: "Add arrivals to the previous queue and subtract available slots, stopping at zero. Without help, 30, 60, 90 and then 120 clips need to wait. Only 100 fit, losing 20. With the spare, the six closing counts are 30, 30, 30, 60, 30 and zero. Demand totals 420 clips against 360 surviving slots. The gap requires two extra worker minutes. More than 30 waiting after minute 3 warrants investigation since the remaining capacity has no slack.",
-      extension: "Delay the spare until minute 4. Check whether the same rental still works and how close the queue gets to overflowing."
+      extension: "Delay the spare until minute 4. Check whether the same rental still works and how close the queue gets to overflowing.",
+      extensionAnswer: "Rent the spare for minutes 4 and 5 at the same cost of 12 credits. The closing queues are 30, 60, 90, 90, 30 and 0. At minute 4 the three workers take all 90 arrivals, leaving the backlog unchanged. The peak leaves 10 waiting spaces free. No clips are lost and the queue clears on time."
     },
     portfolio: [
       "Build a queue simulator. Supply one command that replays both staffing plans and verifies every minute that arrivals to date equal completions plus waiting clips plus losses.",
@@ -47,7 +48,8 @@ export const guides: Record<string, Fieldwork> = {
       ],
       result: "Pine served 10 at minute 16 and 12 at minute 19. Keep all four warehouse rows.",
       explanation: "The original sums are 4 plus 7 and 7 plus 3, giving 11 and 10. Both late scans belong to the middle bucket, raising 7 to 9. At minute 17 append 13 for end 10 and 12 for end 15. The delayed copy has publication minute 15, so it loses the tie at end 15. For training, first exclude publications after the prediction, then apply the online ordering. Using 12 at minute 16 would leak two unseen scans.",
-      extension: "Move the second late scan to exactly minute 10. Recalculate both corrections and explain why only one of the two corrected totals changes."
+      extension: "Move the second late scan to exactly minute 10. Recalculate both corrections and explain why only one of the two corrected totals changes.",
+      extensionAnswer: "Minute 10 starts the third bucket. The late scans now raise the middle bucket to 8 and the last to 4. At minute 17 publish 4 + 8 = 12 for end 10 and 8 + 4 = 12 for end 15. The first total falls from 13 because its window excludes minute 10. The second still includes both late scans."
     },
     portfolio: [
       "Create a warehouse migration with a unique key on depot, interval end, definition version and publication minute. Load Pine into an empty database twice and verify four unchanged rows.",

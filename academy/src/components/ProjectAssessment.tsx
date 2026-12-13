@@ -65,10 +65,13 @@ export default function ProjectAssessment({ id, criteria }: Props) {
     }
   }
 
+  const remaining = criteria.filter(criterion => !levels[criterion.id]).length;
+  const missingEvidence = !reflection.trim();
+
   return (
     <form className="card self-assessment" data-pagefind-ignore onSubmit={save}>
       <h3>Record a self-assessment</h3>
-      <p>Choose levels using the rubric and record the evidence for each judgment. Saving keeps your assessment in this browser. Download a copy for your records.</p>
+      <p>Choose levels using the rubric. In the evidence box, start a new line with each criterion name and describe the result that supports your choice. Saving keeps your assessment in this browser. Download a copy for your records.</p>
       <div className="lab-controls">
         {criteria.map(criterion => (
           <div key={criterion.id}>
@@ -86,6 +89,9 @@ export default function ProjectAssessment({ id, criteria }: Props) {
       <label htmlFor={`${key}-reflection`}>Evidence and remaining limitations</label>
       <textarea id={`${key}-reflection`} value={reflection} maxLength={4000} disabled={!ready || busy}
         onChange={event => setReflection(event.currentTarget.value)} />
+      {ready && (remaining > 0 || missingEvidence) && (
+        <p className="muted">Draft · {remaining} of {criteria.length} criteria still need a level.{missingEvidence && " Add supporting evidence before finishing."}</p>
+      )}
       <div className="button-row">
         <button type="submit" disabled={!ready || busy}>Save self-assessment</button>
         <button type="button" disabled={!ready || busy}
@@ -93,7 +99,8 @@ export default function ProjectAssessment({ id, criteria }: Props) {
           Download self-assessment
         </button>
       </div>
-      <p role="status">{status}</p>
+      <p role="status">{ready ? status : "Loading your assessment…"}</p>
+      <noscript>Enable JavaScript to save or download your assessment here. You can also fill in the worksheet in the portfolio kit.</noscript>
     </form>
   );
 }

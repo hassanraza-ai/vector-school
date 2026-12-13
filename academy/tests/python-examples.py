@@ -100,6 +100,8 @@ class PublishedPythonExamples(unittest.TestCase):
                 self.assertTrue(all(name.startswith(root) and ".." not in name.split("/") for name in bundle.namelist()))
                 for file in ("README.md", "EVIDENCE.md", "CHALLENGE.md", "SOLUTION.md", "starter/README.md", "LICENSE"):
                     self.assertTrue(bundle.read(root + file).strip())
+                self.assertIn(b"## Check the changed assumption", bundle.read(root + "SOLUTION.md"))
+                self.assertNotIn(b"## Check the changed assumption", bundle.read(root + "CHALLENGE.md"))
                 self.assertIn(b"- [ ] proficient", bundle.read(root + "EVIDENCE.md"))
                 starter = bundle.read(root + "starter/README.md").decode()
                 if path == "domain":
@@ -259,6 +261,22 @@ class PublishedPythonExamples(unittest.TestCase):
         self.assertEqual(output, "".join(cell["outputs"][0]["text"]))
         changed = self.run_example("summarize_arrivals.py", "arrivals.csv", "--late-minutes", "8", directory=directory)
         self.assertIn("A | evening | current | 4 | 4 | 2 | 0 | 50.0%", changed)
+
+    def test_analytics_normalizes_ids_and_times(self):
+        directory = self.expansion / "analytics-study"
+        with TemporaryDirectory() as folder:
+            arrivals = Path(folder) / "padded.csv"
+            header = "arrival_id,week,route,period,scheduled,recorded\n"
+            row = " a01 ,baseline,A,morning, 08:20 , 08:25 \n"
+            arrivals.write_text(header + row)
+            padded = self.run_example("summarize_arrivals.py", arrivals, directory=directory)
+            arrivals.write_text(header + row.replace(" ", ""))
+            self.assertEqual(padded, self.run_example("summarize_arrivals.py", arrivals, directory=directory))
+            for extra, message in [(row.replace(" ", ""), "unique ID"), ("a02,baseline,A,morning,09:00,15:99\n", "a02")]:
+                arrivals.write_text(header + row + extra)
+                with self.assertRaises(subprocess.CalledProcessError) as error:
+                    self.run_example("summarize_arrivals.py", arrivals, directory=directory)
+                self.assertIn(message, error.exception.stderr)
 
     def test_analytics_join_preserves_missing_arrivals(self):
         script = self.expansion / "analytics-study" / "join-arrivals.sql"
@@ -480,6 +498,20 @@ class PublishedPythonExamples(unittest.TestCase):
             with error.exception as response:
                 self.assertEqual(response.code, 400)
                 self.assertIn("vibration_mm_s", json.load(response)["error"])
+
+    def test_decision_uses_published_score_and_run_version(self):
+        payload = {"machine": "B", "temperature_c": 54.5, "vibration_mm_s": 3.33}
+        with self.serve_capstone("synthetic-inspection.csv", "--threshold", "0.88064",
+                                 "--model-version", "run-2") as address:
+            with urlopen(address + "/health", timeout=5) as response:
+                self.assertEqual(json.load(response)["model_version"], "run-2")
+            request = Request(address + "/predict", data=json.dumps(payload).encode(),
+                              headers={"Content-Type": "application/json"})
+            with urlopen(request, timeout=5) as response:
+                result = json.load(response)
+                self.assertEqual(result["score"], result["threshold"])
+                self.assertTrue(result["flag_for_review"])
+                self.assertEqual(result["model_version"], "run-2")
 
     def test_service_leaves_held_out_readings_and_outcomes_out_of_training(self):
         with TemporaryDirectory() as folder:

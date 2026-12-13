@@ -15,7 +15,7 @@ sources:
     use: Jain and Wallace on alternative attention distributions
   - id: wiegreffe-pinter-attention
     use: Wiegreffe and Pinter on definitions and baselines
-version: 0.1.0
+version: 0.1.1
 status: preview
 ---
 
@@ -54,7 +54,7 @@ It would be a mistake to infer that any pattern works just because two patterns 
 
 ## Return to the optimizer
 
-“Finishes with lower loss” and “needs fewer updates to reach a target” also need different records. For the first keep a final value. For the second keep the first crossing step and record failures to cross within budget. Decide which claim you will test before reading the results.
+“Finishes with lower loss” and “needs fewer updates to reach a target” also need different records. For the first keep a final value. For the second keep the first crossing step and record failures to cross within budget. Decide which claim you will test before reading the results. Keep the project’s fixed final-loss endpoint for its primary analysis. A crossing-time test is a separate extension.
 
 ### Try a variation
 

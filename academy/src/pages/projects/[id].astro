@@ -1,6 +1,8 @@
 ---
 import { getEntry, render } from "astro:content";
 import { loadCurriculum } from "../../lib/curriculum";
+import { assessments } from "../../lib/module-assessments";
+import { objectiveEvidence } from "../../lib/objective-evidence";
 import Layout from "../../components/Layout.astro";
 import CodeClipboard from "../../components/CodeClipboard.astro";
 import ProjectAssessment from "../../components/ProjectAssessment";
@@ -9,14 +11,19 @@ import { academyUrl } from "../../lib/routes";
 import { academyProjectIssue } from "../../lib/issues";
 
 export async function getStaticPaths() {
-  const { projects } = await loadCurriculum();
+  const { projects, lessons } = await loadCurriculum();
+  const sampled = new Set(Object.values(assessments).flatMap(check => check.forms.flat().map(item => item.review.lesson)));
+  const practice = lessons.filter(lesson => !sampled.has(lesson.id)).flatMap(lesson =>
+    objectiveEvidence[lesson.id].flatMap(item => item.project ? [{
+      lesson: lesson.id, title: lesson.data.title, artifact: item.artifact, task: item.criterion, ...item.project,
+    }] : []));
   return projects.map(project => ({
     params: { id: project.id },
-    props: { project },
+    props: { project, practice: practice.filter(item => item.project === project.id) },
   }));
 }
 
-const { project } = Astro.props;
+const { project, practice } = Astro.props;
 const { data } = project;
 const path = await getEntry(data.path);
 if (!path) throw new Error(`Missing path for project ${project.id}`);
@@ -45,6 +52,19 @@ const submission = academyProjectIssue(data.title);
       <p>The kit includes the project starter, a rubric worksheet, the challenge and a worked answer in a separate file.</p>
       <a href={`${academyUrl()}starters/${path.id}-portfolio.zip`} download data-study-project-action="project_started">Download the portfolio kit</a>
     </section>
+    {practice.length > 0 && (
+      <section class="lesson">
+        <h2>Optional portfolio evidence</h2>
+        <p>Use the linked lesson examples for these extra tasks. You can attach them to your project. They do not change the rubric score.</p>
+        <ul>{practice.map(item => (
+          <li>
+            <a href={academyUrl(`lessons/${item.lesson}`)}>{item.title}</a>
+            <p><strong>{item.artifact}</strong> · {item.task}</p>
+            <a href={`#criterion-${item.criterion}`}>Related criterion · {criteria.find(row => row.id === item.criterion)?.label}</a>
+          </li>
+        ))}</ul>
+      </section>
+    )}
     <section class="project-rubric" aria-labelledby="rubric-title">
       <h2 id="rubric-title">Score your work</h2>
       <div class="lab-table rubric-scroll" tabindex="0" role="region" aria-label="Project scoring rubric">
@@ -57,7 +77,7 @@ const submission = academyProjectIssue(data.title);
           </tbody>
         </table>
       </div>
-      <div class="lesson"><ProjectAssessment id={project.id} criteria={criteria} client:visible /></div>
+      <div class="lesson"><ProjectAssessment id={project.id} criteria={criteria} client:load /></div>
     </section>
     <section class="lesson references" aria-labelledby="share-project">
       <h2 id="share-project">Share your project</h2>

@@ -1,5 +1,7 @@
 # Academy pilot guide
 
+The [AI walkthroughs](reviews/simulation/README.md) exercised an earlier preview and led to product fixes. Keep these simulations out of participant rosters, pilot counts and learning reports.
+
 ## Path overview usability check
 
 Run a short session with a beginner who has no coding background and a learner who can write and run a basic Python script. Use the same [verified combined preview](README.md#preview-the-combined-site) for both and record its commit. Open each overview directly in a fresh guest profile for each learner. Start the beginner with [AI Foundations](http://127.0.0.1:4321/vector-school/academy/paths/ai-foundations/) and the Python-capable learner with [Machine Learning Engineer](http://127.0.0.1:4321/vector-school/academy/paths/machine-learning-engineer/). Then show each learner the other overview. If the preview uses a different host or base path, use its corresponding `paths/ai-foundations/` and `paths/machine-learning-engineer/` routes.

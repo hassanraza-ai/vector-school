@@ -1,6 +1,19 @@
 # Library desk replay v1
 
-Copy the Python block into desk.py and run `python3 desk.py` with Python 3.10 or later. No packages, network, model or credentials are needed. All records are invented. Each tuple holds an ID, search terms, expected source (None means hand off), proposed citation, proposed text, simulated end-to-end milliseconds and total input/output tokens. Search uses lowercase space-separated terms. Case f replays an unsupported embellishment. The expected source is for scoring only.
+Copy the Python block into desk.py and run `python3 desk.py` with Python 3.10 or later. No packages, network, model or credentials are needed. All records are invented. Each tuple holds an ID, search terms, expected source (None means hand off), proposed citation, proposed text, simulated end-to-end milliseconds and total input/output tokens. Search uses lowercase space-separated terms. Case f replays an unsupported embellishment. Keep the expected source in the scorer. Never send it to the model or reviewer before the decision.
+
+Use these full questions for the model and relevance review. Use the shorter search terms in the code only for ranking. For room bookings check the room and requested property. No borrower group applies.
+
+| ID | Full question |
+| --- | --- |
+| a | How long can an adult borrow books? |
+| b | How long can a child borrow books? |
+| c | How long can an adult borrow films? |
+| d | How long can I book a room for? |
+| e | How long can an adult borrow movies? |
+| f | What is the loan duration for adult books? |
+| g | How much does parking cost? |
+| h | What is the fee for booking a room? |
 
 ```python
 from math import ceil
@@ -63,4 +76,4 @@ report(True)
 
 Freeze this baseline. In a copy, normalize the whole word movies to films before ranking. Add a controller that accepts at most one read(key) for a returned key, then requires a final response or handoff. Use a local dictionary for reads. Test invalid keys and repeated calls. Keep the replay token totals and times fixed for policy comparisons. They are illustrative inputs and cannot establish the real overhead of your controller.
 
-Add a challenge case after freezing the change. Try “room deposit” with D and its exact text as the proposal. The handbook gives no deposit rule. Record why the strict check can still fail. Report challenge cases separately from the eight fixed rows.
+After freezing the change, replay a known regression from the support lesson. Try “room deposit” with D and its exact text as the proposal. The handbook gives no deposit rule. Record why the strict check can still fail. Report challenge cases separately from the eight fixed rows.

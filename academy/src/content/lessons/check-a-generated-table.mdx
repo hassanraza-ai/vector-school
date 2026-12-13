@@ -13,7 +13,7 @@ estimatedMinutes: 15
 sources:
   - id: google-ai-hallucination
     use: "Explains why generated facts need independent checks."
-version: 0.1.0
+version: 0.1.1
 status: preview
 ---
 
@@ -66,4 +66,9 @@ A transcript lists two waits of 90 and 150 seconds. The generated table labels t
   {...extensionBank["check-a-generated-table"]}
 >
   <p>A volunteer log lists shifts A, B, C and D with 30, 0, blank and 60 minutes. The tool claims a mean of 22.5 minutes across four known shifts. Record the included IDs, corrected calculation and a question for the record keeper.</p>
+  <details>
+    <summary>Compare your corrected report</summary>
+    <p>Shifts A, B and D have recorded times. Their mean is (30 + 0 + 60) / 3 = 30 minutes. B contributes a recorded zero. C has no recorded value, so the mean across all four shifts is unknown.</p>
+    <p>Ask the record keeper whether C lasted zero minutes or its duration went unrecorded. A confirmed zero would support 90/4 = 22.5 minutes.</p>
+  </details>
 </LessonPractice>

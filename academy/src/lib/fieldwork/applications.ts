@@ -20,7 +20,8 @@ export const guides: Record<string, Fieldwork> = {
       ],
       result: "Reject stale entries selectively. Serve 48 verified replies and generate 50 more. Hand off two requests.",
       explanation: "Search succeeded on 40 of 40 requests, yet only 88 of 100 visitors got current answers. Twelve of 60 cache hits were stale, or 20%. Clearing everything leaves 100 calls competing for 50 slots, forcing 50 handoffs. Selective rejection needs 40 plus 12 calls, two over budget. Compare every cited revision with the publication record. When that record is unavailable, hand off unless another trusted source confirms freshness.",
-      extension: "Now replace the 12 stale requests with four copies each of three public questions. Recalculate demand if simultaneous duplicates share one in-progress call."
+      extension: "Now replace the 12 stale requests with four copies each of three public questions. Recalculate demand if simultaneous duplicates share one in-progress call.",
+      extensionAnswer: "Assume each group of four can reuse the same public answer at the current revision and the other 88 questions remain distinct. Three calls serve all 12 visitors, saving nine calls. Selective rejection needs 40 + 3 = 43 calls, leaving seven slots and no handoffs. Clearing the cache needs 48 + 40 + 3 = 91 calls. Serve the three groups and 47 single visitors within the 50-call limit, leaving 100 − 12 − 47 = 41 handoffs."
     },
     portfolio: [
       "Build a dependency map from answers to source revisions. Replay separate map and lineup edits. Assert that each edit invalidates every dependent reply and leaves unrelated replies reusable.",
@@ -47,7 +48,8 @@ export const guides: Record<string, Fieldwork> = {
       ],
       result: "Hold the switch. Replay three events on East and two on West. Both must return only B2, C2 and D1.",
       explanation: "East holds A1, B2, C2 and D1. Its checkpoint is 81, three behind, although only 82 is missing. West holds B2 and C1 at 82, two behind and missing both 83 and 84. Replay 82 through 84 on East and 83 through 84 on West. Five attempts fill three missing events because East has already applied two. Make repeat writes harmless by recording applied event IDs. Confirm both checkpoints reach 84 and directly test that neither replica returns A.",
-      extension: "Deliver a delayed copy of A1 after repair. Specify how the saved deletion at 82 prevents the earlier write from taking effect."
+      extension: "Deliver a delayed copy of A1 after repair. Specify how the saved deletion at 82 prevents the earlier write from taking effect.",
+      extensionAnswer: "Assume the delayed write carries its original event number. A1 was present by event 80, so its write predates the deletion at 82. On each replica, keep a deletion record for A at 82 and reject any write to A with an event number at or below 82 before indexing it. Replay A1 and verify that A stays absent, B2, C2 and D1 remain live, and both checkpoints stay at 84."
     },
     portfolio: [
       "Build a Docker image containing a tiny search service and a fixed test index. Document the build and run commands. A fresh container must reproduce the expected neighbors and reject an incompatible encoder.",

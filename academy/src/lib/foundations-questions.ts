@@ -107,7 +107,7 @@ export const samplingGaps = {
     },
     {
       id: "sampling-gap-transfer-2",
-      prompt: "An inspection model is tested on bright photographs only but will be used in warehouses with mixed lighting. What result would justify broader use?",
+      prompt: "An inspection model is tested on bright photographs only but will be used in warehouses with mixed lighting. Which test would address the gap in lighting coverage?",
       options: ["Excellent results on a larger set of bright photos.", "A separate held-out test in both bright and dim conditions.", "A single score with the lighting information removed."],
       correct: 1,
       feedback: [

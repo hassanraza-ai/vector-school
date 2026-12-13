@@ -15,7 +15,7 @@ sources:
     use: Explains thresholds and using a separate evaluation to tune them.
   - id: scikit-learn-precision-and-recall
     use: Defines precision and recall from the positive predictions and actual positives.
-version: 0.1.3
+version: 0.1.4
 status: preview
 ---
 
@@ -93,7 +93,7 @@ Threshold 0.50: flags 8, precision 0.875, recall 0.538
 Threshold 0.75: flags 2, precision 1.000, recall 0.154
 ```
 
-The command prints review counts, precision, and recall from out-of-fold scores. Interpret them alongside the cost of missed inspections.
+The command prints review counts, precision, and recall from out-of-fold scores. These totals pool 72 cases from six development batches. A pooled total cannot tell you the busiest batch. For a per-batch limit, count flags within each batch and compare the largest count with the limit.
 
 <LessonPractice
   client:load
@@ -104,5 +104,5 @@ The command prints review counts, precision, and recall from out-of-fold scores.
   reflectionPrompt="What did the chosen threshold trade off, and what failure slice would you investigate?"
   {...thresholdEvidence}
 >
-  <p>Compare thresholds 0.25, 0.50, and 0.75. Choose one under a capacity of 12 alerts in the development batch and report what it misses. If none fits both your capacity and recall target, say what changed decision you would try.</p>
+  <p>Compare thresholds 0.25, 0.50, and 0.75. Choose one under a capacity of 12 alerts across all six development batches combined and report what it misses. If none fits both your capacity and recall target, say what changed decision you would try.</p>
 </LessonPractice>

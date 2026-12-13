@@ -20,7 +20,8 @@ export const guides: Record<string, Fieldwork> = {
       ],
       result: "The best legal sequence B, I, O recovers “Blue Moon” with a score of 0.252. Greedy decoding returns only “Moon”.",
       explanation: "Independent choices give O, I, O. Greedy decoding commits to O and must then skip I, yielding O, B, O at 0.50 × 0.12 × 0.70 = 0.042. Keeping alternatives gives second-word scores of 0.06, 0.36 and 0.04 for B, I and O. Only B can lead into that second-word I. Final scores are 0.036, 0.072 and 0.252. Keeping one path per ending tag works because that tag alone determines the next legal moves.",
-      extension: "Imagine the search box must commit to the first tag before Moon arrives. Propose a revision policy and measure how many displayed titles change as the query grows."
+      extension: "Imagine the search box must commit to the first tag before Moon arrives. Propose a revision policy and measure how many displayed titles change as the query grows.",
+      extensionAnswer: "Keep the scores fixed and lock the first tag O because 0.50 beats 0.45. Recompute the best legal suffix after each word. The display goes from empty to “Moon” (O, B at 0.06) and stays “Moon” (O, B, O at 0.042). Across two updates, one title appears and zero displayed titles change. Locking O prevents recovery of “Blue Moon” even when the full query arrives."
     },
     portfolio: [
       "Build a span decoder and a separate exhaustive checker. Generate short score tables with a fixed seed and require equal best scores for every length from one through six.",
@@ -47,7 +48,8 @@ export const guides: Record<string, Fieldwork> = {
       ],
       result: "Neither passes. The single line produces two extras. The wider band counts two entries in total but misses A’s deadline.",
       explanation: "The single line counts A at frames 3 and 5, B at 2 and C at 5. A’s second count and B’s brief excursion are extras. With the band, A arms at 1 and counts at 5, two frames late. B arms but never reaches 53. C arms at 4 and counts at 5. Only C matches, leaving one extra and one miss. The correct total hides the timing failure.",
-      extension: "Save the first crossing time while waiting for confirmation at 53. Explain why this could improve an archived report while leaving a live display just as late."
+      extension: "Save the first crossing time while waiting for confirmation at 53. Explain why this could improve an archived report while leaving a live display just as late.",
+      extensionAnswer: "While armed, save the first rightward crossing of 50. Keep it through a wobble above 47 and discard it on a return to 47 or below. A crosses at frame 3, dips to 49 and confirms at 5. B never confirms. C crosses and confirms at 5. The archive records A at 3 and C at 5, both exact. The live display announces both at 5, so A still misses its frame 4 deadline by one frame."
     },
     portfolio: [
       "Generate a short animation of moving rectangles from saved coordinates. Export the frames and reference tracks. Regenerate with the same seed and check every center against the source coordinates.",

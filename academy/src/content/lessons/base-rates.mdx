@@ -13,7 +13,7 @@ estimatedMinutes: 15
 sources:
   - id: scikit-learn-precision-and-recall
     use: "Defines the denominators for precision and recall."
-version: 0.1.0
+version: 0.1.1
 status: preview
 ---
 
@@ -67,4 +67,9 @@ A second branch has 100 damaged books per 1,000. Keep the two scanner rates fixe
   {...extensionBank["base-rates"]}
 >
   <p>Among 500 parcels, 50 are mislabeled. A check catches 80% of those and flags 10% of the rest. Write the alert count, precision and a reason to repeat the estimate before scheduling staff.</p>
+  <details>
+    <summary>Check the inspection queue</summary>
+    <p>The scanner catches 80% of 50 mislabeled parcels, giving 40 true alerts. Of the other 450 parcels, 10% trigger false alarms. Staff inspect 40 + 45 = 85 parcels. Precision is 40/85, about 47%.</p>
+    <p>A shift with fewer mislabeled parcels could have a smaller share of true alerts even at the same detection and false alarm rates. Repeat the count across shifts before scheduling staff.</p>
+  </details>
 </LessonPractice>

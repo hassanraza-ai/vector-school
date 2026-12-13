@@ -59,11 +59,12 @@ export async function portfolioKit(project: CollectionEntry<"projects">, guide: 
       (programs[id] ? ` The Python code is already saved as ${programs[id]}. Run it from that folder.` : ""),
     "Record the versions, original inputs and exact steps in EVIDENCE.md. Check your work against the rubric before you change the starter. Keep the packet private unless you decide to share a sanitized copy.",
     "## Independent challenge", "Try CHALLENGE.md before reading SOLUTION.md.",
-    "## Portfolio milestones", steps(guide.portfolio),
+    "## Portfolio milestones", "These are separate from your capstone score. Record your inputs, decision and supporting calculations for each.", steps(guide.portfolio),
   ]);
   add("CHALLENGE.md", ["# " + exercise.title, exercise.setup, steps(exercise.tasks),
     "## Change one assumption", exercise.extension]);
-  add("SOLUTION.md", ["# " + exercise.title, exercise.result, exercise.explanation]);
+  add("SOLUTION.md", ["# " + exercise.title, exercise.result, exercise.explanation,
+    "## Check the changed assumption", exercise.extensionAnswer]);
   add("EVIDENCE.md", [
     "# " + title, "## Reproduction log",
     "- Working copy and input version\n- Tools and versions\n- Steps or commands\n- Expected and observed results\n- Failure case and fallback",

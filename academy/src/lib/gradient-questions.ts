@@ -3,7 +3,7 @@ import type { Question } from "./assessment-item";
 export const retrievalQuestions: Question[] = [
   {
     id: "gradient-recall-1",
-    prompt: "Loss is 4, then 1, then 0.25. What do these observations show?",
+    prompt: "In a separate example, loss is 4, then 1, then 0.25. What do these observations show?",
     options: ["These steps reduced the loss.", "These steps increased the loss.", "The optimizer has reached the exact minimum."],
     correct: 0,
     feedback: [

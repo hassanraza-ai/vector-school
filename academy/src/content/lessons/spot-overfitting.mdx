@@ -13,7 +13,7 @@ estimatedMinutes: 15
 sources:
   - id: google-ml-generalization
     use: "Connects overfitting with poor performance on unseen cases."
-version: 0.1.0
+version: 0.1.1
 status: preview
 ---
 
@@ -64,4 +64,9 @@ A team suspects that its audio classifier recognizes microphones instead of bird
   {...extensionBank["spot-overfitting"]}
 >
   <p>For two versions, training accuracy rises from 82% to 97% while validation falls from 78% to 72%. All positive examples were scanned in color. Calculate both gaps, select a candidate and specify a paired test for color dependence.</p>
+  <details>
+    <summary>Check the gaps and the paired test</summary>
+    <p>The first gap is 82% − 78% = 4 percentage points. The second is 97% − 72% = 25 points. Choose the first version because its validation accuracy is higher, 78% against 72%.</p>
+    <p>Take a set of validation scans in color and make a grayscale copy of each. Keep the crop, resolution and reference label fixed. Count how often the same model changes its prediction within a pair. Such changes suggest color matters. Keep the final test set untouched while investigating.</p>
+  </details>
 </LessonPractice>

@@ -40,6 +40,8 @@ export async function getStaticPaths() {
 
 const { module, path, lessons, prerequisites, projectLinks, sources } = Astro.props;
 const assessment = Object.hasOwn(assessments, module.id) ? assessments[module.id] : undefined;
+const sampledLessons = new Set(assessment?.forms.flat().map(item => item.review.lesson));
+const separatePractice = lessons.filter(lesson => !sampledLessons.has(lesson.id));
 const minutes = lessons.reduce((total, lesson) => total + lesson.data.estimatedMinutes, 0);
 ---
 <Layout title={module.data.title} description={module.data.summary}>
@@ -92,6 +94,15 @@ const minutes = lessons.reduce((total, lesson) => total + lesson.data.estimatedM
       </details>
     )}
   </section>
+  {assessment && separatePractice.length > 0 && (
+    <section class="lesson">
+      <h2>What the module check covers</h2>
+      <p>The check samples {lessons.length - separatePractice.length} of {lessons.length} lessons across its question sets. Use the recall and application questions in these other lessons to check those skills separately.</p>
+      <ul>{separatePractice.map(lesson => (
+        <li><a href={academyUrl(`lessons/${lesson.id}`)}>{lesson.data.title}</a></li>
+      ))}</ul>
+    </section>
+  )}
   {assessment && <ModuleMastery assessment={assessment} client:load />}
   </div>
 </Layout>

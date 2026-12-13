@@ -13,7 +13,7 @@ estimatedMinutes: 20
 sources:
   - id: pandas-tabular-data
     use: Pandas guide to tabular data.
-version: 0.1.0
+version: 0.1.1
 status: preview
 ---
 
@@ -48,7 +48,7 @@ from collections import Counter
 
 with open("arrivals.csv", newline="") as source:
     rows = list(csv.DictReader(source))
-assert len(rows) == len(set(r["arrival_id"] for r in rows))
+assert len(rows) == len(set(r["arrival_id"].strip() for r in rows))
 assert all(r["arrival_id"].strip() for r in rows)
 def group(r):
     return r["week"], r["route"], r["period"]

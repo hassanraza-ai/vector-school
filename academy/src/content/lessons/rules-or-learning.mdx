@@ -13,7 +13,7 @@ estimatedMinutes: 15
 sources:
   - id: elements-of-ai-course
     use: "Introduces learning from data as a field within AI."
-version: 0.1.0
+version: 0.1.1
 status: preview
 ---
 
@@ -66,4 +66,9 @@ A desk routes messages by language and closes at 6 pm. Which part needs examples
   {...extensionBank["rules-or-learning"]}
 >
   <p>A museum offers free entry below age 12 and wants to group visitor comments by theme. Specify the inputs for each decision, a baseline, one difficult test case and one capability the test leaves open.</p>
+  <details>
+    <summary>Compare your two decisions</summary>
+    <p>Compare the visitor’s verified age with 12. An 11-year-old qualifies for free entry under this rule. Someone turning 12 today no longer qualifies under it.</p>
+    <p>For comments, start with a keyword list for each theme. “We stood for an hour before we got in” describes a queue without using the word “queue.” Compare the keyword rule and a trained classifier on fresh comments labeled by staff. A good result on written comments leaves spoken feedback untested.</p>
+  </details>
 </LessonPractice>

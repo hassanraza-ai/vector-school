@@ -503,10 +503,12 @@ try {
   await beginner.getByText("Compare with a sample finding", { exact: true }).click();
   await beginner.getByText("That missing condition could cause a borrower", { exact: false }).waitFor();
   const ranking = beginner.getByLabel("Scope and stakeholders", { exact: true });
-  await ranking.scrollIntoViewIfNeeded();
+  await beginner.waitForFunction(() => document.querySelector(".self-assessment select:enabled"));
+  await beginner.getByText(/Draft · 3 of 3 criteria/).waitFor();
   await ranking.selectOption("proficient");
   await beginner.getByLabel("Evidence and remaining limitations").fill("My draft compared the assistant with the library policy.");
   await beginner.getByRole("button", { name: "Save self-assessment" }).click();
+  await beginner.getByText(/Draft · 2 of 3 criteria/).waitFor();
   await beginner.getByText("Project self-assessment saved in this browser.", { exact: true }).waitFor();
   await beginner.reload();
   await ranking.scrollIntoViewIfNeeded();
@@ -898,6 +900,7 @@ try {
   await rate.focus();
   await rate.press("End");
   assert.equal(await rate.inputValue(), "1.25");
+  assert.match(await page.locator("[data-previous-run]").innerText(), /Rate 0.25 .*4 → 1/);
   await step.focus();
   await step.press("Enter");
   await page.getByText("Step 1 · x -3 · y 0 · loss 9", { exact: true }).waitFor();
