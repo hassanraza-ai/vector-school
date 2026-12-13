@@ -42,7 +42,8 @@ try {
           await check.locator(`input[name="${item.id}"][value="${answer}"]`).check();
           await check.getByRole("button", { name: "Check my answer" }).click();
           const feedback = await check.locator('form [role="status"]').innerText();
-          assert.equal(feedback.trim(), (i ? "Correct. " : "Try another. ") + item.feedback[answer].trim(), id);
+          const retry = i ? "Another question is optional." : "Trying again opens a different question.";
+          assert.equal(feedback.trim(), (i ? "Correct. " : "Try another. ") + item.feedback[answer].trim() + " " + retry, id);
         }
       }
       await page.getByText("Lesson mastery earned.", { exact: false }).waitFor();

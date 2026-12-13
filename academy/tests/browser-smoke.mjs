@@ -1268,6 +1268,8 @@ try {
     const evidence = objectivePage.locator("#lesson-evidence");
     const saddle = evidence.locator("#objective-recognize-a-saddle");
     await objectivePage.goto(lesson);
+    // Finish the initial offline install before navigating through several query URLs.
+    await objectivePage.waitForFunction(() => Boolean(navigator.serviceWorker.controller), null, { timeout: 45000 });
     await evidence.getByText("What counts as evidence", { exact: true }).click();
     await saddle.getByText("Recall evidence needed · Application evidence needed.", { exact: true }).waitFor();
     await saddle.getByRole("link", { name: "Check recall", exact: true }).click();
