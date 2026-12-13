@@ -1,5 +1,6 @@
 ---
 import Layout from "../components/Layout.astro";
+import PreviewTransfer from "../components/PreviewTransfer.astro";
 import PreviewViewport from "../components/PreviewViewport";
 import { academyUrl } from "../lib/routes";
 import { experiments } from "../lib/preview-experiments";
@@ -27,36 +28,39 @@ const lab = experiments[id];
     <p>{lab.setup}</p>
     <p>{lab.prediction}</p>
     <h2>Change one setting</h2>
-    <form hidden data-preview aria-label={lab.title}>
-      <div class="button-row">
-        <label>{lab.control}
-          <select name="value">
-            {lab.runs.map(run => <option value={run.value}>{run.label}</option>)}
-          </select>
-        </label>
-        <button type="button" data-reset>Reset setting</button>
-      </div>
-      <p role="status"></p>
-    </form>
-    <PreviewViewport client:idle id={id} objective={lab.goal} guide={lab.guide} />
-    {lab.runs.map(run => (
-      <div data-run={run.value}>
-        <p>{run.summary}</p>
-        <div class="lab-table" role="region" tabindex="0" aria-label={lab.control + " " + run.label}>
-          <table>
-            <caption>{lab.control} · {run.label}</caption>
-            <thead><tr>{lab.headers.map(label => <th scope="col">{label}</th>)}</tr></thead>
-            <tbody>{run.rows.map(([label, ...values]) => (
-              <tr><th scope="row">{label}</th>{values.map(value => <td>{value}</td>)}</tr>
-            ))}</tbody>
-          </table>
+    <div class="lab">
+      <form hidden data-preview aria-label={lab.title}>
+        <div class="button-row">
+          <label>{lab.control}
+            <select name="value">
+              {lab.runs.map(run => <option value={run.value}>{run.label}</option>)}
+            </select>
+          </label>
+          <button type="button" data-reset data-lab-control="reset">Reset setting</button>
         </div>
-      </div>
-    ))}
+        <p role="status"></p>
+      </form>
+      <PreviewViewport client:idle id={id} objective={lab.goal} guide={lab.guide} />
+      {lab.runs.map(run => (
+        <div data-run={run.value}>
+          <p>{run.summary}</p>
+          <div class="lab-table" role="region" tabindex="0" aria-label={lab.control + " " + run.label}>
+            <table>
+              <caption>{lab.control} · {run.label}</caption>
+              <thead><tr>{lab.headers.map(label => <th scope="col">{label}</th>)}</tr></thead>
+              <tbody>{run.rows.map(([label, ...values]) => (
+                <tr><th scope="row">{label}</th>{values.map(value => <td>{value}</td>)}</tr>
+              ))}</tbody>
+            </table>
+          </div>
+        </div>
+      ))}
+    </div>
     <p>{lab.explain}</p>
     <details><summary>Check your prediction</summary><p>{lab.answer}</p></details>
     <h2 id="application" tabindex="-1">Apply it to a fresh example</h2>
     <p>{lab.transfer}</p>
+    <PreviewTransfer id={id} />
     <details><summary>Show the application answer</summary><p>{lab.solution}</p></details>
   </article>
 </Layout>

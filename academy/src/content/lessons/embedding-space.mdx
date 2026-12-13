@@ -18,10 +18,11 @@ lab:
 sources:
   - id: google-ml-embedding-space
     use: Background on vector representations and comparing neighboring items.
-version: 0.1.1
+version: 0.1.2
 status: preview
 ---
 
+import EquationDetails from "../../components/EquationDetails.astro";
 import SourceCitation from "../../components/SourceCitation.astro";
 import EmbeddingPractice from "../../components/EmbeddingPractice";
 
@@ -52,6 +53,21 @@ A **projection** displays fewer dimensions. In the lab, the 2D view keeps the fi
 Two vectors are [1, 2, 0, 4] and [1, 2, 0, 1]. The first three numbers match. A 3D projection of those dimensions puts the items at the same position. The full distance is 3 because that is the difference in their fourth component.
 
 A separate item [1, 2, 1, 4] looks farther away in that plot. Its full distance is only 1. The nearest point depends on which dimensions you use.
+
+<EquationDetails
+  title="Show the distance when several coordinates differ"
+  explanation="Call the vectors a and b. The index i picks the same coordinate in each. Square each difference so opposite signs cannot cancel. The large sigma adds all four squares. Take the square root to get the straight-line distance d."
+  working="Suppose the differences are 0, −3, 0 and 4. Their squares add to 25. The full distance is 5, while keeping only the first two coordinates gives 3."
+>
+  <mi>d</mi><mo>=</mo>
+  <msqrt>
+    <munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mn>4</mn></munderover>
+    <msup>
+      <mrow><mo>(</mo><msub><mi>a</mi><mi>i</mi></msub><mo>−</mo><msub><mi>b</mi><mi>i</mi></msub><mo>)</mo></mrow>
+      <mn>2</mn>
+    </msup>
+  </msqrt>
+</EquationDetails>
 
 ### Choose a neighbor from the full vectors
 

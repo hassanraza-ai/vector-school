@@ -365,7 +365,7 @@ type PreviewProps = { id: PreviewId; settings: Record<string, string> };
 function PreviewGeometry({ id, settings }: PreviewProps) {
   const value = Number(settings.value);
   switch (id) {
-    case "tensor": {
+    case "tensor-explorer": {
       const { image, row, column } = settings;
       return <>
         {images.flatMap((grid, i) => grid.flatMap((line, r) => line.map((pixel, c) => {
@@ -381,7 +381,7 @@ function PreviewGeometry({ id, settings }: PreviewProps) {
         <Rod from={[Number(column) - 1.5, -0.45, Number(row) - 1]} to={[Number(column) - 1.5, 1.35, Number(row) - 1]} radius={0.06} color={gold} />
       </>;
     }
-    case "backprop": {
+    case "backpropagation": {
       const d = backpropStep(Number(settings.weight), Number(settings.rate));
       const error: Point = [-1.8, 0.6, 0];
       const activation: Point = [-0.35, 1.15, -1];
@@ -399,7 +399,7 @@ function PreviewGeometry({ id, settings }: PreviewProps) {
         <Column x={1.95} z={0} label="After" height={d.nextLoss / 5} color={gold} />
       </>;
     }
-    case "boundary":
+    case "decision-boundary-practice":
       return <>
         <gridHelper args={[4, 8, green, "#98af9e"]} />
         {samples.map(({ id, x, y, label }) => {

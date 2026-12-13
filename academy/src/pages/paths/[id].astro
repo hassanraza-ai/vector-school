@@ -64,6 +64,8 @@ const extensionPractice = practiceByPath[id];
       ) : <p>Start here with no coding or AI background.</p>}
       {id === "ai-foundations" && <p>If you want to continue into Machine Learning Engineer, the readiness exercises show how to run a first Python script and compare samples.</p>}
       {id !== "product" && <p><a href={academyUrl("readiness")}>{id === "ai-foundations" ? "Prepare for Machine Learning Engineer with Python and statistics" : "Check and refresh your Python and statistics"}</a></p>}
+      <h2>Fieldwork</h2>
+      <p><a href={academyUrl(`fieldwork/${id}`)}>Explore the role and try a practical challenge</a> with a worked solution and three portfolio milestones.</p>
       <h2>What you’ll build</h2>
       <p>{data.capstone}</p>
       <ul>{data.evidence.map(item => <li>{item}</li>)}</ul>

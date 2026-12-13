@@ -22,7 +22,7 @@ sources:
     use: Tests whether attention weights by themselves explain predictions in the studied models.
   - id: wiegreffe-pinter-attention
     use: Challenges that interpretation and proposes tests for when weights can contribute to an explanation.
-version: 0.1.2
+version: 0.1.3
 status: preview
 ---
 
@@ -58,7 +58,11 @@ Imagine two allowed values are 8 and 4 with weights 0.75 and 0.25. The sum is 6 
 
 A high weight tells you how strongly the calculation scales one value. Whether attention weights help explain the final prediction is a separate question. In 2019, Jain and Wallace found that models they tested could make equivalent predictions with very different weights. <SourceCitation id="jain-wallace-attention" label="Jain and Wallace’s experiments" /> Wiegreffe and Pinter argued that what counts as an explanation matters and proposed tests that consider the rest of the model. <SourceCitation id="wiegreffe-pinter-attention" label="Wiegreffe and Pinter’s response" />
 
-<EquationDetails title="Show the weighted sum" explanation="For two allowed positions, multiply the first weight w one by its value v one, multiply the second weight w two by its value v two, and add the two contributions. The weights add to one.">
+<EquationDetails
+  title="Show the weighted sum"
+  explanation="For two allowed positions, multiply each weight w by its value v. The subscripts 1 and 2 identify the positions. Add the contributions to get the output y."
+  working="The weights must add to one. When a mask excludes the first position, divide the remaining weight, 0.25, by the remaining total, also 0.25. That leaves weight 1 on the value 4."
+>
   <mi>y</mi><mo>=</mo><msub><mi>w</mi><mn>1</mn></msub><mo>×</mo><msub><mi>v</mi><mn>1</mn></msub>
   <mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><mo>×</mo><msub><mi>v</mi><mn>2</mn></msub>
 </EquationDetails>

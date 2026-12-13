@@ -1,0 +1,8 @@
+.translation { text-align: start; }
+.translation ul, .translation ol { padding-inline-start: 1.5em; }
+.translation pre, .translation code, .translation kbd {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: left;
+}
+.translation img { max-inline-size: 100%; block-size: auto; }

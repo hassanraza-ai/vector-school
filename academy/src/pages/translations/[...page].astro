@@ -1,0 +1,77 @@
+---
+import type { MDXInstance } from "astro";
+import { getCollection } from "astro:content";
+import Layout from "../../components/Layout.astro";
+import { translations } from "../../lib/published-translations";
+import { translatedRoute, type Translation } from "../../lib/translations";
+import { academyUrl } from "../../lib/routes";
+import { glossary } from "../../lib/glossary";
+import "../../styles/translations.css";
+
+export function getStaticPaths() {
+  return translations.flatMap(pack => [
+    "", "glossary", ...Object.keys(pack.lessons).map(id => "lessons/" + id),
+  ].map(path => ({
+    params: { page: path ? pack.lang + "/" + path : pack.lang },
+    props: { pack, path },
+  })));
+}
+
+interface Props { pack: Translation; path: string }
+const { pack, path } = Astro.props;
+const { labels, lang } = pack;
+const id = path.startsWith("lessons/") ? path.slice(8) : "";
+const lesson = pack.lessons[id];
+const bodies = import.meta.glob<MDXInstance<Record<string, unknown>>>("../../translations/*/*.mdx");
+const Content = lesson && (await bodies[`../../translations/${lang}/${id}.mdx`]()).Content;
+const title = lesson?.title ?? (path ? labels.glossary : labels.lessons);
+const lessons = await getCollection("lessons");
+const terms = Object.keys(glossary) as (keyof typeof glossary)[];
+const name = (key: keyof typeof glossary) => pack.terms[key]?.name ?? glossary[key].name;
+const url = (route: string) => academyUrl(translatedRoute(pack, route));
+const concepts = lessons.find(entry => entry.id === id)?.data.concepts.filter(key => Object.hasOwn(glossary, key)) ?? [];
+---
+<Layout title={title} description={lesson?.summary ?? title} translation={pack} englishPath={path}>
+  <header class="intro">
+    <h1 data-pagefind-meta="title">{title}</h1>
+    <p>{labels.fallback}</p>
+  </header>
+  <article class="lesson translation" data-pagefind-body>
+    {!path && (
+      <ul>{lessons.map(entry => (
+        <li><a href={url("lessons/" + entry.id)}>
+          {pack.lessons[entry.id]?.title ?? <bdi lang="en" dir="ltr">{entry.data.title} (EN)</bdi>}
+        </a></li>
+      ))}</ul>
+    )}
+    {lesson && (
+      <div data-lesson-id={id} data-source-version={lesson.version}>
+        <p>{lesson.summary}</p>
+        <p><a href={academyUrl(path)} hreflang="en">{labels.source} <bdi dir="ltr">{id} · v{lesson.version}</bdi></a></p>
+        <Content />
+        <h2>{labels.glossary}</h2>
+        <ul>{concepts.map(key => (
+          <li><a href={url("glossary") + "#" + key}>
+            {pack.terms[key]?.name ?? <bdi lang="en" dir="ltr">{name(key as keyof typeof glossary)} (EN)</bdi>}
+          </a></li>
+        ))}</ul>
+      </div>
+    )}
+    {path === "glossary" && terms.sort((a,b) => name(a).localeCompare(name(b), lang)).map(key => {
+      const term = pack.terms[key] ?? glossary[key];
+      return (
+        <section class="glossary-term" id={key}>
+          <div lang={pack.terms[key] ? lang : "en"} dir={pack.terms[key] ? pack.dir : "ltr"}>
+            <h2>{term.name}{!pack.terms[key] && " (EN)"}</h2>
+            <p>{term.definition}</p>
+            <p>{term.example}</p>
+          </div>
+          <p>{labels.related}</p>
+          <ul>{glossary[key].related.map(other => (
+            <li><a href={"#" + other}>{pack.terms[other]?.name ?? <bdi lang="en" dir="ltr">{name(other)} (EN)</bdi>}</a></li>
+          ))}</ul>
+        </section>
+      );
+    })}
+  </article>
+</Layout>

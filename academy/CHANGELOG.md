@@ -1,5 +1,12 @@
 # Academy changelog
 
+## 13 December 2026 · Fieldwork and practice
+
+- Added one fieldwork challenge and an offline portfolio kit for each of the 18 paths. The kits include the project starters, worked solutions and evidence worksheets.
+- Added a discussion of the limits of each of the 24 launch examples, 17 optional equations and scored application questions for the seven additional labs.
+- Extended the optional study summary with first observed attempts, hint use, retries, mastery timing, lab results and page health. Older opt-ins keep their original format. Turning counts off clears pending observations across tabs.
+- Added release validation, a human review workflow for translations, private maintenance reporting, and quarterly pilot reporting. The [verification report](EXPANSION-VERIFICATION.md) describes the checks and outstanding approvals.
+
 ## Expanded preview
 
 - Brought the catalog to ten core previews and eight project specializations. The 122 lessons share 37 module checks, 18 project rubrics and starter downloads.

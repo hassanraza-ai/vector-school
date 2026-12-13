@@ -1,0 +1,106 @@
+---
+import type { PreviewId } from "./PreviewViewport";
+
+interface Props { id: PreviewId }
+const { id } = Astro.props;
+
+// Render the options as static HTML so only the current exercise ships to the page.
+const checks = {
+  "tensor-explorer": {
+    choices: [
+      "2 and [4, 2]. Keep image 2 and vary the row.",
+      "2 and [9, 1, 2]. Vary the image and keep row 1, column 0.",
+      "1 and [9, 1, 2]. Start counting images at 1.",
+    ],
+    correct: 1,
+    hint: "Count from zero. Read the bottom left cell of each image in order.",
+  },
+  backpropagation: {
+    choices: [
+      "Hidden gradient 9, output gradient 18. A zero slope blocks the hidden gradient.",
+      "Hidden gradient 18, output gradient 9. A negative rectifier input reverses the hidden gradient.",
+      "Hidden gradient 18, output gradient 9. A zero rectifier slope blocks the hidden gradient.",
+    ],
+    correct: 2,
+    hint: "Trace the prediction error along each branch. Only the hidden branch passes through the rectifier.",
+  },
+  "decision-boundary-practice": {
+    choices: [
+      "E scores −6 (Differ), F scores 2 (Agree). F is nearer and G is a tie.",
+      "E scores −6 (Differ), F scores 2 (Agree). E is nearer and G is a tie.",
+      "E scores 6 (Agree), F scores −2 (Differ). F is nearer and G predicts Agree.",
+    ],
+    correct: 0,
+    hint: "Check the signs of the products. Distance is the absolute value of the score. Consider zero separately.",
+  },
+  "pca-playground": {
+    choices: [
+      "Choose x to keep 20%. Reversing the axis preserves the scores.",
+      "Choose z to keep 50%. Reversing the axis reverses scores and preserves their squares.",
+      "Choose z to keep 50%. Reversing the axis makes the retained variance negative.",
+    ],
+    correct: 1,
+    hint: "Divide the largest variance by the total. Compare the squares of opposite scores.",
+  },
+  "bias-variance": {
+    choices: [
+      "A has smaller squared bias and smaller expected squared error because it never varies.",
+      "B has smaller squared bias and smaller expected squared error because its mean is right.",
+      "B has smaller squared bias. A has smaller expected squared error because its predictions vary less.",
+    ],
+    correct: 2,
+    hint: "Compare each mean with 8. Then square each individual prediction error before averaging.",
+  },
+  "bayesian-updating": {
+    choices: [
+      "64%, because 16 of the 25 flagged parts are faulty.",
+      "80%, because 16 of the 20 faulty parts are flagged.",
+      "8%, because 16 of the 200 parts are faulty and flagged.",
+    ],
+    correct: 0,
+    hint: "Count flags in both groups. Use all flags as the denominator.",
+  },
+  clustering: {
+    choices: [
+      "A then B. Doubling all features would also switch the assignment to B.",
+      "A then B. Doubling all features doubles both original distances and keeps A nearer.",
+      "A both times. Neither scaling changes which center is nearest since the raw features stay fixed.",
+    ],
+    correct: 1,
+    hint: "R and B have the same third coordinate. Compare the squared gaps before and after each scaling.",
+  },
+} satisfies Record<PreviewId, { choices: string[]; correct: number; hint: string }>;
+const check = checks[id];
+---
+<form hidden data-transfer={id} data-correct={check.correct} data-hint={check.hint} class="knowledge-check">
+  <fieldset class="lab-frame-content">
+    <legend>Which result and explanation fit this example?</legend>
+    {check.choices.map((choice, i) => (
+      <label class="answer-choice"><input type="radio" name="choice" value={i} required />{choice}</label>
+    ))}
+  </fieldset>
+  <button type="submit">Check my answer</button>
+  <p role="status"></p>
+</form>
+<script>
+  import { isStudyLab } from "../lib/study-events";
+  import { observeLabControls, recordLabApplication } from "./lab-events";
+
+  const form = document.querySelector<HTMLFormElement>("form[data-transfer]");
+  const labId = form?.dataset.transfer;
+  const frame = document.querySelector<HTMLElement>(".lab");
+  if (form && frame && isStudyLab(labId)) {
+    observeLabControls(frame, labId);
+    const status = form.querySelector('[role="status"]')!;
+    form.addEventListener("change", () => { status.textContent = ""; });
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const correct = new FormData(form).get("choice") === form.dataset.correct;
+      recordLabApplication(labId, correct);
+      status.textContent = correct
+        ? "Correct. Compare your reasoning with the worked answer below."
+        : "Try again. " + form.dataset.hint;
+    });
+    form.hidden = false;
+  }
+</script>

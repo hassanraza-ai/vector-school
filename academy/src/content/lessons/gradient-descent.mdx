@@ -22,7 +22,7 @@ lab:
 sources:
   - id: deep-learning-numerical-computation
     use: Background on gradient-based optimization and stationary points.
-version: 0.1.3
+version: 0.1.4
 status: preview
 ---
 
@@ -61,7 +61,11 @@ The gradient points toward the steepest local increase. Gradient descent subtrac
 
 A small update can take a long time to reach a low-loss region. An update that crosses to the other side of a valley can still be useful if loss falls. When the crossings grow and loss rises, the steps are diverging. Check the trajectory and the numbers together.
 
-<EquationDetails title="Show the update rule" explanation="The next position is the current position minus the learning rate, eta, multiplied by the derivative of the loss at the current position. This rule leaves out momentum.">
+<EquationDetails
+  title="Show the update rule"
+  explanation="The next position is the current position minus the learning rate, eta, times the slope. Here t counts steps and x sub t is the position at step t. L is the loss and L prime is its derivative. This one-dimensional rule leaves out momentum."
+  working="For a loss equal to x squared, the slope is twice x. Subtracting the rate times twice x leaves x multiplied by one minus twice the rate. At a rate of 1.25 that multiplier is −1.5, so each step changes sides and increases the distance to zero by half."
+>
   <msub><mi>x</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub>
   <mo>=</mo><msub><mi>x</mi><mi>t</mi></msub><mo>−</mo><mi>η</mi><mo>×</mo>
   <msup><mi>L</mi><mo>′</mo></msup><mo>(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>)</mo>
@@ -69,9 +73,9 @@ A small update can take a long time to reach a low-loss region. An update that c
 
 ## Work through one update
 
-Start at `x = 2` on the simple loss `L(x) = x²`. The derivative at that point is 4. With learning rate 0.25, the next position is `2 − 0.25 × 4 = 1`. The loss falls from 4 to 1.
+Start at position 2 on a curve where loss is the square of the position. The slope there is 4. With learning rate 0.25, subtract a quarter of 4 to reach position 1. The loss falls from 4 to 1.
 
-With learning rate 1.25, the next position is `2 − 1.25 × 4 = −3`. The step crosses the minimum at zero and increases the loss to 9. The next step starts farther from zero. A few more updates will confirm the pattern.
+With learning rate 1.25, subtract 5 from 2 to reach −3. The step crosses the minimum at zero and increases the loss to 9. The next step starts farther from zero. A few more updates will confirm the pattern.
 
 **Momentum** carries part of the previous update into the next. After the first worked-example update, the position is 1 and the previous change was −1. With rate 0.25 and momentum 0.5, the new change is −0.5 from the current gradient and −0.5 from momentum. The optimizer reaches 0. Without momentum it reaches 0.5. In other landscapes, carried motion can make overshooting worse.
 
@@ -79,7 +83,7 @@ A flat slope deserves a second check in a landscape with several directions. At 
 
 ### Finish an update at a different rate
 
-Use the same loss and restart at `x = 2`, with derivative 4 and momentum off. A learning rate of 0.75 makes the update subtract 3. Calculate the new location and loss. Did crossing zero increase or decrease the loss?
+Use the same loss and restart at position 2, with derivative 4 and momentum off. A learning rate of 0.75 makes the update subtract 3. Calculate the new location and loss. Did crossing zero increase or decrease the loss?
 
 <details>
   <summary>Check the location and loss</summary>

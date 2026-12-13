@@ -4,7 +4,8 @@ import type { Question } from "../lib/assessment-item";
 import { validateQuestions } from "../lib/assessment-validation";
 import { addReviewAttempt, calendarDay, emptyLesson, lessonEvidence, nextReview, reviewSchedule, type Attempt, type LessonProgress } from "../lib/progress-model";
 import { isProgressTemporary, readProgress, writeProgress } from "../lib/progress";
-import { recordStudyEvent } from "../lib/study-log";
+import { recordMastery, recordQuizAttempt, recordStudyEvent } from "../lib/study-log";
+import { recordLabApplication } from "./lab-events";
 import { isStudyLab } from "../lib/study-events";
 
 interface Props {
@@ -90,6 +91,9 @@ export default function LessonPractice({
       setLesson(saved);
       recordStudyEvent({ name: "section_completed", lessonId, section });
       const evidence = lessonEvidence(saved, recallIds, applicationIds);
+      if ((section === "retrieval" || section === "application") && state !== "Mastered" && evidence.state === "Mastered") {
+        recordMastery(lessonId);
+      }
       if (evidence.state !== state && (evidence.state === "Completed" || evidence.state === "Mastered") &&
         state !== "Completed" && state !== "Mastered") recordStudyEvent({ name: "lesson_completed", lessonId });
       setMessage(isProgressTemporary() ? "Kept on this page. Download temporary progress to save it." : "Saved in this browser.");
@@ -99,12 +103,12 @@ export default function LessonPractice({
     }
   }
 
-  function rememberAttempt(section: "retrieval" | "application", attempt: Attempt) {
-    recordStudyEvent({ name: "quiz_attempted", quizId: lessonId, itemId: attempt.itemId, correct: attempt.correct, confidence: attempt.confidence ?? 0 });
+  function rememberAttempt(section: "retrieval" | "application", attempt: Attempt, distractor: number, hinted: boolean) {
+    recordQuizAttempt(lessonId, attempt, distractor, hinted);
     if (section === "application" && isStudyLab(lessonId)) {
       const labItems = document.querySelector<HTMLElement>("[data-study-lab-items]")?.dataset.studyLabItems?.split(",");
       if (labItems?.includes(attempt.itemId)) {
-        recordStudyEvent({ name: "lab_application_attempted", labId: lessonId, success: attempt.correct });
+        recordLabApplication(lessonId, attempt.correct);
       }
     }
     void save(section, old => ({ ...old, attempts: [...old.attempts, attempt] }));
@@ -135,11 +139,11 @@ export default function LessonPractice({
       </section>
       <section id="retrieval" aria-labelledby="retrieval-title" tabIndex={-1}>
         <h2 id="retrieval-title">Retrieve the idea</h2>
-        <KnowledgeCheck questions={retrievalQuestions} concept={concept} itemParameter="recall" onAttempt={attempt => rememberAttempt("retrieval", attempt)} />
+        <KnowledgeCheck questions={retrievalQuestions} concept={concept} itemParameter="recall" onAttempt={(...args) => rememberAttempt("retrieval", ...args)} />
       </section>
       <section id="application" aria-labelledby="application-title" tabIndex={-1}>
         <h2 id="application-title">Apply it to a new example</h2>
-        <KnowledgeCheck questions={transferQuestions} concept={concept} itemParameter="apply" onAttempt={attempt => rememberAttempt("application", attempt)}
+        <KnowledgeCheck questions={transferQuestions} concept={concept} itemParameter="apply" onAttempt={(...args) => rememberAttempt("application", ...args)}
           onHint={itemId => recordStudyEvent({ name: "hint_used", lessonId, itemId })} />
       </section>
       <section id="reflection" aria-labelledby="reflection-title">

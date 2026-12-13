@@ -1,0 +1,17 @@
+---
+import { claimLimits } from "../lib/claim-limits";
+
+interface Props {
+  lessonId: string;
+}
+
+const example = claimLimits[Astro.props.lessonId];
+---
+{example && (
+  <details id="claim-limits">
+    <summary>What can we conclude from this example?</summary>
+    <p><strong>What the example shows</strong> — {example.established}</p>
+    <p><strong>What remains unknown</strong> — {example.unknown}</p>
+    <p><strong>Where judgment matters</strong> — {example.judgment}</p>
+  </details>
+)}

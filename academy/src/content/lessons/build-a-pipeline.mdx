@@ -13,10 +13,11 @@ estimatedMinutes: 20
 sources:
   - id: scikit-learn-pipelines
     use: Documents column-wise and sequential transformations.
-version: 0.1.1
+version: 0.1.2
 status: preview
 ---
 
+import EquationDetails from "../../components/EquationDetails.astro";
 import SourceCitation from "../../components/SourceCitation.astro";
 import LessonPractice from "../../components/LessonPractice";
 import { pipelineEvidence } from "../../lib/ml-evaluation-questions";
@@ -47,6 +48,14 @@ It can seem harmless to recompute preprocessing on the latest batch because it c
 ## Work through a decision
 
 Suppose the fitted pipeline learned a median temperature of 50, a median vibration of 2, and two machine columns in order A, B. A machine C record arrives with temperature missing and vibration 3. Fill temperature with 50, keep vibration at 3, and scale those two values with the training parameters. With the encoder set to ignore unknown categories, C produces zeros in the two machine columns. The classifier still receives four input values. Keep track of unknown categories when checking whether the pipeline works on future data.
+
+<EquationDetails
+  title="Show how a training scale travels to a new reading"
+  explanation="After filling gaps, express a reading as a distance from the training mean. Subtract the fitted mean, mu, from the reading x and divide by the fitted standard deviation, sigma. For a nonzero standard deviation, the result z counts standard deviations above or below the mean."
+  working="Suppose the training vibrations have mean 2 and standard deviation 0.5. A reading of 3 is 1 above the mean, or 2 standard deviations. If training values are constant, the starter’s scaler uses a divisor of 1."
+>
+  <mi>z</mi><mo>=</mo><mfrac><mrow><mi>x</mi><mo>−</mo><mi>μ</mi></mrow><mi>σ</mi></mfrac>
+</EquationDetails>
 
 ### Fill in a second record
 

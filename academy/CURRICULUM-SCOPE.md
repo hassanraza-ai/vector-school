@@ -2,6 +2,8 @@
 
 The preview includes 98 lessons across ten core paths and 24 more in eight short specializations. These are practice sequences awaiting independent review. The estimates below describe only the available work. The original launch slice covers 11 Foundations lessons and 13 ML lessons. The expanded sequence preserves the original IDs and adds new checks without awarding credit for unattempted work.
 
+Each path links to a separate [fieldwork challenge](src/lib/fieldwork/) with a three-step exercise, worked answer, extension and portfolio milestones. The [downloadable kits](src/lib/portfolio-kit.ts) include these materials and the capstone starter. The estimates below exclude the optional fieldwork.
+
 | Path | Lessons | Lesson time | Capstone time |
 |---|---:|---:|---:|
 | AI Foundations | 16 | 275 min | 4–6 hours |

@@ -3,6 +3,7 @@ import { getCollection, getEntry, render } from "astro:content";
 import StrictProgression from "../../components/StrictProgression.astro";
 import Layout from "../../components/Layout.astro";
 import StatusBadge from "../../components/StatusBadge.astro";
+import ClaimLimits from "../../components/ClaimLimits.astro";
 import CodeClipboard from "../../components/CodeClipboard.astro";
 import EarlyScript from "../../components/EarlyScript.astro";
 import LessonNotes from "../../components/LessonNotes";
@@ -109,6 +110,7 @@ const lessonSheet = `
     <Content />
     <CodeClipboard />
     {practiceLab && <p><a href={academyUrl(practiceLab[0])}>Explore the lab · {practiceLab[1]}</a></p>}
+    <ClaimLimits lessonId={lesson.id} />
     <details id="lesson-evidence">
       <summary>What counts as evidence</summary>
       <p>Use these criteria to check your practice. Recorded lesson mastery requires a correct recall and a correct application answer.</p>
@@ -156,7 +158,7 @@ const lessonSheet = `
       <h2>References</h2>
       <ul>{data.sources.map(({ id, use }) => {
         const source = getSource(id);
-        return <li>{use} <a href={source.url}>{source.title}</a> · <a href={`${academyUrl("sources")}#source-${id}`} aria-label={`Source record for ${source.title}`}>Source record</a></li>;
+        return <li>{use} <a href={source.url}>{source.title}</a> · <a href={`${academyUrl("sources")}#source-${id}`} aria-label={`Source record for ${source.title}`}>Source record</a> · Accessed <time datetime={source.accessed}>{source.accessed}</time></li>;
       })}</ul>
       {data.status === "reviewed" ? <p>Reviewed {data.lastReviewed} by {data.reviewers.join(", ")}.</p> : <p>Preview lesson awaiting independent review.</p>}
       <a href={correction}>Report a lesson correction</a>
@@ -192,12 +194,13 @@ const lessonSheet = `
   </dialog>
   </div>
   <script>
-    import { recordStudyEvent } from "../../lib/study-log";
+    import { observeLessonHealth, recordStudyEvent } from "../../lib/study-log";
     import { progressChange, readProgress } from "../../lib/progress";
     import { lessonEvidence } from "../../lib/progress-model";
 
     const studyLesson = document.querySelector<HTMLElement>("[data-study-lesson]");
     if (studyLesson?.dataset.studyLesson && studyLesson.dataset.studyPath) {
+      observeLessonHealth();
       recordStudyEvent({ name: "lesson_started", lessonId: studyLesson.dataset.studyLesson, pathId: studyLesson.dataset.studyPath });
     }
 

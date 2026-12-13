@@ -660,6 +660,21 @@ try {
     await studyPage.getByRole("button", { name: "Step optimizer" }).click();
     await studyPage.getByText("Step 1 · x 1 · y 0 · loss 1", { exact: true }).waitFor();
 
+    const recall = studyPage.locator("#retrieval");
+    await recall.getByRole("radio").nth(1).check();
+    await recall.getByRole("button", { name: "Check my answer" }).click();
+    await recall.getByRole("button", { name: "Try a similar question" }).waitFor();
+    await studyPage.goto(new URL("?apply=gradient-transfer-3#application", lesson).href);
+    const application = studyPage.locator("#application");
+    await application.getByText("Show a hint", { exact: true }).click();
+    const privateNumber = "1.982471";
+    await application.getByRole("textbox", { name: "Your answer" }).fill(privateNumber);
+    await application.getByRole("button", { name: "Check my answer" }).click();
+    await application.getByText(/^Correct\./).waitFor();
+    await recall.getByRole("radio").first().check();
+    await recall.getByRole("button", { name: "Check my answer" }).click();
+    await studyPage.getByText("Lesson mastery earned.", { exact: false }).waitFor();
+
     await studyPage.goto(new URL("search/", home).href);
     const search = studyPage.getByRole("searchbox");
     await studyPage.locator("astro-island:not([ssr])").filter({ has: search }).waitFor();
@@ -672,14 +687,22 @@ try {
     const summaryDownload = studyPage.waitForEvent("download");
     await studyPage.getByRole("button", { name: "Download study count summary" }).click();
     const raw = await readFile(await (await summaryDownload).path(), "utf8");
-    const { totals, daysRecorded } = JSON.parse(raw);
+    const { totals, daysRecorded, version } = JSON.parse(raw);
+    assert.equal(version, 2);
+    assert.ok(totals.some(({ event }) => event.name === "lesson_health" && !event.scriptError));
+    const quiz = totals.map(row => row.event).filter(event => event.name === "quiz_attempted");
+    assert.ok(quiz.some(event => event.first && !event.correct && event.distractor === 2));
+    assert.ok(quiz.some(event => !event.first && event.correct && event.itemId === "gradient-recall-1"));
+    assert.ok(quiz.some(event => event.hinted && event.distractor === 0 && event.itemId === "gradient-transfer-3"));
+    assert.ok(totals.some(row => row.event.name === "mastery_earned" && row.event.quizId === "gradient-descent"));
+    assert.ok(!raw.includes(privateNumber) && !raw.includes("These steps increased the loss."));
     assert.ok(daysRecorded >= 1);
     for (const event of [
       { name: "lesson_started", lessonId: "gradient-descent", pathId: "machine-learning-engineer" },
       { name: "section_completed", lessonId: "gradient-descent", section: "practice" },
       { name: "interactive_interaction", labId: "gradient-descent", control: "step" },
       { name: "search_performed", resultCount: 0 },
-    ]) assert.ok(totals.some(row => JSON.stringify(row.event) === JSON.stringify(event) && row.count === 1), event.name);
+    ]) assert.ok(totals.some(row => JSON.stringify(row.event) === JSON.stringify(event) && row.count === (event.name === "lesson_started" ? 2 : 1)), event.name);
     assert.ok(!raw.includes(privatePrediction) && !raw.includes(privateSearch));
     assert.ok(requests.every(request => ["GET", "HEAD"].includes(request.method) &&
       new URL(request.url).origin === new URL(home).origin && !request.url.includes(privateSearch)));

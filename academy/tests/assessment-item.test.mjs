@@ -26,13 +26,31 @@ test("the build rejects incomplete numeric grading rules", () => {
     { ...position, tolerance: -0.01 },
     { ...position, expected: Infinity },
     { ...position, explanation: "" },
+    { ...position, hint: undefined },
   ]) assert.throws(() => validateQuestions("Optimizer", { application: [broken] }), /invalid or duplicate/);
+});
+
+test("choice questions require IDs, distinct visible answers and a rationale for every choice", () => {
+  const question = {
+    id: "sum", prompt: "What is 2 + 2?", correct: 1, options: ["3", "4"], feedback: ["Add one more.", "Two pairs total four."],
+  };
+  for (const broken of [
+    { id: undefined }, { format: "unknown" }, { options: ["4", " 4 "] }, { correct: 1.5 },
+    { feedback: undefined }, { feedback: ["Too small.", " "] }, { feedback: ["Too small."] }, { feedback: Array(2) },
+  ]) assert.throws(() => validateQuestions("Lesson", { recall: [{ ...question, ...broken }] }), /invalid or duplicate/);
+  assert.throws(() => validateQuestions("Lesson", { review: undefined }), /needs at least one review/);
 });
 
 test("published assessments cannot reuse an ID from another lesson or check", () => {
   const lesson = { owner: "lesson framing", ids: ["framing", "framing-recall-1"] };
+  for (const id of ["", undefined, " check "]) {
+    assert.throws(() => validateUniqueAssessmentIds([{ owner: "module check", ids: [id] }]), /invalid assessment ID/);
+  }
   assert.doesNotThrow(() => validateUniqueAssessmentIds([lesson, { owner: "lesson leakage", ids: ["leakage-recall-1"] }]));
   assert.throws(() => validateUniqueAssessmentIds([
     lesson, { owner: "module check evaluation", ids: ["framing-recall-1"] },
   ]), /framing-recall-1 is used by lesson framing and module check evaluation/);
+  assert.throws(() => validateUniqueAssessmentIds([
+    lesson, { owner: "placement foundations", ids: ["framing-recall-1"] },
+  ]), /framing-recall-1 is used by lesson framing and placement foundations/);
 });

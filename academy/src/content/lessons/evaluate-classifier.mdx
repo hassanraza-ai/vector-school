@@ -15,7 +15,7 @@ sources:
     use: Explains thresholds and using a separate evaluation to tune them.
   - id: scikit-learn-precision-and-recall
     use: Defines precision and recall from the positive predictions and actual positives.
-version: 0.1.2
+version: 0.1.3
 status: preview
 ---
 
@@ -45,14 +45,22 @@ The same model can support different operating points. The decision threshold af
 
 Use the score produced before a case was seen by its fold’s model. A stricter threshold usually flags fewer cases and can miss more positives. Compare the count and error trade-off using development folds, then evaluate the selected decision once on reserved data. <SourceCitation id="scikit-learn-classification-threshold" label="scikit-learn on threshold tuning" /> Ranking is distinct from calibration, which checks whether scores behave like probabilities.
 
-Precision asks what share of the flagged cases are actual positives. Recall asks what share of the actual positives the rule flagged. <SourceCitation id="scikit-learn-precision-and-recall" label="scikit-learn on precision and recall" /> If the rule flags no cases, report that the precision denominator is zero. If the evaluation has no actual positives, the recall denominator is zero.
+Precision asks what share of the flagged cases are actual positives. Recall asks what share of the actual positives the rule flagged. <SourceCitation id="scikit-learn-precision-and-recall" label="scikit-learn on precision and recall" /> If the rule flags no cases, report that the precision denominator is zero. If the evaluation has no actual positives, the recall denominator is zero. In either case the affected metric is undefined, even if software displays zero.
 
-<EquationDetails title="Show the precision formula" explanation="TP means true positives, or actual positives that were flagged. FP means false positives, or flagged cases that were actually negative. Divide TP by the total flagged, TP plus FP.">
+<EquationDetails
+  title="Show the precision formula"
+  explanation="TP counts true positives, or actual positives that were flagged. FP counts false positives, or flagged cases that were actually negative. Divide TP by the total flagged, TP plus FP."
+  working="Six true positives and two false positives give six correct flags out of eight, or 75% precision."
+>
   <mtext>Precision</mtext><mo>=</mo>
   <mfrac><mi>TP</mi><mrow><mi>TP</mi><mo>+</mo><mi>FP</mi></mrow></mfrac>
 </EquationDetails>
 
-<EquationDetails title="Show the recall formula" explanation="FN means false negatives, or actual positives the rule missed. Divide the true positives by TP plus FN, the total number of actual positives.">
+<EquationDetails
+  title="Show the recall formula"
+  explanation="TP counts true positives, or actual positives that were flagged. FN counts false negatives, or actual positives the rule missed. Divide TP by the total number of actual positives, TP plus FN."
+  working="Six true positives and four misses give six detected cases out of ten positives, or 60% recall."
+>
   <mtext>Recall</mtext><mo>=</mo>
   <mfrac><mi>TP</mi><mrow><mi>TP</mi><mo>+</mo><mi>FN</mi></mrow></mfrac>
 </EquationDetails>

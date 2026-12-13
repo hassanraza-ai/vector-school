@@ -13,10 +13,11 @@ estimatedMinutes: 20
 sources:
   - id: made-with-ml-product-design
     use: Frames objectives, alternatives, and constraints before modeling.
-version: 0.1.2
+version: 0.1.3
 status: preview
 ---
 
+import EquationDetails from "../../components/EquationDetails.astro";
 import SourceCitation from "../../components/SourceCitation.astro";
 import PythonExercise from "../../components/PythonExercise.astro";
 import LessonPractice from "../../components/LessonPractice";
@@ -48,6 +49,14 @@ A **baseline** makes it possible to ask whether the model improves the current p
 ## Work through a comparison
 
 In eight cases, two require inspection. The “never flag” baseline correctly classifies six cases and misses both positives. A second rule flags both positives and one false alarm. With a miss costing four units and a false alarm costing one, the baseline costs 8 and the second rule costs 1.
+
+<EquationDetails
+  title="Show how to price both kinds of error"
+  explanation="The total cost C is the cost of missed inspections plus the cost of false alarms. Let m count misses and f count false alarms. In this example, multiply m by 4 and f by 1."
+  working="The baseline has two misses and no false alarms, so it costs 8 units. The second rule has no misses and one false alarm. Its cost equals the price of that single false alarm."
+>
+  <mi>C</mi><mo>=</mo><mn>4</mn><mo>×</mo><mi>m</mi><mo>+</mo><mn>1</mn><mo>×</mo><mi>f</mi>
+</EquationDetails>
 
 <a href={`${academyUrl()}starters/python/frame_inspection.py`} download>Download and run the scoring example</a>
 

@@ -14,10 +14,11 @@ estimatedMinutes: 20
 sources:
   - id: made-with-ml-evaluation
     use: Demonstrates evaluating a model on important slices.
-version: 0.1.3
+version: 0.1.4
 status: preview
 ---
 
+import EquationDetails from "../../components/EquationDetails.astro";
 import SourceCitation from "../../components/SourceCitation.astro";
 import LessonPractice from "../../components/LessonPractice";
 import { serviceCapstoneEvidence } from "../../lib/ml-deployment-questions";
@@ -70,6 +71,18 @@ Fixed model policy: TP 3, FP 0, TN 16, FN 5, precision 1.000, recall 0.375
 Machine A: TP 0, FP 0, TN 9, FN 3, precision 0.000, recall 0.000
 Machine B: TP 3, FP 0, TN 7, FN 2, precision 1.000, recall 0.600
 ```
+
+Read the counts before interpreting a printed zero. TP and FN count flagged and missed positives. FP and TN count flagged and unflagged negatives. The baseline and the Machine A row have no flags, so precision is undefined. The script displays 0.000 for that case. Their recall really is zero because both rows have known positives and detect none.
+
+<EquationDetails
+  title="Show how to recover overall recall from the machine counts"
+  explanation="Divide all detected positives by all actual positives. Machine A contributes zero detections out of three positives and Machine B contributes three out of five."
+  working="Together that makes three detections out of eight, or 37.5%. Averaging the two machine recalls equally would give 30%. That would give each machine equal weight even though their counts of positives differ."
+>
+  <mtext>Recall</mtext><mo>=</mo>
+  <mfrac><mrow><mn>0</mn><mo>+</mo><mn>3</mn></mrow><mrow><mn>3</mn><mo>+</mo><mn>5</mn></mrow></mfrac>
+  <mo>=</mo><mn>0.375</mn>
+</EquationDetails>
 
 Run it after downloading the model pipeline and dataset from the project materials. Report the threshold you chose using development evidence. Do not tune from the reserved results. If you revise the model after reviewing those results, collect a fresh evaluation set.
 

@@ -2,11 +2,15 @@
 interface Props {
   title: string;
   explanation: string;
+  working?: string;
 }
-const { title, explanation } = Astro.props;
+const { title, explanation, working } = Astro.props;
 ---
 <details class="equation">
   <summary>{title}</summary>
-  <math display="block"><slot /></math>
   <p>{explanation}</p>
+  <div class="formula" role="group" aria-label="Formula" tabindex="0">
+    <math display="block"><slot /></math>
+  </div>
+  {working && <p>{working}</p>}
 </details>

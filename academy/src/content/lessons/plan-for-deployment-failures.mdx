@@ -13,10 +13,11 @@ estimatedMinutes: 20
 sources:
   - id: fsdl-deployment-monitoring
     use: Explains monitoring changes in inputs and observed model performance.
-version: 0.1.1
+version: 0.1.2
 status: preview
 ---
 
+import EquationDetails from "../../components/EquationDetails.astro";
 import SourceCitation from "../../components/SourceCitation.astro";
 import LessonPractice from "../../components/LessonPractice";
 import { monitoringEvidence } from "../../lib/ml-deployment-questions";
@@ -47,6 +48,14 @@ A response can include pausing automation, switching to a previous verified mode
 ## Work through an alert
 
 The rule checks verified errors first. In a fictional window with 1 verified error and 9 of 60 requests missing a measurement, 1 is below the error limit of 3. The missing-reading rate is 15%, which exceeds the 10% trigger. Investigate the input change. If there are 5 verified errors in the next window, the error limit is exceeded. Pause automation and return to manual inspection even if the missing-reading rate also exceeds its trigger.
+
+<EquationDetails
+  title="Show how to check the missing-reading trigger"
+  explanation="In one window, let m count requests missing a measurement and n count all requests. Their ratio r is the missing-reading rate. Count each affected request once. With no requests, the rate is undefined."
+  working="Nine divided by sixty gives 0.15, or 15%. Six divided by sixty gives exactly 10%. Only the first rate exceeds the trigger. Check the verified error count first in both windows."
+>
+  <mi>r</mi><mo>=</mo><mfrac><mi>m</mi><mi>n</mi></mfrac>
+</EquationDetails>
 
 ### Decide what the next shift should do
 

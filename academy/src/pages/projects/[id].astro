@@ -39,6 +39,12 @@ const submission = academyProjectIssue(data.title);
     </header>
     <div class="lesson"><Content /></div>
     <CodeClipboard />
+    <section class="lesson" aria-labelledby="portfolio">
+      <h2 id="portfolio">Extend your project</h2>
+      <p><a href={academyUrl(`fieldwork/${path.id}`)}>Try a separate fieldwork challenge</a> and apply what you learned to a portfolio piece.</p>
+      <p>The kit includes the project starter, a rubric worksheet, the challenge and a worked answer in a separate file.</p>
+      <a href={`${academyUrl()}starters/${path.id}-portfolio.zip`} download data-study-project-action="project_started">Download the portfolio kit</a>
+    </section>
     <section class="project-rubric" aria-labelledby="rubric-title">
       <h2 id="rubric-title">Score your work</h2>
       <div class="lab-table rubric-scroll" tabindex="0" role="region" aria-label="Project scoring rubric">

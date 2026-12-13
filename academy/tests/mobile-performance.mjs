@@ -4,7 +4,11 @@ import { chromium } from "playwright";
 import { servePreview } from "./preview-server.mjs";
 
 const routes = ["", "paths/ai-foundations/", "lessons/gradient-descent/", "lessons/classifier-generalization/"];
-const labRoutes = ["gradient-descent", "forward-pass", "convolution", "embedding-space", "attention-context"];
+const labRoutes = [
+  "lessons/gradient-descent/", "lessons/forward-pass/", "lessons/convolution/", "lessons/embedding-space/",
+  "lessons/attention-context/", "tensor-explorer/", "backpropagation/", "decision-boundary-practice/",
+  "pca-playground/", "bias-variance/", "bayesian-updating/", "clustering/",
+];
 const profile = {
   viewport: { width: 390, height: 844 },
   cpuSlowdown: 4,
@@ -89,10 +93,11 @@ try {
     const median = metric => samples.map(sample => sample[metric]).sort((a, b) => a - b)[1];
     results.push({ route: route || "/", medianLcpMs: median("lcpMs"), medianCls: median("cls"), samples });
   }
-  for (const id of labRoutes) {
-    const route = `lessons/${id}/`;
+  for (const route of labRoutes) {
     labs.push(await coldMobile(async page => {
-      const response = await page.goto(new URL(`${route}#practice`, preview.home).href, { waitUntil: "domcontentloaded" });
+      const url = new URL(route, preview.home);
+      if (route.startsWith("lessons/")) url.hash = "practice";
+      const response = await page.goto(url.href, { waitUntil: "domcontentloaded" });
       assert.ok(response?.ok(), `Missing lab performance route: ${route}`);
       const open = page.getByRole("button", { name: "Open the 3D view" });
       await open.evaluate(button => button.addEventListener("click", () => performance.mark("open-3d"), { once: true }));

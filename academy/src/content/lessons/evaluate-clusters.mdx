@@ -13,10 +13,11 @@ estimatedMinutes: 20
 sources:
   - id: scikit-learn-clustering
     use: Describes K-means and evaluation of cluster structure.
-version: 0.1.1
+version: 0.1.2
 status: preview
 ---
 
+import EquationDetails from "../../components/EquationDetails.astro";
 import SourceCitation from "../../components/SourceCitation.astro";
 import LessonPractice from "../../components/LessonPractice";
 import { clusteringEvidence } from "../../lib/ml-evaluation-questions";
@@ -45,6 +46,18 @@ K-means groups points around k centers in numerical feature space. You choose k 
 ## Work through a decision
 
 Two clusters may divide the data into larger high-vibration and low-vibration groups. With three clusters, the high-vibration group might split by temperature. Check whether the split persists with another seed or an independent batch before naming a new type.
+
+<EquationDetails
+  title="Show how one point contributes to the silhouette"
+  explanation="Let a be the mean distance to the other points in this point’s cluster. Compute the mean distance to each other cluster and call the smallest mean b. For a point with cluster mates, subtract a from b and divide by the larger distance if it is positive. The result s is positive when the point is closer to its own group on average."
+  working="If a is 2 and b is 5, the gap is 3 and the larger distance is 5. This point scores 0.6. The starter assigns zero to a point alone in its cluster or when both distances are zero. Average all point scores for the reported silhouette."
+>
+  <mi>s</mi><mo>=</mo>
+  <mfrac>
+    <mrow><mi>b</mi><mo>−</mo><mi>a</mi></mrow>
+    <mrow><mi>max</mi><mo>(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>)</mo></mrow>
+  </mfrac>
+</EquationDetails>
 
 ### Decide what would support a cluster label
 

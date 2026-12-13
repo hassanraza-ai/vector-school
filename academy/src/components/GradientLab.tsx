@@ -69,7 +69,7 @@ export default function GradientLab() {
         <button type="button" data-lab-control="step" onClick={advance} disabled={playing || stopped}>Step optimizer</button>
         <button type="button" data-lab-control="playback" onClick={() => setPlaying(!playing)} disabled={stopped}>{playing && !stopped ? "Pause" : "Play"}</button>
         <button type="button" data-lab-control="reset" onClick={() => reset()}>Reset run</button>
-        <label className="inline-control"><input type="checkbox" checked={slow} onChange={event => setSlow(event.currentTarget.checked)} /> Slow playback</label>
+        <label className="inline-control"><input type="checkbox" data-lab-control="playback" checked={slow} onChange={event => setSlow(event.currentTarget.checked)} /> Slow playback</label>
       </div>
       <p className="lab-readout" role="status" aria-live={playing && !stopped ? "off" : "polite"}>
         Step {current.step} · x {formatValue(current.x)} · y {formatValue(current.y)} · loss {formatValue(current.loss)}

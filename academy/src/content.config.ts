@@ -1,6 +1,7 @@
 import { defineCollection, reference } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { curriculumId } from "./lib/curriculum-validation";
 import { isSourceId, type SourceId } from "./lib/source-register";
 
 const required = z.string().trim().min(1);
@@ -13,7 +14,7 @@ const citations = z.array(citation).min(1)
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 
 const paths = defineCollection({
-  loader: glob({ base: "./src/content/paths", pattern: "*.md" }),
+  loader: glob({ base: "./src/content/paths", pattern: "*.md", generateId: curriculumId }),
   schema: z.object({
     title: required,
     summary: required,
@@ -31,7 +32,7 @@ const paths = defineCollection({
 });
 
 const modules = defineCollection({
-  loader: glob({ base: "./src/content/modules", pattern: "*.md" }),
+  loader: glob({ base: "./src/content/modules", pattern: "*.md", generateId: curriculumId }),
   schema: z.object({
     title: required,
     path: reference("paths"),
@@ -41,12 +42,14 @@ const modules = defineCollection({
 });
 
 const lessons = defineCollection({
-  loader: glob({ base: "./src/content/lessons", pattern: "*.mdx" }),
+  loader: glob({ base: "./src/content/lessons", pattern: "*.mdx", generateId: curriculumId }),
   schema: z.object({
     title: required,
     summary: required,
     module: reference("modules"),
-    priorLessons: z.array(reference("lessons")).default([]),
+    priorLessons: z.array(reference("lessons"))
+      .refine(refs => new Set(refs.map(ref => ref.id)).size === refs.length, "List each prerequisite once.")
+      .default([]),
     project: reference("projects").optional(),
     order: z.number().int().positive(),
     level: z.enum(["L0", "L1", "L2", "L3", "L4", "L5"]),
@@ -73,7 +76,7 @@ const lessons = defineCollection({
 });
 
 const projects = defineCollection({
-  loader: glob({ base: "./src/content/projects", pattern: "*.mdx" }),
+  loader: glob({ base: "./src/content/projects", pattern: "*.mdx", generateId: curriculumId }),
   schema: z.object({
     title: required,
     path: reference("paths"),

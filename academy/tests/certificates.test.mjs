@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
+import { certificateCounts } from "../scripts/report-maintenance.mjs";
 import { test } from "node:test";
 import registry from "../src/content/certificates.json" with { type: "json" };
 import { normalizeCertificateId, validateCertificates } from "../src/lib/certificates.ts";
@@ -79,4 +80,14 @@ test("the capstone link needs separate consent and a public HTTPS link", () => {
   for (const unsafe of ["http://example.com/", "https://user@example.com/", "https://localhost/", "https://192.168.0.1/"]) {
     assert.throws(() => validateCertificates([{ ...issued, capstoneUrl: unsafe, capstoneConsentedOn }], pathIds), /public HTTPS URL/);
   }
+});
+
+test("issuance counts use only currently attested entries and disclose just the path and count", () => {
+  const second = { ...issued, id: "44444444-4444-4444-b444-444444444444", issuedOn: "2026-10-17",
+    capstoneUrl: "https://example.org/work", capstoneConsentedOn: "2026-10-16" };
+  const snapshot = day => certificateCounts([issued, revoked, second], pathIds, day);
+  assert.deepEqual(snapshot("2026-10-15"), []);
+  assert.deepEqual(snapshot("2026-10-16"), [{ event: { name: "certificate_issued", pathId: issued.pathId }, count: 1 }]);
+  assert.deepEqual(snapshot("2026-10-17"), [{ event: { name: "certificate_issued", pathId: issued.pathId }, count: 2 }]);
+  assert.throws(() => certificateCounts([issued, issued], pathIds, "2026-10-17"), /repeats/);
 });

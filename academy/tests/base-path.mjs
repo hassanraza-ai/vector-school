@@ -100,7 +100,7 @@ try {
   const worksheetText = await worksheet.text();
   const expectedReviewRevision = /^[\da-f]{40}$/i.test(process.env.GITHUB_SHA ?? "")
     ? process.env.GITHUB_SHA
-    : "codex/ai-academy-revamp";
+    : "codex/ai-academy-expansion";
   assert.ok(worksheetText.includes(`https://github.com/hassanraza-ai/vector-school/blob/${expectedReviewRevision}/academy/CONTRIBUTING.md#report-or-review-a-change`));
   let position = 0;
   for (const row of lessonRows) {
@@ -137,6 +137,18 @@ try {
   assert.equal(await page.evaluate(async () => (await navigator.serviceWorker.ready).scope), home.href);
 
   await context.setOffline(true);
+  for (const path of packet.paths) {
+    await page.goto(new URL(`fieldwork/${path.id}/`, home).href);
+    const challenge = page.locator("article");
+    await challenge.getByText("Check your reasoning", { exact: true }).press("Enter");
+    assert.equal(await challenge.locator("details[open]").count(), 1);
+    assert.equal(await challenge.getByRole("link", { name: "Download the portfolio kit" }).getAttribute("href"),
+      `${base}starters/${path.id}-portfolio.zip`);
+  }
+  const downloadKit = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download the portfolio kit" }).click();
+  const kit = await downloadKit;
+  assert.equal((await readFile(await kit.path())).subarray(0, 4).toString("hex"), "504b0304");
   await page.goto(new URL("reminders/", home).href);
   const reminders = page.getByRole("region", { name: "Calendar reminders" });
   const calendarButton = reminders.getByRole("button", { name: "Download calendar file (.ics)", exact: true });

@@ -4,7 +4,7 @@ import { earnedModuleMastery, nextModuleAttemptIndex, recallFormId, scoreModuleF
 import { emptyLesson, type Attempt } from "../lib/progress-model";
 import { isProgressTemporary, readProgress, writeProgress } from "../lib/progress";
 import { academyUrl } from "../lib/routes";
-import { recordStudyEvent } from "../lib/study-log";
+import { recordMastery, recordQuizAttempt } from "../lib/study-log";
 
 export default function ModuleMastery({ assessment }: { assessment: ModuleAssessment }) {
   const { id, forms, application, threshold } = assessment;
@@ -64,7 +64,9 @@ export default function ModuleMastery({ assessment }: { assessment: ModuleAssess
           },
         };
       });
-      setAttempts(updated.lessons[id].attempts);
+      const saved = updated.lessons[id].attempts;
+      setAttempts(saved);
+      if (!mastered && earnedModuleMastery(assessment, saved).mastered) recordMastery(id);
       setStatus(isProgressTemporary() ? "Module evidence kept on this page. Download temporary progress to save it." : "Module evidence saved in this browser.");
     } catch {
       setAttempts(previous => [...previous, attempt]);
@@ -77,7 +79,9 @@ export default function ModuleMastery({ assessment }: { assessment: ModuleAssess
     if (score !== undefined || !ready || questions.some(question => answers[question.id] === undefined)) return;
     const result = scoreModuleForm(questions, answers);
     for (const question of questions) {
-      recordStudyEvent({ name: "quiz_attempted", quizId: id, itemId: question.id, correct: answers[question.id] === String(question.correct), confidence: 0 });
+      const selected = Number(answers[question.id]);
+      const correct = selected === question.correct;
+      recordQuizAttempt(id, { itemId: question.id, correct }, correct ? 0 : selected + 1);
     }
     moveFocus.current = true;
     setScore(result);
@@ -143,8 +147,8 @@ export default function ModuleMastery({ assessment }: { assessment: ModuleAssess
         </div>
       </form>
       <h3>Apply your judgment</h3>
-      <KnowledgeCheck questions={applicationQuestions} disabled={!ready} onAttempt={attempt => {
-        recordStudyEvent({ name: "quiz_attempted", quizId: id, itemId: attempt.itemId, correct: attempt.correct, confidence: attempt.confidence ?? 0 });
+      <KnowledgeCheck questions={applicationQuestions} disabled={!ready} onAttempt={(attempt, distractor) => {
+        recordQuizAttempt(id, attempt, distractor);
         void record(attempt);
       }} />
       <p>

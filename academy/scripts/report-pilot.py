@@ -3,7 +3,10 @@ import argparse
 from collections import defaultdict
 import json
 from pathlib import Path
+import re
 from statistics import mean, stdev
+
+from quarterly_report import render_quarter, summarize_checks
 
 
 PATHS = {"foundations", "engineer"}
@@ -18,6 +21,7 @@ TARGETS = {
     "project_submission": 20,
     "review_adherence": 40,
 }
+REPEATED_UNITS = {"lesson_completion", "module_mastery", "review_adherence"}
 
 
 def parse_report(document):
@@ -77,7 +81,7 @@ def summarize(pairs):
     }
 
 
-def summarize_path(records):
+def summarize_path(records, *, quarterly=False):
     result = summarize([(before, after) for before, after, _, _ in records])
     followup_results = {}
     for window in FOLLOWUP_WINDOWS:
@@ -93,11 +97,11 @@ def summarize_path(records):
     result["followups"] = followup_results
     confidence = [calibration for _, _, _, calibration in records]
     if any(confidence):
-        result["pilot_calibration"] = summarize_pilot_calibration(confidence)
+        result["pilot_calibration"] = summarize_pilot_calibration(confidence, quarterly)
     return result
 
 
-def summarize_pilot_calibration(records):
+def summarize_pilot_calibration(records, quarterly):
     matched = [calibration for calibration in records if "early" in calibration and "later" in calibration]
     totals = {}
     for phase in ("early", "later"):
@@ -106,6 +110,8 @@ def summarize_pilot_calibration(records):
             for level, counts in calibration[phase].items():
                 levels[level]["correct"] += counts["correct"]
                 levels[level]["attempts"] += counts["attempts"]
+                if quarterly:
+                    levels[level]["learners"] = levels[level].get("learners", 0) + 1
         totals[phase] = dict(sorted(levels.items()))
     observed = {phase: sum(count["attempts"] for count in levels.values()) for phase, levels in totals.items()}
     return {
@@ -113,8 +119,15 @@ def summarize_pilot_calibration(records):
         "paired_score_reports": len(records),
         "possible_attempts_per_phase": len(matched) * POSSIBLE,
         "observed_attempts": observed,
-        **tally_calibration(totals),
+        **tally_calibration(totals, allow_learners=quarterly),
     }
+
+
+def check_contributors(count, observed, label):
+    if "learners" in count:
+        learners = count["learners"]
+        if type(learners) is not int or not (0 <= learners <= observed and bool(learners) == bool(observed)):
+            raise ValueError(f"{label} needs a distinct learner count consistent with observed outcomes.")
 
 
 def tally_metrics(tallies):
@@ -127,11 +140,13 @@ def tally_metrics(tallies):
             output[metric] = {"status": "unmeasured", "target_percent": target}
             continue
         keys = {"successes", "observed", "eligible"}
-        if not isinstance(count, dict) or count.keys() != keys or any(type(count[key]) is not int for key in keys):
+        allowed = keys | {"learners"} if metric in REPEATED_UNITS else keys
+        if not isinstance(count, dict) or not keys <= count.keys() <= allowed or any(type(count[key]) is not int for key in keys):
             raise ValueError(f"{metric} needs integer successes, observed, and eligible counts.")
         successes, observed, eligible = (count[key] for key in ("successes", "observed", "eligible"))
         if not 0 <= successes <= observed <= eligible:
             raise ValueError(f"{metric} needs 0 ≤ successes ≤ observed ≤ eligible.")
+        check_contributors(count, observed, metric)
         if observed == 0:
             status = "unmeasured"
         elif observed < eligible:
@@ -147,7 +162,7 @@ def tally_metrics(tallies):
     return output
 
 
-def tally_calibration(forms):
+def tally_calibration(forms, *, allow_learners=False):
     if not isinstance(forms, dict) or not forms.keys() <= {"early", "later"}:
         raise ValueError("Use early and later equivalent sets for calibration.")
     output = {}
@@ -156,12 +171,15 @@ def tally_calibration(forms):
             raise ValueError(f"{phase} calibration needs confidence levels 1–3.")
         output[phase] = {}
         for level, counts in levels.items():
+            keys = {"correct", "attempts"}
+            allowed = keys | {"learners"} if allow_learners else keys
             if (
-                not isinstance(counts, dict) or counts.keys() != {"correct", "attempts"}
+                not isinstance(counts, dict) or not keys <= counts.keys() <= allowed
                 or any(type(counts[key]) is not int for key in ("correct", "attempts"))
                 or not 0 <= counts["correct"] <= counts["attempts"]
             ):
                 raise ValueError(f"{phase} confidence {level} needs valid correct and attempt counts.")
+            check_contributors(counts, counts["attempts"], "Confidence")
             output[phase][level] = {
                 **counts,
                 "accuracy_percent": round(100 * counts["correct"] / counts["attempts"], 1) if counts["attempts"] else None,
@@ -178,9 +196,9 @@ def tally_counts(counts, keys, label):
 
 
 def tally_participation(data, scores):
-    sections = {"enrollment", "application", "intent", "retention"}
+    sections = {"enrollment", "application", "intent", "retention", "accessibility"}
     if not isinstance(data, dict) or not data.keys() <= sections:
-        raise ValueError("Use enrollment, application, intent, and retention counts for participation.")
+        raise ValueError("Use enrollment, application, intent, retention, and accessibility counts for participation.")
     result = {}
     if "enrollment" in data:
         enrollment = tally_counts(data["enrollment"], ("invited", "started", "completed"), "Enrollment")
@@ -196,6 +214,15 @@ def tally_participation(data, scores):
         keys = ("yes", "no", "undecided", "unobserved")
         intent = tally_counts(data["intent"], keys, "Intent to continue")
         result["intent"] = {**intent, "total": sum(intent.values())}
+    if "accessibility" in data:
+        access = tally_counts(data["accessibility"], ("barriers", "observed", "eligible"), "Accessibility")
+        if not access["barriers"] <= access["observed"] <= access["eligible"]:
+            raise ValueError("Accessibility needs barriers ≤ observed ≤ eligible.")
+        result["accessibility"] = access
+    if "enrollment" in result:
+        for section in ("application", "intent"):
+            if section in result and result[section]["total"] != result["enrollment"]["completed"]:
+                raise ValueError(f"{section} must include all completers, including unobserved outcomes.")
     if "retention" in data:
         retention = data["retention"]
         if not isinstance(retention, dict) or not retention.keys() <= FOLLOWUP_WINDOWS.keys():
@@ -208,6 +235,10 @@ def tally_participation(data, scores):
             # An open window may have early submissions outside the cohort of fully observed windows.
             if completed > eligible:
                 raise ValueError(f"{window} retention needs completed ≤ eligible.")
+            if "enrollment" in result:
+                total = result["enrollment"]["completed"]
+                if eligible > total or matched > completed + total - eligible:
+                    raise ValueError(f"{window} retention conflicts with enrollment or shared scores.")
             result["retention"][window] = {**counts, "missing": eligible - completed, "matched_scores": matched}
     return result
 
@@ -221,7 +252,7 @@ def read_tallies(document):
             raise ValueError(f"{path} tally accepts metrics, calibration, and participation.")
         output[path] = {
             "metrics": tally_metrics(data.get("metrics", {})),
-            "calibration": tally_calibration(data.get("calibration", {})),
+            "calibration": tally_calibration(data.get("calibration", {}), allow_learners=True),
         }
         if "participation" in data:
             output[path]["participation"] = data["participation"]
@@ -232,19 +263,26 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--tallies", type=Path, help="Optional aggregate facilitator tallies by path.")
+    parser.add_argument("--quarter", help="Write a quarterly Markdown draft for YYYY-Q1 through YYYY-Q4.")
+    parser.add_argument("--checks", type=Path, help="Optional aggregate accessibility and mobile checks for the quarter.")
     options = parser.parse_args()
+    if options.quarter is not None and not re.fullmatch(r"[0-9]{4}-Q[1-4]", options.quarter):
+        parser.error("Use a quarter such as 2026-Q4.")
+    if options.checks and not options.quarter:
+        parser.error("--checks requires --quarter.")
     if not options.folder.is_dir():
         parser.error("Provide a directory containing the paired reports.")
     grouped = defaultdict(list)
+    inputs = {file.resolve() for file in (options.tallies, options.checks) if file}
     for filename in sorted(options.folder.glob("*.json")):
-        if options.tallies and filename.resolve() == options.tallies.resolve():
+        if filename.resolve() in inputs:
             continue
         try:
             path, record = parse_report(json.loads(filename.read_text()))
         except (OSError, ValueError) as error:
             parser.error(f"Invalid report {filename.name}: {error}")
         grouped[path].append(record)
-    summary = {path: summarize_path(records) for path, records in sorted(grouped.items())}
+    summary = {path: summarize_path(records, quarterly=bool(options.quarter)) for path, records in sorted(grouped.items())}
     if options.tallies:
         try:
             tallies = read_tallies(json.loads(options.tallies.read_text()))
@@ -256,7 +294,14 @@ def main():
                 scores.update(tally)
         except (OSError, ValueError) as error:
             parser.error(f"Invalid facilitator tally: {error}")
-    print(json.dumps(summary, indent=2))
+    if options.quarter:
+        try:
+            checks = summarize_checks(json.loads(options.checks.read_text()) if options.checks else {})
+        except (OSError, ValueError) as error:
+            parser.error(f"Invalid platform checks: {error}")
+        print(render_quarter(options.quarter, summary, TARGETS, REPEATED_UNITS, checks))
+    else:
+        print(json.dumps(summary, indent=2))
 
 
 if __name__ == "__main__":

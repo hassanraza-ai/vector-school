@@ -2,7 +2,7 @@ import type { APIRoute } from "astro";
 import { contentReviewInventory } from "../lib/content-review";
 
 const buildCommit = process.env.GITHUB_SHA;
-const defaultRef = import.meta.env.ACADEMY_RELEASE_BUILD === "1" ? "main" : "codex/ai-academy-revamp";
+const defaultRef = import.meta.env.ACADEMY_RELEASE_BUILD === "1" ? "main" : "codex/ai-academy-expansion";
 const ref = buildCommit && /^[0-9a-f]{40}$/i.test(buildCommit) ? buildCommit : defaultRef;
 const repository = `https://github.com/hassanraza-ai/vector-school/blob/${ref}`;
 

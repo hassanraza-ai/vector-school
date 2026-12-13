@@ -4,14 +4,22 @@ import EarlyScript from "./EarlyScript.astro";
 import ResumeLesson from "./ResumeLesson.astro";
 import TemporaryProgress from "./TemporaryProgress.astro";
 import { academyUrl, originalSchoolUrl } from "../lib/routes";
+import { english, translatedRoute, type Translation } from "../lib/translations";
+import { translations } from "../lib/published-translations";
 import "../styles/global.css";
 
 interface Props {
   title: string;
   description: string;
+  translation?: Translation;
+  englishPath?: string;
 }
-const { title, description } = Astro.props;
+const { title, description, translation, englishPath = "" } = Astro.props;
 const home = academyUrl();
+const labels = translation?.labels ?? english;
+const current = translation ? englishPath : Astro.url.pathname.slice(home.length).replace(/\/$/, "");
+const alternatives = translations.filter(pack => pack.lang !== translation?.lang &&
+  translatedRoute(pack, current) !== current);
 const readingPreferences = `
   try {
     const theme = localStorage.getItem("vector-school.academy.theme");
@@ -27,7 +35,7 @@ const readingPreferences = `
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={translation?.lang ?? "en"} dir={translation?.dir}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -43,26 +51,30 @@ const readingPreferences = `
     )}
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main">{labels.skip}</a>
     <header class="site-header">
       <div class="container header-inner">
-        <a class="brand" href={home}>Vector<span> School</span></a>
-        <nav aria-label="Main navigation">
-          <a href={academyUrl("paths")}>Learning paths</a>
-          <a href={academyUrl("projects")}>Projects</a>
-          <a href={academyUrl("glossary")}>Glossary</a>
-          <a id="academy-search" href={academyUrl("search")} aria-keyshortcuts="Control+K Meta+K" title="Search with Ctrl+K or Command+K">Search</a>
-          <a href={academyUrl("progress")}>My progress</a>
-          <ResumeLesson resumeLabel="Resume" />
-          <a href={originalSchoolUrl()}>Original school</a>
+        <a class="brand" href={translation ? academyUrl(translatedRoute(translation)) : home} dir="ltr">Vector<span> School</span></a>
+        <nav aria-label={labels.navigation}>
+          <a href={academyUrl("paths")}>{labels.paths}{translation && " (EN)"}</a>
+          <a href={academyUrl("projects")}>{labels.projects}{translation && " (EN)"}</a>
+          <a href={academyUrl(translation ? translatedRoute(translation, "glossary") : "glossary")}>{labels.glossary}</a>
+          <a id="academy-search" href={academyUrl("search")} aria-keyshortcuts="Control+K Meta+K" title={translation ? undefined : "Search with Ctrl+K or Command+K"}>{labels.search}{translation && " (EN)"}</a>
+          <a href={academyUrl("progress")}>{labels.progress}{translation && " (EN)"}</a>
+          <ResumeLesson resumeLabel={translation ? labels.resume + " (EN)" : labels.resume} />
+          <a href={originalSchoolUrl()}>{labels.original}{translation && " (EN)"}</a>
+          {translation && <a lang="en" dir="ltr" hreflang="en" href={academyUrl(englishPath)}>English</a>}
+          {alternatives.map(pack => (
+            <a lang={pack.lang} dir={pack.dir} hreflang={pack.lang} href={academyUrl(translatedRoute(pack, current))}>{pack.name}</a>
+          ))}
         </nav>
       </div>
     </header>
     <main id="main" class="container" tabindex="-1">
-      <TemporaryProgress />
+      {translation ? <div lang="en" dir="ltr"><TemporaryProgress /></div> : <TemporaryProgress />}
       <slot />
     </main>
-    <footer class="container site-footer">
+    <footer class="container site-footer" lang="en" dir="ltr">
       <a href={academyUrl("original-school")}>Original school and lesson guide</a>
       <a href={academyUrl("sources")}>Sources and corrections</a>
       <a href={academyUrl("community")}>Community and feedback</a>

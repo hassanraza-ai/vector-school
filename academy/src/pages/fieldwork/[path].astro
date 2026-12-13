@@ -1,0 +1,57 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "../../components/Layout.astro";
+import { fieldwork } from "../../lib/fieldwork/index";
+import { academyUrl } from "../../lib/routes";
+
+export async function getStaticPaths() {
+  const [paths, projects] = await Promise.all([getCollection("paths"), getCollection("projects")]);
+  return paths.map(path => {
+    const project = projects.find(item => item.data.path.id === path.id);
+    const guide = fieldwork[path.id];
+    if (!guide || !project) throw Error(`Missing project or fieldwork for ${path.id}`);
+    return { params: { path: path.id }, props: { path, project, guide } };
+  });
+}
+
+const { path, project, guide } = Astro.props;
+const { exercise } = guide;
+---
+<Layout title={exercise.title} description={guide.role}>
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href={academyUrl("paths")}>Learning paths</a>
+    <a href={academyUrl(`paths/${path.id}`)}>{path.data.title}</a>
+    <span aria-current="page">Fieldwork</span>
+  </nav>
+  <article class="lesson" data-pagefind-body>
+    <header class="intro">
+      <p class="label">{path.data.title} · Fieldwork preview</p>
+      <h1 data-pagefind-meta="title">{exercise.title}</h1>
+      <p class="lead">{guide.role}</p>
+      <a href="#challenge">Go to the challenge</a>
+    </header>
+    <h2>Start small</h2>
+    <p>{guide.firstBuild}</p>
+    <h2>What practitioners do</h2>
+    <p>{guide.dailyWork}</p>
+    <p>{guide.evaluation}</p>
+    <h3>Common mistakes</h3>
+    <ul>{guide.pitfalls.map(pitfall => <li>{pitfall}</li>)}</ul>
+    <h2 id="challenge">Try the challenge</h2>
+    <p>{exercise.setup}</p>
+    <ol>{exercise.tasks.map(task => <li>{task}</li>)}</ol>
+    <details>
+      <summary>Check your reasoning</summary>
+      <p><strong>{exercise.result}</strong></p>
+      <p>{exercise.explanation}</p>
+    </details>
+    <h3>Change one assumption</h3>
+    <p>{exercise.extension}</p>
+    <h2>Build a portfolio piece</h2>
+    <p>Use the <a href={academyUrl(`projects/${project.id}`)}>{project.data.title}</a> rubric to check your capstone. Then extend your work in three stages.</p>
+    <ol>{guide.portfolio.map(step => <li>{step}</li>)}</ol>
+    <p>You can keep the work private. Include enough detail for someone else to reproduce the outcome without access to personal data.</p>
+    <a class="button" href={`${academyUrl()}starters/${path.id}-portfolio.zip`} download>Download the portfolio kit</a>
+    <p><a href={academyUrl(`paths/${path.id}`)}>Return to {path.data.title}</a></p>
+  </article>
+</Layout>

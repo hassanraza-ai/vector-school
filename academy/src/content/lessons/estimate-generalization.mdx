@@ -13,10 +13,11 @@ estimatedMinutes: 20
 sources:
   - id: scikit-learn-cross-validation
     use: Explains validation strategies for grouped and dependent observations.
-version: 0.1.2
+version: 0.1.3
 status: preview
 ---
 
+import EquationDetails from "../../components/EquationDetails.astro";
 import SourceCitation from "../../components/SourceCitation.astro";
 import LessonPractice from "../../components/LessonPractice";
 import { validationEvidence } from "../../lib/ml-evaluation-questions";
@@ -46,6 +47,18 @@ GroupKFold keeps each batch together. <SourceCitation id="scikit-learn-cross-val
 
 Suppose three fold scores are 0.8, 0.6 and 0.7. Their mean is 0.7 and the range is 0.6–0.8. Inspect why the low fold differed before deciding how much of the difference reflects data or model behavior. Grouped validation protects group boundaries, while a forward-in-time split is the appropriate design when later time itself is the challenge.
 
+<EquationDetails
+  title="Show how to summarize the folds"
+  explanation="Give each fold one vote in the mean. The score for fold i is s sub i. The bar over s means average. Add the three scores and divide by three."
+  working="The scores total 2.1, so the mean is 0.7. Report the endpoints 0.6 and 0.8 alongside it. Their difference, 0.2, gives the width of the range."
+>
+  <mover accent="true"><mi>s</mi><mo>¯</mo></mover><mo>=</mo>
+  <mfrac>
+    <mrow><msub><mi>s</mi><mn>1</mn></msub><mo>+</mo><msub><mi>s</mi><mn>2</mn></msub><mo>+</mo><msub><mi>s</mi><mn>3</mn></msub></mrow>
+    <mn>3</mn>
+  </mfrac>
+</EquationDetails>
+
 ### Check a grouped split
 
 Folds hold out batches `[1, 4]`, `[2, 5]`, and `[3, 6]`. Their scores are 0.62, 0.78, and 0.70, with a mean of 0.70. For the first fold, name the training batches. Then report the score range beside the mean and name the held-out batches you would inspect first.
@@ -72,7 +85,7 @@ Logistic regression: [1.0, 0.8, 0.574]
 Mean 0.791, min 0.574, max 1.000
 ```
 
-The command prints the held-out batch IDs, three balanced-accuracy scores, their mean, and their range. Batches 7 and 8 remain reserved.
+For each held-out fold the script measures how often the classifier catches a positive and how often it correctly leaves a negative unflagged. **Balanced accuracy** averages those two rates, giving both classes equal weight. The command reports the three fold scores, their mean and the lowest and highest scores. Batches 7 and 8 remain reserved.
 
 <LessonPractice
   client:load

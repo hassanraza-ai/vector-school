@@ -18,10 +18,11 @@ lab:
 sources:
   - id: deep-learning-feedforward-networks
     use: Explains layers, hidden activations, and feedforward computation.
-version: 0.1.1
+version: 0.1.2
 status: preview
 ---
 
+import EquationDetails from "../../components/EquationDetails.astro";
 import SourceCitation from "../../components/SourceCitation.astro";
 import NetworkPractice from "../../components/NetworkPractice";
 
@@ -52,6 +53,15 @@ In this small network, one unit adds the two input values and another subtracts 
 With inputs 1 and 2, hidden unit 1 adds them and gets 3. Hidden unit 2 subtracts them and gets −1. With ReLU, they pass 3 and 0 to the output. The output is the first activation minus twice the second, so the score is 3 − 2 × 0 = 3.
 
 The score is a number from this network. A separate decision rule could turn it into a class. It does not automatically represent a probability.
+
+<EquationDetails
+  title="Show how the second unit changes the score"
+  explanation="Call the first and second hidden activations h one and h two. With both units connected, the output score s is the first activation minus twice the second."
+  working="For hidden activations 3 and 0, the second unit contributes nothing and the score is 3. If it passed 1 instead, the score would fall by 2 because its connection has weight −2."
+>
+  <mi>s</mi><mo>=</mo><msub><mi>h</mi><mn>1</mn></msub>
+  <mo>−</mo><mn>2</mn><mo>×</mo><msub><mi>h</mi><mn>2</mn></msub>
+</EquationDetails>
 
 ### Finish one changed forward pass
 

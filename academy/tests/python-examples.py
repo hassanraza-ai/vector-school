@@ -88,6 +88,37 @@ class PublishedPythonExamples(unittest.TestCase):
         self.assertTrue(expected)
         self.assertEqual(output, expected)
 
+    @unittest.skipUnless(os.environ.get("ACADEMY_EXPANSION_STARTERS"), "requires the packaged preview")
+    def test_portfolio_downloads(self):
+        directory = Path(os.environ["ACADEMY_EXPANSION_STARTERS"])
+        paths = {file.stem for file in (ACADEMY / "src/content/paths").glob("*.md")}
+        self.assertEqual({file.stem.removesuffix("-portfolio") for file in directory.glob("*-portfolio.zip")}, paths)
+        for path in sorted(paths):
+            root = f"{path}-portfolio/"
+            with self.subTest(path=path), ZipFile(directory / f"{path}-portfolio.zip") as bundle:
+                self.assertEqual(len(set(bundle.namelist())), len(bundle.namelist()))
+                self.assertTrue(all(name.startswith(root) and ".." not in name.split("/") for name in bundle.namelist()))
+                for file in ("README.md", "EVIDENCE.md", "CHALLENGE.md", "SOLUTION.md", "starter/README.md", "LICENSE"):
+                    self.assertTrue(bundle.read(root + file).strip())
+                self.assertIn(b"- [ ] proficient", bundle.read(root + "EVIDENCE.md"))
+                starter = bundle.read(root + "starter/README.md").decode()
+                if path == "domain":
+                    for file, batch in zip(("tuning", "indoor", "outdoor"), re.findall(r"```csv\n(.*?)\n```", starter, re.S), strict=True):
+                        self.assertEqual(bundle.read(root + f"starter/{file}.csv").decode().strip(), batch)
+                if path in ("data-science", "deep-learning", "machine-learning-engineer"):
+                    archive = {"data-science": "analytics-study", "deep-learning": "deep-model-evaluation",
+                               "machine-learning-engineer": "ml-service-starter"}[path]
+                    with ZipFile(directory / (archive + ".zip")) as original:
+                        for file in original.namelist():
+                            name = Path(file).name
+                            expected = root + ("LICENSE" if name == "LICENSE" else "starter/" + name)
+                            self.assertEqual(bundle.read(expected), original.read(file))
+                elif "```python" in starter:
+                    code, = re.findall(r"```python\n(.*?)\n```", starter, re.S)
+                    script, = [name for name in bundle.namelist() if name.endswith(".py")]
+                    self.assertIn(Path(script).name, starter)
+                    self.assertEqual(bundle.read(script).decode().strip(), code.strip())
+
     def test_project_packet_examples(self):
         # Run exactly the code distributed in each Markdown starter, including
         # cases where the exercise asks for an explicit evaluation split.

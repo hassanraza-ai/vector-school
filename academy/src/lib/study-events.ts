@@ -6,21 +6,33 @@ const integer = (limit: number) => (value: unknown): value is number =>
 const named = <const T extends string>(...values: T[]) => (value: unknown): value is T =>
   typeof value === "string" && values.some(name => name === value);
 const lessonSection = named("practice", "retrieval", "application", "reflection", "review");
-export const isStudyLab = named("gradient-descent", "forward-pass", "convolution", "embedding-space", "attention-context");
+export const lessonLabs = ["gradient-descent", "forward-pass", "convolution", "embedding-space", "attention-context"] as const;
+export type LessonLab = typeof lessonLabs[number];
+export const isStudyLab = named(
+  ...lessonLabs,
+  "tensor-explorer", "backpropagation", "decision-boundary-practice", "pca-playground",
+  "bias-variance", "bayesian-updating", "clustering",
+);
 export type StudyLab = Accepted<typeof isStudyLab>;
 const fallbackReason = named("unavailable", "load-failure", "context-lost");
 export type StudyFallbackReason = Accepted<typeof fallbackReason>;
 
+const quiz = { quizId: contentId, itemId: contentId, correct: boolean, confidence: integer(3) };
+const detailedQuiz = { ...quiz, first: boolean, hinted: boolean, distractor: integer(9) };
+const elapsedDays = (value: unknown): value is number | null => value === null || integer(29)(value);
 const schema = {
   path_selected: { pathId: contentId, source: named("path-page", "path-finder") },
   lesson_started: { lessonId: contentId, pathId: contentId },
   section_completed: { lessonId: contentId, section: lessonSection },
   lesson_completed: { lessonId: contentId },
-  quiz_attempted: { quizId: contentId, itemId: contentId, correct: boolean, confidence: integer(3) },
+  lesson_health: { load: named("under-1s", "1-to-3s", "over-3s", "unknown"), scriptError: boolean },
+  quiz_attempted: quiz,
+  mastery_earned: { quizId: contentId, elapsedDays },
   hint_used: { lessonId: contentId, itemId: contentId },
   flashcard_reviewed: { itemId: contentId, correct: boolean, interval: integer(60) },
   interactive_started: { labId: isStudyLab },
   interactive_interaction: { labId: isStudyLab, control: named("view", "step", "reset", "playback", "experiment") },
+  interactive_completed: { labId: isStudyLab, success: boolean },
   lab_application_attempted: { labId: isStudyLab, success: boolean },
   fallback_opened: { labId: isStudyLab, reason: fallbackReason },
   project_started: { projectId: contentId },
@@ -31,7 +43,8 @@ const schema = {
 
 type Accepted<T> = T extends (value: unknown) => value is infer Value ? Value : never;
 type EventName = keyof typeof schema;
-export type StudyEvent = {
+type QuizDetails = { [Field in keyof typeof detailedQuiz]: Accepted<typeof detailedQuiz[Field]> };
+export type StudyEvent = ({ name: "quiz_attempted" } & QuizDetails) | {
   [Name in EventName]: { name: Name } & { [Field in keyof typeof schema[Name]]: Accepted<typeof schema[Name][Field]> };
 }[EventName];
 
@@ -39,7 +52,9 @@ export function readStudyEvent(input: unknown): StudyEvent | undefined {
   if (!input || typeof input !== "object" || Array.isArray(input)) return undefined;
   const fields = input as Record<string, unknown>;
   if (typeof fields.name !== "string" || !Object.hasOwn(schema, fields.name)) return undefined;
-  const expected = Object.entries(schema[fields.name as EventName]);
+  const detailed = fields.name === "quiz_attempted" && Object.hasOwn(fields, "first");
+  if (detailed && (fields.correct || fields.hinted) && fields.distractor !== 0) return undefined;
+  const expected = Object.entries(detailed ? detailedQuiz : schema[fields.name as EventName]);
   if (Object.keys(fields).length !== expected.length + 1 ||
     expected.some(([key, accept]) => !Object.hasOwn(fields, key) || !accept(fields[key]))) return undefined;
   return Object.fromEntries([["name", fields.name], ...expected.map(([key]) => [key, fields[key]])]) as StudyEvent;
@@ -72,7 +87,20 @@ export function addStudyEvent(rows: DayCount[], event: StudyEvent, day: number):
   return rows.slice(-rowLimit);
 }
 
-export function studySummary(rows: DayCount[]) {
+// Only a retained, complete seven-day observation window can contribute.
+// Exclude search, navigation and lab controls from study-day evidence.
+export function isStudyActivity(event: StudyEvent) {
+  return ["lesson_started", "lesson_completed", "section_completed", "quiz_attempted", "flashcard_reviewed"].includes(event.name);
+}
+
+function observedWeek(rows: DayCount[], today: number) {
+  const days = rows.filter(({ event }) => isStudyActivity(event)).map(row => row.day);
+  const start = Math.min(...days);
+  if (today <= start + 7) return null;
+  return days.some(day => day > start && day <= start + 7);
+}
+
+export function studySummary(rows: DayCount[], today?: number) {
   const totals = new Map<string, { event: StudyEvent; count: number }>();
   for (const { event, count } of rows) {
     const key = JSON.stringify(event);
@@ -80,5 +108,6 @@ export function studySummary(rows: DayCount[]) {
     if (entry) entry.count += count;
     else totals.set(key, { event, count });
   }
-  return { version: 1, daysRecorded: new Set(rows.map(row => row.day)).size, totals: [...totals.values()] };
+  const counts = { daysRecorded: new Set(rows.map(row => row.day)).size, totals: [...totals.values()] };
+  return today === undefined ? { version: 1, ...counts } : { version: 2, ...counts, observedWeek: observedWeek(rows, today) };
 }

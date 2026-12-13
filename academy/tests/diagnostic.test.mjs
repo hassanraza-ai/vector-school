@@ -5,6 +5,15 @@ import { nextDiagnosticItem, placementResult, validateDiagnostic } from "../src/
 
 const groups = diagnosticBank["ai-foundations"];
 
+test("every placement item needs a valid level even when its group still covers all three", () => {
+  const moduleLessons = new Map(groups.map(group => [group.module, new Set(group.items.map(item => item.lesson))]));
+  const invalid = structuredClone(groups);
+  for (const difficulty of [undefined, 0, 1.5, 4]) {
+    invalid[0].items[0].difficulty = difficulty;
+    assert.throws(() => validateDiagnostic("ai-foundations", invalid, moduleLessons), /placement-f01 needs a difficulty/);
+  }
+});
+
 test("starts each module at intermediate difficulty and adjusts from an answer", () => {
   const first = nextDiagnosticItem(groups, [], 0);
   assert.equal(first.difficulty, 2);

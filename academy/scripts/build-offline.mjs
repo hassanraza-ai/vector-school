@@ -34,12 +34,12 @@ async function sectionRoutes(section) {
   return entries.filter(entry => entry.isDirectory() && entry.name !== "previews")
     .map(entry => `${section}/${entry.name}/index.html`);
 }
-const [lessonRoutes, projectRoutes, pathRoutes, moduleRoutes, placementRoutes] =
-  await Promise.all(["lessons", "projects", "paths", "modules", "placement"].map(sectionRoutes));
+const [lessonRoutes, projectRoutes, pathRoutes, moduleRoutes, placementRoutes, fieldworkRoutes] =
+  await Promise.all(["lessons", "projects", "paths", "modules", "placement", "fieldwork"].map(sectionRoutes));
 const starterFiles = (await readdir(resolve(output, "starters"), { recursive: true, withFileTypes: true }))
   .filter(entry => entry.isFile() && /\.(csv|ipynb|md|py|txt|zip)$/.test(entry.name))
   .map(entry => relative(output, resolve(entry.parentPath, entry.name)).split(sep).join("/"));
-const files = [...shellFiles, ...readingAssets, ...pathRoutes, ...moduleRoutes, ...placementRoutes, ...lessonRoutes, "projects/index.html", ...projectRoutes, ...starterFiles].sort();
+const files = [...shellFiles, ...readingAssets, ...pathRoutes, ...moduleRoutes, ...placementRoutes, ...fieldworkRoutes, ...lessonRoutes, "projects/index.html", ...projectRoutes, ...starterFiles].sort();
 const version = createHash("sha256");
 
 for (const file of files) {

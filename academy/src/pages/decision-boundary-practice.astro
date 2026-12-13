@@ -1,4 +1,5 @@
 ---
+import PreviewTransfer from "../components/PreviewTransfer.astro";
 import PreviewViewport from "../components/PreviewViewport";
 import Layout from "../components/Layout.astro";
 import { academyUrl } from "../lib/routes";
@@ -54,7 +55,7 @@ const signed = (value: number) => String(value).replace("-", "−");
     <h2>Change only the third feature</h2>
     <p>Keep the four pairs fixed. Give each point a third coordinate <var>z</var> and use <var>z</var> as the score. The classifier predicts Agree above the plane <var>z</var> = 0, Differ below it, and marks ties on the plane. The flat view starts at <var>z</var> = 0 for every point.</p>
     <p>Before lifting, predict which label goes above the plane when you replace zero with the product <var>x</var> × <var>y</var>. Check which label goes below and how far the nearest point is from the plane.</p>
-    <div id="boundary-experiment">
+    <div class="lab" id="boundary-experiment">
       <form data-preview hidden aria-label="Compare feature lifts">
         <div class="button-row">
           <label>Third feature
@@ -63,11 +64,11 @@ const signed = (value: number) => String(value).replace("-", "−");
               <option value="lifted">Product (z = x × y)</option>
             </select>
           </label>
-          <button type="button" data-reset>Reset feature</button>
+          <button type="button" data-reset data-lab-control="reset">Reset feature</button>
         </div>
         <p role="status"></p>
       </form>
-      <PreviewViewport client:idle id="boundary" objective="Compare signed distances to the zero plane." guide="At angle 90°, x increases rightward and y toward the back. Height is the score z. Rods connect points to the zero grid. Spheres mean Agree and cubes mean Differ." />
+      <PreviewViewport client:idle id="decision-boundary-practice" objective="Compare signed distances to the zero plane." guide="At angle 90°, x increases rightward and y toward the back. Height is the score z. Rods connect points to the zero grid. Spheres mean Agree and cubes mean Differ." />
       <div class="lab-table" role="region" aria-labelledby="boundary-readings" tabindex="0">
         <table>
           <caption id="boundary-readings">Sensor readings and classifier scores</caption>
@@ -85,6 +86,7 @@ const signed = (value: number) => String(value).replace("-", "−");
         </table>
       </div>
     </div>
+    <p>Use the signed scores to explain why the two label pairs moved in opposite directions.</p>
     <details>
       <summary>Check the separation and margin</summary>
       <p>For B, 1 × 1 = 1, and for C, −1 × −1 = 1. Both Agree points sit above the plane. A and D each multiply readings of opposite signs to get −1, so they sit below. Every point is 1 unit from <var>z</var> = 0. The margin, the minimum distance from a sample point to this separating plane, is therefore 1 unit.</p>
@@ -93,6 +95,7 @@ const signed = (value: number) => String(value).replace("-", "−");
 
     <h2 id="application" tabindex="-1">Apply the rule to fresh readings</h2>
     <p>Keep the product feature and the plane fixed. Find the score and prediction for E (−2, 3) and F (−1, −2). Which is nearer to the plane? Then explain what happens for G (0, 3).</p>
+    <PreviewTransfer id="decision-boundary-practice" />
     <details>
       <summary>Show the application answer</summary>
       <p>E scores −6 and predicts Differ. F scores 2 and predicts Agree. F is nearer because its distance is 2 units and E’s distance is 6 units. G scores 0 and sits on the plane, so this classifier reports a tie.</p>

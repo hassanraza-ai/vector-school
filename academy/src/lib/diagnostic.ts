@@ -63,6 +63,9 @@ export function validateDiagnostic(path: string, groups: DiagnosticGroup[], modu
       throw new Error(`Diagnostic group ${group.module} needs questions at each difficulty and a retake reserve.`);
     }
     for (const item of group.items) {
+      if (![1, 2, 3].includes(item.difficulty)) {
+        throw new Error(`Diagnostic item ${item.id} needs a difficulty of 1, 2 or 3.`);
+      }
       if (!item.concept.trim() || !moduleLessons.get(group.module)?.has(item.lesson)) {
         throw new Error(`Diagnostic item ${item.id} needs a concept and an associated lesson in ${group.module}.`);
       }

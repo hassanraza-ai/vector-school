@@ -76,7 +76,7 @@ After independent review, recruit ten external learners across both launch audie
 1. Assign an anonymous participant code in the facilitator’s roster and explain the voluntary download and sharing step. Record invitation count, completion, and consent separately from the score files.
 2. Have the learner choose their path, submit the pre-check, complete the three linked lessons, and return in the same browser for the post-check. Learners can rate their confidence before submitting each form. Use the transfer task for their path below. Record the outcome, device category, barriers, and intent to continue.
 3. Accept the latest file per participant and path. Replace an earlier export when the learner chooses to share a later one. Store files outside the repository. From the academy directory, run `python scripts/report-pilot.py path-to-score-reports`. Report matched pairs, means before and after, change, and the paired effect size where there is variation and more than one pair. Existing paired files remain readable.
-4. Publish aggregated results. Report attrition from the roster and the limitations of short forms. The report lists matched post-check and delayed scores separately for each window and gives the mean elapsed days. Use the roster to state how many participants had each full follow-up window and how many returned. The downloaded file contains elapsed days only. Keep exact dates and identifiers in the facilitator’s separate records.
+4. Keep the detailed JSON private. Prepare a [quarterly report](#prepare-a-quarterly-report) for publication. Report attrition from the roster and the limitations of short forms. The report lists matched post-check and delayed scores separately for each window and gives the mean elapsed days. Use the roster to state how many participants had each full follow-up window and how many returned. The downloaded file contains elapsed days only. Keep exact dates and identifiers in the facilitator’s separate records.
 5. Use the definitions below for the facilitator's evidence. Record the observation window and its end date before enrolling learners. Publish the same denominators for comparisons and explain any changes.
 
 ### Observe independent application
@@ -124,15 +124,17 @@ Add `--tallies facilitator-tally.json` to the report command to include the aggr
       "enrollment": { "invited": 7, "started": 5, "completed": 4 },
       "application": { "independent_pass": 2, "assisted": 1, "incomplete": 0, "unobserved": 1 },
       "intent": { "yes": 2, "no": 0, "undecided": 1, "unobserved": 1 },
+      "accessibility": { "barriers": 1, "observed": 5, "eligible": 5 },
       "retention": { "day7": { "eligible": 3, "completed": 2 } }
     },
     "metrics": {
       "activation": { "successes": 3, "observed": 5, "eligible": 5 },
+      "lesson_completion": { "successes": 12, "observed": 14, "eligible": 15, "learners": 5 },
       "return_7_day": { "successes": 2, "observed": 3, "eligible": 5 }
     },
     "calibration": {
-      "early": { "2": { "correct": 2, "attempts": 3 } },
-      "later": { "2": { "correct": 3, "attempts": 4 } }
+      "early": { "2": { "correct": 2, "attempts": 3, "learners": 2 } },
+      "later": { "2": { "correct": 3, "attempts": 4, "learners": 3 } }
     }
   }
 }
@@ -144,15 +146,42 @@ The paired score files produce a separate `pilot_calibration` result when any le
 
 For the enrollment tally, count learners who completed the three lessons and post-check before counting their optional matched score files. Use `unobserved` when a learner had no usable response for application or intent. For delayed retention, enter the number with a full opportunity to complete the form and the number among them who completed it. The report separately shows shared matched scores, which can include an early submission from a learner whose window is still open. Report barriers and planned corrections alongside the totals without identifying learners.
 
+Count each completer once in each of the application and intent tallies, including those with unobserved outcomes. For accessibility, count eligible learners, the number observed and how many of those learners encountered at least one barrier. A learner who encountered several barriers contributes once. For lesson completion, module mastery, review adherence and each facilitator confidence level, include `learners`, the number of distinct learners behind **observed** units. A learner can contribute to several levels. The script derives contributor counts for paired confidence forms directly from the files.
+
+### Prepare a quarterly report
+
+See the [interim 2026 Q4 methods report](EFFICACY-2026-Q4.md). Choose learners by their first study date in the quarter using the cohort timezone. Keep their later observations with that cohort. Freeze a cutoff date and record it with the build and version of the forms. Provide a separate folder for that quarter because the score downloads contain no calendar dates. Remove withdrawn records and superseded exports before each run. Keep the inputs and the draft outside the repository.
+
+```sh
+python scripts/report-pilot.py ../../private/scores --quarter 2026-Q4 \
+  --tallies ../../private/tallies.json --checks ../../private/checks.json > ../../private/draft.md
+```
+
+Use a private location outside the checkout in place of `../../private`. Both additional files are optional. An empty scores folder supports a methods-only draft. The command prints Markdown with `--quarter` and the detailed facilitator JSON otherwise. The Markdown draft withholds a result when fewer than five learners contributed or when the number of contributors is unknown. Review remaining counts for identifying combinations, including differences between reports. Suppress or combine affected groups before sharing. Never publish individual files, raw tallies, filenames, participant codes, or identifiable accounts of access barriers.
+
+In the optional checks file, include only measured sections. For `axe`, supply `pages` screened and the total `critical` violations found on those pages. For `mobile`, supply `routes`, `samples_per_route` and `max_median_lcp_ms`, the largest route median from [the cold mobile test](tests/mobile-performance.mjs). Use nonnegative integer counts, with positive sample sizes and LCP. Record the tested pages, profile and build in the edited report. Keep automated findings separate from barriers observed with learners.
+
+Before sharing, describe what changed in this build, explain any differences in who was observed, and include unchanged or declining scores. Record each proposed correction with its evidence, owner, retest and expected outcome. Describe any separately completed [presentation comparison](#gradient-descent-presentation-comparison) by original assignment. Keep missing observations explicit. Update the same report after the final day-13 and day-37 windows close and note the revised cutoff. Share the reviewed aggregate report with learners.
+
 ### Optional study counts
 
-Learners can opt in on Privacy and progress and share the resulting download separately. Use it for descriptive counts such as which item IDs drew incorrect answers, how often participants opened the available hint, and where a graphics fallback appeared. Quiz confidence zero means the learner skipped the confidence question. A path choice, lesson visit, or opened GitHub draft may repeat. Count published submissions from the facilitator roster, and verify lesson and application criteria from the work learners share. Use the roster to establish eligible learners, timing, first attempts, and returns.
+Study counts are off by default. Learners can turn them on under Privacy and progress and choose whether to share the download. The browser keeps at most 400 day-by-event rows across the last 30 UTC days. It drops expired rows on the next read or write and clears all counts on opt-out. It never transmits them. Downloads omit dates and free text, but item IDs, outcomes and option positions can reveal multiple-choice answers. Keep individual files private and agree on a deletion date. Publish only aggregates that protect small groups.
 
-The download contains event totals and a count of days with activity. The browser keeps at most 400 day-by-event rows across the last 30 UTC days. The academy never transmits these counts. Use the separately consented facilitator records for participant-level outcomes and the delayed forms for retention. Report how many participants shared a summary before interpreting the counts.
+Keep one latest summary per consenting learner in a folder separate from paired scores and facilitator records. From `academy/`, run `node scripts/report-study.mjs path-to-study-summaries`. Report the number of files shared. Each row gives the number of contributing summaries. Missing count fields within a row mean zero. A missing row means no evidence. The report omits filenames and confidence levels. In the download, zero confidence means unrated.
 
-Keep one latest study summary per consenting learner in a separate folder from paired scores and facilitator records. From `academy/`, run `node scripts/report-study.mjs path-to-study-summaries`. The report gives attempt and correctness counts by assessment item, hint opens, lab starts and controls, graphics fallback reasons, and lab application results. Each row counts the summaries that contributed. The report omits filenames and confidence levels. A lab start counts the first recorded control use for a mounted lab. View actions include switches in both directions. Use facilitator observations for the view used, first-attempt difficulty, common distractors, and timing.
+Earlier opt-ins continue to produce version 1 summaries. Both versions contribute to overall attempts, hint opens, objective checks, lesson and project milestones, review outcomes by scheduled interval, and lab counts. A lesson start is a visit. A completion marks a transition to completed or mastered in guest progress. Review counts miss skipped reviews. A GitHub draft may be opened repeatedly. Only the facilitator roster establishes confirmed submissions, cohort eligibility, due-review denominators and actual returns.
 
-The report also groups the designated recall and application items by lesson objective. It shows each stage’s contributor count and uses `null` when no attempt was shared for a stage. Formal module items include their authored difficulty. These counts describe the shared attempts and can point to objectives that need follow-up during the pilot.
+For each objective, `objectiveChecks` shows designated recall and transfer attempts separately, with `null` for missing stages. The denominator for `objectiveMastery` includes only summaries with both items attempted. Its numerator counts summaries with a correct response on each, including retries. This describes the two checks and does not verify independent application.
+
+New opt-ins produce version 2 summaries. Interpret these measures as exploratory.
+
+- `firstAttempts` counts a response when the local log held no earlier attempt for that question at submission. Clearing, expiration or capacity limits can make a prior response invisible. The proportion correct estimates observed item difficulty. Formal items also retain their authored difficulty. `retries` counts further submissions of that item. An alternative question has its own ID. Hinted outcomes count answers after opening a hint on that attempt, even if it was then closed.
+- `firstDistractors` gives one-based positions of wrong choices on first observations. Compare with the authored options for the same curriculum version. Typed answers are never recorded. `itemRest` is the Pearson correlation of the binary item score with the sum of the other items on that formal recall form. Only files with first observations for the whole form contribute. Fewer than three complete files or zero variation yields `null`. Small samples can give unstable estimates.
+- `mastery` counts newly earned lesson or module mastery. Its mean uses only timed cases, counting UTC day boundaries from the earliest quiz attempt still present when mastery was earned. Zero means the same UTC day. Earlier progress can contribute to passing. This does not measure active minutes.
+- `lessonHealth` counts lesson documents by navigation load time (under one second, one through three seconds, over three seconds, or unknown). The error rate is the share of observed documents in each range with at least one unhandled script error or promise rejection after the observer starts. It records once at the first page hide. It misses early errors, crashes and visits without that event. Use the controlled device tests for LCP and CLS.
+- `observedSevenDayReturn` counts another study day in days 1–7 after the earliest retained lesson, quiz or review day. The export must occur after day 7 ends in UTC. Rolling logs cannot establish first-ever study or a complete 30-day follow-up. Use the roster for cohort return and delayed forms for retention.
+
+A lab start marks the first recorded control use on a page. A completion counts the first scored transfer after an experiment change or optimizer run on that page, with pass and miss counts separate. Application attempts include retries. View controls count switches in both directions. Fallback reasons include unavailable graphics, load failures and context loss. Use observed sessions to establish presentation-specific denominators.
 
 ## Gradient Descent presentation comparison
 

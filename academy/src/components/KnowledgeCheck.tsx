@@ -4,7 +4,7 @@ import type { Attempt } from "../lib/progress-model";
 
 interface Props {
   questions: Question[];
-  onAttempt: (attempt: Attempt) => void;
+  onAttempt: (attempt: Attempt, distractor: number, hinted: boolean) => void;
   onHint?: (itemId: string) => void;
   singleAttempt?: boolean;
   disabled?: boolean;
@@ -19,6 +19,7 @@ export default function KnowledgeCheck({ questions, onAttempt, onHint, singleAtt
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState("");
   const [confidence, setConfidence] = useState("");
+  const hinted = useRef(false);
   const [checked, setChecked] = useState(false);
   const [error, setError] = useState("");
   const pendingFocus = useRef<"prompt" | "retry" | "feedback" | null>(null);
@@ -63,7 +64,7 @@ export default function KnowledgeCheck({ questions, onAttempt, onHint, singleAtt
       correct: result.correct,
       confidence: confidence ? Number(confidence) : undefined,
       at: new Date().toISOString(),
-    });
+    }, question.format === "number" || result.correct ? 0 : Number(answer) + 1, hinted.current);
   }
 
   function retry() {
@@ -71,6 +72,7 @@ export default function KnowledgeCheck({ questions, onAttempt, onHint, singleAtt
     setIndex((index + 1) % questions.length);
     setAnswer("");
     setConfidence("");
+    hinted.current = false;
     setChecked(false);
     setError("");
   }
@@ -114,7 +116,12 @@ export default function KnowledgeCheck({ questions, onAttempt, onHint, singleAtt
         ))}
       </fieldset>
       {question.format === "number" && onHint && !checked && (
-        <details key={question.id} onToggle={event => { if (event.currentTarget.open) onHint(question.id); }}>
+        <details key={question.id} onToggle={event => {
+          if (event.currentTarget.open) {
+            hinted.current = true;
+            onHint(question.id);
+          }
+        }}>
           <summary>Show a hint</summary>
           <p>{question.hint}</p>
         </details>

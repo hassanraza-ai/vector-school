@@ -1,32 +1,49 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { recordStudyEvent } from "../lib/study-log";
+import { observeLabControls } from "./lab-events";
 import type { StudyLab } from "../lib/study-events";
 
-export default function LabFrame({ children, labId }: { children: ReactNode; labId: StudyLab }) {
-  const frame = useRef<HTMLDivElement>(null);
-  const interacted = useRef(false);
+export function LabScreen() {
+  const controls = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
-  const [ready, setReady] = useState(false);
   const [enabled, setEnabled] = useState(false);
   const [full, setFull] = useState(false);
   const [status, setStatus] = useState("");
 
   useEffect(() => {
-    setReady(true);
-    const element = frame.current;
+    const element = controls.current?.closest<HTMLElement>(".lab");
     if (!element || !document.fullscreenEnabled || typeof element.requestFullscreen !== "function") return;
     setEnabled(true);
+    let skipping = false;
     function sync() {
       const active = document.fullscreenElement === element;
       setFull(active);
-      if (!active) toggle.current?.focus({ preventScroll: true });
+      if (active) return;
+      if (skipping) {
+        location.hash = "application";
+        document.getElementById("application")?.focus();
+        skipping = false;
+      } else toggle.current?.focus({ preventScroll: true });
+    }
+    function skip(event: MouseEvent) {
+      if (document.fullscreenElement !== element || !(event.target instanceof Element) ||
+          !event.target.closest(".lab-application-link")) return;
+      event.preventDefault();
+      skipping = true;
+      document.exitFullscreen().catch(() => {
+        skipping = false;
+        setStatus("Exit full screen to continue to the application check.");
+      });
     }
     element.addEventListener("fullscreenchange", sync);
-    return () => element.removeEventListener("fullscreenchange", sync);
+    element.addEventListener("click", skip);
+    return () => {
+      element.removeEventListener("fullscreenchange", sync);
+      element.removeEventListener("click", skip);
+    };
   }, []);
 
   async function switchView() {
-    const element = frame.current;
+    const element = controls.current?.closest<HTMLElement>(".lab");
     if (!element) return;
     try {
       if (document.fullscreenElement === element) await document.exitFullscreen();
@@ -37,29 +54,26 @@ export default function LabFrame({ children, labId }: { children: ReactNode; lab
     }
   }
 
-  function recordControl(control: "view" | "step" | "reset" | "playback" | "experiment") {
-    if (!interacted.current) {
-      recordStudyEvent({ name: "interactive_started", labId });
-      interacted.current = true;
-    }
-    recordStudyEvent({ name: "interactive_interaction", labId, control });
-  }
+  return <div ref={controls} className={enabled ? "lab-screen-controls" : undefined}>
+    {enabled && <button ref={toggle} type="button" onClick={() => void switchView()}>
+      {full ? "Exit full screen" : "Open lab full screen"}
+    </button>}
+    {status && <p role="status">{status}</p>}
+  </div>;
+}
+
+export default function LabFrame({ children, labId }: { children: ReactNode; labId: StudyLab }) {
+  const frame = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    setReady(true);
+    if (frame.current) return observeLabControls(frame.current, labId);
+  }, [labId]);
 
   return (
-    <div id="lesson-lab" className="card lab" ref={frame} onChange={() => recordControl("experiment")} onClick={event => {
-      if (!(event.target instanceof Element)) return;
-      const control = event.target.closest("button")?.dataset.labControl;
-      if (control === "view" || control === "step" || control === "reset" || control === "playback") recordControl(control);
-    }}>
+    <div id="lesson-lab" className="card lab" ref={frame}>
       <fieldset className="lab-frame-content" aria-label="Lab controls and readings" disabled={!ready}>
-        {enabled && (
-          <div className="lab-screen-controls">
-            <button ref={toggle} type="button" onClick={() => void switchView()}>
-              {full ? "Exit full screen" : "Open lab full screen"}
-            </button>
-            {status && <p role="status">{status}</p>}
-          </div>
-        )}
+        <LabScreen />
         {children}
       </fieldset>
     </div>

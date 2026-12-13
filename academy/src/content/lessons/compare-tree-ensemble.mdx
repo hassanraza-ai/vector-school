@@ -13,10 +13,11 @@ estimatedMinutes: 20
 sources:
   - id: scikit-learn-ensemble
     use: Describes random forests and variation among component trees.
-version: 0.1.1
+version: 0.1.2
 status: preview
 ---
 
+import EquationDetails from "../../components/EquationDetails.astro";
 import SourceCitation from "../../components/SourceCitation.astro";
 import LessonPractice from "../../components/LessonPractice";
 import { ensembleEvidence } from "../../lib/ml-evaluation-questions";
@@ -45,6 +46,15 @@ A random forest combines predictions from several diversified decision trees. <S
 ## Work through a decision
 
 Suppose the baseline scores 0.75, 0.72 and 0.73. The forest scores 0.82, 0.69 and 0.74. The mean rises from about 0.733 to 0.750. The largest gain is 0.07 on the first fold, and the second loses 0.03. Inspect the second fold before replacing the baseline, especially if it represents a group where errors are costly.
+
+<EquationDetails
+  title="Show how to compare the same fold"
+  explanation="Use scores where higher is better. For fold i, subtract the baseline score b sub i from the forest score f sub i. The difference d sub i is positive when the forest improves."
+  working="The paired differences are 0.07, −0.03 and 0.01. They add to 0.05. Dividing by three gives an average gain of about 0.017 despite a loss on the second fold."
+>
+  <msub><mi>d</mi><mi>i</mi></msub><mo>=</mo>
+  <msub><mi>f</mi><mi>i</mi></msub><mo>−</mo><msub><mi>b</mi><mi>i</mi></msub>
+</EquationDetails>
 
 ### Apply a minimum performance rule
 

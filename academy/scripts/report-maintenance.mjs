@@ -1,6 +1,10 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { parseFrontmatter } from "astro/markdown";
+import { validateCertificates } from "../src/lib/certificates.ts";
+import registry from "../src/content/certificates.json" with { type: "json" };
 import { sourceRegister } from "../src/lib/source-register.ts";
+import { experiments } from "../src/lib/preview-experiments.ts";
+import { assessMaintenance } from "./maintenance-records.mjs";
 
 function collection(name) {
   const directory = new URL(`../src/content/${name}/`, import.meta.url);
@@ -33,16 +37,20 @@ function interval(module, path) {
   return 12;
 }
 
-export function report(asOf, paths, modules, lessons, register) {
+export function report(asOf, paths, modules, lessons, register, records, previews = {}) {
+  const labs = Object.entries(previews).map(([id, { title }]) => ({
+    id, title, path: null, owner: null, ownershipPending: true,
+  }));
   date(asOf);
   const byPath = new Map(paths.map(({ id, title, owner, ownerAcceptance, sources }) => [id, {
-    id, title, owner: owner?.trim() || null, ownerAcceptance: ownerAcceptance || null,
-    ownershipPending: !owner?.trim() || !ownerAcceptance, lessons: [], sources: new Set(sources.map(s => s.id)),
+    id, title, owner: owner?.trim() || null, ownerAcceptance: ownerAcceptance?.trim() || null,
+    ownershipPending: !owner?.trim() || !ownerAcceptance?.trim(), lessons: [], sources: new Set(sources.map(s => s.id)),
   }]));
   const parents = new Map(modules.map(m => [m.id, m.path]));
-  for (const { id, module, status, version, lastReviewed, reviewers, sources } of lessons) {
+  for (const { id, module, status, version, lastReviewed, reviewers, sources, lab } of lessons) {
     const path = byPath.get(parents.get(module));
     if (!path) throw Error(`Missing path for ${id}`);
+    if (lab) labs.push({ id, title: lab.title, path: path.id, version, owner: null, ownershipPending: true });
     const months = interval(module, path.id);
     const reviewed = status === "reviewed" && lastReviewed && reviewers?.some(name => name.trim());
     const nextReview = reviewed ? dueDate(lastReviewed, months) : null;
@@ -55,18 +63,49 @@ export function report(asOf, paths, modules, lessons, register) {
     path.sources = [...path.sources].sort().map(id => {
       if (!Object.hasOwn(register, id)) throw Error(`Missing source ${id}`);
       const { nextReview, review } = register[id];
-      return { id, nextReview, stale: date(nextReview) <= asOf, reviewPending: !review?.reviewer };
+      return { id, nextReview, stale: date(nextReview) <= asOf, reviewPending: !review?.reviewer?.trim() || !review.date || date(review.date) > asOf };
     });
     const items = [...path.lessons, ...path.sources];
     path.stale = items.some(item => item.stale);
     path.nextReview = items.map(item => item.nextReview).filter(Boolean).sort()[0] ?? null;
     path.awaitingReview = path.lessons.filter(item => item.reviewPending).length;
   }
-  return { asOf, paths: [...byPath.values()] };
+  return assessMaintenance({ asOf, paths: [...byPath.values()], labs }, records);
+}
+
+// Count each attested issue once, independently of visits to the verifier.
+export function certificateCounts(records, pathIds, asOf) {
+  date(asOf);
+  const counts = new Map();
+  for (const record of validateCertificates(records, pathIds)) {
+    if (record.status !== "issued" || record.issuedOn > asOf) continue;
+    counts.set(record.pathId, (counts.get(record.pathId) ?? 0) + 1);
+  }
+  return Array.from(counts, ([pathId, count]) => ({ event: { name: "certificate_issued", pathId }, count }));
 }
 
 if (import.meta.main) {
-  if (process.argv.length > 3) throw Error("Usage: node scripts/report-maintenance.mjs [YYYY-MM-DD]");
-  const asOf = process.argv[2] ?? new Date().toISOString().slice(0, 10);
-  console.log(JSON.stringify(report(asOf, collection("paths"), collection("modules"), collection("lessons"), sourceRegister), null, 2));
+  const args = process.argv.slice(2);
+  const local = args.at(-1) === "--private";
+  if (local) args.pop();
+  if (args.length > 1) throw Error("Usage: node scripts/report-maintenance.mjs [YYYY-MM-DD] [--private]");
+  const asOf = args[0] ?? new Date().toISOString().slice(0, 10);
+  let records;
+  if (local) {
+    try {
+      records = JSON.parse(readFileSync(0, "utf8"));
+    } catch {
+      throw Error("Expected private JSON on standard input");
+    }
+  }
+  const previews = {
+    "tensor-explorer": { title: "Tensor Explorer" },
+    backpropagation: { title: "Backpropagation" },
+    "decision-boundary-practice": { title: "Decision Boundary" },
+    ...experiments,
+  };
+  const result = report(asOf, collection("paths"), collection("modules"), collection("lessons"),
+    sourceRegister, records, previews);
+  result.certificateCounts = certificateCounts(registry, new Set(result.paths.map(path => path.id)), asOf);
+  console.log(JSON.stringify(result, null, 2));
 }

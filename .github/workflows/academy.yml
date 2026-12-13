@@ -2,10 +2,10 @@ name: Academy preview and release
 on:
   workflow_dispatch:
   pull_request:
-    paths: ['academy/**', '.github/workflows/academy.yml', '*.js', '*.html', '*.css', 'brand.svg', 'docs/**', 'LICENSE']
+    paths: ['academy/**', 'supabase/**', '.github/workflows/academy.yml', '*.js', '*.html', '*.css', 'brand.svg', 'docs/**', 'LICENSE']
   push:
-    branches: [main, 'codex/ai-academy-revamp']
-    paths: ['academy/**', '.github/workflows/academy.yml', '*.js', '*.html', '*.css', 'brand.svg', 'docs/**', 'LICENSE']
+    branches: [main, 'codex/ai-academy-revamp', 'codex/ai-academy-expansion']
+    paths: ['academy/**', 'supabase/**', '.github/workflows/academy.yml', '*.js', '*.html', '*.css', 'brand.svg', 'docs/**', 'LICENSE']
 
 permissions:
   contents: read
@@ -128,6 +128,8 @@ jobs:
           node tests/preview-labs-browser.mjs
           node tests/reminder-browser.mjs
           node tests/progression-browser.mjs
+          node tests/translations-browser.mjs
+          node tests/lesson-math-browser.mjs
           node tests/mobile-android.mjs
       - name: Verify custom-domain paths
         if: matrix.suite == 'chromium' && github.event_name != 'workflow_dispatch'
@@ -146,7 +148,9 @@ jobs:
           node tests/account-auth-browser.mjs
       - run: pnpm exec playwright install --with-deps webkit
         if: matrix.suite == 'webkit'
-      - run: pnpm test:webkit
+      - run: |
+          pnpm test:webkit
+          node tests/preview-labs-browser.mjs --webkit
         if: matrix.suite == 'webkit'
       - run: pnpm test:lighthouse
         if: matrix.suite == 'lighthouse'

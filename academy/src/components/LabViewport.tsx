@@ -8,7 +8,8 @@ export type LabQuality = keyof typeof labQuality;
 export type LabSceneOptions = { angle: number; distance: number; quality: LabQuality; onUnavailable: (reason?: StudyFallbackReason) => void };
 
 interface Props {
-  labId?: StudyLab;
+  labId: StudyLab;
+  poster?: ReactNode;
   initialAngle?: number;
   map: ReactNode;
   scene: (options: LabSceneOptions) => ReactNode;
@@ -16,7 +17,7 @@ interface Props {
   objective: string;
 }
 
-export default function LabViewport({ map, scene, description, objective, labId, initialAngle = 43 }: Props) {
+export default function LabViewport({ map, poster, scene, description, objective, labId, initialAngle = 43 }: Props) {
   const [ready, setReady] = useState(false);
   const [show3d, setShow3d] = useState(false);
   const [sceneError, setSceneError] = useState(false);
@@ -31,7 +32,7 @@ export default function LabViewport({ map, scene, description, objective, labId,
     if (sceneControls.current?.contains(document.activeElement)) viewButton.current?.focus({ preventScroll: true });
     setShow3d(false);
     setSceneError(true);
-    if (labId) recordStudyEvent({ name: "fallback_opened", labId, reason });
+    recordStudyEvent({ name: "fallback_opened", labId, reason });
   }, [labId]);
 
   function switchView() {
@@ -68,7 +69,7 @@ export default function LabViewport({ map, scene, description, objective, labId,
               <div className="lab-scene lab-scene-loading">
                 <p role="status">Loading the 3D view. The readings below remain available.</p>
                 <p>{objective}</p>
-                {map}
+                {poster ?? map}
               </div>
             }>
               {scene({ angle, distance, quality, onUnavailable: use2d })}

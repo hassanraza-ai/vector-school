@@ -10,7 +10,7 @@ REPORTER = Path(__file__).resolve().parents[1] / "scripts" / "report-pilot.py"
 
 
 class PilotReportTests(unittest.TestCase):
-    def run_report(self, documents, tallies=None):
+    def run_report(self, documents, tallies=None, *, quarter=None, checks=None):
         with TemporaryDirectory() as folder:
             for index, document in enumerate(documents):
                 (Path(folder) / f"report-{index}.json").write_text(json.dumps(document), encoding="utf-8")
@@ -19,6 +19,12 @@ class PilotReportTests(unittest.TestCase):
                 tally_file = Path(folder) / "facilitator-tally.json"
                 tally_file.write_text(json.dumps(tallies), encoding="utf-8")
                 arguments += ["--tallies", str(tally_file)]
+            if quarter is not None:
+                arguments += ["--quarter", quarter]
+            if checks is not None:
+                checks_file = Path(folder) / "checks.json"
+                checks_file.write_text(json.dumps(checks), encoding="utf-8")
+                arguments += ["--checks", str(checks_file)]
             return subprocess.run(
                 arguments,
                 capture_output=True,
@@ -138,6 +144,115 @@ class PilotReportTests(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn(message, result.stderr)
                 self.assertNotIn("private", result.stderr)
+
+    def test_quarter_without_evidence_has_no_estimates(self):
+        result = self.run_report([], quarter="2026-Q4")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("No pilot evidence supplied", result.stdout)
+        self.assertEqual(result.stdout.count("| Activation | >60% | Unmeasured |"), 2)
+        self.assertIn("Days 30–37, post-check → delayed score — Unmeasured", result.stdout)
+        self.assertIn("Critical axe violations (goal 0) — Unmeasured", result.stdout)
+        for text in ("0/0", "0 pairs", "0.0%", "above target", "paired d_z 0"):
+            self.assertNotIn(text, result.stdout)
+
+    def test_quarter_counts_learners_and_keeps_declines_and_null_findings(self):
+        report = {
+            "version": 3, "path": "engineer", "before": 2, "after": 1, "possible": 3,
+            "followups": {"day7": {"score": 1, "elapsedDays": 8}, "day30": {"score": 0, "elapsedDays": 30}},
+            "calibration": {"early": {"3": {"correct": 2, "attempts": 2}}, "later": {"3": {"correct": 1, "attempts": 2}}},
+        }
+        tallies = {"engineer": {
+            "participation": {
+                "enrollment": {"invited": 10, "started": 9, "completed": 7},
+                "application": {"independent_pass": 3, "assisted": 1, "incomplete": 1, "unobserved": 2},
+                "intent": {"yes": 4, "no": 0, "undecided": 2, "unobserved": 1},
+                "accessibility": {"barriers": 1, "observed": 8, "eligible": 9},
+                "retention": {"day7": {"eligible": 7, "completed": 6}, "day30": {"eligible": 5, "completed": 4}},
+            },
+            "metrics": {
+                "activation": {"successes": 3, "observed": 5, "eligible": 5},
+                "lesson_completion": {"successes": 8, "observed": 10, "eligible": 10, "learners": 5},
+                "module_mastery": {"successes": 5, "observed": 10, "eligible": 10, "learners": 5},
+                "return_7_day": {"successes": 3, "observed": 6, "eligible": 9},
+                "return_30_day": {"successes": 1, "observed": 7, "eligible": 7},
+                "project_submission": {"successes": 2, "observed": 6, "eligible": 6},
+                "review_adherence": {"successes": 4, "observed": 10, "eligible": 10, "learners": 6},
+            },
+            "calibration": {"early": {"1": {"correct": 5, "attempts": 8, "learners": 6}}},
+        }}
+        checks = {"axe": {"pages": 9, "critical": 1},
+                  "mobile": {"routes": 3, "samples_per_route": 5, "max_median_lcp_ms": 2700}}
+        result = self.run_report([report] * 5, tallies, quarter="2026-Q4", checks=checks)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for text in (
+            "2 stopped before completion", "2 completers without paired scores",
+            "5 pairs, 2 → 1 out of 3, decline (-1)", "paired d_z undefined",
+            "repair leakage in a prediction pipeline) — 3/5", "1 assisted, 1 incomplete", "Would continue — 4/6",
+            "Encountered an access barrier — 1/8", "closed windows — 4/5 completed, 1 missing",
+            "1 → 1 out of 3, no change (+0)", "1 → 0 out of 3, decline (-1)",
+            "8/10 (80.0%) among 5 learners", "9 eligible, 3 missing · partial",
+            "10/15 questions rated", "10/10 correct (100.0%, 5 learners) → 5/10 correct (50.0%, 5 learners)",
+            "5/8 correct (62.5%, 6 learners)", "1 across 9 pages", "2,700 ms across 3 routes",
+        ):
+            self.assertIn(text, result.stdout)
+        self.assertEqual(result.stdout.count("· above target"), 2)
+        self.assertEqual(result.stdout.count("· at or below target"), 4)
+        self.assertNotIn("report-0.json", result.stdout)
+
+    def test_quarter_suppresses_small_groups_even_when_attempts_are_numerous(self):
+        report = {"version": 2, "path": "foundations", "before": 0, "after": 3, "possible": 3,
+                  "followups": {"day7": {"score": 1, "elapsedDays": 7}}}
+        tallies = {"foundations": {
+            "metrics": {
+                "review_adherence": {"successes": 44, "observed": 60, "eligible": 70, "learners": 2},
+                "lesson_completion": {"successes": 11, "observed": 20, "eligible": 25},
+                "activation": {"successes": 4, "observed": 4, "eligible": 4},
+            },
+            "calibration": {"early": {"2": {"correct": 30, "attempts": 90, "learners": 1}}},
+        }}
+        result = self.run_report([report] * 4, tallies, quarter="2026-Q4")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Withheld for a small group", result.stdout)
+        self.assertIn("Withheld pending a distinct learner count", result.stdout)
+        for text in ("44/60", "11/20", "30/90", "4/4", "4 pairs", "decline (", "gain (", "above target"):
+            self.assertNotIn(text, result.stdout)
+
+    def test_confidence_suppression_counts_contributors_within_each_level(self):
+        rating = {"2": {"correct": 1, "attempts": 1}}
+        report = {"version": 3, "path": "foundations", "before": 2, "after": 2, "possible": 3,
+                  "followups": {}, "calibration": {"early": rating, "later": rating}}
+        rare = {**report, "calibration": {"early": {**rating, "3": {"correct": 1, "attempts": 2}}, "later": rating}}
+        result = self.run_report([report] * 4 + [rare], quarter="2026-Q4")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Very sure — Withheld for a small group", result.stdout)
+        self.assertIn("Somewhat sure — 5/5 correct", result.stdout)
+        self.assertNotIn("7/15 questions rated", result.stdout)
+        self.assertNotIn("1/2 correct", result.stdout)
+        self.assertIn("5/15 questions rated", result.stdout)
+
+    def test_quarter_rejects_invalid_inputs_and_private_fields(self):
+        enrollment = {"invited": 10, "started": 8, "completed": 6}
+        for path in (
+            {"participation": {"enrollment": enrollment, "retention": {"day7": {"eligible": 7, "completed": 2}}}},
+            {"participation": {"enrollment": enrollment, "intent": {"yes": 3, "no": 0, "undecided": 1, "unobserved": 0}}},
+            {"participation": {"accessibility": {"barriers": 4, "observed": 3, "eligible": 5}}},
+            {"metrics": {"lesson_completion": {"successes": 1, "observed": 1, "eligible": 6, "learners": 5}}},
+            {"metrics": {"module_mastery": {"successes": 1, "observed": 5, "eligible": 6, "learners": True}}},
+            {"calibration": {"early": {"3": {"correct": 4, "attempts": 5, "learners": 0}}}},
+        ):
+            with self.subTest(path=path):
+                result = self.run_report([], {"engineer": path}, quarter="2026-Q4")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse(result.stdout)
+        for options in (
+            {"quarter": "2026-Q5"}, {"quarter": "2026-Q4", "checks": {"axe": {"pages": 0, "critical": 0}}},
+            {"quarter": "2026-Q4", "checks": {"axe": {"critical": 0, "pages": 1, "url": "private"}}},
+        ):
+            with self.subTest(options=options):
+                result = self.run_report([], **options)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertNotIn("private", result.stderr)
+                self.assertFalse(result.stdout)
 
 
 if __name__ == "__main__":

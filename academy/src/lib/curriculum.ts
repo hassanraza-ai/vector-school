@@ -1,9 +1,11 @@
 import { getCollection, type CollectionEntry } from "astro:content";
-import { validatePrerequisiteOrder, validatePrerequisites, validateReleaseLessonReviews, validateSequence } from "./curriculum-validation";
+import { validateLabFallback, validatePrerequisiteOrder, validatePrerequisites, validateReleaseReviews, validateSequence } from "./curriculum-validation";
+import { diagnosticBank } from "./diagnostic-bank";
 import { validateModuleAssessment } from "./module-assessment";
 import { assessments } from "./module-assessments";
 import { objectiveEvidence, validateObjectiveEvidence } from "./objective-evidence";
 import { practiceBank } from "./practice-bank";
+import { sourceRegister } from "./source-register";
 import { validateQuestions, validateUniqueAssessmentIds } from "./assessment-validation";
 
 export function lessonsInPath(pathId: string, modules: CollectionEntry<"modules">[], lessons: CollectionEntry<"lessons">[]) {
@@ -26,6 +28,8 @@ export async function loadCurriculum() {
     if (data.specializationOf && !corePaths.has(data.specializationOf.id)) {
       throw new Error(`Specialization ${id} needs an available core path as its prerequisite.`);
     }
+    if (!modules.some(module => module.data.path.id === id)) throw new Error(`Path ${id} needs at least one module.`);
+    if (!data.specializationOf && !Object.hasOwn(diagnosticBank, id)) throw new Error(`Path ${id} needs a placement diagnostic.`);
   }
   const lessonIds = new Set(lessons.map(lesson => lesson.id));
   const projectsById = new Map(projects.map(project => [project.id, project]));
@@ -42,6 +46,8 @@ export async function loadCurriculum() {
 
   for (const module of modules) {
     if (!pathIds.has(module.data.path.id)) throw new Error(`Module ${module.id} references missing path ${module.data.path.id}.`);
+    if (!lessons.some(lesson => lesson.data.module.id === module.id)) throw new Error(`Module ${module.id} needs at least one lesson.`);
+    if (!Object.hasOwn(assessments, module.id)) throw new Error(`Module ${module.id} needs a mastery assessment.`);
   }
   for (const lesson of lessons) {
     const module = modulesById.get(lesson.data.module.id);
@@ -53,16 +59,18 @@ export async function loadCurriculum() {
       }
     }
     const bank = practiceBank[lesson.id];
-    if (!bank || bank.retrievalQuestions.length < 2 || bank.retrievalQuestions.length > 4) {
+    if (!bank?.retrievalQuestions || bank.retrievalQuestions.length < 2 || bank.retrievalQuestions.length > 4) {
       throw new Error(`Lesson ${lesson.id} needs two to four formative retrieval items.`);
     }
-    validateQuestions(`Lesson ${lesson.id}`, bank);
+    const { retrievalQuestions, transferQuestions, reviewQuestions } = bank;
+    validateQuestions(`Lesson ${lesson.id}`, { retrievalQuestions, transferQuestions, reviewQuestions });
     validateObjectiveEvidence(
       lesson.id, lesson.data.objectives,
       bank.retrievalQuestions.map(item => item.id),
       bank.transferQuestions.map(item => item.id),
       criteriaByPath.get(module.data.path.id) ?? new Map(),
     );
+    validateLabFallback(lesson.id, lesson.data.lab);
     if (lesson.data.lab) {
       const { objective, transferItem } = lesson.data.lab;
       const target = objectiveEvidence[lesson.id].find(entry => entry.objective === objective);
@@ -101,6 +109,10 @@ export async function loadCurriculum() {
     }
   }
   validateUniqueAssessmentIds([
+    ...Object.entries(diagnosticBank).map(([id, groups]) => ({
+      owner: `placement ${id}`,
+      ids: groups.flatMap(group => group.items.map(question => question.id)),
+    })),
     ...lessons.map(({ id }) => ({
       owner: `lesson ${id}`,
       ids: [id, ...Object.values(practiceBank[id]).flat().map(question => question.id)],
@@ -122,7 +134,7 @@ export async function loadCurriculum() {
   }
 
   if (import.meta.env.ACADEMY_RELEASE_BUILD === "1") {
-    validateReleaseLessonReviews(lessons);
+    validateReleaseReviews(lessons, sourceRegister);
   }
 
   return { paths, modules, lessons, projects };

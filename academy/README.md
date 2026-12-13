@@ -2,6 +2,12 @@
 
 The Astro preview builds separately from the current school. Its default base path is `/vector-school/academy/` so it can run alongside the existing Pages site on the same origin.
 
+## Try the new exercises
+
+Open a path and follow its fieldwork link. Work through the three questions before opening the answer. Each of the 18 downloadable portfolio kits includes a project starter, a challenge with its own worked answer, three milestones, and a rubric. After the first online visit and cache installation, you can revisit the exercise and download the kit offline. The [curriculum inventory](CURRICULUM-SCOPE.md) lists the lesson and project time estimates.
+
+The [verification report](EXPANSION-VERIFICATION.md) records the tested configurations and release gaps. Reviewers can check the [lesson equations](LESSON-MATH.md), [lab specifications](LAB-SPECS.md), [account data rules](ACCOUNT-SYNC.md), [translation workflow](TRANSLATIONS.md) and [release checks](RELEASE-VALIDATION.md). The [interim learning report](EFFICACY-2026-Q4.md) explains the pilot methods. The [maintenance guide](MAINTENANCE.md) covers ownership, review dates, cost records and certificate totals.
+
 ## Run locally
 
 From this directory with Node.js 24 or newer and pnpm 11:
@@ -20,7 +26,7 @@ pnpm build
 pnpm preview
 ```
 
-The build emits static files in `dist/`. Set `ACADEMY_BASE_PATH` before building to mount the preview at another path. Use the same value when packaging or testing the preview. GitHub Actions verifies this package on the revamp branch. The live deployment still uses the school at the repository root.
+The build emits static files in `dist/`. Set `ACADEMY_BASE_PATH` before building to mount the preview at another path. Use the same value when packaging or testing the preview. GitHub Actions verifies this package on the revamp and expansion branches. The live deployment still uses the school at the repository root.
 
 ## Edit the curriculum
 
@@ -72,7 +78,7 @@ The prediction framing and leakage lessons can also run their standard-library e
 
 ```sh
 pnpm build
-ACADEMY_CAPSTONE_ARCHIVE=dist/starters/ml-service-starter.zip python tests/python-examples.py
+ACADEMY_CAPSTONE_ARCHIVE=dist/starters/ml-service-starter.zip ACADEMY_EXPANSION_STARTERS=dist/starters python tests/python-examples.py
 ```
 
 
