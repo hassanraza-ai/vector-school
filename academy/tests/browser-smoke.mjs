@@ -501,7 +501,9 @@ try {
   await beginner.getByRole("link", { name: "Download starter material" }).waitFor();
   await beginner.getByRole("heading", { name: "Check your evidence", exact: true }).waitFor();
   await beginner.getByText("Compare with a sample finding", { exact: true }).click();
-  await beginner.getByText("That missing condition could cause a borrower", { exact: false }).waitFor();
+  const sampleFinding = beginner.getByText("In C1, the assistant", { exact: false });
+  await sampleFinding.waitFor();
+  assert.match(await sampleFinding.innerText(), /omitted that condition.*directly contradicts P1.*miss the return deadline/);
   const ranking = beginner.getByLabel("Scope and stakeholders", { exact: true });
   await beginner.waitForFunction(() => document.querySelector(".self-assessment select:enabled"));
   await beginner.getByText(/Draft · 3 of 3 criteria/).waitFor();
