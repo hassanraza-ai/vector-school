@@ -5,7 +5,7 @@
 Use the rendered combined preview. Keep this worksheet with the pull request so findings can be reproduced.
 Check off each pass and record the evidence. For an issue, leave the box open and record the finding or issue link.
 Record the responsible independent reviewer’s GitHub handle with each check. Mark any untested or inapplicable parts and explain why.
-Follow the [contribution guide](https://github.com/hassanraza-ai/vector-school/blob/c72e16a919fecc908d8387350e65fd5c1bbac2e4/academy/CONTRIBUTING.md#report-or-review-a-change), [curriculum QA checklist](https://github.com/hassanraza-ai/vector-school/blob/c72e16a919fecc908d8387350e65fd5c1bbac2e4/ai-academy-plan/08-content-operations.md#5-qa-checklist), and [physical device and assistive technology tasks](https://github.com/hassanraza-ai/vector-school/blob/c72e16a919fecc908d8387350e65fd5c1bbac2e4/academy/README.md#physical-devices-and-assistive-technology).
+Follow the [contribution guide](https://github.com/hassanraza-ai/vector-school/blob/fae97c4cd32aedbaa3dc18a7256c4689bc107e3e/academy/CONTRIBUTING.md#report-or-review-a-change), [curriculum QA checklist](https://github.com/hassanraza-ai/vector-school/blob/fae97c4cd32aedbaa3dc18a7256c4689bc107e3e/ai-academy-plan/08-content-operations.md#5-qa-checklist), and [physical device and assistive technology tasks](https://github.com/hassanraza-ai/vector-school/blob/fae97c4cd32aedbaa3dc18a7256c4689bc107e3e/academy/README.md#physical-devices-and-assistive-technology).
 
 - **Preview artifact or Actions run URL** …
 - **Preview origin** …

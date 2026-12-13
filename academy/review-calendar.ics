@@ -1,0 +1,64 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Vector School//Proposed reviews//EN
+BEGIN:VEVENT
+UID:academy-review-triage@hassanraza-ai.github.io
+DTSTAMP:20261213T000000Z
+DTSTART;VALUE=DATE:20261214
+RRULE:FREQ=WEEKLY
+SUMMARY:Vector School · Triage feedback and corrections
+DESCRIPTION:Check open reports\, assign a reviewer and retest corrections. 
+ Escalate items approaching 14 days.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:academy-review-site@hassanraza-ai.github.io
+DTSTAMP:20261213T000000Z
+DTSTART;VALUE=DATE:20270104
+RRULE:FREQ=MONTHLY
+SUMMARY:Vector School · Check the site and operating ledger
+DESCRIPTION:Test links\, dependency updates\, performance\, accessibility a
+ nd progress recovery. Record hours and actual service costs privately.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:academy-review-fast@hassanraza-ai.github.io
+DTSTAMP:20261213T000000Z
+DTSTART;VALUE=DATE:20270106
+RRULE:FREQ=MONTHLY;INTERVAL=3
+SUMMARY:Vector School · Review changing tools and quarterly results
+DESCRIPTION:Review generative AI\, language models\, agents\, tools and med
+ ia. Report participation with denominators and unresolved risks.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:academy-review-platform@hassanraza-ai.github.io
+DTSTAMP:20261213T000000Z
+DTSTART;VALUE=DATE:20270108
+RRULE:FREQ=MONTHLY;INTERVAL=6
+SUMMARY:Vector School · Review the roadmap and delivery risks
+DESCRIPTION:Check every path and capstone\, ownership\, MLOps\, safety\, re
+ gulation and domain-specific assumptions. Reconcile the risk register.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:academy-review-methods@hassanraza-ai.github.io
+DTSTAMP:20261213T000000Z
+DTSTART;VALUE=DATE:20270111
+RRULE:FREQ=YEARLY
+SUMMARY:Vector School · Review statistical methods and classical ML
+DESCRIPTION:Recheck the examples\, data and assessment decisions. Run the a
+ nnual stable mathematics health check.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:academy-review-math@hassanraza-ai.github.io
+DTSTAMP:20261213T000000Z
+DTSTART;VALUE=DATE:20270112
+RRULE:FREQ=YEARLY;INTERVAL=2
+SUMMARY:Vector School · Review stable mathematics in full
+DESCRIPTION:Recompute derivations and worked exercises. Compare numerical a
+ nd visual alternatives. Record reviewer and source changes.
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR
