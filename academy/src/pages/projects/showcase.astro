@@ -1,5 +1,6 @@
 ---
 import Layout from "../../components/Layout.astro";
+import { examples } from "../../lib/rubric-examples";
 import registry from "../../content/project-showcase.json";
 import { loadCurriculum } from "../../lib/curriculum";
 import { academyIssue, academyProjectIssue } from "../../lib/issues";
@@ -13,6 +14,8 @@ const groups = paths.sort((a, b) => a.data.order - b.data.order).map(path => ({
   capstones: projects.filter(project => project.data.path.id === path.id).map(project => ({
     id: project.id,
     title: project.data.title,
+    example: examples[path.id],
+    criterion: project.data.rubric.find(item => item.id === examples[path.id].criterion)!,
     href: academyUrl(`projects/${project.id}`),
   })),
 })).filter(group => group.capstones.length);
@@ -23,7 +26,6 @@ function removal(listing: string) {
     "showcase-removal",
     "Academy showcase removal request",
     { listing },
-    `## Showcase listing ID\n${listing}\n`,
   );
 }
 ---
@@ -45,6 +47,8 @@ function removal(listing: string) {
     <p>The form defaults to <strong>No</strong> for showcase contact. Choose <strong>Yes</strong> if you want maintainers to contact you in the issue. If they propose a listing, review the title, summary, link, and any optional byline. Reply in the issue to confirm that you agree to publish those details.</p>
   </section>
 
+  <h2>Practice scoring a project</h2>
+  <p>These short teaching examples are fictional. Compare each excerpt with one rubric criterion before revealing the suggested score. Reviewed learner submissions appear separately when someone agrees to share a project.</p>
   <div class="path-grid">
     {groups.map(group => (
       <section class="card" aria-labelledby={`showcase-${group.id}`}>
@@ -55,6 +59,15 @@ function removal(listing: string) {
             <div class="showcase-capstone">
               <p><a href={capstone.href}>{capstone.title}</a></p>
               <p><a href={academyProjectIssue(capstone.title)} aria-label={`Open the GitHub submission form for ${capstone.title}`}>Open the GitHub submission form</a></p>
+              <h3>{capstone.criterion.criterion}</h3>
+              <p>“{capstone.example.excerpt}”</p>
+              <details>
+                <summary>Check the example score</summary>
+                <p><strong>Developing.</strong> {capstone.criterion.developing}</p>
+                <p>{capstone.example.limitation}</p>
+                <p><strong>Proficient.</strong> {capstone.criterion.proficient}</p>
+              </details>
+              {listings.length > 0 && <h3>Shared by learners</h3>}
               {listings.length > 0 && (
                 <ul class="showcase-listings">
                   {listings.map(entry => (

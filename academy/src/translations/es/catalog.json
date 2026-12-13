@@ -1,0 +1,72 @@
+{
+  "name": "Español",
+  "labels": {
+    "skip": "Saltar al contenido",
+    "navigation": "Navegación principal",
+    "lessons": "Lecciones",
+    "paths": "Itinerarios de aprendizaje",
+    "projects": "Proyectos",
+    "glossary": "Glosario",
+    "search": "Buscar",
+    "progress": "Mi progreso",
+    "resume": "Continuar",
+    "original": "Escuela original",
+    "source": "Lección original, ejercicios y fuentes en inglés",
+    "related": "Conceptos relacionados",
+    "fallback": "Los elementos con la marca EN se muestran o se abren en inglés."
+  },
+  "lessons": {
+    "what-counts-as-ai": {
+      "title": "¿Qué se considera inteligencia artificial?",
+      "summary": "Distingue la inteligencia artificial, el aprendizaje automático y el aprendizaje profundo a partir del funcionamiento de un sistema.",
+      "version": "0.1.2"
+    },
+    "gradient-descent": {
+      "title": "Diagnóstico del descenso del gradiente",
+      "summary": "Observa la superficie de pérdida para distinguir el avance estable, los pasos que rebasan el mínimo y la divergencia.",
+      "version": "0.1.5"
+    }
+  },
+  "terms": {
+    "machine-learning": {
+      "name": "Aprendizaje automático",
+      "definition": "Método que ajusta un modelo a partir de ejemplos o de las señales que recibe sobre sus resultados.",
+      "example": "Un filtro aprende a identificar correo no deseado a partir de mensajes ya clasificados."
+    },
+    "deep-learning": {
+      "name": "Aprendizaje profundo",
+      "definition": "Rama del aprendizaje automático que utiliza redes neuronales con varias capas de procesamiento.",
+      "example": "Una red puede combinar rasgos sencillos para reconocer objetos en una imagen."
+    },
+    "search": {
+      "name": "Búsqueda",
+      "definition": "Exploración de alternativas para encontrar una solución que satisfaga un objetivo.",
+      "example": "Un planificador compara rutas para encontrar la de menor coste."
+    },
+    "loss": {
+      "name": "Pérdida",
+      "definition": "Número que mide el coste de un error del modelo según una regla elegida.",
+      "example": "Si el valor real es 4 y la predicción es 6, el error al cuadrado es 4."
+    },
+    "gradient-descent": {
+      "name": "Descenso del gradiente",
+      "definition": "Regla que modifica los parámetros en la dirección opuesta al gradiente actual.",
+      "example": "Con una pendiente de 4, restar un cuarto de la pendiente lleva el parámetro de 2 a 1."
+    },
+    "learning-rate": {
+      "name": "Tasa de aprendizaje",
+      "definition": "Factor que determina cuánto contribuye el gradiente actual a cada actualización.",
+      "example": "Si la pendiente se mantiene fija, pasar de 0,25 a 0,5 duplica la contribución del gradiente."
+    },
+    "momentum": {
+      "name": "Momento",
+      "definition": "Mecanismo que conserva parte del desplazamiento anterior al calcular el siguiente.",
+      "example": "El parámetro puede seguir avanzando cuando la pendiente disminuye."
+    },
+    "saddle-point": {
+      "name": "Punto de silla",
+      "definition": "Punto estacionario con direcciones cercanas de ascenso y descenso.",
+      "example": "En el origen, la función x² − y² aumenta al movernos por el eje x y disminuye al movernos por el eje y."
+    }
+  }
+}

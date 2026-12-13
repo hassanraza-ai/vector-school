@@ -37,9 +37,20 @@ rubric:
     exemplary: Defines a decision threshold and a new independent batch collection protocol before testing.
 ---
 
+import { academyUrl } from "../../lib/routes";
+
 ## Should the station change its detector?
 
 The fixed rule compares horizontal and vertical pixel differences. The candidate learns stripe orientation from synthetic 8 × 8 images. Submit a reproducible comparison to the inspection team. Keeping the rule is a valid conclusion.
+
+## Compare 20 paired seeds
+
+<details>
+  <summary>Try a longer training experiment or inspect the saved results</summary>
+  <p>Predict which learning rate will give the smaller validation loss. Repeat the comparison at 10 and 60 updates. Look for a seed where accuracy ties even though the losses differ. Keep the final batches sealed.</p>
+  <p><a href={`${academyUrl()}starters/stripe-training.ipynb`} download>Download the self-contained training notebook</a> to run all 80 fits locally or read the saved output. The experiment uses synthetic images and NumPy.</p>
+  <p>You can also <a href="https://colab.research.google.com/github/hassanraza-ai/vector-school/blob/6d39e5f6af1452eb220159468b680e282dd95ae0/academy/public/starters/stripe-training.ipynb" rel="noreferrer">open the experiment in Google Colab</a>. This leaves Vector School and may require a Google account to run. Use a CPU runtime. No uploads are needed.</p>
+</details>
 
 ## Build the evidence
 

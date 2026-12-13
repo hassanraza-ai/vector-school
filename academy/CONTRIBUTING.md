@@ -67,7 +67,7 @@ The forms live under [.github/ISSUE_TEMPLATE](../.github/ISSUE_TEMPLATE). Follow
 
 The maintainer acknowledges the issue, checks it against the relevant source, and routes technical or instructional corrections to the relevant reviewer. Link the issue in the fixing pull request. Update the lesson version and review record when the correction passes review. Add a dated entry to the [public curriculum changelog](src/pages/changelog.astro) for changes that affect an exercise, recorded learning evidence, or a prerequisite. Link the affected lesson or path and the issue when it provides context. State the lesson version and how the change affects learners.
 
-Preview correction links open a draft with the lesson and version. The release build opens the content form with those fields prefilled. Check the rendered form from the deployed lesson before closing the release checklist.
+Both preview and release links select the published GitHub content form with the lesson ID and version prefilled. The five forms live under `.github/ISSUE_TEMPLATE/` on the default branch. Keep their field IDs aligned with the link tests. Inspect links without posting a test issue.
 
 Use the [source register](SOURCES.md) to review linked references and reuse boundaries. Record permission before adapting any third-party asset.
 

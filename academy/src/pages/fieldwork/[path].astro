@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import Layout from "../../components/Layout.astro";
+import DecisionCheck from "../../components/DecisionCheck.astro";
 import { fieldwork } from "../../lib/fieldwork/index";
 import { academyUrl } from "../../lib/routes";
 
@@ -51,6 +52,7 @@ const { exercise } = guide;
       <summary>Check the changed assumption</summary>
       <p>{exercise.extensionAnswer}</p>
     </details>
+    <DecisionCheck path={path.id} />
     <h2>Build a portfolio piece</h2>
     <p>Use the <a href={academyUrl(`projects/${project.id}`)}>{project.data.title}</a> rubric to check your capstone. The three milestones below are separate practice. Record your inputs, decision and supporting calculations for each. Only the capstone contributes to the rubric score.</p>
     <ol>{guide.portfolio.map(step => <li>{step}</li>)}</ol>

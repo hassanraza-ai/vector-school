@@ -18,10 +18,7 @@ for (const { id, collection, data } of [...paths, ...lessons]) {
 }
 const sources = Object.keys(sourceRegister).filter(isSourceId)
   .sort((a, b) => getSource(a).title.localeCompare(getSource(b).title));
-const correction = academyIssue(
-  "content", "Academy content correction", {},
-  "## Page and version\n\n## What should we review?\n\n## Reference or evidence\n",
-);
+const correction = academyIssue("content", "Academy content correction");
 ---
 <Layout title="Sources and corrections" description="See the curriculum references and report mistakes in the learning material.">
   <header class="intro">

@@ -13,7 +13,7 @@ These standards apply to Vector School issues, pull requests, discussions, study
 
 Use GitHub’s private reporting controls for harassment, spam, or exposed personal information. Provide the link, when it happened, and a short description to the report recipient. Avoid repeating sensitive details in public. If the reporting menu is unavailable, use GitHub’s contact form from its reporting guide. [GitHub reporting guide](https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam)
 
-For a curriculum correction, broken link, lab fault, or access barrier, use the appropriate issue form or the correction link in the lesson. Include the lesson ID, version, and observed behavior. Generalize examples that contain private details. [Academy contribution guide](academy/CONTRIBUTING.md)
+For a curriculum correction, broken link, lab fault, or access barrier, use the appropriate issue form or the correction link in the lesson. Include the lesson ID, version, and observed behavior. Generalize examples that contain private details. [Academy community and feedback](https://hassanraza-ai.github.io/vector-school/academy/community/)
 
 ## How reports are handled
 

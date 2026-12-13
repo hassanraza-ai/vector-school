@@ -1,0 +1,57 @@
+## Antes de empezar
+
+<details>
+  <summary>Una lámpara se enciende al anochecer. ¿Qué información necesita?</summary>
+  <p>Necesita medir la luz. Puede bastar con un sensor y un umbral fijo.</p>
+</details>
+
+<details>
+  <summary>Dos aplicaciones ofrecen la misma sugerencia. ¿Utilizan el mismo método?</summary>
+  <p>El resultado por sí solo no permite saberlo. Una podría aplicar reglas escritas a mano y la otra, aprender de ejemplos.</p>
+</details>
+
+## Por qué importa
+
+Un proveedor afirma que usa inteligencia artificial para dirigir solicitudes de asistencia al departamento adecuado. Averigua si alguien programó las reglas, si se entrenó un modelo con solicitudes anteriores o si se combinaron ambos métodos. La respuesta orienta las pruebas que debes pedir y los fallos que conviene investigar.
+
+## Tres categorías útiles
+
+La **inteligencia artificial** abarca técnicas para tareas como la planificación, la percepción, el lenguaje y la toma de decisiones. Un programa que busca una ruta por una red puede formar parte de la IA aunque reciba las reglas y los costes de antemano.
+
+El **aprendizaje automático** ajusta un modelo o una regla de decisión a partir de ejemplos o de señales sobre los resultados. El patrón aprendido sirve para responder a casos nuevos.
+
+El **aprendizaje profundo** es una rama del aprendizaje automático que emplea redes neuronales con varias capas de procesamiento. Las capas aprenden representaciones sucesivas de la entrada. La lección original enlaza la sección sobre campos relacionados de *Elements of AI*.
+
+Un producto puede combinar reglas fijas y componentes aprendidos. Un modelo entrenado puede equivocarse, sobre todo en situaciones poco representadas durante el entrenamiento y la evaluación. Consulta también la explicación de Google sobre generalización en las fuentes de la lección original.
+
+## Un ejemplo paso a paso
+
+Una herramienta de asistencia lee una solicitud y propone un departamento. Compara estas tres versiones.
+
+| Implementación | Evidencia | Conclusión |
+| --- | --- | --- |
+| Una persona indica que se envíen a Contabilidad los formularios que contengan «factura». | La persona ha definido la condición y la acción. | La herramienta aplica una regla fija. |
+| Se ajusta un árbol de decisión con solicitudes anteriores etiquetadas por departamento. | Los ejemplos determinan la regla de decisión. | Se utiliza aprendizaje automático. |
+| Se entrena una red neuronal de varias capas con las mismas etiquetas. | La red aprende parámetros a partir de ejemplos. | Se utiliza aprendizaje profundo, que también es aprendizaje automático. |
+
+Las tres versiones pueden proponer el mismo departamento. Pregunta cómo llegaron a la recomendación y cómo se evaluó su comportamiento.
+
+### Identifica qué componente aprendió
+
+Un equipo ajusta un árbol de decisión con mensajes etiquetados. Una regla escrita por una persona envía el mensaje a un operador cuando la puntuación del árbol es inferior a 0,6. ¿Qué componente aprendió de los datos? ¿Qué evidencia necesitarías para hablar de aprendizaje profundo?
+
+<details>
+  <summary>Compara tu respuesta</summary>
+  <p>El árbol aprendió de los ejemplos. Una persona fijó el umbral. Para identificar aprendizaje profundo, buscaríamos indicios de que se entrenó una red neuronal de varias capas.</p>
+</details>
+
+## Ponlo en práctica
+
+Un programa de ajedrez explora jugadas con valores de las piezas escritos a mano. Un filtro de correo ajusta un modelo estadístico con mensajes etiquetados. Identifica la entrada, el método y el origen de cada regla de decisión.
+
+<details>
+  <summary>Revisa tu predicción</summary>
+  <p>El programa de ajedrez busca alternativas usando los valores que recibió. El filtro aprende de ejemplos. Si el programa ajustara los valores de las piezas a partir de partidas, ese componente sí sería aprendido.</p>
+</details>
+
+¿Qué información pedirías a un proveedor antes de clasificar un sistema desconocido?

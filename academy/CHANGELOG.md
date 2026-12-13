@@ -1,5 +1,12 @@
 # Academy changelog
 
+## 13 December 2026 · Portfolio and completion tools
+
+- Added a numerical decision exercise and a scored teaching example for each of the 18 paths. Portfolio kits now support local Git setup and an offline integrity check.
+- Added the paired-seed training notebook and a private per-path completion checklist. Neither requires a published learner record.
+- Published five GitHub issue forms on the default branch and connected correction, submission and withdrawal links to them.
+- Added a proposed review calendar and a Spanish reading packet for human review. English remains the published language.
+
 ## 13 December 2026 · Additional practice before the capstone
 
 - Added 46 lessons with two retrieval questions, two application tasks and one spaced review each. The 168-lesson preview preserves previous lesson and question IDs.

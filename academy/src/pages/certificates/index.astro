@@ -1,6 +1,28 @@
 ---
+import CompletionChecklist from "../../components/CompletionChecklist";
+import { loadCurriculum } from "../../lib/curriculum";
+import { masteryItems } from "../../lib/module-assessment";
+import { assessments } from "../../lib/module-assessments";
 import Layout from "../../components/Layout.astro";
 import { academyUrl } from "../../lib/routes";
+
+const { paths, modules, projects } = await loadCurriculum();
+const checklists = paths.sort((a, b) => a.data.order - b.data.order).map(path => {
+  const project = projects.find(item => item.data.path.id === path.id);
+  if (!project) throw Error("Missing project for " + path.id);
+  const checks = modules.filter(item => item.data.path.id === path.id && Object.hasOwn(assessments, item.id))
+    .sort((a, b) => a.data.order - b.data.order)
+    .map(item => ({
+      title: item.data.title, url: academyUrl(`modules/${item.id}`), check: masteryItems(assessments[item.id]),
+    }));
+  return {
+    id: path.id, title: path.data.title, modules: checks,
+    project: {
+      id: project.id, title: project.data.title, url: academyUrl(`projects/${project.id}`),
+      criteria: project.data.rubric.map(row => ({ id: row.id, title: row.criterion })),
+    },
+  };
+});
 ---
 <Layout title="Completion certificates" description="Check a Vector School certificate ID and read the completion criteria.">
   <header class="intro">
@@ -18,6 +40,11 @@ import { academyUrl } from "../../lib/routes";
       <p role="status"></p>
     </form>
     <noscript>Open the verification link supplied with the certificate to check it without JavaScript.</noscript>
+  </section>
+  <section class="lesson" id="readiness" aria-labelledby="checklist-title">
+    <h2 id="checklist-title">Check your progress privately</h2>
+    <p>Compare this browser’s saved work with the requirements. This checklist cannot issue a certificate or submit your work.</p>
+    <CompletionChecklist paths={checklists} client:load />
   </section>
   <article class="lesson" aria-labelledby="completion-criteria">
     <h2 id="completion-criteria">Completion criteria</h2>

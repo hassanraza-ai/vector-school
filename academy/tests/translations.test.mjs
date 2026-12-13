@@ -59,3 +59,15 @@ test("rejects missing navigation, unknown IDs, stale versions and unsafe languag
     obj[key] = prev;
   }
 });
+
+test("Spanish review packet tracks the source versions and glossary IDs", () => {
+  const candidate = translationCandidate("es");
+  assert.equal(candidate.dir, "ltr");
+  assert.equal(candidate.name, "Español");
+  for (const lesson of ["what-counts-as-ai", "gradient-descent"]) {
+    assert.ok(candidate.lessons[lesson]);
+    assert.equal(translatedRoute(candidate, "lessons/" + lesson), "translations/es/lessons/" + lesson);
+  }
+  assert.ok(Object.keys(candidate.terms).length >= 8);
+  assert.match(candidate.sha256, /^[0-9a-f]{64}$/);
+});

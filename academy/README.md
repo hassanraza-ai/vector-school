@@ -124,3 +124,9 @@ Use the same combined artifact for each acceptance run. Record its commit, devic
 | Repeat search, reading, quiz, and the fallback lab on a physical Android phone and in iOS Safari. Use portrait at default and enlarged text, with reduced motion enabled once. | Record any clipped or unreachable content, overlays covering the focused control, or controls that are hard to touch. Visit the lesson online, go offline, and confirm previously cached reading and practice work. |
 
 For the physical performance run, use the agreed mid-tier phone with three cold runs per sampled lesson under the same documented throttling. Save each LCP and CLS result and the median. Run the optional 3D load separately and repeat in 2D if graphics fail. Keep the physical results alongside the CI artifacts in the release checklist.
+
+## Verify the deployed preview
+
+After a deployment, run `node tests/mobile-performance.mjs --pages` to check the public Academy home, Foundations overview and two lessons using the same emulated mobile profile as CI. The command writes `pages-performance.json` locally. The default `pnpm test:performance` uses the local package and additionally measures all twelve lab script transfers. Neither test measures physical devices.
+
+Use the [project showcase](https://hassanraza-ai.github.io/vector-school/academy/projects/showcase/) for scoring examples and the [private completion checklist](https://hassanraza-ai.github.io/vector-school/academy/certificates/#readiness) for local progress. The latter cannot issue a certificate. See the [proposed maintenance calendar](MAINTENANCE.md#proposed-calendar) and [future tutor protocol](TUTOR-REVIEW.md) for operating decisions.

@@ -263,3 +263,7 @@ Report completion as distinct learners meeting all four milestones by the deadli
 | Deletion confirmed by steward and date | |
 
 At closeout ask “Which check-in helped you make a change? Which task was hardest to complete privately? What should we change next time?” Publish only grouped results that cannot single anyone out. Suppress small breakdowns, remove private files by the agreed deadline and record the deletion check. Leave the pilot pending until a facilitator has run all four weeks and documented the outcomes.
+
+## Optional tutor boundary
+
+The [tutor review protocol](TUTOR-REVIEW.md) sets out the first task, attempt requirement, factual checks, consent, data limits and fallback behavior for a future experiment. The current pilot uses authored assistance only.

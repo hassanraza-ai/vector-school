@@ -3,22 +3,18 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { academyIssue } from "../src/lib/issues.ts";
 
-test("preview drafts and release forms retain the correct public context", () => {
-  for (const [form, title, fields, draft] of [
-    ["content", "Report a correction", { page: "gradient-descent", version: "0.1.0" }, "Correction draft"],
-    ["project", "Share a capstone", { project: "Audit an AI use case" }, "Showcase permission: No"],
-    ["accessibility", "Report a lab barrier", { page: "gradient-descent" }, "Accessibility draft"],
-    ["proposal", "Propose an exercise", { path: "AI Foundations" }, "Proposal draft"],
-    ["showcase-removal", "Withdraw a listing", { listing: "example-listing" }, "Listing ID or link"],
+test("published forms retain only public context and prefill existing fields", () => {
+  for (const [form, title, fields] of [
+    ["content", "Report a correction", { page: "gradient-descent", version: "0.1.0" }],
+    ["project", "Share a capstone", { project: "Audit an AI use case" }],
+    ["accessibility", "Report a lab barrier", { page: "gradient-descent" }],
+    ["proposal", "Propose an exercise", { path: "AI Foundations" }],
+    ["showcase-removal", "Withdraw a listing", { listing: "example-listing" }],
   ]) {
-    const preview = new URL(academyIssue(form, title, fields, draft, false));
-    assert.equal(preview.pathname, "/hassanraza-ai/vector-school/issues/new");
-    assert.equal(preview.searchParams.get("title"), title);
-    assert.equal(preview.searchParams.get("body"), draft);
-    assert.equal(preview.searchParams.has("template"), false);
-
-    const release = new URL(academyIssue(form, title, fields, draft, true));
-    assert.equal(release.pathname, preview.pathname);
+    const release = new URL(academyIssue(form, title, fields));
+    assert.equal(release.origin, "https://github.com");
+    assert.equal(release.pathname, "/hassanraza-ai/vector-school/issues/new");
+    assert.deepEqual([...release.searchParams.keys()], ["title", "template", ...Object.keys(fields)]);
     assert.equal(release.searchParams.get("title"), title);
     assert.equal(release.searchParams.get("template"), `academy-${form}.yml`);
     assert.equal(release.searchParams.has("body"), false);

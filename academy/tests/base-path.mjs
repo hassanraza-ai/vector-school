@@ -268,9 +268,11 @@ try {
   const submission = await page.getByRole("link", { name: "Open the GitHub submission form for Investigate bus reliability" }).getAttribute("href");
   const submissionDraft = new URL(submission);
   assert.equal(submissionDraft.origin, "https://github.com");
-  assert.match(submissionDraft.searchParams.get("body"), /Contact me here about featuring this work\? No/);
+  assert.equal(submissionDraft.searchParams.get("template"), "academy-project.yml");
+  assert.equal(submissionDraft.searchParams.get("project"), "Investigate bus reliability");
+  assert.equal(submissionDraft.searchParams.has("showcase"), false);
   const removal = await page.getByRole("link", { name: "GitHub removal form", exact: true }).getAttribute("href");
-  assert.match(new URL(removal).searchParams.get("body"), /Showcase listing ID/);
+  assert.equal(new URL(removal).searchParams.get("template"), "academy-showcase-removal.yml");
   assert.equal(await page.getByRole("link", { name: /private reporting option/ }).getAttribute("href"),
     `${base}community/#privacy-reporting`);
   await page.goto(new URL("projects/", home).href);

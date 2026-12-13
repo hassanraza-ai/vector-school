@@ -10,7 +10,7 @@ interface CalendarReminders {
 }
 
 // RFC 5545 §3.1 measures content lines in octets, including the fold space.
-function foldLine(line: string) {
+export function foldLine(line: string) {
   let octets = 0;
   let result = "";
   for (const character of line) {
@@ -25,7 +25,7 @@ function foldLine(line: string) {
   return result;
 }
 
-function textValue(value: string) {
+export function textValue(value: string) {
   return value.replaceAll("\\", "\\\\").replace(/\r\n|\r|\n/g, "\\n").replace(/[,;]/g, "\\$&");
 }
 

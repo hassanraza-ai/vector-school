@@ -1,0 +1,54 @@
+## Antes de empezar
+
+<details>
+  <summary>Una predicción tiene una pérdida de 0,8 y otra de 1,2. ¿Cuál es mejor según esta medida?</summary>
+  <p>La primera. Una pérdida menor indica un error o una penalización menor según la regla elegida.</p>
+</details>
+
+<details>
+  <summary>Si un pequeño paso a la derecha aumenta la pérdida, ¿qué probarías primero?</summary>
+  <p>Probaría un pequeño paso a la izquierda. La pendiente describe el cambio local de la pérdida.</p>
+</details>
+
+## Por qué importa
+
+La pérdida de entrenamiento pasa de 1 a 4 y luego a 16. Antes de añadir datos o cambiar de modelo, investiga el tamaño de las actualizaciones.
+
+## Elige el objetivo
+
+La **función objetivo** asigna una puntuación a cada configuración del modelo. En este laboratorio es la pérdida de entrenamiento. Si se penalizan los pesos grandes, el objetivo puede incluir tanto la pérdida como la penalización. Comprueba qué cantidad usa el optimizador.
+
+## Sigue la pendiente
+
+Imagina que los dos parámetros del modelo son las coordenadas de un mapa. La altura de cada punto representa la pérdida.
+
+El gradiente apunta en la dirección de mayor aumento local. El descenso del gradiente resta un múltiplo del gradiente. Ese factor se llama **tasa de aprendizaje**. La lección original cita la sección 4.3 de *Deep Learning*.
+
+Un paso pequeño puede tardar en acercarte a una región de pérdida baja. Cruzar el fondo de un valle puede servir si la pérdida baja. Si la distancia al mínimo crece con cada cruce y la pérdida sube, los pasos divergen. Examina la trayectoria y los valores a la vez.
+
+### Regla de actualización sin momento
+
+En una dimensión, la siguiente posición se calcula con la expresión **xₜ₊₁ = xₜ − η × L′(xₜ)**. El índice t cuenta los pasos, η es la tasa de aprendizaje y L′ es la derivada de la pérdida.
+
+Si la pérdida es x², la derivada es 2x. Cada paso multiplica la posición actual por 1 − 2η. Con η = 1,25, el factor es −1,5. En cada paso se cambia de lado y la distancia a cero aumenta un 50 %.
+
+## Calcula una actualización
+
+Empieza en 2. La pérdida es 4 y la pendiente es 4. Con una tasa de 0,25, restas un cuarto de 4 y llegas a 1. La pérdida baja a 1.
+
+Con una tasa de 1,25, restas 5 a 2 y llegas a −3. Cruzas el mínimo en cero y la pérdida sube a 9. Observa varios pasos más para confirmar la tendencia.
+
+El **momento** conserva parte del desplazamiento anterior. Después del primer paso del ejemplo estable, la posición es 1 y el desplazamiento anterior fue −1. Con una tasa de 0,25 y un momento de 0,5, el gradiente aporta −0,5 y el desplazamiento anterior aporta otros −0,5. Llegas a 0. Sin momento llegarías a 0,5. En otras superficies, el momento puede hacer que te alejes más del mínimo.
+
+En un **punto de silla**, una dirección permite reducir la pérdida y otra la aumenta. En las inmediaciones de un mínimo local no hay una dirección que permita reducirla de inmediato.
+
+### Prueba otra tasa
+
+Vuelve a la posición 2, con derivada 4 y sin momento. Una tasa de 0,75 hace que restes 3. Calcula la posición y la pérdida. ¿Qué ocurre con la pérdida al cruzar cero?
+
+<details>
+  <summary>Comprueba el resultado</summary>
+  <p>Llegas a −1 y la pérdida baja de 4 a 1. Observa las pérdidas siguientes para distinguir una oscilación que se amortigua de una trayectoria inestable.</p>
+</details>
+
+Vuelve al laboratorio de la lección original para comparar los pasos con la tabla numérica.

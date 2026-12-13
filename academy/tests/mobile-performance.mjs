@@ -19,8 +19,11 @@ const profile = {
   captureMs: 3000,
 };
 
-const preview = await servePreview(process.env.ACADEMY_PREVIEW_DIR);
-const compressed = await servePreview(process.env.ACADEMY_PREVIEW_DIR, { gzipScripts: true });
+// Opt in explicitly so regular CI stays offline and never benchmarks someone else's server.
+const hosted = process.argv.includes("--pages");
+const pages = { home: "https://hassanraza-ai.github.io/vector-school/academy/", close: async () => {} };
+const preview = hosted ? pages : await servePreview(process.env.ACADEMY_PREVIEW_DIR);
+const compressed = hosted ? pages : await servePreview(process.env.ACADEMY_PREVIEW_DIR, { gzipScripts: true });
 let browser;
 const results = [];
 const labs = [];
@@ -143,7 +146,7 @@ try {
       return { clickToCanvasMs, initialScriptBytes, lazyScriptBytes };
     }, 2);
   }
-  for (const route of labRoutes) {
+  for (const route of hosted ? [] : labRoutes) {
     const raw = await measureLab(route, preview);
     const gzip = await measureLab(route, compressed);
     labs.push({ route, ...raw, gzipInitialBytes: gzip.initialScriptBytes,
@@ -151,10 +154,11 @@ try {
   }
   const report = {
     browser: browser.version(), profile, results,
-    labProfile: { samples: 1, deviceScaleFactor: 2, renderer: "SwiftShader", scriptEncoding: "local identity and gzip, one cold sample per encoding" },
+    labProfile: hosted ? undefined : { samples: 1, deviceScaleFactor: 2, renderer: "SwiftShader", scriptEncoding: "local identity and gzip, one cold sample per encoding" },
     labs,
+    hostedUrl: hosted ? pages.home : undefined,
   };
-  await writeFile("mobile-performance.json", JSON.stringify(report, null, 2) + "\n");
+  await writeFile(hosted ? "pages-performance.json" : "mobile-performance.json", JSON.stringify(report, null, 2) + "\n");
   console.table(results.map(({ route, medianLcpMs, medianCls }) => ({ route, medianLcpMs, medianCls })));
   console.table(labs);
   for (const { route, medianLcpMs, medianCls } of results) {

@@ -1,0 +1,52 @@
+---
+import { decisionChecks } from "../lib/fieldwork/decision-checks";
+
+interface Props { path: string }
+const item = decisionChecks[Astro.props.path];
+---
+<section aria-labelledby="decision-title" id="decision-check">
+  <h2 id="decision-title">{item.title}</h2>
+  <p>{item.scenario}</p>
+  <p id="decision-question">{item.question}</p>
+  <form hidden data-answer={item.answer}>
+    <div class="button-row">
+      <input type="number" inputmode="numeric" min="0" step="1" required aria-labelledby="decision-question" />
+      <button type="submit">Check my calculation</button>
+    </div>
+    <p role="status"></p>
+  </form>
+  <details>
+    <summary>Show a hint</summary>
+    <p>{item.hint}</p>
+  </details>
+  <details>
+    <summary>Compare the calculation</summary>
+    <p>{item.reasoning}</p>
+  </details>
+  <h3>Defend your decision</h3>
+  <p>{item.followUp}</p>
+  <details>
+    <summary>Compare your decision</summary>
+    <p>{item.decision}</p>
+  </details>
+</section>
+<script>
+  const form = document.querySelector<HTMLFormElement>("#decision-check form");
+  const input = form?.querySelector("input");
+  const status = form?.querySelector<HTMLElement>("[role=status]");
+  if (form && input && status) {
+    form.hidden = false;
+    input.addEventListener("input", () => { status.textContent = ""; });
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      status.textContent = input.valueAsNumber === Number(form.dataset.answer)
+        ? "Correct. Use that result to defend your decision below."
+        : "Try again. Check the units or open the hint for the first step.";
+    });
+  }
+</script>
+<style>
+  input { width: min(100%, 10rem); padding: 0.65rem; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 0.4rem; }
+  details { margin-block: 0.75rem; }
+  summary { cursor: pointer; }
+</style>

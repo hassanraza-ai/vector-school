@@ -7,6 +7,7 @@ export const supportingLinks = {
   license: "https://github.com/hassanraza-ai/vector-school/blob/main/LICENSE",
   reporting: "https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam",
   python: "https://www.python.org/downloads/",
+  trainingNotebook: "https://colab.research.google.com/github/hassanraza-ai/vector-school/blob/6d39e5f6af1452eb220159468b680e282dd95ae0/academy/public/starters/stripe-training.ipynb",
   interpreter: "https://docs.python.org/3/tutorial/interpreter.html",
   pyodide: "https://github.com/pyodide/pyodide/releases/tag/314.0.8",
   pyodideLicense: "https://github.com/pyodide/pyodide/blob/314.0.8/LICENSE",

@@ -9,6 +9,10 @@ node scripts/report-maintenance.mjs 2026-12-12 --private < "$HOME/academy-record
 
 Use the first command to find path and lab IDs. Lesson labs use the lesson ID and previews use the route slug. The second command reads one JSON object from standard input. Keep the private file and output outside the repository, CI logs and public artifacts. The report omits private evidence references but includes names, dates, hours and spending. Use aggregate counts only.
 
+## Proposed calendar
+
+The [review calendar](https://hassanraza-ai.github.io/vector-school/academy/review-calendar.ics) has six recurring all-day entries. The weekly triage starts 14 December 2026. The other reviews start in January 2027 and cover one, three, six, twelve and twenty-four month intervals. Dates are proposed. Importing the calendar does not accept ownership or supply review evidence. The scheduled source workflow requires its source tree on the default branch. The current Pages branch contains the rendered preview and forms. Run these checks directly from the expansion branch until source-based scheduling is in place.
+
 ## Example private input
 
 These fictional records illustrate the format. Each section is optional. Supply only confirmed assignments, documented reviews and actual costs. Omit missing checks and months so they stay pending or absent.

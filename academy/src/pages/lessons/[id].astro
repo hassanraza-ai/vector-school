@@ -43,7 +43,6 @@ const correction = academyIssue(
   "content",
   `Content correction for ${lesson.id} (${data.version})`,
   { page: lesson.id, version: data.version },
-  `Lesson ${data.title} (${lesson.id})\nVersion ${data.version}\n\n## What should we review?\n\n## Reference or evidence\n`,
 );
 const prerequisites = (await Promise.all(data.priorLessons.map(reference => getEntry(reference)))).filter(entry => entry !== undefined);
 const practiceLabs: Record<string, [route: string, label: string]> = {

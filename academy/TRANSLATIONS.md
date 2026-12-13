@@ -2,6 +2,10 @@
 
 English is the default. There are no translation approvals or published languages in this change. A language becomes available through links on the homepage, glossary and matching English lessons. The site never redirects based on browser language or stores a preference. These are reading pages. Practice, citations, notes, assessments and progress stay on the canonical English lesson.
 
+## Spanish reading packet
+
+The [Spanish draft](src/translations/es/) covers *What counts as AI?* and *Diagnose gradient descent*, the navigation labels and eight glossary concepts. The source versions are 0.1.2 and 0.1.5. Check the numeric examples, decimal notation and terminology with a fluent reviewer before publishing. The files are visible in source control. No approval or public language route has been added.
+
 ## Prepare a candidate
 
 From `academy/`, create `src/translations/<lang>/catalog.json`. Use a canonical language tag such as `ar`, `pt-BR` or `zh-Hant`. Node uses the locale to choose the document direction. Print the starting JSON with this command, then translate the name and every label.

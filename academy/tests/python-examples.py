@@ -103,6 +103,13 @@ class PublishedPythonExamples(unittest.TestCase):
                 self.assertIn(b"## Check the changed assumption", bundle.read(root + "SOLUTION.md"))
                 self.assertNotIn(b"## Check the changed assumption", bundle.read(root + "CHALLENGE.md"))
                 self.assertIn(b"- [ ] proficient", bundle.read(root + "EVIDENCE.md"))
+                self.assertIn(b"EVIDENCE.md", bundle.read(root + ".gitignore"))
+                self.assertIn(b"## Proficient", bundle.read(root + "SCORING.md"))
+                with TemporaryDirectory() as work:
+                    bundle.extractall(work)
+                    run = subprocess.run([sys.executable, "-I", "verify.py"], cwd=Path(work) / root,
+                                         capture_output=True, check=True, text=True, timeout=15)
+                    self.assertIn("Portfolio structure verified", run.stdout)
                 starter = bundle.read(root + "starter/README.md").decode()
                 if path == "domain":
                     for file, batch in zip(("tuning", "indoor", "outdoor"), re.findall(r"```csv\n(.*?)\n```", starter, re.S), strict=True):
@@ -117,7 +124,7 @@ class PublishedPythonExamples(unittest.TestCase):
                             self.assertEqual(bundle.read(expected), original.read(file))
                 elif "```python" in starter:
                     code, = re.findall(r"```python\n(.*?)\n```", starter, re.S)
-                    script, = [name for name in bundle.namelist() if name.endswith(".py")]
+                    script, = [name for name in bundle.namelist() if name.startswith(root + "starter/") and name.endswith(".py")]
                     self.assertIn(Path(script).name, starter)
                     self.assertEqual(bundle.read(script).decode().strip(), code.strip())
 

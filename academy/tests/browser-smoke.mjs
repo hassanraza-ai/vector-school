@@ -9,7 +9,6 @@ const fixture = new URL("fixtures/vector-school-progress-v1.json", import.meta.u
 const preview = await servePreview();
 const home = preview.home;
 const lesson = new URL("lessons/gradient-descent/", home).href;
-const release = process.env.ACADEMY_RELEASE_BUILD === "1";
 
 async function assertAccessible(page, state) {
   if (!await page.evaluate(() => Boolean(window.axe))) {
@@ -523,14 +522,10 @@ try {
   await beginner.locator("#public-submission").getByText("The GitHub issue is public and optional.", { exact: false }).waitFor();
   const capstoneIssue = new URL(await submission.getAttribute("href"));
   assert.equal(capstoneIssue.pathname, "/hassanraza-ai/vector-school/issues/new");
-  if (release) {
-    assert.equal(capstoneIssue.searchParams.get("template"), "academy-project.yml");
-    assert.equal(capstoneIssue.searchParams.get("project"), "Audit an AI use case");
-    assert.equal(capstoneIssue.searchParams.has("body"), false);
-    assert.equal(capstoneIssue.searchParams.has("artifact"), false);
-  } else {
-    assert.match(capstoneIssue.searchParams.get("body"), /Contact me here about featuring this work\? No/);
-  }
+  assert.equal(capstoneIssue.searchParams.get("template"), "academy-project.yml");
+  assert.equal(capstoneIssue.searchParams.get("project"), "Audit an AI use case");
+  assert.equal(capstoneIssue.searchParams.has("body"), false);
+  assert.equal(capstoneIssue.searchParams.has("artifact"), false);
   assert.ok(!capstoneIssue.href.includes("My+draft"), "Private capstone notes stay out of the draft issue");
   await beginner.route(url => url.href === capstoneIssue.href, route => route.fulfill({
     contentType: "text/html",
@@ -858,14 +853,10 @@ try {
   await page.getByRole("link", { name: "Try Gradient Descent", exact: true }).click();
   await page.getByRole("heading", { name: "Diagnose gradient descent" }).waitFor();
   const correction = new URL(await page.getByRole("link", { name: "Report a lesson correction" }).getAttribute("href"));
-  if (release) {
-    assert.equal(correction.searchParams.get("template"), "academy-content.yml");
-    assert.equal(correction.searchParams.get("page"), "gradient-descent");
-    assert.match(correction.searchParams.get("version"), /^\d+\.\d+\.\d+$/);
-    assert.equal(correction.searchParams.has("body"), false);
-  } else {
-    assert.match(correction.searchParams.get("body"), /Diagnose gradient descent \(gradient-descent\)\nVersion \d+\.\d+\.\d+/);
-  }
+  assert.equal(correction.searchParams.get("template"), "academy-content.yml");
+  assert.equal(correction.searchParams.get("page"), "gradient-descent");
+  assert.match(correction.searchParams.get("version"), /^\d+\.\d+\.\d+$/);
+  assert.equal(correction.searchParams.has("body"), false);
   const reflow = await page.evaluate(() => ({
     page: document.documentElement.scrollWidth,
     viewport: innerWidth,
