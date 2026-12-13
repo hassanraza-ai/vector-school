@@ -1,0 +1,1 @@
+var e={input:2,target:4,outputWeight:3};function t(t,n){let{input:r,target:i,outputWeight:a}=e,o=t*r,s=Math.max(0,o),c=a*s,l=c-i,u=l*a,d=o>0?u*r:0,f=l*s,p=t-n*d,m=a-n*f,h=m*Math.max(0,p*r);return{activation:s,prediction:c,loss:l**2/2,gradientAtActivation:u,hiddenGradient:d,outputGradient:f,nextHiddenWeight:p,nextOutputWeight:m,nextPrediction:h,nextLoss:(h-i)**2/2}}export{t};

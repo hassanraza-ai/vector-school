@@ -1,0 +1,1 @@
+import{o as e}from"./study-log.BmMVW8Db.js";var t=document.querySelector(`[data-study-path-action]`);t?.addEventListener(`click`,n=>{if(!(n.target instanceof Element)||!n.target.closest(`a`))return;let r=t.dataset.studyPathAction;r&&e({name:`path_selected`,pathId:r,source:`path-page`})});

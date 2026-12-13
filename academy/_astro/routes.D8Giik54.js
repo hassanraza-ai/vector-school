@@ -1,0 +1,1 @@
+function e(e=``){let t=`/vector-school/academy/`.replace(/\/$/,``);return e?`${t}/${e}/`:`${t}/`}export{e as t};

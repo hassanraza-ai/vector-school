@@ -1,0 +1,1 @@
+import{o as e}from"./study-log.BmMVW8Db.js";var t=document.querySelector(`[data-study-project]`);t?.addEventListener(`click`,n=>{if(!(n.target instanceof Element))return;let r=n.target.closest(`[data-study-project-action]`)?.dataset.studyProjectAction,i=t.dataset.studyProject;i&&(r===`project_started`||r===`submission_draft_opened`)&&e({name:r,projectId:i})});

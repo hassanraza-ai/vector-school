@@ -1,0 +1,1 @@
+var e={from:7,to:13};function t(e){if(typeof e!=`string`||!/^\d{4}-\d{2}-\d{2}$/.test(e))return NaN;let t=Date.parse(e);return Number.isFinite(t)&&new Date(t).toISOString().slice(0,10)===e?t:NaN}function n(e,n){return(t(n)-t(e))/864e5}export{n,e as r,t};
