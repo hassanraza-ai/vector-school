@@ -401,6 +401,21 @@ class PublishedPythonExamples(unittest.TestCase):
         self.assertIn("Machine B:", output)
         self.assert_published_output("build-an-ml-service", output)
 
+    def test_paired_training_notebook(self):
+        notebook = json.loads((STARTERS / "stripe-training.ipynb").read_text(encoding="utf-8"))
+        cells = [c for c in notebook["cells"] if c["cell_type"] == "code"]
+        self.assertEqual(len(cells), 4)
+        program = "\n".join("".join(c["source"]) for c in cells)
+        expected = "".join("".join(o["text"]) for c in cells for o in c["outputs"])
+        # A clean folder and isolated Python ensure no local starter imports are required.
+        with TemporaryDirectory() as work:
+            run = subprocess.run([sys.executable, "-I", "-c", program], cwd=work,
+                                 capture_output=True, check=True, text=True, timeout=45)
+        self.assertEqual(run.stdout, expected)
+        self.assertIn("Training images 128 Validation images 32", expected)
+        self.assertEqual(expected.count("Loss wins for 0.30 20 of 20"), 2)
+        self.assertNotIn('inspection_images("held-out")', program)
+
     def test_guided_evaluation_notebook(self):
         notebook = json.loads((self.capstone / "inspection-evaluation.ipynb").read_text(encoding="utf-8"))
         self.assertEqual(notebook["nbformat"], 4)
