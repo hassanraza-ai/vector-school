@@ -39,8 +39,8 @@ Prioritized for the MVP. Each epic includes acceptance criteria.
 - [ ] Section navigation and progress markers.
 - [ ] Quiz engine with explanations and retries.
 - [ ] Glossary tooltip and glossary page.
-- [ ] Keyboard-only completion tested.
-- [ ] Screen-reader feedback tested.
+- [x] Additional manual keyboard acceptance [waived](REVAMP-CHECKLIST.md#scope-decisions).
+- [x] Screen-reader acceptance [waived](REVAMP-CHECKLIST.md#scope-decisions).
 - [ ] Mobile layout tested at 320px.
 
 ---

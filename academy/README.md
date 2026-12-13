@@ -1,6 +1,6 @@
 # Vector School academy preview
 
-The Astro preview builds separately from the current school. Its default base path is `/vector-school/academy/` so it can run alongside the existing Pages site on the same origin.
+Open the [live academy preview](https://hassanraza-ai.github.io/vector-school/academy/). The Astro preview builds separately from the current school. Its default base path is `/vector-school/academy/` so it can run alongside the existing Pages site on the same origin.
 
 The [simulated review](reviews/simulation/README.md) covers 168 lessons and 50 guest journeys. It records the findings, fixes, test commands and limits of the AI walkthroughs.
 
@@ -101,15 +101,17 @@ Open [the academy on the combined server](http://127.0.0.1:4321/vector-school/ac
 
 For a fork hosted under `/my-school/`, use `ACADEMY_BASE_PATH=/my-school/academy`. For a site hosted at the root of a custom domain, use `ACADEMY_BASE_PATH=/academy`. The combined package serves the original school one directory above the academy. Packaging at the root rebuilds the generated `.preview/` directory.
 
-The CI performance artifact records three cold Chromium LCP and CLS samples per route at a 390 px mobile viewport, 4× CPU slowdown, and a 1.6 Mbps connection with 150 ms latency. Each sample waits for at least three seconds after navigation and for the page and fonts to finish loading before recording the metrics. The artifact also records two cold opt-in runs per lab, one with uncompressed JavaScript and one with gzip. Each records the script response bytes before and after the click and the delay until a sized canvas appears. The gzip run checks 150,000 bytes before 3D and 500,000 additional bytes for the scene. `pnpm test:budgets` records the separate gzip bundle totals. Run `pnpm test:performance` after packaging to repeat the emulation. Use a physical mid-tier phone and iOS Safari for release acceptance.
+The CI performance artifact records three cold Chromium LCP and CLS samples per route at a 390 px mobile viewport, 4× CPU slowdown, and a 1.6 Mbps connection with 150 ms latency. Each sample waits for at least three seconds after navigation and for the page and fonts to finish loading before recording the metrics. The artifact also records two cold opt-in runs per lab, one with uncompressed JavaScript and one with gzip. Each records the script response bytes before and after the click and the delay until a sized canvas appears. The gzip run checks 150,000 bytes before 3D and 500,000 additional bytes for the scene. `pnpm test:budgets` records the separate gzip bundle totals. Run `pnpm test:performance` after packaging to repeat the emulation.
 
 Run `pnpm exec playwright install chromium` and `pnpm test:lighthouse` after packaging to reproduce the Lighthouse audits. CI uploads the raw reports and the score summary. Lighthouse audits the home page and one lesson from each launch path. The lesson scores use the median of three cold mobile runs, with minimum scores of 95 for accessibility and 90 for performance.
 
 Run `pnpm exec playwright install --with-deps webkit` and `pnpm test:webkit` after packaging to check mobile reflow, the lesson dialog, a forced 2D fallback, backup export, and offline study on an emulated iPhone viewport.
 
-Run `pnpm exec playwright install chromium` and `node tests/mobile-android.mjs` after packaging to check a cold Gradient Descent visit, touch quiz feedback, on-demand 3D, recovery to the same 2D run after context loss, and offline resume on an emulated Pixel 7a. The test uses SwiftShader and logs the Chromium version, Android user agent, and slow-connection profile. Physical Android and iOS Safari acceptance remains open.
+Run `pnpm exec playwright install chromium` and `node tests/mobile-android.mjs` after packaging to check a cold Gradient Descent visit, touch quiz feedback, on-demand 3D, recovery to the same 2D run after context loss, and offline resume on an emulated Pixel 7a. The test uses SwiftShader and logs the Chromium version, Android user agent, and slow-connection profile.
 
 ### Physical devices and assistive technology
+
+The owner [waived these manual checks](../ai-academy-plan/REVAMP-CHECKLIST.md#scope-decisions) for the revamp. The procedure below remains available for future testing.
 
 Use the same combined artifact for each acceptance run. Record its commit, device, OS and browser versions, assistive technology and version where applicable, viewport, zoom or text size, input method, network conditions, cache state, and task outcome. Mark tasks as passed, failed, or untested and link any blocker to its route and reproduction steps.
 

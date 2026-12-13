@@ -1,5 +1,7 @@
 # 12 — Delivery Plan
 
+The [revamp checklist](REVAMP-CHECKLIST.md#scope-decisions) records the owner’s 13 December 2026 waivers. The original targets below remain available for reference. The waivers cover physical-device testing, accessibility acceptance and learning effectiveness measurement and reporting.
+
 ## 1. Phase overview
 
 | Phase | Duration | Focus | Exit criteria |
@@ -171,12 +173,12 @@ Plan for review and revision, not just drafting.
 ### Platform
 
 - [ ] Static build passes
-- [ ] GitHub Pages deploy works
+- [x] [GitHub Pages serves the academy preview](https://hassanraza-ai.github.io/vector-school/academy/).
 - [ ] Progress persists and exports
 - [ ] Search works
 - [ ] Mobile layout tested
 - [ ] Performance budget met
-- [ ] Accessibility audit passed
+- [x] Accessibility audit waived by the owner on 13 December 2026.
 - [ ] Analytics configured without PII
 
 ### Community

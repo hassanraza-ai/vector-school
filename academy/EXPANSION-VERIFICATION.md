@@ -1,5 +1,13 @@
 # Academy expansion verification
 
+## Public preview on 13 December 2026
+
+The [academy](https://hassanraza-ai.github.io/vector-school/academy/) runs alongside the original school. [Pages commit c6382c2](https://github.com/hassanraza-ai/vector-school/commit/c6382c2de64bba77cbb4fc5926b6f214aef6accd) added all 655 files under the academy directory of the [tested combined artifact](https://github.com/hassanraza-ai/vector-school/actions/runs/49092677565/artifacts/16667266809). The archive matched the SHA-256 digest from GitHub. The existing Pages source remains the root of main.
+
+The hosted Chromium check opened both launch module checks, verified their recall forms, opened both capstones and fetched their starters. It used search to reach the gradient lesson, stepped the optimizer, answered a quiz, exported the saved attempt and followed the original experiment bookmark. The original index and both analytics files matched the prior deployment byte for byte. The test intercepted the Google tag request and confirmed that opting out survived a reload and the trip through the academy. No analytics event was sent to Google by the test.
+
+For preview updates, keep source edits on the expansion branch and publish only the built academy directory to main. The original school uses its own analytics consent script and measurement frame. The combined packaging step includes both files. Reverting the additive Pages commit would remove the preview while retaining the earlier homepage. No hosted rollback was performed.
+
 ## Expanded curriculum checks
 
 On 13 December 2026 the preview grew from 122 to 168 lessons. Six core paths gained five lessons apiece and eight specializations gained two each. The 46 additions account for 1,129 estimated minutes of study before project work and retries. These estimates await learner testing. See the [inventory](CURRICULUM-SCOPE.md) for the breakdown.
@@ -13,7 +21,7 @@ On 13 December 2026 the preview grew from 122 to 168 lessons. Six core paths gai
 | Public files and references | The credential and learner export scans passed on the packages and starter archives. The default browser dependency manifest contained the rendering and UI libraries. The configured build keeps account dependencies separate. The static audit checked resource origins without executing the pages. All 55 registered destinations and ten supporting URLs were reachable on the check date. The package audit reported no known findings. |
 | Release refusal | A separate release build stopped with 168 lessons and 55 sources awaiting review. No reviewer, pilot record, certificate or ownership commitment was added. |
 
-The [mobile check](tests/mobile-performance.mjs) uses fresh contexts with service workers and caching disabled, one run with uncompressed scripts and one with gzip per lab. It verifies the encoding on the browser responses and counts script bytes before and after the learner opens the view. The profile uses software rendering, 4× CPU slowdown and a throttled 1.6 Mbps connection. The CI performance artifact records each run. The default build measured 137.8 KiB gzip for general scripts across the academy and 185.1 KiB gzip for the optional 3D bundle. The configured general scripts measured 139.3 KiB. Physical phone, screen-reader, hosted transfer and learning claims remain open.
+The [mobile check](tests/mobile-performance.mjs) uses fresh contexts with service workers and caching disabled, one run with uncompressed scripts and one with gzip per lab. It verifies the encoding on the browser responses and counts script bytes before and after the learner opens the view. The profile uses software rendering, 4× CPU slowdown and a throttled 1.6 Mbps connection. The CI performance artifact records each run. The default build measured 137.8 KiB gzip for general scripts across the academy and 185.1 KiB gzip for the optional 3D bundle. The configured general scripts measured 139.3 KiB. Those numbers describe emulation. No physical phone, screen-reader or learning outcome claims follow from them.
 
 ## December 13 verification
 
@@ -43,7 +51,7 @@ The [mobile script](tests/mobile-performance.mjs) took three cold Chromium sampl
 | Gradient descent | 792 ms | 0 | 100 | 99 |
 | Classifier generalization | 760 ms | 0 | 100 | 100 |
 
-The lesson scores are medians of three Lighthouse runs. The individual performance scores were 86, 99, 99 for gradient descent and 100, 100, 100 for classifier generalization. The first gradient descent result was below the 90 target. Home had one automated accessibility check. Screen-reader and physical-device acceptance remain open.
+The lesson scores are medians of three Lighthouse runs. The individual performance scores were 86, 99, 99 for gradient descent and 100, 100, 100 for classifier generalization. The first gradient descent result was below the 90 target. Home had one automated accessibility check. These runs did not test screen readers or physical devices.
 
 The additional 3D view reached a canvas in 4.56–5.24 seconds across twelve labs, one cold run each with software rendering and uncompressed local delivery. Scripts transferred per scene ranged from 721,902 to 723,055 bytes. The 2D view remains available during loading. The separate [lab measurements](LAB-SPECS.md) give a second observation for each route. The final package budgets measured 137.8 KiB of general JavaScript gzip by default, 139.3 KiB for the configured build, 57.9 KiB for its optional account scripts and 185.1 KiB for the lazy 3D bundle in both configurations.
 
@@ -86,4 +94,4 @@ The default package used 136.3 KiB of compressed general scripts. The configured
 
 ## Release evidence still needed
 
-The [checklist](../ai-academy-plan/REVAMP-CHECKLIST.md) separates implementation from publication. Named owners, independent source and lesson review, real learner and cohort results, physical-device and assistive-technology checks, live account acceptance and the production release decision remain open. The short sequences need additional depth for the full career curricula. No learner results or approval records were generated by these tests.
+The [checklist](../ai-academy-plan/REVAMP-CHECKLIST.md) separates implementation from publication. Named owners, independent source and lesson review, live pilot and cohort operations, live account acceptance and the final release decision remain open. The [scope decisions](../ai-academy-plan/REVAMP-CHECKLIST.md#scope-decisions) close physical testing, manual accessibility acceptance and learning effectiveness work by waiver. The short sequences need additional depth for the full career curricula. No learner results or approval records were generated by these tests.
