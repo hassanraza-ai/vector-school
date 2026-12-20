@@ -42,7 +42,7 @@ Open [localhost:8000](http://localhost:8000/). The app uses static HTML, CSS, Ja
 3. Add relevant first-party resources to `resources.js`. Use original study prompts and link to the publisher.
 4. Check the goal from the default state, try a wrong and a correct answer, reload the page, and verify progress export and import. Check mobile navigation and keyboard controls.
 
-The original code, lessons, and artwork are available under the [MIT License](LICENSE). External resources remain under their publishers' terms.
+The original code, lessons, and artwork are available under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE) (LicenseRef-MITNC-1.0). External resources remain under their publishers' terms.
 
 ## Contribute a guided capstone
 
